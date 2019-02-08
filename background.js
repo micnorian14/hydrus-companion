@@ -17,12 +17,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 function onClickHandler(info, tab) {
-    if (info.menuItemId == "sendThis") {
+    if (info.menuItemId == "sendFile") {
         if (info.hasOwnProperty('srcUrl')) {
             download_url(info.srcUrl);
         } else {
             download_url(info.linkUrl);
         }
+    } else if (info.menuItemId == "sendLink") {
+        download_url(info.linkUrl);
     } else if (info.menuItemId == "sendPage") {
         download_url(info.pageUrl);
     } else if (info.menuItemId == "sendSelection") {
@@ -34,9 +36,14 @@ chrome.contextMenus.onClicked.addListener(onClickHandler);
 
 chrome.runtime.onInstalled.addListener(function() {
     chrome.contextMenus.create({
-        "title": "Send to Hydrus",
-        "contexts": ["link", "image", "video", "audio"],
-        "id": "sendThis"
+        "title": "Send file to Hydrus",
+        "contexts": ["image", "video", "audio"],
+        "id": "sendFile"
+    });
+    chrome.contextMenus.create({
+        "title": "Send link to Hydrus",
+        "contexts": ["link"],
+        "id": "sendLink"
     });
     chrome.contextMenus.create({
         "title": "Send links in selection to Hydrus",
