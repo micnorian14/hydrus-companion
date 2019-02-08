@@ -1,0 +1,46 @@
+/*
+Hydrus Companion
+Copyright (C) 2019  prkc
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+var DEFAULT_API_URL = 'http://127.0.0.1:45869';
+var DEFAULT_API_KEY = '';
+var DEFAULT_CRYZED_API = false;
+
+function format_params(params) {
+    return "?" + Object
+        .keys(params)
+        .map(function(key) {
+            return key + "=" + encodeURIComponent(params[key])
+        })
+        .join("&")
+}
+
+function download_url(url_to_dl) {
+    chrome.storage.sync.get({
+        APIURL: DEFAULT_API_URL,
+        APIKey: DEFAULT_API_KEY
+    }, function(items) {
+        var url_xhr = new XMLHttpRequest();
+        url_xhr.open("POST", items.APIURL + '/add_urls/add_url', true);
+        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+        url_xhr.setRequestHeader("Content-Type", "application/json");
+        console.log(url_to_dl);
+        url_xhr.send(JSON.stringify({
+            url: url_to_dl
+        }));
+    });
+}

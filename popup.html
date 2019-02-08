@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            width: 300px;
+            padding: 0px;
+            margin: 1px;
+        }
+
+        #buttons {
+            text-align: center;
+        }
+
+        #title,
+        #currTabTitle {
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        #currTabTitle {
+            font-size: 14px;
+        }
+
+        button {
+            background: #434343;
+            color: #fff;
+            border: none;
+            position: relative;
+            height: 60px;
+            font-size: 1.6em;
+            padding: 0 2em;
+            cursor: pointer;
+            transition: 800ms ease all;
+            outline: none;
+        }
+
+        button:hover {
+            background: #fff;
+            color: #434343;
+        }
+
+        button:before,
+        button:after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 2px;
+            width: 0;
+            background: #434343;
+            transition: 400ms ease all;
+        }
+
+        button:after {
+            right: inherit;
+            top: inherit;
+            left: 0;
+            bottom: 0;
+        }
+
+        button:hover:before,
+        button:hover:after {
+            width: 100%;
+            transition: 800ms ease all;
+        }
+
+        button {
+            margin-bottom: 1px;
+        }
+
+        #tabinfo {
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .lastbutton {
+            margin-bottom: 0px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="title"><img src="icon200.png" width=30 style="margin:4px;">Hydrus Companion</div>
+    <div id="currTabTitle">This tab</div>
+    <div id="tabinfo">
+        <div id="tabtype"></div>
+        <div id="match"></div>
+    </div>
+    <div id="buttons">
+        <button id="downloadTabBtn">Send this tab to Hydrus</button>
+        <br>
+        <button id="downloadAllTabsBtn">Send all tabs to Hydrus</button>
+        <br>
+        <button id="downloadAllTabsRightBtn">Send tabs right of this tab to Hydrus</button>
+        <br>
+        <button id="downloadAllTabsLeftBtn" class="lastbutton">Send tabs left of this tab to Hydrus</button>
+    </div>
+    <script src="common.js"></script>
+    <script src="popup.js"></script>
+</body>
+
+</html>
