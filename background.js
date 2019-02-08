@@ -16,6 +16,69 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+function iqdb_lookup(u) {
+    chrome.storage.sync.get({
+        IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
+        IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
+        IQDBRegexFilter: DEFAULT_IQDB_REGEX
+    }, function(items) {
+        var url_xhr = new XMLHttpRequest();
+        url_xhr.open("GET", 'http://iqdb.org/' + format_params({
+            url: u
+        }), true);
+        url_xhr.onreadystatechange = function() {
+            if (url_xhr.readyState == 4) {
+                var $container = $('<div/>').html(url_xhr.responseText);
+                var similarity_regex = new RegExp("[1]*[7-9][0-9]\.?[0-9]?[0-9]?% similarity");
+                var url_filter_regex = new RegExp(items.IQDBRegexFilter);
+
+                var urls = [];
+                $container_best = $container.find("table:contains('Best match')").filter(function() {
+                    return similarity_regex.test($(this).text());
+                }).first();
+                $container_best.find("a").each(function() {
+                    var final_url = this.href.replace("chrome-extension://", "https://");
+                    if (url_filter_regex.test(final_url)) urls.push(final_url);
+                });
+                $container_additional = $container.find("table:contains('Additional match')").filter(function() {
+                    return similarity_regex.test($(this).text());
+                });
+                $container_additional.each(function() {
+                    $(this).find("a").each(function() {
+                        var final_url = this.href.replace("chrome-extension://", "https://");
+                        if (url_filter_regex.test(final_url)) urls.push(final_url);
+                    });
+                });
+
+                if (urls.length == 0 && items.IQDBFailAlert) {
+                    chrome.notifications.create('iqdbfail', {
+                        type: 'basic',
+                        iconUrl: 'icon200.png',
+                        title: 'IQDB lookup failed!',
+                        message: 'No best match found or couldn\'t parse IQDB response.'
+                    });
+                } else {
+                    for (var i = 0; i < urls.length; i++) {
+                        if (urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
+                        {
+                            resolve_redirect_and_download_url(urls[i]);
+                        } else {
+                            download_url(urls[i]);
+                        }
+                    }
+                    if (items.IQDBSuccessAlert) chrome.notifications.create('iqdbsucc', {
+                        type: 'basic',
+                        iconUrl: 'icon200.png',
+                        title: 'Successful IQDB lookup',
+                        message: 'IQDB lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.'
+                    });
+                }
+            }
+        }
+        url_xhr.send();
+    });
+}
+
 function onClickHandler(info, tab) {
     if (info.menuItemId == "sendFile") {
         if (info.hasOwnProperty('srcUrl')) {
@@ -29,6 +92,8 @@ function onClickHandler(info, tab) {
         download_url(info.pageUrl);
     } else if (info.menuItemId == "sendSelection") {
         //TODO
+    } else if (info.menuItemId == "sendFileIQDB") {
+        iqdb_lookup(info.srcUrl);
     }
 };
 
@@ -44,6 +109,11 @@ chrome.runtime.onInstalled.addListener(function() {
         "title": "Send file to Hydrus",
         "contexts": ["image", "video", "audio"],
         "id": "sendFile"
+    });
+    chrome.contextMenus.create({
+        "title": "IQDB lookup then send to Hydrus",
+        "contexts": ["image"],
+        "id": "sendFileIQDB"
     });
     chrome.contextMenus.create({
         "title": "Send links in selection to Hydrus",

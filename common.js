@@ -19,6 +19,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 var DEFAULT_API_URL = 'http://127.0.0.1:45869';
 var DEFAULT_API_KEY = '';
 var DEFAULT_CRYZED_API = false;
+var DEFAULT_IQDB_FAIL_ALERT = true;
+var DEFAULT_IQDB_SUCCESS_ALERT = true;
+var DEFAULT_IQDB_REGEX = '.*';
 
 function format_params(params) {
     return "?" + Object
@@ -43,4 +46,15 @@ function download_url(url_to_dl) {
             url: url_to_dl
         }));
     });
+}
+
+function resolve_redirect_and_download_url(url_to_dl) {
+    var req = new XMLHttpRequest();
+    req.onreadystatechange = function() {
+        if (req.readyState === 4) {
+            download_url(req.responseURL);
+        }
+    }
+    req.open('GET', url_to_dl, true);
+    req.send();
 }

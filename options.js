@@ -28,7 +28,10 @@ function save_options() {
     chrome.storage.sync.set({
         APIKey: APIKey,
         APIURL: APIURL,
-        cryzedAPI: cryzedAPI
+        cryzedAPI: cryzedAPI,
+        IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
+        IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
+        IQDBRegexFilter: document.getElementById('IQDBRegexFilter').value
     }, function() {
         var status = document.getElementById('status');
         status.textContent = 'Options saved!';
@@ -42,11 +45,17 @@ function restore_options() {
     chrome.storage.sync.get({
         APIKey: DEFAULT_API_KEY,
         cryzedAPI: DEFAULT_CRYZED_API,
-        APIURL: DEFAULT_API_URL
+        APIURL: DEFAULT_API_URL,
+        IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
+        IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
+        IQDBRegexFilter: DEFAULT_IQDB_REGEX
     }, function(items) {
         document.getElementById('APIKey').value = items.APIKey;
         document.getElementById('APIURL').value = items.APIURL;
         document.getElementById('cryzedAPI').checked = items.cryzedAPI;
+        document.getElementById('IQDBFailAlert').checked = items.IQDBFailAlert;
+        document.getElementById('IQDBSuccessAlert').checked = items.IQDBSuccessAlert;
+        document.getElementById('IQDBRegexFilter').value = items.IQDBRegexFilter;
     });
 }
 

@@ -22,6 +22,7 @@ document.getElementById('downloadTabBtn').addEventListener('click', function() {
         currentWindow: true
     }, function(tabs) {
         download_url(tabs[0].url);
+        window.close();
     });
 });
 
@@ -30,6 +31,7 @@ document.getElementById('downloadAllTabsBtn').addEventListener('click', function
         currentWindow: true
     }, function(tabs) {
         for (var i = 0; i < tabs.length; i++) download_url(tabs[i].url);
+        window.close();
     });
 });
 
@@ -47,6 +49,7 @@ document.getElementById('downloadAllTabsRightBtn').addEventListener('click', fun
         for (var i = 0; i < tabs.length; i++) {
             if (tabs[i].index > activeIndex) download_url(tabs[i].url);
         }
+        window.close();
     });
 });
 
@@ -64,6 +67,7 @@ document.getElementById('downloadAllTabsLeftBtn').addEventListener('click', func
         for (var i = 0; i < tabs.length; i++) {
             if (tabs[i].index < activeIndex) download_url(tabs[i].url);
         }
+        window.close();
     });
 });
 

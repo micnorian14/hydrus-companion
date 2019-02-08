@@ -3,6 +3,7 @@
 
 <head>
     <title>Hydrus Companion Options</title>
+    <script src="jquery.min.js"></script>
     <style>
         body {
             background-color: #d3d3d3;
@@ -47,21 +48,35 @@
             border: 1px solid #ddd;
             padding: 8px;
         }
+
+        .smalltitle {
+            font-size: large;
+        }
     </style>
 </head>
 
 <body>
     <div id="main">
         <div id="title"><img src="icon200.png" width=60 style="margin:4px;">Hydrus Companion Options</div><br>
+        <div class="smalltitle"><b>API access options</b></div><br>
         <label>API key: <input type="text" id="APIKey"></label>
         <br>
-        <div style="font-size:small; font-weight:bold;">Enable all permissions when setting up the API key in the client.</div>
+        <div style="font-size:x-small; font-weight:bold;">Enable all permissions when setting up the API key in the client.</div>
         <br>
         <label>API URL (with port): <input type="text" id="APIURL"></label>
         <div style="display:none;">
             <br><br>
             <label><input type="checkbox" id="cryzedAPI">Use unofficial cryzed API (<b>NEEDS PATCHED HYDRUS!</b>)</label>
         </div>
+        <br><br>
+        <div class="smalltitle"><b>IQDB lookup options</b></div><br>
+        <label><input type="checkbox" id="IQDBFailAlert">Notification on failed IQDB lookups</label>
+        <br>
+        <label><input type="checkbox" id="IQDBSuccessAlert">Notification on successful IQDB lookups</label>
+        <br><br>
+        <label>IQDB regex filter: <input type="text" id="IQDBRegexFilter"></label>
+        <br>
+        <div style="font-size:x-small;">URLs found on IQDB will only be sent to Hydrus if they match this regex.</div>
         <br><br>
         <button id="save">Save settings</button>
         <button id="test">Test API access</button>
@@ -70,7 +85,6 @@
         <div id="status"></div>
         <div id="apiver"></div>
         <div id="apistatus"></div>
-
         <script src="common.js"></script>
         <script src="options.js"></script>
 
