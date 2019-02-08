@@ -10,6 +10,8 @@ Browser extension for Hydrus.
  
 Note: developer mode can be turned off after step 3.
 
+To update, just do git pull then go to your browser's Extensions and reload the extension.
+
 ## TODO
 
 #### Can be done with current API:
