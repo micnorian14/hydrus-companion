@@ -4,8 +4,9 @@ Browser extension for Hydrus.
 ## Installation
 
 1. Clone this repo.
-2. Open the Extensions page in your browser, enable developer mode.
-3. Click on the button for loading unpacked extensions, select the hydrus-companion directory.
+2. Open the [Extensions page](chrome://extensions/) in your browser, enable developer mode.
+3. Click on the button for loading unpacked extensions (top left), select the hydrus-companion directory to install it.
+4. Open up review services in hydrus and make a new API key with URL Processing rights, copy the API key.
 4. Open the options page of the extension and set your API key and API URL.
  
 Note: developer mode can be turned off after step 3.
