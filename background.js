@@ -36,14 +36,14 @@ chrome.contextMenus.onClicked.addListener(onClickHandler);
 
 chrome.runtime.onInstalled.addListener(function() {
     chrome.contextMenus.create({
-        "title": "Send file to Hydrus",
-        "contexts": ["image", "video", "audio"],
-        "id": "sendFile"
-    });
-    chrome.contextMenus.create({
         "title": "Send link to Hydrus",
         "contexts": ["link"],
         "id": "sendLink"
+    });
+    chrome.contextMenus.create({
+        "title": "Send file to Hydrus",
+        "contexts": ["image", "video", "audio"],
+        "id": "sendFile"
     });
     chrome.contextMenus.create({
         "title": "Send links in selection to Hydrus",
