@@ -15,12 +15,12 @@ To update, just do git pull then go to your browser's Extensions and reload the 
 ## Installation on Firefox (experimental)
 
 0. The addon should work on Firefox, but it isn't really tested. The Chrome version is recommended. A nightly/developer edition of Firefox is required, since otherwise
-there is no way to install unsigned addons (fuck you, Mozilla)
+there is no way to install unsigned addons (fuck you, Mozilla!).
 1. Clone this repo.
 2. Delete manifest.json, then rename firefox-manifest.json to manifest.json
-3. Zip the contents of the hydrus-companion directory (but not the directory itself!) and change the extension of the zip file to xpi 
+3. Zip the contents of the hydrus-companion directory (but not the directory itself!) and change the extension of the zip file to xpi. 
 4. Set xpinstall.signatures.required to false in Firefox about:config
-5. Got to the extensions page, and use the load extension from file option to load the xpi
+5. Got to the extensions page and use the load extension from file option to load the xpi.
  
 ## TODO
 
