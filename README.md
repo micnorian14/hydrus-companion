@@ -1,13 +1,20 @@
 # Hydrus Companion
 Browser extension for Hydrus.
 
+## Make API Key and Turn it on
+
+1.  Navigate to your Client API under Services>Review Services
+2.  Click Add>manually on the Client API
+3.  Tick the box for `add urls for processing` or all the boxes.
+4.  Name the API rule and copy the access key (API KEY)
+5.  Make sure your API is turned on under Services>Manage Services>client api. The `do not run client api service` needs to be UNTICKED.
+
 ## Installation on Chrome and derivatives
 
 1. Clone this repo.
 2. Open the [Extensions page](chrome://extensions/) in your browser, enable developer mode.
 3. Click on the button for loading unpacked extensions (top left), select the hydrus-companion directory to install it.
-4. Open up review services in hydrus and make a new API key with URL Processing rights, copy the API key.
-5. Open the options page of the extension and set your API key and API URL.
+4. Open the options page of the extension and set your API KEY and API URL.
  
 Note: developer mode can be turned off after step 3.
 
