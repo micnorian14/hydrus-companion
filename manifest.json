@@ -2,7 +2,11 @@
       "name": "Hydrus Companion",
       "version": "1.0",
       "description": "The ride never ends.",
-      "permissions": ["storage", "declarativeContent", "contextMenus", "http://*/", "https://*/", "tabs", "notifications"],
+      "permissions": ["storage", "declarativeContent", "contextMenus", "http://*/*", "https://*/*", "tabs", "notifications"],
+      "content_scripts": [{
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"]
+    }],
       "background": {
           "scripts": ["jquery.min.js", "common.js", "background.js"],
           "persistent": false

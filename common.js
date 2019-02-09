@@ -23,6 +23,10 @@ var DEFAULT_IQDB_FAIL_ALERT = true;
 var DEFAULT_IQDB_SUCCESS_ALERT = true;
 var DEFAULT_IQDB_REGEX = '.*';
 var DEFAULT_IQDB_SEND_ORIGINAL = false;
+var DEFAULT_SAUCENAO_FAIL_ALERT = true;
+var DEFAULT_SAUCENAO_SUCCESS_ALERT = true;
+var DEFAULT_SAUCENAO_REGEX = '.*';
+var DEFAULT_SAUCENAO_SEND_ORIGINAL = false;
 
 function format_params(params) {
     return "?" + Object
@@ -58,4 +62,10 @@ function resolve_redirect_and_download_url(url_to_dl) {
     }
     req.open('GET', url_to_dl, true);
     req.send();
+}
+
+function remove_arr_dupes(a) {
+    var temp = {};
+    for (var i = 0; i < a.length; i++) temp[a[i]] = true;
+    return Object.keys(temp);
 }

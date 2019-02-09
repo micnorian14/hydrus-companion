@@ -17,8 +17,7 @@ To update, just do git pull then go to your browser's Extensions and reload the 
 #### Can be done with current API:
 * More keyboard shortcuts
 * Option to automatically close tabs sent to hydrus
-* Actually implement the "send links from selection to hydrus" right-click menu
-* IQDB integration: "look up on iqdb then send result to hydrus" or something like that
+* Check API responses that everything is OK, if not, display notification (e.g. in download_url)
 
 ####  Needs extended API:
 * Multiple right-click menu items to send a link to hydrus with different sets of predefined tags (configurable)

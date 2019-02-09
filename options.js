@@ -32,7 +32,11 @@ function save_options() {
         IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
         IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
         IQDBRegexFilter: document.getElementById('IQDBRegexFilter').value,
-        IQDBSendOriginal: document.getElementById('IQDBSendOriginal').checked
+        IQDBSendOriginal: document.getElementById('IQDBSendOriginal').checked,
+        SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
+        SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
+        SauceNaoRegexFilter: document.getElementById('SauceNaoRegexFilter').value,
+        SauceNaoSendOriginal: document.getElementById('SauceNaoSendOriginal').checked
     }, function() {
         var status = document.getElementById('status');
         status.textContent = 'Options saved!';
@@ -50,7 +54,11 @@ function restore_options() {
         IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
         IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
         IQDBRegexFilter: DEFAULT_IQDB_REGEX,
-        IQDBSendOriginal: DEFAULT_IQDB_SEND_ORIGINAL
+        IQDBSendOriginal: DEFAULT_IQDB_SEND_ORIGINAL,
+        SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
+        SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
+        SauceNaoRegexFilter: DEFAULT_SAUCENAO_REGEX,
+        SauceNaoSendOriginal: DEFAULT_SAUCENAO_SEND_ORIGINAL
     }, function(items) {
         document.getElementById('APIKey').value = items.APIKey;
         document.getElementById('APIURL').value = items.APIURL;
@@ -59,6 +67,10 @@ function restore_options() {
         document.getElementById('IQDBSuccessAlert').checked = items.IQDBSuccessAlert;
         document.getElementById('IQDBSendOriginal').checked = items.IQDBSendOriginal;
         document.getElementById('IQDBRegexFilter').value = items.IQDBRegexFilter;
+        document.getElementById('SauceNaoFailAlert').checked = items.SauceNaoFailAlert;
+        document.getElementById('SauceNaoSuccessAlert').checked = items.SauceNaoSuccessAlert;
+        document.getElementById('SauceNaoSendOriginal').checked = items.SauceNaoSendOriginal;
+        document.getElementById('SauceNaoRegexFilter').value = items.SauceNaoRegexFilter;
     });
 }
 

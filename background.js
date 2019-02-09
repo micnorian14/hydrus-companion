@@ -24,17 +24,16 @@ function iqdb_lookup(u) {
         IQDBSendOriginal: DEFAULT_IQDB_SEND_ORIGINAL
     }, function(items) {
         var url_xhr = new XMLHttpRequest();
-        url_xhr.open("GET", 'http://iqdb.org/' + format_params({
+        url_xhr.open("GET", 'https://iqdb.org/' + format_params({
             url: u
         }), true);
         url_xhr.onreadystatechange = function() {
             if (url_xhr.readyState == 4) {
                 var $container = $('<div/>').html(url_xhr.responseText);
-                var similarity_regex = new RegExp("[1]*[7-9][0-9]\.?[0-9]?[0-9]?% similarity");
+                var similarity_regex = new RegExp("[^0-9][1]*[7-9][0-9]\.?[0-9]?[0-9]?% similarity");
                 var url_filter_regex = new RegExp(items.IQDBRegexFilter);
 
                 var urls = [];
-                if(items.IQDBSendOriginal) urls.push(u);
                 $container_best = $container.find("table:contains('Best match')").filter(function() {
                     return similarity_regex.test($(this).text());
                 }).first();
@@ -52,14 +51,27 @@ function iqdb_lookup(u) {
                     });
                 });
 
+                urls = remove_arr_dupes(urls);
+
                 if (urls.length == 0 && items.IQDBFailAlert) {
-                    chrome.notifications.create('iqdbfail', {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'IQDB lookup failed!',
-                        message: 'No best match found or couldn\'t parse IQDB response.'
-                    });
+                    if (!items.IQDBSendOriginal) {
+                        chrome.notifications.create('iqdbfail', {
+                            type: 'basic',
+                            iconUrl: 'icon200.png',
+                            title: 'IQDB lookup failed!',
+                            message: 'No good match found or couldn\'t parse IQDB response.'
+                        });
+                    } else {
+                        download_url(u);
+                        chrome.notifications.create('iqdbfail', {
+                            type: 'basic',
+                            iconUrl: 'icon200.png',
+                            title: 'IQDB lookup failed!',
+                            message: 'No good match found or couldn\'t parse IQDB response. The original URL was sent to Hydrus.'
+                        });
+                    }
                 } else {
+                    if (items.IQDBSendOriginal) urls.push(u);
                     for (var i = 0; i < urls.length; i++) {
                         if (urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
                         {
@@ -81,6 +93,105 @@ function iqdb_lookup(u) {
     });
 }
 
+
+function saucenao_lookup(u) {
+    chrome.storage.sync.get({
+        SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
+        SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
+        SauceNaoRegexFilter: DEFAULT_SAUCENAO_REGEX,
+        SauceNaoSendOriginal: DEFAULT_SAUCENAO_SEND_ORIGINAL
+    }, function(items) {
+        var url_xhr = new XMLHttpRequest();
+        url_xhr.open("GET", 'https://saucenao.com/search.php' + format_params({
+            db: '999',
+            url: u
+        }), true);
+        url_xhr.onreadystatechange = function() {
+            if (url_xhr.readyState == 4) {
+                var $container = $('<div/>').html(url_xhr.responseText);
+                var similarity_regex = new RegExp("^[1]*[7-9][0-9]\.?[0-9]?[0-9]?%");
+                var url_filter_regex = new RegExp(items.SauceNaoRegexFilter);
+
+                var urls = [];
+                $container = $container.find(".resulttablecontent").filter(function() {
+                    return similarity_regex.test($(this).find(".resultsimilarityinfo").first().html());
+                });
+                $container.each(function() {
+                    $(this).find("a").each(function() {
+                        var final_url = this.href.replace("chrome-extension://", "https://");
+                        if (final_url.indexOf("pixiv.net/member.php?") == -1 && final_url.indexOf("saucenao.com") == -1) //filter out URLS we don't want
+                        {
+                            if (url_filter_regex.test(final_url)) urls.push(final_url);
+                        }
+                    });
+                });
+
+                urls = remove_arr_dupes(urls);
+
+                if (urls.length == 0 && items.SauceNaoFailAlert) {
+                    if (!items.SauceNaoSendOriginal) {
+                        chrome.notifications.create('saucenaofail', {
+                            type: 'basic',
+                            iconUrl: 'icon200.png',
+                            title: 'SauceNao lookup failed!',
+                            message: 'No good match found or couldn\'t parse SauceNao response.'
+                        });
+                    } else {
+                        download_url(u);
+                        chrome.notifications.create('saucenaofail', {
+                            type: 'basic',
+                            iconUrl: 'icon200.png',
+                            title: 'SauceNao lookup failed!',
+                            message: 'No good match found or couldn\'t parse SauceNao response. The original URL was sent to Hydrus.'
+                        });
+                    }
+                } else {
+                    if (items.SauceNaoSendOriginal) urls.push(u);
+                    for (var i = 0; i < urls.length; i++) download_url(urls[i]);
+                    if (items.SauceNaoSuccessAlert) chrome.notifications.create('saucenaosucc', {
+                        type: 'basic',
+                        iconUrl: 'icon200.png',
+                        title: 'Successful SauceNao lookup',
+                        message: 'SauceNao lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.'
+                    });
+                }
+            }
+        }
+        url_xhr.send();
+    });
+}
+
+
+function download_selection_links() {
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+            what: "getSelection"
+        }, function(response) {
+
+            var url = response.url;
+            var subject = response.subject;
+            var body = response.body;
+
+            var $container = $('<div/>').html(response.body);
+
+            var urls = [];
+
+            $container.find("a").each(function() {
+                var final_url = this.href.replace("chrome-extension://" + chrome.runtime.id + "/", response.url);
+                if (final_url.length > 0 && final_url.indexOf("chrome-extension://") == -1 && final_url.indexOf("_generated_background_page.html") == -1)
+                    urls.push(final_url);
+            });
+            if (chrome.extension.getBackgroundPage().confirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
+                for (var i = 0; i < urls.length; i++) download_url(urls[i]);
+            }
+        });
+    });
+};
+
+
 function onClickHandler(info, tab) {
     if (info.menuItemId == "sendFile") {
         if (info.hasOwnProperty('srcUrl')) {
@@ -93,9 +204,14 @@ function onClickHandler(info, tab) {
     } else if (info.menuItemId == "sendPage") {
         download_url(info.pageUrl);
     } else if (info.menuItemId == "sendSelection") {
-        //TODO
+        download_selection_links();
     } else if (info.menuItemId == "sendFileIQDB") {
         iqdb_lookup(info.srcUrl);
+    } else if (info.menuItemId == "sendFileSauceNao") {
+        saucenao_lookup(info.srcUrl);
+    } else if (info.menuItemId == "sendFileIQDBSauceNao") {
+        iqdb_lookup(info.srcUrl);
+        saucenao_lookup(info.srcUrl);
     }
 };
 
@@ -116,6 +232,16 @@ chrome.runtime.onInstalled.addListener(function() {
         "title": "IQDB lookup then send to Hydrus",
         "contexts": ["image"],
         "id": "sendFileIQDB"
+    });
+    chrome.contextMenus.create({
+        "title": "SauceNao lookup then send to Hydrus",
+        "contexts": ["image"],
+        "id": "sendFileSauceNao"
+    });
+    chrome.contextMenus.create({
+        "title": "IQDB && SauceNao lookup then send to Hydrus",
+        "contexts": ["image"],
+        "id": "sendFileIQDBSauceNao"
     });
     chrome.contextMenus.create({
         "title": "Send links in selection to Hydrus",

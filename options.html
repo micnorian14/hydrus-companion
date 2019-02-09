@@ -76,9 +76,20 @@
         <br>
         <label><input type="checkbox" id="IQDBSendOriginal">Also send the original URL to Hydrus when doing IQDB lookups</label>
         <br><br>
-        <label>IQDB regex filter: <input type="text" id="IQDBRegexFilter"></label>
+        <label>IQDB URL regex filter: <input type="text" id="IQDBRegexFilter"></label>
         <br>
         <div style="font-size:x-small;">URLs found on IQDB will only be sent to Hydrus if they match this regex.</div>
+        <br><br>
+        <div class="smalltitle"><b>SauceNao lookup options</b></div><br>
+        <label><input type="checkbox" id="SauceNaoFailAlert">Notification on failed SauceNao lookups</label>
+        <br>
+        <label><input type="checkbox" id="SauceNaoSuccessAlert">Notification on successful SauceNao lookups</label>
+        <br>
+        <label><input type="checkbox" id="SauceNaoSendOriginal">Also send the original URL to Hydrus when doing SauceNao lookups</label>
+        <br><br>
+        <label>SauceNao URL regex filter: <input type="text" id="SauceNaoRegexFilter"></label>
+        <br>
+        <div style="font-size:x-small;">URLs found on SauceNao will only be sent to Hydrus if they match this regex.</div>
         <br><br>
         <button id="save">Save settings</button>
         <button id="test">Test API access</button>
