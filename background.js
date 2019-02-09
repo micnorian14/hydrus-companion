@@ -20,7 +20,8 @@ function iqdb_lookup(u) {
     chrome.storage.sync.get({
         IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
         IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
-        IQDBRegexFilter: DEFAULT_IQDB_REGEX
+        IQDBRegexFilter: DEFAULT_IQDB_REGEX,
+        IQDBSendOriginal: DEFAULT_IQDB_SEND_ORIGINAL
     }, function(items) {
         var url_xhr = new XMLHttpRequest();
         url_xhr.open("GET", 'http://iqdb.org/' + format_params({
@@ -33,6 +34,7 @@ function iqdb_lookup(u) {
                 var url_filter_regex = new RegExp(items.IQDBRegexFilter);
 
                 var urls = [];
+                if(items.IQDBSendOriginal) urls.push(u);
                 $container_best = $container.find("table:contains('Best match')").filter(function() {
                     return similarity_regex.test($(this).text());
                 }).first();

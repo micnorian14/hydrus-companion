@@ -22,6 +22,7 @@ var DEFAULT_CRYZED_API = false;
 var DEFAULT_IQDB_FAIL_ALERT = true;
 var DEFAULT_IQDB_SUCCESS_ALERT = true;
 var DEFAULT_IQDB_REGEX = '.*';
+var DEFAULT_IQDB_SEND_ORIGINAL = false;
 
 function format_params(params) {
     return "?" + Object

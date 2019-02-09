@@ -31,7 +31,8 @@ function save_options() {
         cryzedAPI: cryzedAPI,
         IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
         IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
-        IQDBRegexFilter: document.getElementById('IQDBRegexFilter').value
+        IQDBRegexFilter: document.getElementById('IQDBRegexFilter').value,
+        IQDBSendOriginal: document.getElementById('IQDBSendOriginal').checked
     }, function() {
         var status = document.getElementById('status');
         status.textContent = 'Options saved!';
@@ -48,13 +49,15 @@ function restore_options() {
         APIURL: DEFAULT_API_URL,
         IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
         IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
-        IQDBRegexFilter: DEFAULT_IQDB_REGEX
+        IQDBRegexFilter: DEFAULT_IQDB_REGEX,
+        IQDBSendOriginal: DEFAULT_IQDB_SEND_ORIGINAL
     }, function(items) {
         document.getElementById('APIKey').value = items.APIKey;
         document.getElementById('APIURL').value = items.APIURL;
         document.getElementById('cryzedAPI').checked = items.cryzedAPI;
         document.getElementById('IQDBFailAlert').checked = items.IQDBFailAlert;
         document.getElementById('IQDBSuccessAlert').checked = items.IQDBSuccessAlert;
+        document.getElementById('IQDBSendOriginal').checked = items.IQDBSendOriginal;
         document.getElementById('IQDBRegexFilter').value = items.IQDBRegexFilter;
     });
 }
