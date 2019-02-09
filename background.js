@@ -20,7 +20,9 @@ function iqdb_lookup(u) {
     chrome.storage.sync.get({
         IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
         IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
-        IQDBRegexFilter: DEFAULT_IQDB_REGEX,
+        IQDBRegexFilter1: DEFAULT_IQDB_REGEX,
+        IQDBRegexFilter2: DEFAULT_IQDB_REGEX,
+        IQDBRegexFilter3: DEFAULT_IQDB_REGEX,
         IQDBSendOriginal: DEFAULT_IQDB_SEND_ORIGINAL
     }, function(items) {
         var url_xhr = new XMLHttpRequest();
@@ -31,7 +33,9 @@ function iqdb_lookup(u) {
             if (url_xhr.readyState == 4) {
                 var $container = $('<div/>').html(url_xhr.responseText);
                 var similarity_regex = new RegExp("[^0-9][1]*[7-9][0-9]\.?[0-9]?[0-9]?% similarity");
-                var url_filter_regex = new RegExp(items.IQDBRegexFilter);
+                var url_filter_regex1 = new RegExp(items.IQDBRegexFilter1);
+                var url_filter_regex2 = new RegExp(items.IQDBRegexFilter2);
+                var url_filter_regex3 = new RegExp(items.IQDBRegexFilter3);
 
                 var urls = [];
                 $container_best = $container.find("table:contains('Best match')").filter(function() {
@@ -40,7 +44,7 @@ function iqdb_lookup(u) {
                 $container_best.find("a").each(function() {
                     var extprefix = get_extension_prefix();
                     var final_url = this.href.replace(extprefix, "https://");
-                    if (url_filter_regex.test(final_url)) urls.push(final_url);
+                    urls.push(final_url);
                 });
                 $container_additional = $container.find("table:contains('Additional match')").filter(function() {
                     return similarity_regex.test($(this).text());
@@ -49,9 +53,29 @@ function iqdb_lookup(u) {
                     $(this).find("a").each(function() {
                         var extprefix = get_extension_prefix();
                         var final_url = this.href.replace(extprefix, "https://");
-                        if (url_filter_regex.test(final_url)) urls.push(final_url);
+                        urls.push(final_url);
                     });
                 });
+
+                var url_list_filtered = [];
+
+                for (var i = 0; i < urls.length; i++) {
+                    if (url_filter_regex1.test(urls[i])) url_list_filtered.push(urls[i]);
+                }
+
+                if (url_list_filtered.length == 0) {
+                    for (var i = 0; i < urls.length; i++) {
+                        if (url_filter_regex2.test(urls[i])) url_list_filtered.push(urls[i]);
+                    }
+                }
+
+                if (url_list_filtered.length == 0) {
+                    for (var i = 0; i < urls.length; i++) {
+                        if (url_filter_regex3.test(urls[i])) url_list_filtered.push(urls[i]);
+                    }
+                }
+
+                urls = url_list_filtered;
 
                 urls = remove_arr_dupes(urls);
 
@@ -100,7 +124,9 @@ function saucenao_lookup(u) {
     chrome.storage.sync.get({
         SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
         SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
-        SauceNaoRegexFilter: DEFAULT_SAUCENAO_REGEX,
+        SauceNaoRegexFilter1: DEFAULT_SAUCENAO_REGEX,
+        SauceNaoRegexFilter2: DEFAULT_SAUCENAO_REGEX,
+        SauceNaoRegexFilter3: DEFAULT_SAUCENAO_REGEX,
         SauceNaoSendOriginal: DEFAULT_SAUCENAO_SEND_ORIGINAL
     }, function(items) {
         var url_xhr = new XMLHttpRequest();
@@ -112,7 +138,9 @@ function saucenao_lookup(u) {
             if (url_xhr.readyState == 4) {
                 var $container = $('<div/>').html(url_xhr.responseText);
                 var similarity_regex = new RegExp("^[1]*[7-9][0-9]\.?[0-9]?[0-9]?%");
-                var url_filter_regex = new RegExp(items.SauceNaoRegexFilter);
+                var url_filter_regex1 = new RegExp(items.SauceNaoRegexFilter1);
+                var url_filter_regex2 = new RegExp(items.SauceNaoRegexFilter2);
+                var url_filter_regex3 = new RegExp(items.SauceNaoRegexFilter3);
 
                 var urls = [];
                 $container = $container.find(".resulttablecontent").filter(function() {
@@ -124,10 +152,30 @@ function saucenao_lookup(u) {
                         var final_url = this.href.replace(extprefix, "https://");
                         if (final_url.indexOf("pixiv.net/member.php?") == -1 && final_url.indexOf("saucenao.com") == -1) //filter out URLS we don't want
                         {
-                            if (url_filter_regex.test(final_url)) urls.push(final_url);
+                            urls.push(final_url);
                         }
                     });
                 });
+
+                var url_list_filtered = [];
+
+                for (var i = 0; i < urls.length; i++) {
+                    if (url_filter_regex1.test(urls[i])) url_list_filtered.push(urls[i]);
+                }
+
+                if (url_list_filtered.length == 0) {
+                    for (var i = 0; i < urls.length; i++) {
+                        if (url_filter_regex2.test(urls[i])) url_list_filtered.push(urls[i]);
+                    }
+                }
+
+                if (url_list_filtered.length == 0) {
+                    for (var i = 0; i < urls.length; i++) {
+                        if (url_filter_regex3.test(urls[i])) url_list_filtered.push(urls[i]);
+                    }
+                }
+
+                urls = url_list_filtered;
 
                 urls = remove_arr_dupes(urls);
 
