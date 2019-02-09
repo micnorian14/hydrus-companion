@@ -184,6 +184,9 @@ function download_selection_links() {
                 if (final_url.length > 0 && final_url.indexOf("chrome-extension://") == -1 && final_url.indexOf("_generated_background_page.html") == -1)
                     urls.push(final_url);
             });
+            
+            urls = remove_arr_dupes(urls);
+            
             if (chrome.extension.getBackgroundPage().confirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
                 for (var i = 0; i < urls.length; i++) download_url(urls[i]);
             }
