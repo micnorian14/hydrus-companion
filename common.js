@@ -37,6 +37,14 @@ function format_params(params) {
         .join("&")
 }
 
+function get_extension_prefix() {
+    if (chrome.extension.getURL("/").startsWith("moz")) {
+        return "moz-extension://";
+    } else {
+        return "chrome-extension://";
+    }
+}
+
 function download_url(url_to_dl) {
     chrome.storage.sync.get({
         APIURL: DEFAULT_API_URL,

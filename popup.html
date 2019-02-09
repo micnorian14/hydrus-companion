@@ -27,52 +27,55 @@
             font-size: 14px;
         }
 
-        button {
-            width: 100%;
-            background: #434343;
-            color: #fff;
-            border: none;
-            position: relative;
-            height: 60px;
-            font-size: 1.6em;
-            padding: 0 2em;
-            cursor: pointer;
-            transition: 800ms ease all;
-            outline: none;
-        }
+        @supports not ( -moz-appearance:none) {
 
-        button:hover {
-            background: #fff;
-            color: #434343;
-        }
+            button {
+                width: 100%;
+                background: #434343;
+                color: #fff;
+                border: none;
+                position: relative;
+                height: 60px;
+                font-size: 1.6em;
+                padding: 0 2em;
+                cursor: pointer;
+                transition: 800ms ease all;
+                outline: none;
+            }
 
-        button:before,
-        button:after {
-            content: '';
-            position: absolute;
-            top: 0;
-            right: 0;
-            height: 2px;
-            width: 0;
-            background: #434343;
-            transition: 400ms ease all;
-        }
+            button:hover {
+                background: #fff;
+                color: #434343;
+            }
 
-        button:after {
-            right: inherit;
-            top: inherit;
-            left: 0;
-            bottom: 0;
-        }
+            button:before,
+            button:after {
+                content: '';
+                position: absolute;
+                top: 0;
+                right: 0;
+                height: 2px;
+                width: 0;
+                background: #434343;
+                transition: 400ms ease all;
+            }
 
-        button:hover:before,
-        button:hover:after {
-            width: 100%;
-            transition: 800ms ease all;
-        }
+            button:after {
+                right: inherit;
+                top: inherit;
+                left: 0;
+                bottom: 0;
+            }
 
-        button {
-            margin-bottom: 1px;
+            button:hover:before,
+            button:hover:after {
+                width: 100%;
+                transition: 800ms ease all;
+            }
+
+            button {
+                margin-bottom: 1px;
+            }
         }
 
         #tabinfo {

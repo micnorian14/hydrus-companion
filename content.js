@@ -35,7 +35,10 @@ function getSelectionHTML() {
  */
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (request.what == "getSelection") {
-        var selection = window.getSelectionHTML();
+        if (chrome.runtime.lastError) {
+            console.error(chrome.runtime.lastError);
+        } //fuck you, firefox
+        var selection = getSelectionHTML();
         sendResponse({
             body: selection,
             url: window.location.href,
