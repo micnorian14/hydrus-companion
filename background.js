@@ -700,9 +700,17 @@ chrome.commands.onCommand.addListener(function(cmd) {
                 });
             });
         });
-    }
+    } else if (cmd == "selected-tabs-to-hydrus") {
+        browser.tabs.query({
+        highlighted: true,
+        currentWindow: true
+        }, function(tabs) {
+            for (tab of tabs) {
+                download_url(tab.url);
+            }
+        });
+    };
 })
-
 chrome.runtime.onMessage.addListener(
     function(request, sender, sendResponse) {
         if (request.what == "downloadAllTabsLeft") {
