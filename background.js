@@ -236,6 +236,10 @@ function download_selection_links() {
         }, function(response) {
 
             var url = response.url;
+            var pathname = new URL(url).pathname;
+            url = url.substring(0, url.indexOf( pathname ));
+            if(!url.endsWith("/")) url = url + "/";
+            
             var subject = response.subject;
             var body = response.body;
 
@@ -245,10 +249,10 @@ function download_selection_links() {
 
             $container.find("a").each(function() {
                 var extprefix = get_extension_prefix();
-                var final_url = this.href.replace(extprefix + chrome.runtime.id + "/", response.url);
+                var final_url = this.href.replace(extprefix + chrome.runtime.id + "/", url);
                 if (extprefix.startsWith("moz")) {
                     var uuid_regex = new RegExp("^moz-extension://[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}/");
-                    final_url = final_url.replace(uuid_regex, response.url);
+                    final_url = final_url.replace(uuid_regex, url);
                 }
                 if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
                     urls.push(final_url);
@@ -259,17 +263,29 @@ function download_selection_links() {
             if (get_extension_prefix().startsWith("moz")) //FUCK YOU firefox, can't use confirm from background page
             {
                 for (var i = 0; i < urls.length; i++) download_url(urls[i]);
-            } else {
-                if (chrome.extension.getBackgroundPage().confirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
-                    for (var i = 0; i < urls.length; i++) download_url(urls[i]);
-                }
-            }
-            chrome.notifications.create('sendlinks', {
+                            chrome.notifications.create('sendlinks', {
                 type: 'basic',
                 iconUrl: 'icon200.png',
                 title: 'URLs from selection sent to Hydrus',
                 message: urls.length.toString() + ' URLs were sent to Hydrus.'
             });
+            } else {
+                if(urls.length == 0)
+                {
+                    chrome.extension.getBackgroundPage().alert("No URLs found in the selection!");
+                } else
+                {
+                                    if (chrome.extension.getBackgroundPage().confirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
+                    for (var i = 0; i < urls.length; i++) download_url(urls[i]);
+                                chrome.notifications.create('sendlinks', {
+                type: 'basic',
+                iconUrl: 'icon200.png',
+                title: 'URLs from selection sent to Hydrus',
+                message: urls.length.toString() + ' URLs were sent to Hydrus.'
+            });
+                }
+                }
+            }
         });
     });
 };
