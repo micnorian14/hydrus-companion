@@ -253,6 +253,16 @@ function saucenao_lookup(u) {
     });
 }
 
+function FF_download_selection() {
+    browser.tabs.query({
+        highlighted: true,
+        currentWindow: true
+    }, function(tabs) {
+        for (tab of tabs) {
+            download_url(tab.url);
+        }
+    });
+};
 
 function download_selection_links() {
     chrome.tabs.query({
@@ -342,6 +352,10 @@ function onClickHandler(info, tab) {
     } else if (info.menuItemId == "sendFileIQDBSauceNao") {
         iqdb_lookup(info.srcUrl, true, false);
         saucenao_lookup(info.srcUrl);
+    } else if (info.menuItemId == "FFsendTab") {
+        download_url(tab.url);
+    } else if (info.menuItemId == "FFsendSelected") {
+        FF_download_selection();
     }
 };
 
@@ -388,6 +402,18 @@ chrome.runtime.onInstalled.addListener(function() {
         "contexts": ["page"],
         "id": "sendPage"
     });
+    if (chrome.extension.getURL("/").startsWith("moz")) {
+        browser.contextMenus.create({
+            "title": "Send this tab to Hydrus",
+            "contexts": ["tab"],
+            "id": "FFsendTab"
+        });
+        browser.contextMenus.create({
+            "title": "Send selected tabs to Hydrus",
+            "contexts": ["tab"],
+            "id": "FFsendSelected"
+        });
+    };
 });
 
 function updateBadge(tabId, changeInfo, tab) {
