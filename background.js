@@ -402,16 +402,18 @@ chrome.runtime.onInstalled.addListener(function() {
         "contexts": ["page"],
         "id": "sendPage"
     });
-    browser.contextMenus.create({
-        "title": "Send this tab to Hydrus",
-        "contexts": ["tab"],
-        "id": "FFsendTab"
-    });
-    browser.contextMenus.create({
-        "title": "Send selected tabs to Hydrus",
-        "contexts": ["tab"],
-        "id": "FFsendSelected"
-    });
+    if (chrome.extension.getURL("/").startsWith("moz")) {
+        browser.contextMenus.create({
+            "title": "Send this tab to Hydrus",
+            "contexts": ["tab"],
+            "id": "FFsendTab"
+        });
+        browser.contextMenus.create({
+            "title": "Send selected tabs to Hydrus",
+            "contexts": ["tab"],
+            "id": "FFsendSelected"
+        });
+    };
 });
 
 function updateBadge(tabId, changeInfo, tab) {
