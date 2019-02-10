@@ -39,6 +39,7 @@ there is no way to install unsigned addons (fuck you, Mozilla!).
 * "Reverse lookup & download" for multiple links/tabs - this will need timing and some UI to show number of jobs in progress/remaining
 * Fix button theming on Firefox
 * Select which DBs to search in IQDB/SauceNao lookup
+* Add https://trace.moe/ lookup (no sending to hydrus)
 
 ####  Needs extended API:
 * Multiple right-click menu items to send a link to hydrus with different sets of predefined tags (configurable)
