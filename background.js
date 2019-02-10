@@ -16,14 +16,15 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-function iqdb_lookup(u) {
+function iqdb_lookup(u, disable_send_original_url) {
     chrome.storage.sync.get({
         IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
         IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
         IQDBRegexFilter1: DEFAULT_IQDB_REGEX,
         IQDBRegexFilter2: DEFAULT_IQDB_REGEX,
         IQDBRegexFilter3: DEFAULT_IQDB_REGEX,
-        IQDBSendOriginal: DEFAULT_IQDB_SEND_ORIGINAL
+        IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
+        IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT
     }, function(items) {
         var url_xhr = new XMLHttpRequest();
         url_xhr.open("GET", 'https://iqdb.org/' + format_params({
@@ -79,25 +80,29 @@ function iqdb_lookup(u) {
 
                 urls = remove_arr_dupes(urls);
 
-                if (urls.length == 0 && items.IQDBFailAlert) {
-                    if (!items.IQDBSendOriginal) {
-                        chrome.notifications.create('iqdbfail', {
-                            type: 'basic',
-                            iconUrl: 'icon200.png',
-                            title: 'IQDB lookup failed!',
-                            message: 'No good match found or couldn\'t parse IQDB response.'
-                        });
+                if (urls.length == 0) {
+                    if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original_url) {
+                        if (items.IQDBFailAlert) {
+                            chrome.notifications.create('iqdbfail', {
+                                type: 'basic',
+                                iconUrl: 'icon200.png',
+                                title: 'IQDB lookup failed!',
+                                message: 'No good match found or couldn\'t parse IQDB response.'
+                            });
+                        }
                     } else {
                         download_url(u);
-                        chrome.notifications.create('iqdbfail', {
-                            type: 'basic',
-                            iconUrl: 'icon200.png',
-                            title: 'IQDB lookup failed!',
-                            message: 'No good match found or couldn\'t parse IQDB response. The original URL was sent to Hydrus.'
-                        });
+                        if (items.IQDBFailAlert) {
+                            chrome.notifications.create('iqdbfail', {
+                                type: 'basic',
+                                iconUrl: 'icon200.png',
+                                title: 'IQDB lookup failed!',
+                                message: 'No good match found or couldn\'t parse IQDB response. The original URL was sent to Hydrus.'
+                            });
+                        }
                     }
                 } else {
-                    if (items.IQDBSendOriginal) urls.push(u);
+                    if (items.IQDBSendOriginalAlways && !disable_send_original_url) urls.push(u);
                     for (var i = 0; i < urls.length; i++) {
                         if (urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
                         {
@@ -127,7 +132,8 @@ function saucenao_lookup(u) {
         SauceNaoRegexFilter1: DEFAULT_SAUCENAO_REGEX,
         SauceNaoRegexFilter2: DEFAULT_SAUCENAO_REGEX,
         SauceNaoRegexFilter3: DEFAULT_SAUCENAO_REGEX,
-        SauceNaoSendOriginal: DEFAULT_SAUCENAO_SEND_ORIGINAL
+        SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
+        SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT
     }, function(items) {
         var url_xhr = new XMLHttpRequest();
         url_xhr.open("GET", 'https://saucenao.com/search.php' + format_params({
@@ -179,25 +185,29 @@ function saucenao_lookup(u) {
 
                 urls = remove_arr_dupes(urls);
 
-                if (urls.length == 0 && items.SauceNaoFailAlert) {
-                    if (!items.SauceNaoSendOriginal) {
-                        chrome.notifications.create('saucenaofail', {
-                            type: 'basic',
-                            iconUrl: 'icon200.png',
-                            title: 'SauceNao lookup failed!',
-                            message: 'No good match found or couldn\'t parse SauceNao response.'
-                        });
+                if (urls.length == 0) {
+                    if (!items.SauceNaoSendOriginalNoResult && !items.SauceNaoSendOriginalAlways) {
+                        if (items.SauceNaoFailAlert) {
+                            chrome.notifications.create('saucenaofail', {
+                                type: 'basic',
+                                iconUrl: 'icon200.png',
+                                title: 'SauceNao lookup failed!',
+                                message: 'No good match found or couldn\'t parse SauceNao response.'
+                            });
+                        }
                     } else {
                         download_url(u);
-                        chrome.notifications.create('saucenaofail', {
-                            type: 'basic',
-                            iconUrl: 'icon200.png',
-                            title: 'SauceNao lookup failed!',
-                            message: 'No good match found or couldn\'t parse SauceNao response. The original URL was sent to Hydrus.'
-                        });
+                        if (items.SauceNaoFailAlert) {
+                            chrome.notifications.create('saucenaofail', {
+                                type: 'basic',
+                                iconUrl: 'icon200.png',
+                                title: 'SauceNao lookup failed!',
+                                message: 'No good match found or couldn\'t parse SauceNao response. The original URL was sent to Hydrus.'
+                            });
+                        }
                     }
                 } else {
-                    if (items.SauceNaoSendOriginal) urls.push(u);
+                    if (items.SauceNaoSendOriginalAlways) urls.push(u);
                     for (var i = 0; i < urls.length; i++) download_url(urls[i]);
                     if (items.SauceNaoSuccessAlert) chrome.notifications.create('saucenaosucc', {
                         type: 'basic',
@@ -279,11 +289,11 @@ function onClickHandler(info, tab) {
     } else if (info.menuItemId == "sendSelection") {
         download_selection_links();
     } else if (info.menuItemId == "sendFileIQDB") {
-        iqdb_lookup(info.srcUrl);
+        iqdb_lookup(info.srcUrl, false);
     } else if (info.menuItemId == "sendFileSauceNao") {
         saucenao_lookup(info.srcUrl);
     } else if (info.menuItemId == "sendFileIQDBSauceNao") {
-        iqdb_lookup(info.srcUrl);
+        iqdb_lookup(info.srcUrl, true);
         saucenao_lookup(info.srcUrl);
     }
 };

@@ -34,13 +34,15 @@ function save_options() {
         IQDBRegexFilter1: document.getElementById('IQDBRegexFilter1').value,
         IQDBRegexFilter2: document.getElementById('IQDBRegexFilter2').value,
         IQDBRegexFilter3: document.getElementById('IQDBRegexFilter3').value,
-        IQDBSendOriginal: document.getElementById('IQDBSendOriginal').checked,
+        IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
+        IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
         SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
         SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
         SauceNaoRegexFilter1: document.getElementById('SauceNaoRegexFilter1').value,
         SauceNaoRegexFilter2: document.getElementById('SauceNaoRegexFilter2').value,
         SauceNaoRegexFilter3: document.getElementById('SauceNaoRegexFilter3').value,
-        SauceNaoSendOriginal: document.getElementById('SauceNaoSendOriginal').checked
+        SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
+        SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked
     }, function() {
         var status = document.getElementById('status');
         status.textContent = 'Options saved!';
@@ -60,26 +62,30 @@ function restore_options() {
         IQDBRegexFilter1: DEFAULT_IQDB_REGEX,
         IQDBRegexFilter2: DEFAULT_IQDB_REGEX,
         IQDBRegexFilter3: DEFAULT_IQDB_REGEX,
-        IQDBSendOriginal: DEFAULT_IQDB_SEND_ORIGINAL,
+        IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
+        IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
         SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
         SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
         SauceNaoRegexFilter1: DEFAULT_SAUCENAO_REGEX,
         SauceNaoRegexFilter2: DEFAULT_SAUCENAO_REGEX,
         SauceNaoRegexFilter3: DEFAULT_SAUCENAO_REGEX,
-        SauceNaoSendOriginal: DEFAULT_SAUCENAO_SEND_ORIGINAL
+        SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
+        SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT
     }, function(items) {
         document.getElementById('APIKey').value = items.APIKey;
         document.getElementById('APIURL').value = items.APIURL;
         document.getElementById('cryzedAPI').checked = items.cryzedAPI;
         document.getElementById('IQDBFailAlert').checked = items.IQDBFailAlert;
         document.getElementById('IQDBSuccessAlert').checked = items.IQDBSuccessAlert;
-        document.getElementById('IQDBSendOriginal').checked = items.IQDBSendOriginal;
+        document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
+        document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;
         document.getElementById('IQDBRegexFilter1').value = items.IQDBRegexFilter1;
         document.getElementById('IQDBRegexFilter2').value = items.IQDBRegexFilter2;
         document.getElementById('IQDBRegexFilter3').value = items.IQDBRegexFilter3;
         document.getElementById('SauceNaoFailAlert').checked = items.SauceNaoFailAlert;
         document.getElementById('SauceNaoSuccessAlert').checked = items.SauceNaoSuccessAlert;
-        document.getElementById('SauceNaoSendOriginal').checked = items.SauceNaoSendOriginal;
+        document.getElementById('SauceNaoSendOriginalAlways').checked = items.SauceNaoSendOriginalAlways;
+        document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
         document.getElementById('SauceNaoRegexFilter1').value = items.SauceNaoRegexFilter1;
         document.getElementById('SauceNaoRegexFilter2').value = items.SauceNaoRegexFilter2;
         document.getElementById('SauceNaoRegexFilter3').value = items.SauceNaoRegexFilter3;
