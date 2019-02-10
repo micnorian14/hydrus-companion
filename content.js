@@ -1,7 +1,8 @@
-//From: https://github.com/savdb/Get-selected-text
+var currentHoveredLink = '';
 
 /**
  * Gets the HTML of the user's selection
+ * From: https://github.com/savdb/Get-selected-text
  */
 function getSelectionHTML() {
     var userSelection;
@@ -44,6 +45,31 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             url: window.location.href,
             subject: document.title
         });
-    } else
-        sendResponse({}); // snub them.
+    } else if (request.what == "getHoveredLink") {
+        if (chrome.runtime.lastError) {
+            console.error(chrome.runtime.lastError);
+        } //fuck you, firefox
+        sendResponse({
+            hoveredLink: currentHoveredLink
+        });
+    } else {
+        sendResponse({});
+    }
+});
+
+document.addEventListener('mouseover', function(event) {
+    var hoveredEl = event.target;
+    var parentStepCount = 0;
+    while (hoveredEl.tagName !== 'A' && parentStepCount < 50) {
+        if (hoveredEl != null) hoveredEl = hoveredEl.parentElement;
+        parentStepCount++;
+        if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName == 'BODY') {
+            currentHoveredLink = '';
+            return;
+        }
+    }
+    if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'A') {
+        return;
+    }
+    currentHoveredLink = hoveredEl.href;
 });

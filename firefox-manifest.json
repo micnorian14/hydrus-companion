@@ -38,6 +38,13 @@
                   "mac": "Command+Shift+H"
               },
               "description": "Send current page to Hydrus"
+          },
+          "hover-link-to-hydrus": {
+              "suggested_key": {
+                  "default": "Ctrl+Shift+P",
+                  "mac": "Command+Shift+P"
+              },
+              "description": "Send link hovered over to Hydrus"
           }
       }
   }

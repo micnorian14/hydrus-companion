@@ -34,13 +34,10 @@ there is no way to install unsigned addons (fuck you, Mozilla!).
 
 #### Can be done with current API:
 * More keyboard shortcuts
-* Option to automatically close tabs sent to hydrus
 * Check API responses that everything is OK, if not, display notification (e.g. in download_url)
-* Add more reverse lookup sites (like http://3d.iqdb.org/)
 * Add options to hide context menu items
 * "Reverse lookup & download" for multiple links/tabs - this will need timing and some UI to show number of jobs in progress/remaining
 * Fix button theming on Firefox
-* Add shortcut to send link to Hydrus (shortcut press + mouse hover/click)
 
 ####  Needs extended API:
 * Multiple right-click menu items to send a link to hydrus with different sets of predefined tags (configurable)

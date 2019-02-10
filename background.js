@@ -16,7 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-function iqdb_lookup(u, disable_send_original_url) {
+function iqdb_lookup(u, disable_send_original_url, lookup3d) {
     chrome.storage.sync.get({
         IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
         IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
@@ -24,19 +24,50 @@ function iqdb_lookup(u, disable_send_original_url) {
         IQDBRegexFilter2: DEFAULT_IQDB_REGEX,
         IQDBRegexFilter3: DEFAULT_IQDB_REGEX,
         IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
-        IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT
+        IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
+        IQDB3FailAlert: DEFAULT_IQDB_FAIL_ALERT,
+        IQDB3SuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
+        IQDB3RegexFilter1: DEFAULT_IQDB_REGEX,
+        IQDB3RegexFilter2: DEFAULT_IQDB_REGEX,
+        IQDB3RegexFilter3: DEFAULT_IQDB_REGEX,
+        IQDB3SendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
+        IQDB3SendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT
     }, function(items) {
         var url_xhr = new XMLHttpRequest();
-        url_xhr.open("GET", 'https://iqdb.org/' + format_params({
+        var baseUrl = 'https://iqdb.org/';
+        var IQDBFailAlert = items.IQDBFailAlert;
+        var IQDBSuccessAlert = items.IQDBSuccessAlert;
+        var IQDBRegexFilter1 = items.IQDBRegexFilter1;
+        var IQDBRegexFilter2 = items.IQDBRegexFilter2;
+        var IQDBRegexFilter3 = items.IQDBRegexFilter3;
+        var IQDBSendOriginalAlways = items.IQDBSendOriginalAlways;
+        var IQDBSendOriginalNoResult = items.IQDBSendOriginalNoResult;
+        var serviceName = 'IQDB';
+        var failId = 'iqdbfail';
+        var succId = 'iqdbsucc';
+        if (lookup3d) {
+            baseUrl = 'https://3d.iqdb.org/';
+            IQDBFailAlert = items.IQDB3FailAlert;
+            IQDBSuccessAlert = items.IQDB3SuccessAlert;
+            IQDBRegexFilter1 = items.IQDB3RegexFilter1;
+            IQDBRegexFilter2 = items.IQDB3RegexFilter2;
+            IQDBRegexFilter3 = items.IQDB3RegexFilter3;
+            IQDBSendOriginalAlways = items.IQDB3SendOriginalAlways;
+            IQDBSendOriginalNoResult = items.IQDB3SendOriginalNoResult;
+            serviceName = 'IQDB (3D)';
+            failId = 'iqdb3fail';
+            succId = 'iqdb3succ';
+        }
+        url_xhr.open("GET", baseUrl + format_params({
             url: u
         }), true);
         url_xhr.onreadystatechange = function() {
             if (url_xhr.readyState == 4) {
                 var $container = $('<div/>').html(url_xhr.responseText);
                 var similarity_regex = new RegExp("[^0-9][1]*[7-9][0-9]\.?[0-9]?[0-9]?% similarity");
-                var url_filter_regex1 = new RegExp(items.IQDBRegexFilter1);
-                var url_filter_regex2 = new RegExp(items.IQDBRegexFilter2);
-                var url_filter_regex3 = new RegExp(items.IQDBRegexFilter3);
+                var url_filter_regex1 = new RegExp(IQDBRegexFilter1);
+                var url_filter_regex2 = new RegExp(IQDBRegexFilter2);
+                var url_filter_regex3 = new RegExp(IQDBRegexFilter3);
 
                 var urls = [];
                 $container_best = $container.find("table:contains('Best match')").filter(function() {
@@ -81,28 +112,28 @@ function iqdb_lookup(u, disable_send_original_url) {
                 urls = remove_arr_dupes(urls);
 
                 if (urls.length == 0) {
-                    if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original_url) {
-                        if (items.IQDBFailAlert) {
-                            chrome.notifications.create('iqdbfail', {
+                    if ((!IQDBSendOriginalAlways && !IQDBSendOriginalNoResult) || disable_send_original_url) {
+                        if (IQDBFailAlert) {
+                            chrome.notifications.create(failId, {
                                 type: 'basic',
                                 iconUrl: 'icon200.png',
                                 title: 'IQDB lookup failed!',
-                                message: 'No good match found or couldn\'t parse IQDB response.'
+                                message: 'No good match found or couldn\'t parse ' + serviceName + ' response.'
                             });
                         }
                     } else {
                         download_url(u);
-                        if (items.IQDBFailAlert) {
-                            chrome.notifications.create('iqdbfail', {
+                        if (IQDBFailAlert) {
+                            chrome.notifications.create(failId, {
                                 type: 'basic',
                                 iconUrl: 'icon200.png',
                                 title: 'IQDB lookup failed!',
-                                message: 'No good match found or couldn\'t parse IQDB response. The original URL was sent to Hydrus.'
+                                message: 'No good match found or couldn\'t parse ' + serviceName + ' response. The original URL was sent to Hydrus.'
                             });
                         }
                     }
                 } else {
-                    if (items.IQDBSendOriginalAlways && !disable_send_original_url) urls.push(u);
+                    if (IQDBSendOriginalAlways && !disable_send_original_url) urls.push(u);
                     for (var i = 0; i < urls.length; i++) {
                         if (urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
                         {
@@ -111,11 +142,11 @@ function iqdb_lookup(u, disable_send_original_url) {
                             download_url(urls[i]);
                         }
                     }
-                    if (items.IQDBSuccessAlert) chrome.notifications.create('iqdbsucc', {
+                    if (IQDBSuccessAlert) chrome.notifications.create(succId, {
                         type: 'basic',
                         iconUrl: 'icon200.png',
                         title: 'Successful IQDB lookup',
-                        message: 'IQDB lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.'
+                        message: serviceName + ' lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.'
                     });
                 }
             }
@@ -237,9 +268,9 @@ function download_selection_links() {
 
             var url = response.url;
             var pathname = new URL(url).pathname;
-            url = url.substring(0, url.indexOf( pathname ));
-            if(!url.endsWith("/")) url = url + "/";
-            
+            url = url.substring(0, url.indexOf(pathname));
+            if (!url.endsWith("/")) url = url + "/";
+
             var subject = response.subject;
             var body = response.body;
 
@@ -263,27 +294,25 @@ function download_selection_links() {
             if (get_extension_prefix().startsWith("moz")) //FUCK YOU firefox, can't use confirm from background page
             {
                 for (var i = 0; i < urls.length; i++) download_url(urls[i]);
-                            chrome.notifications.create('sendlinks', {
-                type: 'basic',
-                iconUrl: 'icon200.png',
-                title: 'URLs from selection sent to Hydrus',
-                message: urls.length.toString() + ' URLs were sent to Hydrus.'
-            });
+                chrome.notifications.create('sendlinks', {
+                    type: 'basic',
+                    iconUrl: 'icon200.png',
+                    title: 'URLs from selection sent to Hydrus',
+                    message: urls.length.toString() + ' URLs were sent to Hydrus.'
+                });
             } else {
-                if(urls.length == 0)
-                {
+                if (urls.length == 0) {
                     chrome.extension.getBackgroundPage().alert("No URLs found in the selection!");
-                } else
-                {
-                                    if (chrome.extension.getBackgroundPage().confirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
-                    for (var i = 0; i < urls.length; i++) download_url(urls[i]);
-                                chrome.notifications.create('sendlinks', {
-                type: 'basic',
-                iconUrl: 'icon200.png',
-                title: 'URLs from selection sent to Hydrus',
-                message: urls.length.toString() + ' URLs were sent to Hydrus.'
-            });
-                }
+                } else {
+                    if (chrome.extension.getBackgroundPage().confirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
+                        for (var i = 0; i < urls.length; i++) download_url(urls[i]);
+                        chrome.notifications.create('sendlinks', {
+                            type: 'basic',
+                            iconUrl: 'icon200.png',
+                            title: 'URLs from selection sent to Hydrus',
+                            message: urls.length.toString() + ' URLs were sent to Hydrus.'
+                        });
+                    }
                 }
             }
         });
@@ -305,11 +334,13 @@ function onClickHandler(info, tab) {
     } else if (info.menuItemId == "sendSelection") {
         download_selection_links();
     } else if (info.menuItemId == "sendFileIQDB") {
-        iqdb_lookup(info.srcUrl, false);
+        iqdb_lookup(info.srcUrl, false, false);
+    } else if (info.menuItemId == "sendFileIQDB3") {
+        iqdb_lookup(info.srcUrl, false, true);
     } else if (info.menuItemId == "sendFileSauceNao") {
         saucenao_lookup(info.srcUrl);
     } else if (info.menuItemId == "sendFileIQDBSauceNao") {
-        iqdb_lookup(info.srcUrl, true);
+        iqdb_lookup(info.srcUrl, true, false);
         saucenao_lookup(info.srcUrl);
     }
 };
@@ -328,19 +359,24 @@ chrome.runtime.onInstalled.addListener(function() {
         "id": "sendFile"
     });
     chrome.contextMenus.create({
-        "title": "IQDB lookup then send to Hydrus",
-        "contexts": ["image"],
-        "id": "sendFileIQDB"
-    });
-    chrome.contextMenus.create({
         "title": "SauceNao lookup then send to Hydrus",
         "contexts": ["image"],
         "id": "sendFileSauceNao"
     });
     chrome.contextMenus.create({
+        "title": "IQDB lookup then send to Hydrus",
+        "contexts": ["image"],
+        "id": "sendFileIQDB"
+    });
+    chrome.contextMenus.create({
         "title": "IQDB && SauceNao lookup then send to Hydrus",
         "contexts": ["image"],
         "id": "sendFileIQDBSauceNao"
+    });
+    chrome.contextMenus.create({
+        "title": "IQDB (3D) lookup then send to Hydrus",
+        "contexts": ["image"],
+        "id": "sendFileIQDB3"
     });
     chrome.contextMenus.create({
         "title": "Send links in selection to Hydrus",
@@ -425,6 +461,40 @@ chrome.commands.onCommand.addListener(function(cmd) {
             currentWindow: true
         }, function(tabs) {
             download_url(tabs[0].url);
+        });
+    } else if (cmd == "hover-link-to-hydrus") {
+        chrome.storage.sync.get({
+            HoverClickNotification: DEFAULT_HOVER_CLICK_NOTIFICATION
+        }, function(items) {
+            chrome.tabs.query({
+                active: true,
+                currentWindow: true
+            }, function(tabs) {
+                chrome.tabs.sendMessage(tabs[0].id, {
+                    what: "getHoveredLink"
+                }, function(response) {
+                    if (response !== undefined && response.hoveredLink != '') {
+                        download_url(response.hoveredLink);
+                        if (items.HoverClickNotification) {
+                            chrome.notifications.create('hoversucc', {
+                                type: 'basic',
+                                iconUrl: 'icon200.png',
+                                title: 'Hovered link sent to Hydrus!',
+                                message: response.hoveredLink
+                            });
+                        }
+                    } else {
+                        if (items.HoverClickNotification) {
+                            chrome.notifications.create('hoverfail', {
+                                type: 'basic',
+                                iconUrl: 'icon200.png',
+                                title: 'No hovered link found!',
+                                message: ':('
+                            });
+                        }
+                    }
+                });
+            });
         });
     }
 })

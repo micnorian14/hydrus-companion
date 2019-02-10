@@ -86,6 +86,23 @@
         <br>
         <div style="font-size:x-small;">URLs found on IQDB will only be sent to Hydrus if they match the filter regex.<br>The first regex will be used which has matching URLs.</div>
         <br><br>
+        <div class="smalltitle"><b>IQDB (3D) lookup options</b></div><br>
+        <label><input type="checkbox" id="IQDB3FailAlert">Notification on failed IQDB (3D) lookups</label>
+        <br>
+        <label><input type="checkbox" id="IQDB3SuccessAlert">Notification on successful IQDB (3D) lookups</label>
+        <br>
+        <label><input type="checkbox" id="IQDB3SendOriginalNoResult">Send the original URL to Hydrus if there are no results on IQDB (3D)</label>
+        <br>
+        <label><input type="checkbox" id="IQDB3SendOriginalAlways">Always send the original URL to Hydrus when doing IQDB (3D) lookups</label>
+        <br><br>
+        <label>IQDB (3D) URL regex filter #1: <input type="text" id="IQDB3RegexFilter1"></label>
+        <br>
+        <label>IQDB (3D) URL regex filter #2: <input type="text" id="IQDB3RegexFilter2"></label>
+        <br>
+        <label>IQDB (3D) URL regex filter #3: <input type="text" id="IQDB3RegexFilter3"></label>
+        <br>
+        <div style="font-size:x-small;">URLs found on IQDB (3D) will only be sent to Hydrus if they match the filter regex.<br>The first regex will be used which has matching URLs.</div>
+        <br><br>
         <div class="smalltitle"><b>SauceNao lookup options</b></div><br>
         <label><input type="checkbox" id="SauceNaoFailAlert">Notification on failed SauceNao lookups</label>
         <br>
@@ -102,6 +119,9 @@
         <label>SauceNao URL regex filter #3: <input type="text" id="SauceNaoRegexFilter3"></label>
         <br>
         <div style="font-size:x-small;">URLs found on SauceNao will only be sent to Hydrus if they match the filter regex.<br>The first regex will be used which has matching URLs.</div>
+        <br><br>
+        <div class="smalltitle"><b>Mouse, menus &amp; shortcuts</b></div><br>
+        <label><input type="checkbox" id="HoverClickNotification">Notification after sending link to Hydrus by hover + shortcut</label>
         <br><br>
         <button id="save">Save settings</button>
         <button id="test">Test API access</button>
