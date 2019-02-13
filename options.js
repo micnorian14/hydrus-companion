@@ -130,7 +130,7 @@ function test_access() {
             api_ver_xhr.onreadystatechange = function() {
                 if (api_ver_xhr.readyState == 4) {
                     if (api_ver_xhr.status == 200) {
-                        apiver.textContent = 'API version: ' + api_ver_xhr.responseText;
+                        apiver.textContent = 'API version: ' + JSON.parse(api_ver_xhr.responseText)["version"];
                     } else {
                         apiver.textContent = 'Something went wrong while querying API version, check your API URL!';
                     }
