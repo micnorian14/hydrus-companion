@@ -23,7 +23,6 @@ function downloadCurrTab(close) {
     }, function(tabs) {
         download_url(tabs[0].url);
         if (close) chrome.tabs.remove(tabs[0].id);
-        window.close();
     });
 }
 
@@ -35,7 +34,6 @@ function downloadAllTabs(close) {
             download_url(tabs[i].url);
             if (close) chrome.tabs.remove(tabs[i].id);
         }
-        window.close();
     });
 }
 
@@ -56,7 +54,6 @@ function downloadAllTabsRight(close) {
                 if (close) chrome.tabs.remove(tabs[i].id);
             }
         }
-        window.close();
     });
 }
 
@@ -77,7 +74,6 @@ function downloadAllTabsLeft(close) {
                 if (close) chrome.tabs.remove(tabs[i].id);
             }
         }
-        window.close();
     });
 }
 

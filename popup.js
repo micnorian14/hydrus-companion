@@ -21,6 +21,7 @@ document.getElementById('downloadTabBtn').addEventListener('click', function() {
         what: "downloadCurrTab",
         close: false
     });
+    window.close();
 });
 
 document.getElementById('downloadTabBtn').addEventListener('auxclick', function(ev) {
@@ -30,6 +31,7 @@ document.getElementById('downloadTabBtn').addEventListener('auxclick', function(
             what: "downloadCurrTab",
             close: true
         });
+        window.close();
     }
 });
 
@@ -38,6 +40,7 @@ document.getElementById('downloadAllTabsBtn').addEventListener('click', function
         what: "downloadAllTabs",
         close: false
     });
+    window.close();
 });
 
 document.getElementById('downloadAllTabsBtn').addEventListener('auxclick', function(ev) {
@@ -47,6 +50,7 @@ document.getElementById('downloadAllTabsBtn').addEventListener('auxclick', funct
             what: "downloadAllTabs",
             close: true
         });
+        window.close();
     }
 });
 
@@ -55,6 +59,7 @@ document.getElementById('downloadAllTabsRightBtn').addEventListener('click', fun
         what: "downloadAllTabsRight",
         close: false
     });
+    window.close();
 });
 
 document.getElementById('downloadAllTabsRightBtn').addEventListener('auxclick', function(ev) {
@@ -64,6 +69,7 @@ document.getElementById('downloadAllTabsRightBtn').addEventListener('auxclick', 
             what: "downloadAllTabsRight",
             close: true
         });
+        window.close();
     }
 });
 
@@ -72,6 +78,7 @@ document.getElementById('downloadAllTabsLeftBtn').addEventListener('click', func
         what: "downloadAllTabsLeft",
         close: false
     });
+    window.close();
 });
 
 document.getElementById('downloadAllTabsLeftBtn').addEventListener('auxclick', function(ev) {
@@ -81,6 +88,7 @@ document.getElementById('downloadAllTabsLeftBtn').addEventListener('auxclick', f
             what: "downloadAllTabsLeft",
             close: true
         });
+        window.close();
     }
 });
 
