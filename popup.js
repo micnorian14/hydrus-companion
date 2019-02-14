@@ -16,112 +16,71 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-function downloadCurrTab(close) {
-    chrome.tabs.query({
-        active: true,
-        currentWindow: true
-    }, function(tabs) {
-        download_url(tabs[0].url);
-        if (close) chrome.tabs.remove(tabs[0].id);
-        window.close();
-    });
-}
-
-function downloadAllTabs(close) {
-    chrome.tabs.query({
-        currentWindow: true
-    }, function(tabs) {
-        for (var i = 0; i < tabs.length; i++) {
-            download_url(tabs[i].url);
-            if (close) chrome.tabs.remove(tabs[i].id);
-        }
-        window.close();
-    });
-}
-
-function downloadAllTabsRight(close) {
-    chrome.tabs.query({
-        currentWindow: true
-    }, function(tabs) {
-        var activeIndex = -1;
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].active) {
-                activeIndex = tabs[i].index;
-                break;
-            }
-        }
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].index > activeIndex) {
-                download_url(tabs[i].url);
-                if (close) chrome.tabs.remove(tabs[i].id);
-            }
-        }
-        window.close();
-    });
-}
-
-function downloadAllTabsLeft(close) {
-    chrome.tabs.query({
-        currentWindow: true
-    }, function(tabs) {
-        var activeIndex = -1;
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].active) {
-                activeIndex = tabs[i].index;
-                break;
-            }
-        }
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].index < activeIndex) {
-                download_url(tabs[i].url);
-                if (close) chrome.tabs.remove(tabs[i].id);
-            }
-        }
-        window.close();
-    });
-}
-
 document.getElementById('downloadTabBtn').addEventListener('click', function() {
-    downloadCurrTab(false);
+    chrome.runtime.sendMessage({
+        what: "downloadCurrTab",
+        close: false
+    });
 });
 
 document.getElementById('downloadTabBtn').addEventListener('auxclick', function(ev) {
     if (ev.button == 1) {
         ev.preventDefault();
-        downloadCurrTab(true);
+        chrome.runtime.sendMessage({
+            what: "downloadCurrTab",
+            close: true
+        });
     }
 });
 
 document.getElementById('downloadAllTabsBtn').addEventListener('click', function() {
-    downloadAllTabs(false);
+    chrome.runtime.sendMessage({
+        what: "downloadAllTabs",
+        close: false
+    });
 });
 
 document.getElementById('downloadAllTabsBtn').addEventListener('auxclick', function(ev) {
     if (ev.button == 1) {
         ev.preventDefault();
-        downloadAllTabs(true);
+        chrome.runtime.sendMessage({
+            what: "downloadAllTabs",
+            close: true
+        });
     }
 });
 
 document.getElementById('downloadAllTabsRightBtn').addEventListener('click', function() {
-    downloadAllTabsRight(false);
+    chrome.runtime.sendMessage({
+        what: "downloadAllTabsRight",
+        close: false
+    });
 });
 
 document.getElementById('downloadAllTabsRightBtn').addEventListener('auxclick', function(ev) {
     if (ev.button == 1) {
         ev.preventDefault();
-        downloadAllTabsRight(true);
+        chrome.runtime.sendMessage({
+            what: "downloadAllTabsRight",
+            close: true
+        });
     }
 });
 
 document.getElementById('downloadAllTabsLeftBtn').addEventListener('click', function() {
-    downloadAllTabsLeft(false);
+    chrome.runtime.sendMessage({
+        what: "downloadAllTabsLeft",
+        close: false
+    });
 });
 
 document.getElementById('downloadAllTabsLeftBtn').addEventListener('auxclick', function(ev) {
     if (ev.button == 1) {
         ev.preventDefault();
-        downloadAllTabsLeft(true);
+        chrome.runtime.sendMessage({
+            what: "downloadAllTabsLeft",
+            close: true
+        });
     }
 });
 

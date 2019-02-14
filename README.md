@@ -1,6 +1,16 @@
 # Hydrus Companion
 Browser extension for Hydrus.
 
+## Main features
+
+* Highly configurable
+* Displays page status on toolbar icon (see below for more info)
+* Context menus for sending current page/link/image to Hydrus
+* Looking up images on IQDB and/or SauceNao and automatically sending results to Hydrus
+* Sending current tab, all tabs, tabs to the left/right to Hydrus 
+* Send links to Hydrus by hovering + pressing shortcut
+* Send all links from selection to Hydrus
+
 ## Make API Key and Turn it on
 
 1.  Navigate to your Client API under Services>Review Services
@@ -29,18 +39,38 @@ there is no way to install unsigned addons (fuck you, Mozilla!).
 3. Zip the contents of the hydrus-companion directory (but not the directory itself!) and change the extension of the zip file to xpi. 
 4. Set xpinstall.signatures.required to false in Firefox about:config
 5. Go to the extensions page and use the load extension from file option to load the xpi.
- 
+
+## Shortcuts
+
+Shortcuts are not configured in Hydrus Companion's options page, but in the browser-wide extension shortcut page.
+On Chrome based browsers, open the Extensions page and use the top left menu button (next to the "Extensions" text) to switch to the shortcuts page.
+
+## Page status info
+
+Various status messages may appear on the toolbar icon:
+
+* no status text: no connection to Hydrus or the current tab has invalid URL
+* ???: Hydrus does not recognize this URL
+* Post: Hydrus recognizes this URL as a post page
+* File: Hydrus recognizes this URL as a file URL
+* Gall: Hydrus recognizes this URL as a gallery page
+* Watch: Hydrus recognizes this URL as a watcher page
+* Checkmark with green background: there are one or more files in your Hydrus with this URL ("you already have this")
+* X with red background: there are one or more deleted files in your Hydrus with this URL ("you deleted this")
+* Checkmark and X with yellow background: there are both deleted and non-deleted files with this URL in your Hydrus
+
 ## TODO
 
 #### Can be done with current API:
-* More keyboard shortcuts
-* Check API responses that everything is OK, if not, display notification (e.g. in download_url)
-* Add options to hide context menu items
-* "Reverse lookup & download" for multiple links/tabs - this will need timing and some UI to show number of jobs in progress/remaining
 * Fix button theming on Firefox
-* Select which DBs to search in IQDB/SauceNao lookup
-* Add simple https://trace.moe/, TinEye, Google, Yandex, IQDB(3D), SauceNao etc. lookup (no sending to hydrus)
-* "Open all links from selection" (with optional timing)
+* Customizable menu system
+    * More keyboard shortcuts
+    * Add options to hide context menu items
+    * "Reverse lookup & download" for multiple links/tabs - this will need timing and some UI to show number of jobs in progress/remaining
+    * Add simple https://trace.moe/, TinEye, Google, Yandex, IQDB(3D), SauceNao etc. lookup (no sending to hydrus, just open results in new tab/new background tab)
+    * "Open all links from selection" (with optional timing)
+    * SauceNao, then if no results, IQDB lookup (or reverse)
+    * Select which DBs to use in SauceNao/IQDB lookups
 
 ####  Needs extended API:
 * Multiple right-click menu items to send a link to hydrus with different sets of predefined tags (configurable)

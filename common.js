@@ -35,6 +35,9 @@ var DEFAULT_SAUCENAO_REGEX = '.*';
 var DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS = false;
 var DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT = true;
 var DEFAULT_HOVER_CLICK_NOTIFICATION = true;
+var DEFAULT_SAUCENAO_SIMILARITY = "70";
+var DEFAULT_IQDB3_SIMILARITY = "70";
+var DEFAULT_IQDB_SIMILARITY = "70";
 
 function format_params(params) {
     return "?" + Object
@@ -63,6 +66,32 @@ function download_url(url_to_dl) {
         url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
         url_xhr.setRequestHeader("Content-Type", "application/json");
         console.log(url_to_dl);
+        url_xhr.onreadystatechange = function() {
+            if (url_xhr.readyState == 4) {
+                if (url_xhr.status == 500) {
+                    chrome.notifications.create('urlerror', {
+                        type: 'basic',
+                        iconUrl: 'icon200.png',
+                        title: 'Error while adding URL',
+                        message: 'Internal server error (500), URL was: ' + url_to_dl
+                    });
+                } else if (url_xhr.status == 401) {
+                    chrome.notifications.create('urlerror', {
+                        type: 'basic',
+                        iconUrl: 'icon200.png',
+                        title: 'Error while adding URL',
+                        message: 'Missing/insufficient access (401), URL was: ' + url_to_dl
+                    });
+                } else if (url_xhr.status == 403) {
+                    chrome.notifications.create('urlerror', {
+                        type: 'basic',
+                        iconUrl: 'icon200.png',
+                        title: 'Error while adding URL',
+                        message: 'Missing/insufficient access (403), URL was: ' + url_to_dl
+                    });
+                }
+            }
+        }
         url_xhr.send(JSON.stringify({
             url: url_to_dl
         }));

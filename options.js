@@ -36,6 +36,7 @@ function save_options() {
         IQDBRegexFilter3: document.getElementById('IQDBRegexFilter3').value,
         IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
         IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
+        IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
         IQDB3FailAlert: document.getElementById('IQDB3FailAlert').checked,
         IQDB3SuccessAlert: document.getElementById('IQDB3SuccessAlert').checked,
         IQDB3RegexFilter1: document.getElementById('IQDB3RegexFilter1').value,
@@ -43,6 +44,7 @@ function save_options() {
         IQDB3RegexFilter3: document.getElementById('IQDB3RegexFilter3').value,
         IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
         IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
+        IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
         SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
         SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
         SauceNaoRegexFilter1: document.getElementById('SauceNaoRegexFilter1').value,
@@ -50,6 +52,7 @@ function save_options() {
         SauceNaoRegexFilter3: document.getElementById('SauceNaoRegexFilter3').value,
         SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
         SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
+        SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
         HoverClickNotification: document.getElementById('HoverClickNotification').checked
     }, function() {
         var status = document.getElementById('status');
@@ -72,6 +75,7 @@ function restore_options() {
         IQDBRegexFilter3: DEFAULT_IQDB_REGEX,
         IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
         IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
+        IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
         IQDB3FailAlert: DEFAULT_IQDB3_FAIL_ALERT,
         IQDB3SuccessAlert: DEFAULT_IQDB3_SUCCESS_ALERT,
         IQDB3RegexFilter1: DEFAULT_IQDB3_REGEX,
@@ -79,6 +83,7 @@ function restore_options() {
         IQDB3RegexFilter3: DEFAULT_IQDB3_REGEX,
         IQDB3SendOriginalAlways: DEFAULT_IQDB3_SEND_ORIGINAL_ALWAYS,
         IQDB3SendOriginalNoResult: DEFAULT_IQDB3_SEND_ORIGINAL_NO_RESULT,
+        IQDB3Similarity: DEFAULT_IQDB3_SIMILARITY,
         SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
         SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
         SauceNaoRegexFilter1: DEFAULT_SAUCENAO_REGEX,
@@ -86,6 +91,7 @@ function restore_options() {
         SauceNaoRegexFilter3: DEFAULT_SAUCENAO_REGEX,
         SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
         SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
+        SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
         HoverClickNotification: DEFAULT_HOVER_CLICK_NOTIFICATION
     }, function(items) {
         document.getElementById('APIKey').value = items.APIKey;
@@ -98,6 +104,7 @@ function restore_options() {
         document.getElementById('IQDBRegexFilter1').value = items.IQDBRegexFilter1;
         document.getElementById('IQDBRegexFilter2').value = items.IQDBRegexFilter2;
         document.getElementById('IQDBRegexFilter3').value = items.IQDBRegexFilter3;
+        document.getElementById('IQDBSimilarity').value = items.IQDBSimilarity;
         document.getElementById('IQDB3FailAlert').checked = items.IQDB3FailAlert;
         document.getElementById('IQDB3SuccessAlert').checked = items.IQDB3SuccessAlert;
         document.getElementById('IQDB3SendOriginalAlways').checked = items.IQDB3SendOriginalAlways;
@@ -105,6 +112,7 @@ function restore_options() {
         document.getElementById('IQDB3RegexFilter1').value = items.IQDB3RegexFilter1;
         document.getElementById('IQDB3RegexFilter2').value = items.IQDB3RegexFilter2;
         document.getElementById('IQDB3RegexFilter3').value = items.IQDB3RegexFilter3;
+        document.getElementById('IQDB3Similarity').value = items.IQDB3Similarity;
         document.getElementById('SauceNaoFailAlert').checked = items.SauceNaoFailAlert;
         document.getElementById('SauceNaoSuccessAlert').checked = items.SauceNaoSuccessAlert;
         document.getElementById('SauceNaoSendOriginalAlways').checked = items.SauceNaoSendOriginalAlways;
@@ -112,6 +120,7 @@ function restore_options() {
         document.getElementById('SauceNaoRegexFilter1').value = items.SauceNaoRegexFilter1;
         document.getElementById('SauceNaoRegexFilter2').value = items.SauceNaoRegexFilter2;
         document.getElementById('SauceNaoRegexFilter3').value = items.SauceNaoRegexFilter3;
+        document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
         document.getElementById('HoverClickNotification').checked = items.HoverClickNotification;
     });
 }
@@ -132,7 +141,7 @@ function test_access() {
                     if (api_ver_xhr.status == 200) {
                         apiver.textContent = 'API version: ' + JSON.parse(api_ver_xhr.responseText)["version"];
                     } else {
-                        apiver.textContent = 'Something went wrong while querying API version, check your API URL!';
+                        apiver.textContent = 'Something went wrong while querying API version, check your API URL and that Hydrus is running!';
                     }
                 }
             };
@@ -150,7 +159,7 @@ function test_access() {
                     if (api_key_xhr.status == 200) {
                         apistatus.textContent = JSON.parse(api_key_xhr.responseText)['human_description'];
                     } else {
-                        apistatus.textContent = 'Something went wrong while querying API permissions, check your settings!';
+                        apistatus.textContent = 'Something went wrong while querying API permissions, check your settings and that Hydrus is running!';
                     }
                 }
             };
