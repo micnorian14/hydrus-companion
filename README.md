@@ -28,7 +28,7 @@ Browser extension for Hydrus.
  
 Note: developer mode can be turned off after step 3.
 
-To update, just do git pull then go to your browser's Extensions and reload the extension.
+To update, just do git pull then go to your browser's Extensions and reload the extension. You will need to reload your tabs opened before the update to get the extension working correctly on those pages.
 
 ## Installation on Firefox (experimental)
 
