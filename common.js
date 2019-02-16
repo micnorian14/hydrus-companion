@@ -89,6 +89,14 @@ function download_url(url_to_dl) {
                         title: 'Error while adding URL',
                         message: 'Missing/insufficient access (403), URL was: ' + url_to_dl
                     });
+                } else if (url_xhr.status != 200)
+                {
+                    chrome.notifications.create('urlerror', {
+                        type: 'basic',
+                        iconUrl: 'icon200.png',
+                        title: 'Error while adding URL',
+                        message: 'Unknown error (maybe Hydrus is not running?), URL was: ' + url_to_dl
+                    });
                 }
             }
         }
