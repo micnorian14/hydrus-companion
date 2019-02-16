@@ -664,6 +664,42 @@ chrome.commands.onCommand.addListener(function(cmd) {
                 });
             });
         });
+    } else if(cmd == "all-in-one-search")
+    {
+        chrome.storage.sync.get({
+            HoverClickNotification: DEFAULT_HOVER_CLICK_NOTIFICATION
+        }, function(items) {
+            chrome.tabs.query({
+                active: true,
+                currentWindow: true
+            }, function(tabs) {
+                chrome.tabs.sendMessage(tabs[0].id, {
+                    what: "getHoveredImage"
+                }, function(response) {
+                    if (response !== undefined && response.hoveredImage != '') {
+                        if (items.HoverClickNotification) {
+                            chrome.notifications.create('hoverimgsucc', {
+                                type: 'basic',
+                                iconUrl: 'icon200.png',
+                                title: 'Hovered image sent to SauceNao & IQDB!',
+                                message: response.hoveredImage
+                            });
+                        }
+                        iqdb_lookup(response.hoveredImage, true, false);
+                        saucenao_lookup(response.hoveredImage);
+                    } else {
+                        if (items.HoverClickNotification) {
+                            chrome.notifications.create('hoverimgfail', {
+                                type: 'basic',
+                                iconUrl: 'icon200.png',
+                                title: 'No hovered image found!',
+                                message: ':('
+                            });
+                        }
+                    }
+                });
+            });
+        });
     }
 })
 

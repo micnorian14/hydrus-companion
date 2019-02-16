@@ -45,6 +45,13 @@
                   "mac": "Command+Shift+P"
               },
               "description": "Send link hovered over to Hydrus"
+          },
+          "all-in-one-search": {
+              "suggested_key": {
+                  "default": "Ctrl+Shift+J",
+                  "mac": "Command+Shift+J"
+              },
+              "description": "Send hovered image to IQDB & SauceNao lookup then send result to Hydrus"
           }
       }
   }

@@ -1,4 +1,5 @@
 var currentHoveredLink = '';
+var currentHoveredImage = '';
 
 /**
  * Gets the HTML of the user's selection
@@ -52,6 +53,13 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             hoveredLink: currentHoveredLink
         });
+    } else if(request.what == "getHoveredImage") {
+        if (chrome.runtime.lastError) {
+            console.error(chrome.runtime.lastError);
+        } //fuck you, firefox
+        sendResponse({
+            hoveredImage: currentHoveredImage
+        });
     } else {
         sendResponse({});
     }
@@ -65,11 +73,28 @@ document.addEventListener('mouseover', function(event) {
         parentStepCount++;
         if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName == 'BODY') {
             currentHoveredLink = '';
-            return;
+            break;
         }
     }
     if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'A') {
-        return;
+    } else
+    {
+        currentHoveredLink = hoveredEl.href;
     }
-    currentHoveredLink = hoveredEl.href;
+    
+    hoveredEl = event.target;
+    parentStepCount = 0;
+    while (hoveredEl.tagName !== 'IMG' && parentStepCount < 50) {
+        if (hoveredEl != null) hoveredEl = hoveredEl.parentElement;
+        parentStepCount++;
+        if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName == 'BODY') {
+            currentHoveredImage = '';
+            break;
+        }
+    }
+    if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'IMG') {
+    } else
+    {
+        currentHoveredImage = hoveredEl.src;
+    }
 });
