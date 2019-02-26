@@ -443,61 +443,59 @@ function onClickHandler(info, tab) {
 
 chrome.contextMenus.onClicked.addListener(onClickHandler);
 
-chrome.runtime.onInstalled.addListener(function() {
-    chrome.contextMenus.removeAll(function() {
-        chrome.contextMenus.create({
-            "title": "Send link to Hydrus",
-            "contexts": ["link"],
-            "id": "sendLink"
-        });
-        chrome.contextMenus.create({
-            "title": "Send file to Hydrus",
-            "contexts": ["image", "video", "audio"],
-            "id": "sendFile"
-        });
-        chrome.contextMenus.create({
-            "title": "SauceNao lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileSauceNao"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDB"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB && SauceNao lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDBSauceNao"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB (3D) lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDB3"
-        });
-        chrome.contextMenus.create({
-            "title": "Send links in selection to Hydrus",
-            "contexts": ["selection"],
-            "id": "sendSelection"
-        });
-        chrome.contextMenus.create({
-            "title": "Send this page to Hydrus",
-            "contexts": ["page"],
-            "id": "sendPage"
-        });
-        if (chrome.extension.getURL("/").startsWith("moz")) {
-            browser.contextMenus.create({
-                "title": "Send this tab to Hydrus",
-                "contexts": ["tab"],
-                "id": "FFsendTab"
-            });
-            browser.contextMenus.create({
-                "title": "Send selected tabs to Hydrus",
-                "contexts": ["tab"],
-                "id": "FFsendSelected"
-            });
-        };
+chrome.contextMenus.removeAll(function() {
+    chrome.contextMenus.create({
+        "title": "Send link to Hydrus",
+        "contexts": ["link"],
+        "id": "sendLink"
     });
+    chrome.contextMenus.create({
+        "title": "Send file to Hydrus",
+        "contexts": ["image", "video", "audio"],
+        "id": "sendFile"
+    });
+    chrome.contextMenus.create({
+        "title": "SauceNao lookup then send to Hydrus",
+        "contexts": ["image"],
+        "id": "sendFileSauceNao"
+    });
+    chrome.contextMenus.create({
+        "title": "IQDB lookup then send to Hydrus",
+        "contexts": ["image"],
+        "id": "sendFileIQDB"
+    });
+    chrome.contextMenus.create({
+        "title": "IQDB && SauceNao lookup then send to Hydrus",
+        "contexts": ["image"],
+        "id": "sendFileIQDBSauceNao"
+    });
+    chrome.contextMenus.create({
+        "title": "IQDB (3D) lookup then send to Hydrus",
+        "contexts": ["image"],
+        "id": "sendFileIQDB3"
+    });
+    chrome.contextMenus.create({
+        "title": "Send links in selection to Hydrus",
+        "contexts": ["selection"],
+        "id": "sendSelection"
+    });
+    chrome.contextMenus.create({
+        "title": "Send this page to Hydrus",
+        "contexts": ["page"],
+        "id": "sendPage"
+    });
+    if (chrome.extension.getURL("/").startsWith("moz")) {
+        browser.contextMenus.create({
+            "title": "Send this tab to Hydrus",
+            "contexts": ["tab"],
+            "id": "FFsendTab"
+        });
+        browser.contextMenus.create({
+            "title": "Send selected tabs to Hydrus",
+            "contexts": ["tab"],
+            "id": "FFsendSelected"
+        });
+    };
 });
 
 function updateBadgeWithURLFileInfo(targetUrl, tabId) {
@@ -700,9 +698,17 @@ chrome.commands.onCommand.addListener(function(cmd) {
                 });
             });
         });
-    }
+    } else if (cmd == "selected-tabs-to-hydrus") {
+        browser.tabs.query({
+        highlighted: true,
+        currentWindow: true
+        }, function(tabs) {
+            for (tab of tabs) {
+                download_url(tab.url);
+            }
+        });
+    };
 })
-
 chrome.runtime.onMessage.addListener(
     function(request, sender, sendResponse) {
         if (request.what == "downloadAllTabsLeft") {

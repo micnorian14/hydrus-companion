@@ -39,6 +39,13 @@
               },
               "description": "Send current page to Hydrus"
           },
+          "selected-tabs-to-hydrus": {
+              "suggested_key": {
+                  "default": "Ctrl+Shift+S",
+                  "mac": "Command+Shift+S"
+              },
+              "description": "Send selected tabs to Hydrus"
+          },
           "hover-link-to-hydrus": {
               "suggested_key": {
                   "default": "Ctrl+Shift+P",
