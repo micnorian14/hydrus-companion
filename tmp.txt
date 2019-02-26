@@ -1,0 +1,54 @@
+
+        chrome.contextMenus.create({
+            "title": "Send file to Hydrus",
+            "contexts": ,
+            "id": "sendFile"
+        });
+        chrome.contextMenus.create({
+            "title": ,
+            "contexts": ["image"],
+            "id": "sendFileSauceNao"
+        });
+        chrome.contextMenus.create({
+            "title": ,
+            "contexts": ["image"],
+            "id": "sendFileIQDB"
+        });
+        chrome.contextMenus.create({
+            "title": ,
+            "contexts": ["image"],
+            "id": "sendFileIQDBSauceNao"
+        });
+        chrome.contextMenus.create({
+            "title": ,
+            "contexts": ["image"],
+            "id": "sendFileIQDB3"
+        });
+        chrome.contextMenus.create({
+            "title": ,
+            "contexts": ["selection"],
+            "id": "sendSelection"
+        });
+        chrome.contextMenus.create({
+            "title": ,
+            "contexts": ["page"],
+            "id": "sendPage"
+        });
+        
+
+
+[menu_item]
+title = "title" 
+action = the current popup menu options+send selected tabs+send all tabs with domain [tab, hidden, page, popup] | chained | iqdb_lookup [image, hoverimage] | iqdb3d_lookup [image, hoverimage] | saucenao_lookup [image, hoverimage] | simple_lookup [image, link, video, audio, hoverimage, hoverlink] | iqdb_saucenao_lookup [image, hoverimage] | send_to_hydrus [link, image, video, audio, selection, page, hoverlink, hoverimage]  | open_links [selection]
+site = iqdb | iqdb3 | saucenao | tineye | google | yandex | trace.moe | custom
+target = "new_tab" | "background_tab"
+target_page = name | new | ask
+tags = ["tags"] | ask
+regex_filters = [""]
+notify_success
+notify_fail
+shortcuts = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 [hoverimage, hoverlink, tab, hidden, page, selection, popup]
+continue = "always" | "on_failure"
+close_tabs = true|false
+
+removed:    HoverClickNotification, RegexFilters 
