@@ -62,18 +62,9 @@ Various status messages may appear on the toolbar icon:
 ## TODO
 
 #### Can be done with current API:
-* Fix button theming on Firefox
-* Customizable menu system
-    * More keyboard shortcuts
-    * Add options to hide context menu items
-    * "Reverse lookup & download" for multiple links/tabs - this will need timing and some UI to show number of jobs in progress/remaining
-    * Add simple https://trace.moe/, TinEye, Google, Yandex, IQDB(3D), SauceNao etc. lookup (no sending to hydrus, just open results in new tab/new background tab)
-    * "Open all links from selection" (with optional timing)
-    * SauceNao, then if no results, IQDB lookup (or reverse)
-    * Select which DBs to use in SauceNao/IQDB lookups
+* "Reverse lookup & download" for multiple links/tabs - this will need timing and some UI to show number of jobs in progress/remaining
 
 ####  Needs extended API:
-* Multiple right-click menu items to send a link to hydrus with different sets of predefined tags (configurable)
 * "Create subscription from this page" button
 * Generate/send cookies.txt to hydrus
 
