@@ -52,6 +52,24 @@
           },
           "action-10": {
               "description": "Keyboard action #10"
+          },
+          "action-11": {
+              "description": "Keyboard action #11"
+          },
+          "action-12": {
+              "description": "Keyboard action #12"
+          },
+          "action-13": {
+              "description": "Keyboard action #13"
+          },
+          "action-14": {
+              "description": "Keyboard action #14"
+          },
+          "action-15": {
+              "description": "Keyboard action #15"
+          },
+          "action-16": {
+              "description": "Keyboard action #16"
           }
       }
   }
