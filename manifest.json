@@ -4,9 +4,9 @@
       "description": "The ride never ends.",
       "permissions": ["storage", "contextMenus", "http://*/*", "https://*/*", "tabs", "notifications"],
       "content_scripts": [{
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"]
-    }],
+          "matches": ["http://*/*", "https://*/*"],
+          "js": ["content.js"]
+      }],
       "background": {
           "scripts": ["jquery.min.js", "common.js", "background.js"],
           "persistent": false
@@ -23,26 +23,35 @@
       },
       "manifest_version": 2,
       "commands": {
-          "current-page-to-hydrus": {
-              "suggested_key": {
-                  "default": "Ctrl+Shift+H",
-                  "mac": "Command+Shift+H"
-              },
-              "description": "Send current page to Hydrus"
+          "action-1": {
+              "description": "Keyboard action #1"
           },
-          "hover-link-to-hydrus": {
-              "suggested_key": {
-                  "default": "Ctrl+Shift+P",
-                  "mac": "Command+Shift+P"
-              },
-              "description": "Send link hovered over to Hydrus"
+          "action-2": {
+              "description": "Keyboard action #2"
           },
-          "all-in-one-search": {
-              "suggested_key": {
-                  "default": "Ctrl+Shift+J",
-                  "mac": "Command+Shift+J"
-              },
-              "description": "Send hovered image to IQDB & SauceNao lookup then send result to Hydrus"
+          "action-3": {
+              "description": "Keyboard action #3"
+          },
+          "action-4": {
+              "description": "Keyboard action #4"
+          },
+          "action-5": {
+              "description": "Keyboard action #5"
+          },
+          "action-6": {
+              "description": "Keyboard action #6"
+          },
+          "action-7": {
+              "description": "Keyboard action #7"
+          },
+          "action-8": {
+              "description": "Keyboard action #8"
+          },
+          "action-9": {
+              "description": "Keyboard action #9"
+          },
+          "action-10": {
+              "description": "Keyboard action #10"
           }
       }
   }
