@@ -443,63 +443,6 @@ function onClickHandler(info, tab) {
 
 chrome.contextMenus.onClicked.addListener(onClickHandler);
 
-chrome.runtime.onInstalled.addListener(function() {
-    chrome.contextMenus.removeAll(function() {
-        chrome.contextMenus.create({
-            "title": "Send link to Hydrus",
-            "contexts": ["link"],
-            "id": "sendLink"
-        });
-        chrome.contextMenus.create({
-            "title": "Send file to Hydrus",
-            "contexts": ["image", "video", "audio"],
-            "id": "sendFile"
-        });
-        chrome.contextMenus.create({
-            "title": "SauceNao lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileSauceNao"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDB"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB && SauceNao lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDBSauceNao"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB (3D) lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDB3"
-        });
-        chrome.contextMenus.create({
-            "title": "Send links in selection to Hydrus",
-            "contexts": ["selection"],
-            "id": "sendSelection"
-        });
-        chrome.contextMenus.create({
-            "title": "Send this page to Hydrus",
-            "contexts": ["page"],
-            "id": "sendPage"
-        });
-        if (chrome.extension.getURL("/").startsWith("moz")) {
-            browser.contextMenus.create({
-                "title": "Send this tab to Hydrus",
-                "contexts": ["tab"],
-                "id": "FFsendTab"
-            });
-            browser.contextMenus.create({
-                "title": "Send selected tabs to Hydrus",
-                "contexts": ["tab"],
-                "id": "FFsendSelected"
-            });
-        };
-    });
-});
-
 function updateBadgeWithURLFileInfo(targetUrl, tabId) {
     chrome.storage.sync.get({
         APIURL: DEFAULT_API_URL,
@@ -664,8 +607,7 @@ chrome.commands.onCommand.addListener(function(cmd) {
                 });
             });
         });
-    } else if(cmd == "all-in-one-search")
-    {
+    } else if (cmd == "all-in-one-search") {
         chrome.storage.sync.get({
             HoverClickNotification: DEFAULT_HOVER_CLICK_NOTIFICATION
         }, function(items) {

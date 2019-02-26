@@ -53,7 +53,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             hoveredLink: currentHoveredLink
         });
-    } else if(request.what == "getHoveredImage") {
+    } else if (request.what == "getHoveredImage") {
         if (chrome.runtime.lastError) {
             console.error(chrome.runtime.lastError);
         } //fuck you, firefox
@@ -63,6 +63,10 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     } else {
         sendResponse({});
     }
+});
+
+document.addEventListener('auxclick', function(event) {#
+    TODO
 });
 
 document.addEventListener('mouseover', function(event) {
@@ -76,12 +80,10 @@ document.addEventListener('mouseover', function(event) {
             break;
         }
     }
-    if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'A') {
-    } else
-    {
+    if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'A') {} else {
         currentHoveredLink = hoveredEl.href;
     }
-    
+
     hoveredEl = event.target;
     parentStepCount = 0;
     while (hoveredEl.tagName !== 'IMG' && parentStepCount < 50) {
@@ -92,9 +94,7 @@ document.addEventListener('mouseover', function(event) {
             break;
         }
     }
-    if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'IMG') {
-    } else
-    {
+    if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'IMG') {} else {
         currentHoveredImage = hoveredEl.src;
     }
 });

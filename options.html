@@ -4,6 +4,7 @@
 <head>
     <title>Hydrus Companion Options</title>
     <script src="jquery.min.js"></script>
+    <script src="toml.min.js"></script>
     <style>
         body {
             background-color: #d3d3d3;
@@ -64,12 +65,8 @@
         <div style="font-size:x-small; font-weight:bold;">Enable all permissions when setting up the API key in the client.</div>
         <br>
         <label>API URL (with port): <input type="text" id="APIURL"></label>
-        <div style="display:none;">
-            <br><br>
-            <label><input type="checkbox" id="cryzedAPI">Use unofficial cryzed API (<b>NEEDS PATCHED HYDRUS!</b>)</label>
-        </div>
         <br><br>
-        <div class="smalltitle"><b>IQDB lookup options</b></div><br>
+        <div class="smalltitle"><b>Default IQDB lookup options</b></div><br>
         <label>Require at least <input id="IQDBSimilarity" type="number" min="1" max="100" value="70"></input>% similarity for an URL to be accepted.</label>
         <br><br>
         <label><input type="checkbox" id="IQDBFailAlert">Notification on failed IQDB lookups</label>
@@ -80,15 +77,7 @@
         <br>
         <label><input type="checkbox" id="IQDBSendOriginalAlways">Always send the original URL to Hydrus when doing IQDB lookups</label>
         <br><br>
-        <label>IQDB URL regex filter #1: <input type="text" id="IQDBRegexFilter1"></label>
-        <br>
-        <label>IQDB URL regex filter #2: <input type="text" id="IQDBRegexFilter2"></label>
-        <br>
-        <label>IQDB URL regex filter #3: <input type="text" id="IQDBRegexFilter3"></label>
-        <br>
-        <div style="font-size:x-small;">URLs found on IQDB will only be sent to Hydrus if they match the filter regex.<br>The first regex will be used which has matching URLs.</div>
-        <br><br>
-        <div class="smalltitle"><b>IQDB (3D) lookup options</b></div><br>
+        <div class="smalltitle"><b>Default IQDB (3D) lookup options</b></div><br>
         <label>Require at least <input id="IQDB3Similarity" type="number" min="1" max="100" value="70"></input>% similarity for an URL to be accepted.</label>
         <br><br>
         <label><input type="checkbox" id="IQDB3FailAlert">Notification on failed IQDB (3D) lookups</label>
@@ -99,15 +88,7 @@
         <br>
         <label><input type="checkbox" id="IQDB3SendOriginalAlways">Always send the original URL to Hydrus when doing IQDB (3D) lookups</label>
         <br><br>
-        <label>IQDB (3D) URL regex filter #1: <input type="text" id="IQDB3RegexFilter1"></label>
-        <br>
-        <label>IQDB (3D) URL regex filter #2: <input type="text" id="IQDB3RegexFilter2"></label>
-        <br>
-        <label>IQDB (3D) URL regex filter #3: <input type="text" id="IQDB3RegexFilter3"></label>
-        <br>
-        <div style="font-size:x-small;">URLs found on IQDB (3D) will only be sent to Hydrus if they match the filter regex.<br>The first regex will be used which has matching URLs.</div>
-        <br><br>
-        <div class="smalltitle"><b>SauceNao lookup options</b></div><br>
+        <div class="smalltitle"><b>Default SauceNao lookup options</b></div><br>
         <label>Require at least <input id="SauceNaoSimilarity" type="number" min="1" max="100" value="70"></input>% similarity for an URL to be accepted.</label>
         <br><br>
         <label><input type="checkbox" id="SauceNaoFailAlert">Notification on failed SauceNao lookups</label>
@@ -118,16 +99,11 @@
         <br>
         <label><input type="checkbox" id="SauceNaoSendOriginalAlways">Always send the original URL to Hydrus when doing SauceNao lookups</label>
         <br><br>
-        <label>SauceNao URL regex filter #1: <input type="text" id="SauceNaoRegexFilter1"></label>
+        <div class="smalltitle"><b>Menus</b></div><br>
+        <div id="menu-help-expander"><a href="#menu-help-content">Click here to show/hide menu configuration help</a></div>
+        <div id="menu-help-content" style="display:none">safsafsafsaf</div>
         <br>
-        <label>SauceNao URL regex filter #2: <input type="text" id="SauceNaoRegexFilter2"></label>
-        <br>
-        <label>SauceNao URL regex filter #3: <input type="text" id="SauceNaoRegexFilter3"></label>
-        <br>
-        <div style="font-size:x-small;">URLs found on SauceNao will only be sent to Hydrus if they match the filter regex.<br>The first regex will be used which has matching URLs.</div>
-        <br><br>
-        <div class="smalltitle"><b>Mouse, menus &amp; shortcuts</b></div><br>
-        <label><input type="checkbox" id="HoverClickNotification">Notification after sending link to Hydrus by hover + shortcut</label>
+        <label><textarea id="MenuConfig" rows="30" cols="80"></textarea>
         <br><br>
         <button id="save">Save settings</button>
         <button id="test">Test API access</button>

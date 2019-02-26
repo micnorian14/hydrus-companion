@@ -18,26 +18,55 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 var DEFAULT_API_URL = 'http://127.0.0.1:45869';
 var DEFAULT_API_KEY = '';
-var DEFAULT_CRYZED_API = false;
 var DEFAULT_IQDB_FAIL_ALERT = true;
 var DEFAULT_IQDB_SUCCESS_ALERT = true;
-var DEFAULT_IQDB_REGEX = '.*';
 var DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS = false;
 var DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT = true;
 var DEFAULT_IQDB3_FAIL_ALERT = true;
 var DEFAULT_IQDB3_SUCCESS_ALERT = true;
-var DEFAULT_IQDB3_REGEX = '.*';
 var DEFAULT_IQDB3_SEND_ORIGINAL_ALWAYS = false;
 var DEFAULT_IQDB3_SEND_ORIGINAL_NO_RESULT = true;
 var DEFAULT_SAUCENAO_FAIL_ALERT = true;
 var DEFAULT_SAUCENAO_SUCCESS_ALERT = true;
-var DEFAULT_SAUCENAO_REGEX = '.*';
 var DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS = false;
 var DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT = true;
-var DEFAULT_HOVER_CLICK_NOTIFICATION = true;
 var DEFAULT_SAUCENAO_SIMILARITY = "70";
 var DEFAULT_IQDB3_SIMILARITY = "70";
 var DEFAULT_IQDB_SIMILARITY = "70";
+var DEFAULT_MENU_CONFIG = `[send_link]
+contexts = ["link"]
+title = "Send link to Hydrus"
+
+[send_file]
+contexts = ["image", "video", "audio"]
+title = "Send file to Hydrus"
+
+[saucenao]
+"SauceNao lookup then send to Hydrus"
+[iqdb]
+contexts = ["image"]
+"IQDB lookup then send to Hydrus"
+[saucenao_iqdb]
+contexts = ["image"]
+"IQDB && SauceNao lookup then send to Hydrus"
+[iqdb3d]
+contexts = ["image"]
+"IQDB (3D) lookup then send to Hydrus"
+[send_links_in_selection]
+contexts = ["selection"]
+"Send links in selection to Hydrus"
+[send_page]
+contexts = ["page"]
+title = "Send this page to Hydrus"
+[open_links]
+contexts = ["selection"]
+title = "Open links in selection on new tabs"
+[saucenao_simple]
+contexts = ["image"]
+title = "SauceNao lookup"
+[yandex_simple]
+contexts = ["image"]
+title = "Yandex reverse image search"`;
 
 function format_params(params) {
     return "?" + Object
@@ -80,17 +109,16 @@ function download_url(url_to_dl) {
                         type: 'basic',
                         iconUrl: 'icon200.png',
                         title: 'Error while adding URL',
-                        message: 'Missing/insufficient access (401), URL was: ' + url_to_dl
+                        message: 'Missing or insufficient access (401), URL was: ' + url_to_dl
                     });
                 } else if (url_xhr.status == 403) {
                     chrome.notifications.create('urlerror', {
                         type: 'basic',
                         iconUrl: 'icon200.png',
                         title: 'Error while adding URL',
-                        message: 'Missing/insufficient access (403), URL was: ' + url_to_dl
+                        message: 'Missing or insufficient access (403), URL was: ' + url_to_dl
                     });
-                } else if (url_xhr.status != 200)
-                {
+                } else if (url_xhr.status != 200) {
                     chrome.notifications.create('urlerror', {
                         type: 'basic',
                         iconUrl: 'icon200.png',

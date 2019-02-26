@@ -21,39 +21,27 @@ function api_console_test() {
 }
 
 function save_options() {
-    var APIKey = document.getElementById('APIKey').value;
-    var cryzedAPI = document.getElementById('cryzedAPI').checked;
     var APIURL = document.getElementById('APIURL').value;
     while (APIURL.slice(-1) === "/") APIURL = APIURL.slice(0, -1);
     chrome.storage.sync.set({
-        APIKey: APIKey,
+        APIKey: document.getElementById('APIKey').value,
         APIURL: APIURL,
-        cryzedAPI: cryzedAPI,
         IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
         IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
-        IQDBRegexFilter1: document.getElementById('IQDBRegexFilter1').value,
-        IQDBRegexFilter2: document.getElementById('IQDBRegexFilter2').value,
-        IQDBRegexFilter3: document.getElementById('IQDBRegexFilter3').value,
         IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
         IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
         IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
         IQDB3FailAlert: document.getElementById('IQDB3FailAlert').checked,
         IQDB3SuccessAlert: document.getElementById('IQDB3SuccessAlert').checked,
-        IQDB3RegexFilter1: document.getElementById('IQDB3RegexFilter1').value,
-        IQDB3RegexFilter2: document.getElementById('IQDB3RegexFilter2').value,
-        IQDB3RegexFilter3: document.getElementById('IQDB3RegexFilter3').value,
         IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
         IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
         IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
         SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
         SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
-        SauceNaoRegexFilter1: document.getElementById('SauceNaoRegexFilter1').value,
-        SauceNaoRegexFilter2: document.getElementById('SauceNaoRegexFilter2').value,
-        SauceNaoRegexFilter3: document.getElementById('SauceNaoRegexFilter3').value,
         SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
         SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
         SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
-        HoverClickNotification: document.getElementById('HoverClickNotification').checked
+        MenuConfigRaw: document.getElementById('MenuConfig').value# TODO validate before saving
     }, function() {
         var status = document.getElementById('status');
         status.textContent = 'Options saved!';
@@ -66,62 +54,99 @@ function save_options() {
 function restore_options() {
     chrome.storage.sync.get({
         APIKey: DEFAULT_API_KEY,
-        cryzedAPI: DEFAULT_CRYZED_API,
         APIURL: DEFAULT_API_URL,
         IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
         IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
-        IQDBRegexFilter1: DEFAULT_IQDB_REGEX,
-        IQDBRegexFilter2: DEFAULT_IQDB_REGEX,
-        IQDBRegexFilter3: DEFAULT_IQDB_REGEX,
         IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
         IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
         IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
         IQDB3FailAlert: DEFAULT_IQDB3_FAIL_ALERT,
         IQDB3SuccessAlert: DEFAULT_IQDB3_SUCCESS_ALERT,
-        IQDB3RegexFilter1: DEFAULT_IQDB3_REGEX,
-        IQDB3RegexFilter2: DEFAULT_IQDB3_REGEX,
-        IQDB3RegexFilter3: DEFAULT_IQDB3_REGEX,
         IQDB3SendOriginalAlways: DEFAULT_IQDB3_SEND_ORIGINAL_ALWAYS,
         IQDB3SendOriginalNoResult: DEFAULT_IQDB3_SEND_ORIGINAL_NO_RESULT,
         IQDB3Similarity: DEFAULT_IQDB3_SIMILARITY,
         SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
         SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
-        SauceNaoRegexFilter1: DEFAULT_SAUCENAO_REGEX,
-        SauceNaoRegexFilter2: DEFAULT_SAUCENAO_REGEX,
-        SauceNaoRegexFilter3: DEFAULT_SAUCENAO_REGEX,
         SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
         SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
         SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
-        HoverClickNotification: DEFAULT_HOVER_CLICK_NOTIFICATION
+        MenuConfigRaw: DEFAULT_MENU_CONFIG
     }, function(items) {
         document.getElementById('APIKey').value = items.APIKey;
         document.getElementById('APIURL').value = items.APIURL;
-        document.getElementById('cryzedAPI').checked = items.cryzedAPI;
         document.getElementById('IQDBFailAlert').checked = items.IQDBFailAlert;
         document.getElementById('IQDBSuccessAlert').checked = items.IQDBSuccessAlert;
         document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
         document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;
-        document.getElementById('IQDBRegexFilter1').value = items.IQDBRegexFilter1;
-        document.getElementById('IQDBRegexFilter2').value = items.IQDBRegexFilter2;
-        document.getElementById('IQDBRegexFilter3').value = items.IQDBRegexFilter3;
         document.getElementById('IQDBSimilarity').value = items.IQDBSimilarity;
         document.getElementById('IQDB3FailAlert').checked = items.IQDB3FailAlert;
         document.getElementById('IQDB3SuccessAlert').checked = items.IQDB3SuccessAlert;
         document.getElementById('IQDB3SendOriginalAlways').checked = items.IQDB3SendOriginalAlways;
         document.getElementById('IQDB3SendOriginalNoResult').checked = items.IQDB3SendOriginalNoResult;
-        document.getElementById('IQDB3RegexFilter1').value = items.IQDB3RegexFilter1;
-        document.getElementById('IQDB3RegexFilter2').value = items.IQDB3RegexFilter2;
-        document.getElementById('IQDB3RegexFilter3').value = items.IQDB3RegexFilter3;
         document.getElementById('IQDB3Similarity').value = items.IQDB3Similarity;
         document.getElementById('SauceNaoFailAlert').checked = items.SauceNaoFailAlert;
         document.getElementById('SauceNaoSuccessAlert').checked = items.SauceNaoSuccessAlert;
         document.getElementById('SauceNaoSendOriginalAlways').checked = items.SauceNaoSendOriginalAlways;
         document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
-        document.getElementById('SauceNaoRegexFilter1').value = items.SauceNaoRegexFilter1;
-        document.getElementById('SauceNaoRegexFilter2').value = items.SauceNaoRegexFilter2;
-        document.getElementById('SauceNaoRegexFilter3').value = items.SauceNaoRegexFilter3;
         document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
-        document.getElementById('HoverClickNotification').checked = items.HoverClickNotification;
+        document.getElementById('MenuConfig').value = items.MenuConfigRaw;
+    });
+}
+
+function recreate_menus() {
+    chrome.contextMenus.removeAll(function() {
+        chrome.contextMenus.create({
+            "title": "Send link to Hydrus",
+            "contexts": ["link"],
+            "id": "sendLink"
+        });
+        chrome.contextMenus.create({
+            "title": "Send file to Hydrus",
+            "contexts": ["image", "video", "audio"],
+            "id": "sendFile"
+        });
+        chrome.contextMenus.create({
+            "title": "SauceNao lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileSauceNao"
+        });
+        chrome.contextMenus.create({
+            "title": "IQDB lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileIQDB"
+        });
+        chrome.contextMenus.create({
+            "title": "IQDB && SauceNao lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileIQDBSauceNao"
+        });
+        chrome.contextMenus.create({
+            "title": "IQDB (3D) lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileIQDB3"
+        });
+        chrome.contextMenus.create({
+            "title": "Send links in selection to Hydrus",
+            "contexts": ["selection"],
+            "id": "sendSelection"
+        });
+        chrome.contextMenus.create({
+            "title": "Send this page to Hydrus",
+            "contexts": ["page"],
+            "id": "sendPage"
+        });
+        if (chrome.extension.getURL("/").startsWith("moz")) {
+            browser.contextMenus.create({
+                "title": "Send this tab to Hydrus",
+                "contexts": ["tab"],
+                "id": "FFsendTab"
+            });
+            browser.contextMenus.create({
+                "title": "Send selected tabs to Hydrus",
+                "contexts": ["tab"],
+                "id": "FFsendSelected"
+            });
+        };
     });
 }
 
@@ -173,5 +198,9 @@ function test_access() {
 document.addEventListener('DOMContentLoaded', restore_options);
 document.getElementById('save').addEventListener('click', save_options);
 document.getElementById('test').addEventListener('click', test_access);
+
+$('#menu-help-expander').click(function() {
+    $('#menu-help-content').slideToggle();
+});
 
 test_access();
