@@ -1,3 +1,21 @@
+/*
+Hydrus Companion
+Copyright (C) 2019  prkc
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
 var currentHoveredLink = '';
 var currentHoveredImage = '';
 
@@ -31,10 +49,7 @@ function getSelectionHTML() {
         return '';
     }
 }
-/**
- * Listens for a request from the button in the browser.
- * When it sees the getSelection request, it returns the selection HTML, as well as the URL and title of the tab.
- */
+
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (request.what == "getSelection") {
         if (chrome.runtime.lastError) {
@@ -60,13 +75,20 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             hoveredImage: currentHoveredImage
         });
-    } else {
-        sendResponse({});
+    } else if (request.what == "alert") {
+        //TODO
+    } else if (request.what == "confirm") {
+        //TODO
+    } else if (request.what == "prompt") {
+        //TODO
     }
+} else {
+    sendResponse({});
+}
 });
 
-document.addEventListener('auxclick', function(event) {#
-    TODO
+document.addEventListener('auxclick', function(event) {
+    //TODO middle click handling
 });
 
 document.addEventListener('mouseover', function(event) {
@@ -94,6 +116,7 @@ document.addEventListener('mouseover', function(event) {
             break;
         }
     }
+
     if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'IMG') {} else {
         currentHoveredImage = hoveredEl.src;
     }

@@ -413,6 +413,8 @@ function download_selection_links() {
 };
 
 function onClickHandler(info, tab) {
+    //TODO: handle context menu clicks
+    /*
     if (info.menuItemId == "sendFile") {
         if (info.hasOwnProperty('srcUrl')) {
             download_url(info.srcUrl);
@@ -438,7 +440,7 @@ function onClickHandler(info, tab) {
         download_url(tab.url);
     } else if (info.menuItemId == "FFsendSelected") {
         FF_download_selection();
-    }
+    }*/
 };
 
 chrome.contextMenus.onClicked.addListener(onClickHandler);
@@ -566,6 +568,8 @@ chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
 })
 
 chrome.commands.onCommand.addListener(function(cmd) {
+    //TODO: handle shortcuts
+    /*
     if (cmd == "current-page-to-hydrus") {
         chrome.tabs.query({
             active: true,
@@ -642,25 +646,35 @@ chrome.commands.onCommand.addListener(function(cmd) {
                 });
             });
         });
-    }
+    }*/
 })
 
 chrome.runtime.onMessage.addListener(
-    function(request, sender, sendResponse) {
-        if (request.what == "downloadAllTabsLeft") {
-            downloadAllTabsLeft(request.close);
-            sendResponse({});
-        } else
-        if (request.what == "downloadAllTabsRight") {
-            downloadAllTabsRight(request.close);
-            sendResponse({});
-        } else
-        if (request.what == "downloadAllTabs") {
-            downloadAllTabs(request.close);
-            sendResponse({});
-        } else
-        if (request.what == "downloadCurrTab") {
-            downloadCurrTab(request.close);
-            sendResponse({});
-        }
-    });
+//TODO: handle popup button clicks, link/image middle clicks etc.
+/*
+function(request, sender, sendResponse) {
+    if (request.what == "downloadAllTabsLeft") {
+        downloadAllTabsLeft(request.close);
+        sendResponse({});
+    } else
+    if (request.what == "downloadAllTabsRight") {
+        downloadAllTabsRight(request.close);
+        sendResponse({});
+    } else
+    if (request.what == "downloadAllTabs") {
+        downloadAllTabs(request.close);
+        sendResponse({});
+    } else
+    if (request.what == "downloadCurrTab") {
+        downloadCurrTab(request.close);
+        sendResponse({});
+    }*/
+});
+
+chrome.contextMenus.removeAll(function() {
+    recreate_menus();
+});
+
+function execute_user_action(action_id, action_data) {
+    //TODO
+}

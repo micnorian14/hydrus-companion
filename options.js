@@ -20,35 +20,45 @@ function api_console_test() {
     console.log('Hello API World!');
 }
 
+function validate_menu_config() {
+    //TODO
+}
+
 function save_options() {
-    var APIURL = document.getElementById('APIURL').value;
-    while (APIURL.slice(-1) === "/") APIURL = APIURL.slice(0, -1);
-    chrome.storage.sync.set({
-        APIKey: document.getElementById('APIKey').value,
-        APIURL: APIURL,
-        IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
-        IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
-        IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
-        IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
-        IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
-        IQDB3FailAlert: document.getElementById('IQDB3FailAlert').checked,
-        IQDB3SuccessAlert: document.getElementById('IQDB3SuccessAlert').checked,
-        IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
-        IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
-        IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
-        SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
-        SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
-        SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
-        SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
-        SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
-        MenuConfigRaw: document.getElementById('MenuConfig').value# TODO validate before saving
-    }, function() {
-        var status = document.getElementById('status');
-        status.textContent = 'Options saved!';
-        setTimeout(function() {
-            status.textContent = '';
-        }, 1250);
-    });
+    var MenuConfigRaw = document.getElementById('MenuConfig').value;
+    if (!validate_menu_config(MenuConfigRaw)) {
+        //TODO
+    } else {
+        var APIURL = document.getElementById('APIURL').value;
+        while (APIURL.slice(-1) === "/") APIURL = APIURL.slice(0, -1);
+        chrome.storage.sync.set({
+            APIKey: document.getElementById('APIKey').value,
+            APIURL: APIURL,
+            IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
+            IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
+            IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
+            IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
+            IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
+            IQDB3FailAlert: document.getElementById('IQDB3FailAlert').checked,
+            IQDB3SuccessAlert: document.getElementById('IQDB3SuccessAlert').checked,
+            IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
+            IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
+            IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
+            SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
+            SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
+            SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
+            SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
+            SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
+            MenuConfigRaw: MenuConfigRaw
+        }, function() {
+            recreate_menus();
+            var status = document.getElementById('status');
+            status.textContent = 'Options saved!';
+            setTimeout(function() {
+                status.textContent = '';
+            }, 1250);
+        });
+    }
 }
 
 function restore_options() {
@@ -90,63 +100,6 @@ function restore_options() {
         document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
         document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
         document.getElementById('MenuConfig').value = items.MenuConfigRaw;
-    });
-}
-
-function recreate_menus() {
-    chrome.contextMenus.removeAll(function() {
-        chrome.contextMenus.create({
-            "title": "Send link to Hydrus",
-            "contexts": ["link"],
-            "id": "sendLink"
-        });
-        chrome.contextMenus.create({
-            "title": "Send file to Hydrus",
-            "contexts": ["image", "video", "audio"],
-            "id": "sendFile"
-        });
-        chrome.contextMenus.create({
-            "title": "SauceNao lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileSauceNao"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDB"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB && SauceNao lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDBSauceNao"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB (3D) lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDB3"
-        });
-        chrome.contextMenus.create({
-            "title": "Send links in selection to Hydrus",
-            "contexts": ["selection"],
-            "id": "sendSelection"
-        });
-        chrome.contextMenus.create({
-            "title": "Send this page to Hydrus",
-            "contexts": ["page"],
-            "id": "sendPage"
-        });
-        if (chrome.extension.getURL("/").startsWith("moz")) {
-            browser.contextMenus.create({
-                "title": "Send this tab to Hydrus",
-                "contexts": ["tab"],
-                "id": "FFsendTab"
-            });
-            browser.contextMenus.create({
-                "title": "Send selected tabs to Hydrus",
-                "contexts": ["tab"],
-                "id": "FFsendSelected"
-            });
-        };
     });
 }
 

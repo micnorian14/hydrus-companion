@@ -150,3 +150,80 @@ function remove_arr_dupes(a) {
     for (var i = 0; i < a.length; i++) temp[a[i]] = true;
     return Object.keys(temp);
 }
+
+function recreate_menus() {
+    //TODO
+    /*
+     chrome.contextMenus.removeAll(function() {
+        chrome.contextMenus.create({
+            "title": "Send link to Hydrus",
+            "contexts": ["link"],
+            "id": "sendLink"
+        });
+        chrome.contextMenus.create({
+            "title": "Send file to Hydrus",
+            "contexts": ["image", "video", "audio"],
+            "id": "sendFile"
+        });
+        chrome.contextMenus.create({
+            "title": "SauceNao lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileSauceNao"
+        });
+        chrome.contextMenus.create({
+            "title": "IQDB lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileIQDB"
+        });
+        chrome.contextMenus.create({
+            "title": "IQDB && SauceNao lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileIQDBSauceNao"
+        });
+        chrome.contextMenus.create({
+            "title": "IQDB (3D) lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileIQDB3"
+        });
+        chrome.contextMenus.create({
+            "title": "Send links in selection to Hydrus",
+            "contexts": ["selection"],
+            "id": "sendSelection"
+        });
+        chrome.contextMenus.create({
+            "title": "Send this page to Hydrus",
+            "contexts": ["page"],
+            "id": "sendPage"
+        });
+        if (chrome.extension.getURL("/").startsWith("moz")) {
+            browser.contextMenus.create({
+                "title": "Send this tab to Hydrus",
+                "contexts": ["tab"],
+                "id": "FFsendTab"
+            });
+            browser.contextMenus.create({
+                "title": "Send selected tabs to Hydrus",
+                "contexts": ["tab"],
+                "id": "FFsendSelected"
+            });
+        };
+    });*/
+}
+
+//This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
+//Fuck you mozilla, hope firefox dies
+function customAlert(text, callback) {
+    //TODO
+}
+
+//This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
+//Fuck you mozilla, hope firefox dies
+function customPrompt(text, callback) {
+    //TODO
+}
+
+//This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
+//Fuck you mozilla, hope firefox dies
+function customConfirm(text, callback) {
+    //TODO
+}
