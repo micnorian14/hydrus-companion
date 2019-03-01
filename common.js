@@ -33,40 +33,15 @@ var DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT = true;
 var DEFAULT_SAUCENAO_SIMILARITY = "70";
 var DEFAULT_IQDB3_SIMILARITY = "70";
 var DEFAULT_IQDB_SIMILARITY = "70";
-var DEFAULT_MENU_CONFIG = `[send_link]
-contexts = ["link"]
-title = "Send link to Hydrus"
-
-[send_file]
-contexts = ["image", "video", "audio"]
-title = "Send file to Hydrus"
-
-[saucenao]
-"SauceNao lookup then send to Hydrus"
-[iqdb]
-contexts = ["image"]
-"IQDB lookup then send to Hydrus"
-[saucenao_iqdb]
-contexts = ["image"]
-"IQDB && SauceNao lookup then send to Hydrus"
-[iqdb3d]
-contexts = ["image"]
-"IQDB (3D) lookup then send to Hydrus"
-[send_links_in_selection]
-contexts = ["selection"]
-"Send links in selection to Hydrus"
-[send_page]
-contexts = ["page"]
-title = "Send this page to Hydrus"
-[open_links]
-contexts = ["selection"]
-title = "Open links in selection on new tabs"
-[saucenao_simple]
-contexts = ["image"]
-title = "SauceNao lookup"
-[yandex_simple]
-contexts = ["image"]
-title = "Yandex reverse image search"`;
+var DEFAULT_MENU_CONFIG = JSON.stringify(
+{
+  "test_item":
+  {
+    "title":"muh title",
+    "action":"open_links",
+    "delay": 5
+  }
+}, null, 2);
 
 function format_params(params) {
     return "?" + Object

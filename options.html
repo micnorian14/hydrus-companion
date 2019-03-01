@@ -4,8 +4,12 @@
 <head>
     <title>Hydrus Companion Options</title>
     <script src="jquery.js"></script>
-    <script src="toml.js"></script>
     <style>
+        #menu-help-content {
+            max-height: 300px;
+            overflow-y: scroll;
+        }
+
         body {
             background-color: #d3d3d3;
         }
@@ -58,6 +62,7 @@
 
 <body>
     <div id="main">
+        <script src="common.js"></script>
         <div id="title"><img src="icon200.png" width=60 style="margin:4px;">Hydrus Companion Options</div><br>
         <div class="smalltitle"><b>API access options</b></div><br>
         <label>API key: <input type="text" id="APIKey"></label>
@@ -101,7 +106,48 @@
         <br><br>
         <div class="smalltitle"><b>Menus</b></div><br>
         <div id="menu-help-expander"><a href="#menu-help-content">Click here to show/hide menu configuration help</a></div>
-        <div id="menu-help-content" style="display:none">TODO write menu help + default config</div>
+        <div id="menu-help-content" style="display:none;">
+        <h3>Overview</h3>
+        <p>
+        The menu configuration is stored in JSON. You can edit it in the text area below.
+        The basic structure is a JSON object where each key is a menu item. The keys are also used as the unique IDs for the menu items.</p>
+        <p>
+        All menu items must have the <b>title</b> (this is the actual text which will appear in the UI), <b>action</b> (what kind of action this item does) and
+        <b>context</b> (where/when does this menu item appear) properties.</p>
+        <p>
+        Optionally, items can have a <b>shortcuts</b> property, which is an array of integers between 1 and 16 (inclusive). Each number represents
+        the generic shortcut with the same number which you can set in your browser's extension shortcuts page. Note that the value of this property is an <b>array</b> of numbers,
+        not a single number (this way you can have multiple shortcuts for the same action). It has to work this way because browser developers won't allow to define entirely new
+        shortcuts after the extension is installed, so you cant just write Ctrl+Shift+H or whatever in the config here (fuck you google and fuck you mozilla).
+        See the default configuration for examples.</p>
+        <p>
+        For each action, there are additional properties which must be set. These depend on the type of action and are described further down.
+        </p>
+        The following actions are supported:<br>
+        <table>
+            <tr><th>Action name</th><th>Description</th></tr>
+            <tr><td>open_links</td><td>Opens all links in the selection (in the current tab)  on separate browser tabs. This does not send anything to Hydrus and exists
+            so I don't have to use a separate extension for this.</td></tr>
+        </table>
+        Scroll down for detailed requirements of each action.
+        <br>
+        <br>
+        The following contexts are supported (not all contexts can be used for all actions!):
+        <table>
+            <tr><th>Context name</th><th>Description</th></tr>
+            <tr><td>hidden</td><td>This item won't be visible on the UI (but sill can be actived with shortcuts if set).</td></tr>
+            <tr><td>popup</td><td>Adds an item to the popup menu you get when you click on the extension icon.</td></tr>
+            <tr><td>selection</td><td>Adds a context menu item which appears if you right click on a selection.</td></tr>
+        </table>
+        <br>
+        <h3>The open_links action</h3>
+        Valid contexts for this action are hidden, popup and selection. Optionally it may have a delay property, with a non-negative integer as value.
+        The extension will wait this many seconds before opening the next tab (by default there is no delay). It may have shortcuts.
+        <h3>Default menu config</h3>
+        Here is the default menu configuration in case you've fucked up your own beyond all recovery:
+        <pre id="menu-help-default">
+        </pre>
+        </div>
         <br>
         <label><textarea id="MenuConfig" rows="30" cols="80"></textarea>
         <br><br>
@@ -113,7 +159,6 @@
         <div><b>API access test results</b></div>
         <div id="apiver"></div>
         <div id="apistatus"></div>
-        <script src="common.js"></script>
         <script src="options.js"></script>
 
         <h1>API Console</h1>

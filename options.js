@@ -20,14 +20,74 @@ function api_console_test() {
     console.log('Hello API World!');
 }
 
-function validate_menu_config() {
-    //TODO
+function validate_menu_config(raw_text) {
+    var validate_shortcuts = function(propname, item) {
+        ok = true;
+        if(item.hasOwnProperty('shortcuts'))
+        {
+            if(Array.isArray(item.shortcuts))
+            {
+                for(var i = 0; i < item.shortcuts.length; i++)
+                {
+                    if(!Number.isInteger(item.shortcuts[i]) || item.shortcuts[i] < 1 || item.shortcuts[i] > 16) ok = false;
+                }
+            } else ok = false;
+        }
+        if(!ok) chrome.extension.getBackgroundPage().alert('Invalid shortcuts in '+propname);
+        return ok;
+    };
+    var menuConfig = null;
+    try {
+        menuConfig = JSON.parse(raw_text);
+        for (var prop in menuConfig) {
+            if (menuConfig.hasOwnProperty(prop)) {
+                item = menuConfig[prop];
+                if(!item.hasOwnProperty('title')) {
+                    chrome.extension.getBackgroundPage().alert('Menu item has no title: '+prop);
+                    return false;
+                }
+                if(!item.hasOwnProperty('action')) {
+                    chrome.extension.getBackgroundPage().alert('Menu item has no action: '+prop);
+                    return false;
+                }
+                if(!item.hasOwnProperty('context')) {
+                    chrome.extension.getBackgroundPage().alert('Menu item has no context: '+prop);
+                    return false;
+                }
+                if(item.action == 'open_links')
+                {
+                    if(item.hasOwnProperty('delay')) {
+                        if(!Number.isInteger(item.delay) || item.delay < 0) {
+                            chrome.extension.getBackgroundPage().alert('Invalid delay in '+prop);
+                            return false;
+                        }
+                    }
+                    if(item.hasOwnProperty('context')) {
+                        if(item.context != 'selection' && item.context != 'hidden' && item.context != 'popup') {
+                            chrome.extension.getBackgroundPage().alert('Invalid or unsupported context in '+prop);
+                            return false;
+                        }
+                    }
+                    if(!validate_shortcuts(prop, item)) return false;
+                } else
+                {
+                    chrome.extension.getBackgroundPage().alert('Invalid menu item type: '+item.type);
+                    return false;
+                }
+            }
+        }
+    }
+    catch(err) {
+        chrome.extension.getBackgroundPage().alert(err.message);
+        return false;
+    }
+    return true;
 }
 
 function save_options() {
     var MenuConfigRaw = document.getElementById('MenuConfig').value;
     if (!validate_menu_config(MenuConfigRaw)) {
-        //TODO
+        chrome.extension.getBackgroundPage().alert('The menu configuration is invalid, your settings were not saved!');
     } else {
         var APIURL = document.getElementById('APIURL').value;
         while (APIURL.slice(-1) === "/") APIURL = APIURL.slice(0, -1);
@@ -155,5 +215,7 @@ document.getElementById('test').addEventListener('click', test_access);
 $('#menu-help-expander').click(function() {
     $('#menu-help-content').slideToggle();
 });
+
+$('#menu-help-default').text(DEFAULT_MENU_CONFIG);
 
 test_access();

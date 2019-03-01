@@ -649,7 +649,7 @@ chrome.commands.onCommand.addListener(function(cmd) {
     }*/
 })
 
-chrome.runtime.onMessage.addListener(
+chrome.runtime.onMessage.addListener(function() {
 //TODO: handle popup button clicks, link/image middle clicks etc.
 /*
 function(request, sender, sendResponse) {
