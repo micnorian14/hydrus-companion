@@ -7,7 +7,7 @@ Browser extension for Hydrus.
 * Displays page status on toolbar icon (see below for more info)
 * Context menus for sending current page/link/image to Hydrus
 * Looking up images on IQDB and/or SauceNao and automatically sending results to Hydrus
-* Sending current tab, all tabs, tabs to the left/right to Hydrus 
+* Sending current tab, all tabs, tabs to the left/right to Hydrus
 * Send links to Hydrus by hovering + pressing shortcut
 * Send all links from selection to Hydrus
 
@@ -25,7 +25,7 @@ Browser extension for Hydrus.
 2. Open the [Extensions page](chrome://extensions/) in your browser, enable developer mode.
 3. Click on the button for loading unpacked extensions (top left), select the hydrus-companion directory to install it.
 4. Open the options page of the extension and set your API KEY and API URL.
- 
+
 Note: developer mode can be turned off after step 3.
 
 To update, just do git pull then go to your browser's Extensions and reload the extension. You will need to reload your tabs opened before the update to get the extension working correctly on those pages.
@@ -36,7 +36,7 @@ To update, just do git pull then go to your browser's Extensions and reload the 
 there is no way to install unsigned addons (fuck you, Mozilla!).
 1. Clone this repo.
 2. Delete manifest.json, then rename firefox-manifest.json to manifest.json
-3. Zip the contents of the hydrus-companion directory (but not the directory itself!) and change the extension of the zip file to xpi. 
+3. Zip the contents of the hydrus-companion directory (but not the directory itself!) and change the extension of the zip file to xpi.
 4. Set xpinstall.signatures.required to false in Firefox about:config
 5. Go to the extensions page and use the load extension from file option to load the xpi.
 
@@ -63,6 +63,7 @@ Various status messages may appear on the toolbar icon:
 
 #### Can be done with current API:
 * "Reverse lookup & download" for multiple links/tabs - this will need timing and some UI to show number of jobs in progress/remaining
+* Generating cookies.txt
 
 ####  Needs extended API:
 * "Create subscription from this page" button
