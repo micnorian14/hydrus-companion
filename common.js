@@ -33,14 +33,16 @@ var DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT = true;
 var DEFAULT_SAUCENAO_SIMILARITY = "70";
 var DEFAULT_IQDB3_SIMILARITY = "70";
 var DEFAULT_IQDB_SIMILARITY = "70";
+var DEFAULT_COMPACT_NOTIFICATIONS = false;
 var DEFAULT_MENU_CONFIG = JSON.stringify(
-{
-  "test_item":
+[
   {
+    "id":"test_item",
     "title":"muh title",
     "action":"open_links",
     "delay": 5
   }
+]  
 }, null, 2);
 
 function format_params(params) {
@@ -126,79 +128,85 @@ function remove_arr_dupes(a) {
     return Object.keys(temp);
 }
 
-function recreate_menus() {
-    //TODO
-    /*
-     chrome.contextMenus.removeAll(function() {
-        chrome.contextMenus.create({
-            "title": "Send link to Hydrus",
-            "contexts": ["link"],
-            "id": "sendLink"
-        });
-        chrome.contextMenus.create({
-            "title": "Send file to Hydrus",
-            "contexts": ["image", "video", "audio"],
-            "id": "sendFile"
-        });
-        chrome.contextMenus.create({
-            "title": "SauceNao lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileSauceNao"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDB"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB && SauceNao lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDBSauceNao"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB (3D) lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDB3"
-        });
-        chrome.contextMenus.create({
-            "title": "Send links in selection to Hydrus",
-            "contexts": ["selection"],
-            "id": "sendSelection"
-        });
-        chrome.contextMenus.create({
-            "title": "Send this page to Hydrus",
-            "contexts": ["page"],
-            "id": "sendPage"
-        });
-        if (chrome.extension.getURL("/").startsWith("moz")) {
-            browser.contextMenus.create({
-                "title": "Send this tab to Hydrus",
-                "contexts": ["tab"],
-                "id": "FFsendTab"
-            });
-            browser.contextMenus.create({
-                "title": "Send selected tabs to Hydrus",
-                "contexts": ["tab"],
-                "id": "FFsendSelected"
-            });
-        };
-    });*/
+function arr_intersection(arr1, arr2)
+{
+    var res = [];
+    for(var i = 0; i < arr1.length; i++)
+    {
+        if(arr2.includes(arr1[i]))
+        {
+            res.push(arr1[i]);
+        }
+    }
+    return res;
 }
 
+function get_random_notification_id(disable)
+{
+    if(disable) return '';
+    return Math.random().toString(36);
+}
+
+function arr1_subset_of_arr2(arr1, arr2)
+{
+    for(var i = 0; i < arr1.length; i++)
+    {
+        if(!arr2.includes(arr1[i])) return false;
+    }
+    return true;
+}
+
+function recreate_menus() {
+     chrome.contextMenus.removeAll(function() {
+    chrome.storage.sync.get({
+        MenuConfig: DEFAULT_MENU_CONFIG
+    }, function(items) {
+        var menuConfig = JSON.parse(items.MenuConfig);
+        for(var i = 0; i < menuConfig.length; i++)
+        {
+            var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
+            if(menuConfig[i]['contexts'].includes('tab') && chrome.extension.getURL("/").startsWith("moz")) { //Tab context is not supported on chrome
+                intersection.push("tab");
+            }
+            if(intersection.length > 0)
+            {
+                chrome.contextMenus.create({
+                    "title":menuConfig[i]['title'],
+                    "contexts":intersection,
+                    "id":menuConfig[i]['id']
+                });
+            }
+        }
+    })});
+}
+        
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customAlert(text, callback) {
-    //TODO
-}
+    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
+                chrome.tabs.sendMessage(tabs[0].id, {
+                    'what': "alert",
+                    'text': text
+                }, function(response) { callback(response.result); })
+});
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
-function customPrompt(text, callback) {
-    //TODO
-}
+function customPrompt(text, defaultText, callback) {
+    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
+                chrome.tabs.sendMessage(tabs[0].id, {
+                    'what': "prompt",
+                    'text': text,
+                    'defaultText': defaultText
+                }, function(response) { callback(response.result); })
+});
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customConfirm(text, callback) {
-    //TODO
-}
+    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
+                chrome.tabs.sendMessage(tabs[0].id, {
+                    'what': "confirm",
+                    'text': text
+                }, function(response) { callback(response.result); })
+});

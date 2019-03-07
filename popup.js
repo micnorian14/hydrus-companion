@@ -17,21 +17,37 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 function generate_buttons() {
-    //TODO
-    /*
-            <button id="downloadTabBtn">Send this tab to Hydrus</button>
-            <br>
-            
-    document.getElementById('downloadAllTabsLeftBtn').addEventListener('auxclick', function(ev) {
-        if (ev.button == 1) {
-            ev.preventDefault();
-            chrome.runtime.sendMessage({
-                what: "downloadAllTabsLeft",
-                close: true
-            });
-            window.close();
+    chrome.storage.sync.get({
+        MenuConfig: DEFAULT_MENU_CONFIG
+    }, function(items) {
+        var menuConfig = JSON.parse(items.MenuConfig);
+        for(var i = 0; i < menuConfig.length; i++)
+        {
+            if(menuConfig[i]['contexts'].includes('popup'))
+            {
+                $('#buttons').append('<button id="'+menuConfig[i]['id']+'">'+menuConfig[i]['title']+'</button><br>');
+                document.getElementById(menuConfig[i]['id']).addEventListener('click', function(ev) {
+                    chrome.runtime.sendMessage({
+                        what: "popupButtonClicked",
+                        id: menuConfig[i]['id'],
+                        middleClick: false
+                    });
+                    window.close();
+                });
+                document.getElementById(menuConfig[i]['id']).addEventListener('auxclick', function(ev) {
+                    if(ev.button == 1) {
+                        ev.preventDefault();
+                    }
+                    chrome.runtime.sendMessage({
+                        what: "popupButtonClicked",
+                        id: menuConfig[i]['id'],
+                        middleClick: ev.button == 1
+                    });
+                    window.close();
+                });
+            }
         }
-    });*/
+    });
 }
 
 function updateCurrTabInfo(tabs) {

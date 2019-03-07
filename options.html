@@ -110,16 +110,19 @@
         <h3>Overview</h3>
         <p>
         The menu configuration is stored in JSON. You can edit it in the text area below.
-        The basic structure is a JSON object where each key is a menu item. The keys are also used as the unique IDs for the menu items.</p>
+        The basic structure is a JSON array containing JSON objets where each objects is a menu item.</p>
         <p>
-        All menu items must have the <b>title</b> (this is the actual text which will appear in the UI), <b>action</b> (what kind of action this item does) and
-        <b>context</b> (where/when does this menu item appear) properties.</p>
+        All menu items must have the <b>id</b> (the unique identifier of the menu), <b>title</b> (this is the actual text which will appear in the UI), <b>action</b> (what kind of action this item does) and
+        <b>contexts</b> (where/when does this menu item appear) properties.</p>
         <p>
         Optionally, items can have a <b>shortcuts</b> property, which is an array of integers between 1 and 16 (inclusive). Each number represents
         the generic shortcut with the same number which you can set in your browser's extension shortcuts page. Note that the value of this property is an <b>array</b> of numbers,
         not a single number (this way you can have multiple shortcuts for the same action). It has to work this way because browser developers won't allow to define entirely new
-        shortcuts after the extension is installed, so you cant just write Ctrl+Shift+H or whatever in the config here (fuck you google and fuck you mozilla).
+        shortcuts after the extension is installed, so you can't just write the key combination you want in the config here (fuck you google and fuck you mozilla!).
         See the default configuration for examples.</p>
+        <p>
+        Similarly to shortcuts, the value of the contexts key is also always an array, even if there is only one context listed.
+        </p>
         <p>
         For each action, there are additional properties which must be set. These depend on the type of action and are described further down.
         </p>
@@ -150,6 +153,10 @@
         </div>
         <br>
         <label><textarea id="MenuConfig" rows="30" cols="80"></textarea>
+        <br><br>
+        <div class="smalltitle"><b>Miscellaneous</b></div><br>
+        <label><input type="checkbox" id="CompactNotifications">Try to update existing visible notifications instead of creating multiple notifications of the same kind.</label>
+        <br>
         <br><br>
         <button id="save">Save settings</button>
         <button id="test">Test API access</button>

@@ -76,19 +76,16 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             hoveredImage: currentHoveredImage
         });
     } else if (request.what == "alert") {
-        //TODO
+        alert(request.text);
+        sendResponse({result: true});
     } else if (request.what == "confirm") {
-        //TODO
+        sendResponse({result: confirm(request.text)});
     } else if (request.what == "prompt") {
-        //TODO
+        sendResponse({result: prompt(request.text, request.defaultText)});
     }
 } else {
     sendResponse({});
 }
-});
-
-document.addEventListener('auxclick', function(event) {
-    //TODO middle click handling
 });
 
 document.addEventListener('mouseover', function(event) {

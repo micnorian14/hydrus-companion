@@ -336,111 +336,13 @@ function saucenao_lookup(u) {
     });
 }
 
-function FF_download_selection() {
-    browser.tabs.query({
-        highlighted: true,
-        currentWindow: true
-    }, function(tabs) {
-        for (tab of tabs) {
-            download_url(tab.url);
-        }
-    });
-};
-
-function download_selection_links() {
-    chrome.tabs.query({
-        active: true,
-        currentWindow: true
-    }, function(tabs) {
-        if (chrome.runtime.lastError) {
-            console.error(chrome.runtime.lastError);
-        } //fuck you, firefox
-        chrome.tabs.sendMessage(tabs[0].id, {
-            what: "getSelection"
-        }, function(response) {
-
-            var url = response.url;
-            var pathname = new URL(url).pathname;
-            url = url.substring(0, url.indexOf(pathname));
-            if (!url.endsWith("/")) url = url + "/";
-
-            var subject = response.subject;
-            var body = response.body;
-
-            var $container = $('<div/>').html(response.body);
-
-            var urls = [];
-
-            $container.find("a").each(function() {
-                var extprefix = get_extension_prefix();
-                var final_url = this.href.replace(extprefix + chrome.runtime.id + "/", url);
-                if (extprefix.startsWith("moz")) {
-                    var uuid_regex = new RegExp("^moz-extension://[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}/");
-                    final_url = final_url.replace(uuid_regex, url);
-                }
-                if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
-                    urls.push(final_url);
-            });
-
-            urls = remove_arr_dupes(urls);
-
-            if (get_extension_prefix().startsWith("moz")) //FUCK YOU firefox, can't use confirm from background page
-            {
-                for (var i = 0; i < urls.length; i++) download_url(urls[i]);
-                chrome.notifications.create('sendlinks', {
-                    type: 'basic',
-                    iconUrl: 'icon200.png',
-                    title: 'URLs from selection sent to Hydrus',
-                    message: urls.length.toString() + ' URLs were sent to Hydrus.'
-                });
-            } else {
-                if (urls.length == 0) {
-                    chrome.extension.getBackgroundPage().alert("No URLs found in the selection!");
-                } else {
-                    if (chrome.extension.getBackgroundPage().confirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
-                        for (var i = 0; i < urls.length; i++) download_url(urls[i]);
-                        chrome.notifications.create('sendlinks', {
-                            type: 'basic',
-                            iconUrl: 'icon200.png',
-                            title: 'URLs from selection sent to Hydrus',
-                            message: urls.length.toString() + ' URLs were sent to Hydrus.'
-                        });
-                    }
-                }
-            }
-        });
-    });
-};
-
 function onClickHandler(info, tab) {
-    //TODO: handle context menu clicks
-    /*
-    if (info.menuItemId == "sendFile") {
-        if (info.hasOwnProperty('srcUrl')) {
-            download_url(info.srcUrl);
-        } else {
-            download_url(info.linkUrl);
-        }
-    } else if (info.menuItemId == "sendLink") {
-        download_url(info.linkUrl);
-    } else if (info.menuItemId == "sendPage") {
-        download_url(info.pageUrl);
-    } else if (info.menuItemId == "sendSelection") {
-        download_selection_links();
-    } else if (info.menuItemId == "sendFileIQDB") {
-        iqdb_lookup(info.srcUrl, false, false);
-    } else if (info.menuItemId == "sendFileIQDB3") {
-        iqdb_lookup(info.srcUrl, false, true);
-    } else if (info.menuItemId == "sendFileSauceNao") {
-        saucenao_lookup(info.srcUrl);
-    } else if (info.menuItemId == "sendFileIQDBSauceNao") {
-        iqdb_lookup(info.srcUrl, true, false);
-        saucenao_lookup(info.srcUrl);
-    } else if (info.menuItemId == "FFsendTab") {
-        download_url(tab.url);
-    } else if (info.menuItemId == "FFsendSelected") {
-        FF_download_selection();
-    }*/
+    var data = {'source': 'contextMenu'};
+    if (info.hasOwnProperty('srcUrl')) data.srcUrl = info.srcUrl;
+    if (info.hasOwnProperty('linkUrl')) data.linkUrl = info.linkUrl;
+    if (info.hasOwnProperty('pageUrl')) data.pageUrl = info.pageUrl;
+    if (tab && tab.hasOwnProperty('url')) data.tabUrl = tab.url;
+    execute_user_action(info.menuItemId, data);
 };
 
 chrome.contextMenus.onClicked.addListener(onClickHandler);
@@ -568,113 +470,152 @@ chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
 })
 
 chrome.commands.onCommand.addListener(function(cmd) {
-    //TODO: handle shortcuts
-    /*
-    if (cmd == "current-page-to-hydrus") {
-        chrome.tabs.query({
-            active: true,
-            currentWindow: true
-        }, function(tabs) {
-            download_url(tabs[0].url);
-        });
-    } else if (cmd == "hover-link-to-hydrus") {
-        chrome.storage.sync.get({
-            HoverClickNotification: DEFAULT_HOVER_CLICK_NOTIFICATION
-        }, function(items) {
-            chrome.tabs.query({
-                active: true,
-                currentWindow: true
-            }, function(tabs) {
-                chrome.tabs.sendMessage(tabs[0].id, {
-                    what: "getHoveredLink"
-                }, function(response) {
-                    if (response !== undefined && response.hoveredLink != '') {
-                        download_url(response.hoveredLink);
-                        if (items.HoverClickNotification) {
-                            chrome.notifications.create('hoversucc', {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'Hovered link sent to Hydrus!',
-                                message: response.hoveredLink
-                            });
-                        }
-                    } else {
-                        if (items.HoverClickNotification) {
-                            chrome.notifications.create('hoverfail', {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'No hovered link found!',
-                                message: ':('
-                            });
-                        }
-                    }
-                });
-            });
-        });
-    } else if (cmd == "all-in-one-search") {
-        chrome.storage.sync.get({
-            HoverClickNotification: DEFAULT_HOVER_CLICK_NOTIFICATION
-        }, function(items) {
-            chrome.tabs.query({
-                active: true,
-                currentWindow: true
-            }, function(tabs) {
-                chrome.tabs.sendMessage(tabs[0].id, {
-                    what: "getHoveredImage"
-                }, function(response) {
-                    if (response !== undefined && response.hoveredImage != '') {
-                        if (items.HoverClickNotification) {
-                            chrome.notifications.create('hoverimgsucc', {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'Hovered image sent to SauceNao & IQDB!',
-                                message: response.hoveredImage
-                            });
-                        }
-                        iqdb_lookup(response.hoveredImage, true, false);
-                        saucenao_lookup(response.hoveredImage);
-                    } else {
-                        if (items.HoverClickNotification) {
-                            chrome.notifications.create('hoverimgfail', {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'No hovered image found!',
-                                message: ':('
-                            });
-                        }
-                    }
-                });
-            });
-        });
-    }*/
-})
+    if(cmd.startsWith("action-"))
+    {
+        var num = parseInt(cmd.substr(7));
+            chrome.storage.sync.get({
+        MenuConfig: DEFAULT_MENU_CONFIG
+    }, function(items) {
+        var menuConfig = JSON.parse(items.MenuConfig);
+        for(var i = 0; i < menuConfig.length; i++)
+        {
+            if(menuConfig[i].hasOwnProperty('shortcuts'))
+            {
+                if(menuConfig[i]['shortcuts'].includes(num))
+                {
+                    execute_user_action(menuConfig[i]["id"], {"source":"shortcut"});
+                }
+            }
+        }
+    });
 
-chrome.runtime.onMessage.addListener(function() {
-//TODO: handle popup button clicks, link/image middle clicks etc.
-/*
-function(request, sender, sendResponse) {
-    if (request.what == "downloadAllTabsLeft") {
-        downloadAllTabsLeft(request.close);
-        sendResponse({});
-    } else
-    if (request.what == "downloadAllTabsRight") {
-        downloadAllTabsRight(request.close);
-        sendResponse({});
-    } else
-    if (request.what == "downloadAllTabs") {
-        downloadAllTabs(request.close);
-        sendResponse({});
-    } else
-    if (request.what == "downloadCurrTab") {
-        downloadCurrTab(request.close);
-        sendResponse({});
-    }*/
+});
+
+chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+    if (request.what == "popupButtonClicked") {
+        execute_user_action(request.id, {source: 'popupButton', 'middleClick': request.middleClick});
+    }
 });
 
 chrome.contextMenus.removeAll(function() {
     recreate_menus();
 });
 
+function get_selection_links(callback)
+{
+chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        if (chrome.runtime.lastError) {
+            console.error(chrome.runtime.lastError);
+        } //fuck you, firefox
+        chrome.tabs.sendMessage(tabs[0].id, {
+            what: "getSelection"
+        }, function(response) {
+
+            var url = response.url;
+            var pathname = new URL(url).pathname;
+            url = url.substring(0, url.indexOf(pathname));
+            if (!url.endsWith("/")) url = url + "/";
+
+            var subject = response.subject;
+            var body = response.body;
+
+            var $container = $('<div/>').html(response.body);
+
+            var urls = [];
+
+            $container.find("a").each(function() {
+                var extprefix = get_extension_prefix();
+                var final_url;
+                if(this.href.startsWith('/')) {
+                    final_url = this.href.replace(extprefix + chrome.runtime.id + "/", url); } else
+                    {
+                        final_url = this.href.replace(extprefix + chrome.runtime.id + "/", "http://");
+                    }
+                if (extprefix.startsWith("moz")) {
+                    var uuid_regex = new RegExp("^moz-extension://[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}/");
+                    final_url = final_url.replace(uuid_regex, url);
+                }
+                if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
+                    urls.push(final_url);
+            });
+
+            urls = remove_arr_dupes(urls);
+            
+            callback(urls);
+})})}
+
+/*
+function download_selection_links() {
+            if (get_extension_prefix().startsWith("moz")) //FUCK YOU firefox, can't use confirm from background page
+            {
+                for (var i = 0; i < urls.length; i++) download_url(urls[i]);
+                chrome.notifications.create('sendlinks', {
+                    type: 'basic',
+                    iconUrl: 'icon200.png',
+                    title: 'URLs from selection sent to Hydrus',
+                    message: urls.length.toString() + ' URLs were sent to Hydrus.'
+                });
+            } else {
+                if (urls.length == 0) {
+                    chrome.extension.getBackgroundPage().alert("No URLs found in the selection!");
+                } else {
+                    if (chrome.extension.getBackgroundPage().confirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
+                        for (var i = 0; i < urls.length; i++) download_url(urls[i]);
+                        chrome.notifications.create('sendlinks', {
+                            type: 'basic',
+                            iconUrl: 'icon200.png',
+                            title: 'URLs from selection sent to Hydrus',
+                            message: urls.length.toString() + ' URLs were sent to Hydrus.'
+                        });
+                    }
+                }
+            }
+        });
+    });
+};*/
+
 function execute_user_action(action_id, action_data) {
-    //TODO
+    chrome.extension.getBackgroundPage().alert('exec');
+            chrome.storage.sync.get({
+        MenuConfig: DEFAULT_MENU_CONFIG,
+        CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS
+    }, function(items) {
+        var menuConfig = JSON.parse(items.MenuConfig);
+        for(var i = 0; i < menuConfig.length; i++)
+        {
+            var a = menuConfig[i];
+            if(a['id'] == action_id)
+            {
+                if(a['action'] == 'open_links')
+                {
+                    var delay = 0;
+                    if(a.hasOwnProperty('delay')) delay = a['delay']*1000;
+                    get_selection_links(function(urls) {
+                        if(urls.length == 0)
+                        {
+                        chrome.notifications.create('open_links_fail'+get_random_id(items.CompactNotifications), {
+                            type: 'basic',
+                            iconUrl: 'icon200.png',
+                            title: 'Open links: no links found',
+                            message: "There were no links found in the current page's selection!"
+                        });
+                        }
+                        for(var j = 0; j < urls.length; j++)
+                        {
+                            if(delay > 0)
+                            {
+                                setTimeout(function() { chrome.tabs.create({url: urls[j], active: false}); }, delay);
+                            } else
+                            {
+                                chrome.tabs.create({url: urls[j], active: false});
+                            }
+                        }
+                    });
+                }
+            }
+        }
+    });
 }

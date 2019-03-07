@@ -43,7 +43,8 @@ action = the current popup menu options+send selected tabs+send all tabs with do
 site = iqdb | iqdb3 | saucenao | tineye | google | yandex | trace.moe | custom
 target = "new_tab" | "background_tab"
 target_page = name | new | ask
-tags = ["tags"] | ask
+tags = ["tags"]
+ask_tags = yes|no
 regex_filters = [""]
 notify_success
 notify_fail
@@ -52,3 +53,61 @@ continue = "always" | "on_failure"
 close_tabs = true|false
 
 removed:    HoverClickNotification, RegexFilters 
+
+
+
+      
+        chrome.contextMenus.create({
+            "title": "Send link to Hydrus",
+            "contexts": ["link"],
+            "id": "sendLink"
+        });
+        chrome.contextMenus.create({
+            "title": "Send file to Hydrus",
+            "contexts": ["image", "video", "audio"],
+            "id": "sendFile"
+        });
+        chrome.contextMenus.create({
+            "title": "SauceNao lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileSauceNao"
+        });
+        chrome.contextMenus.create({
+            "title": "IQDB lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileIQDB"
+        });
+        chrome.contextMenus.create({
+            "title": "IQDB && SauceNao lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileIQDBSauceNao"
+        });
+        chrome.contextMenus.create({
+            "title": "IQDB (3D) lookup then send to Hydrus",
+            "contexts": ["image"],
+            "id": "sendFileIQDB3"
+        });
+        chrome.contextMenus.create({
+            "title": "Send links in selection to Hydrus",
+            "contexts": ["selection"],
+            "id": "sendSelection"
+        });
+        chrome.contextMenus.create({
+            "title": "Send this page to Hydrus",
+            "contexts": ["page"],
+            "id": "sendPage"
+        });
+        if (chrome.extension.getURL("/").startsWith("moz")) {
+            browser.contextMenus.create({
+                "title": "Send this tab to Hydrus",
+                "contexts": ["tab"],
+                "id": "FFsendTab"
+            });
+            browser.contextMenus.create({
+                "title": "Send selected tabs to Hydrus",
+                "contexts": ["tab"],
+                "id": "FFsendSelected"
+            });
+        };
+    });
+}
