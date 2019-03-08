@@ -92,6 +92,39 @@ function validate_menu_config(raw_text) {
                             return false;
                         }
                     }
+                } else if(item.action == 'simple_lookup')
+                {
+                    //TODO
+                } else if(item.action == 'iqdb')
+                {
+                    //TODO
+                } else if(item.action == 'iqdb3d')
+                {
+                    //TODO
+                } else if(item.action == 'saucenao')
+                {
+                    //TODO
+                } else if(item.action == 'iqdb_saucenao')
+                {
+                    //TODO
+                } else if(item.action == 'send_current_tab')
+                {
+                    //TODO
+                } else if(item.action == 'send_all_tabs')
+                {
+                    //TODO
+                } else if(item.action == 'send_tabs_right')
+                {
+                    //TODO
+                } else if(item.action == 'send_tabs_left')
+                {
+                    //TODO
+                } else if(item.action == 'send_selected_tabs')
+                {
+                    //TODO
+                } else if(item.action == 'send_tabs_url_filter')
+                {
+                    //TODO
                 } else
                 {
                     chrome.extension.getBackgroundPage().alert('Invalid menu item type: '+item.type);

@@ -16,67 +16,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-function downloadCurrTab(close) {
-    chrome.tabs.query({
-        active: true,
-        currentWindow: true
-    }, function(tabs) {
-        download_url(tabs[0].url);
-        if (close) chrome.tabs.remove(tabs[0].id);
-    });
-}
-
-function downloadAllTabs(close) {
-    chrome.tabs.query({
-        currentWindow: true
-    }, function(tabs) {
-        for (var i = 0; i < tabs.length; i++) {
-            download_url(tabs[i].url);
-            if (close) chrome.tabs.remove(tabs[i].id);
-        }
-    });
-}
-
-function downloadAllTabsRight(close) {
-    chrome.tabs.query({
-        currentWindow: true
-    }, function(tabs) {
-        var activeIndex = -1;
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].active) {
-                activeIndex = tabs[i].index;
-                break;
-            }
-        }
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].index > activeIndex) {
-                download_url(tabs[i].url);
-                if (close) chrome.tabs.remove(tabs[i].id);
-            }
-        }
-    });
-}
-
-function downloadAllTabsLeft(close) {
-    chrome.tabs.query({
-        currentWindow: true
-    }, function(tabs) {
-        var activeIndex = -1;
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].active) {
-                activeIndex = tabs[i].index;
-                break;
-            }
-        }
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].index < activeIndex) {
-                download_url(tabs[i].url);
-                if (close) chrome.tabs.remove(tabs[i].id);
-            }
-        }
-    });
-}
-
 function iqdb_lookup(u, disable_send_original_url, lookup3d) {
     chrome.storage.sync.get({
         IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
@@ -577,20 +516,68 @@ function download_selection_links() {
     });
 };*/
 
-function execute_user_action(action_id, action_data) {
-    chrome.extension.getBackgroundPage().alert('exec');
-            chrome.storage.sync.get({
-        MenuConfig: DEFAULT_MENU_CONFIG,
-        CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS
-    }, function(items) {
-        var menuConfig = JSON.parse(items.MenuConfig);
-        for(var i = 0; i < menuConfig.length; i++)
-        {
-            var a = menuConfig[i];
-            if(a['id'] == action_id)
-            {
-                if(a['action'] == 'open_links')
-                {
+/*
+ * function downloadCurrTab(close) {
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        download_url(tabs[0].url);
+        if (close) chrome.tabs.remove(tabs[0].id);
+    });
+}
+
+function downloadAllTabs(close) {
+    chrome.tabs.query({
+        currentWindow: true
+    }, function(tabs) {
+        for (var i = 0; i < tabs.length; i++) {
+            download_url(tabs[i].url);
+            if (close) chrome.tabs.remove(tabs[i].id);
+        }
+    });
+}
+
+function downloadAllTabsRight(close) {
+    chrome.tabs.query({
+        currentWindow: true
+    }, function(tabs) {
+        var activeIndex = -1;
+        for (var i = 0; i < tabs.length; i++) {
+            if (tabs[i].active) {
+                activeIndex = tabs[i].index;
+                break;
+            }
+        }
+        for (var i = 0; i < tabs.length; i++) {
+            if (tabs[i].index > activeIndex) {
+                download_url(tabs[i].url);
+                if (close) chrome.tabs.remove(tabs[i].id);
+            }
+        }
+    });
+}
+
+function downloadAllTabsLeft(close) {
+    chrome.tabs.query({
+        currentWindow: true
+    }, function(tabs) {
+        var activeIndex = -1;
+        for (var i = 0; i < tabs.length; i++) {
+            if (tabs[i].active) {
+                activeIndex = tabs[i].index;
+                break;
+            }
+        }
+        for (var i = 0; i < tabs.length; i++) {
+            if (tabs[i].index < activeIndex) {
+                download_url(tabs[i].url);
+                if (close) chrome.tabs.remove(tabs[i].id);
+            }
+        }
+    });
+}*/
+function open_links_action(a, items) {
                     var delay = 0;
                     if(a.hasOwnProperty('delay')) delay = a['delay']*1000;
                     get_selection_links(function(urls) {
@@ -614,6 +601,58 @@ function execute_user_action(action_id, action_data) {
                             }
                         }
                     });
+}
+function execute_user_action(action_id, action_data) {
+    chrome.extension.getBackgroundPage().alert('exec');
+            chrome.storage.sync.get({
+        MenuConfig: DEFAULT_MENU_CONFIG,
+        CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS
+    }, function(items) {
+        var menuConfig = JSON.parse(items.MenuConfig);
+        for(var i = 0; i < menuConfig.length; i++)
+        {
+            var a = menuConfig[i];
+            if(a['id'] == action_id)
+            {
+                if(a['action'] == 'open_links')
+                {
+                    open_links_action(a, items);
+                } else if(a['action'] == 'send_to_hydrus')
+                {
+                    //TODO
+                } else if(a['action'] == 'simple_lookup')
+                {
+                    //TODO
+                } else if(a['action'] == 'iqdb')
+                {
+                    //TODO
+                } else if(a['action'] == 'iqdb3d')
+                {
+                    //TODO
+                } else if(a['action'] == 'saucenao')
+                {
+                    //TODO
+                } else if(a['action'] == 'iqdb_saucenao')
+                {
+                    //TODO
+                } else if(a['action'] == 'send_current_tab')
+                {
+                    //TODO
+                } else if(a['action'] == 'send_all_tabs')
+                {
+                    //TODO
+                } else if(a['action'] == 'send_tabs_right')
+                {
+                    //TODO
+                } else if(a['action'] == 'send_tabs_left')
+                {
+                    //TODO
+                } else if(a['action'] == 'send_selected_tabs')
+                {
+                    //TODO
+                } else if(a['action'] == 'send_tabs_url_filter')
+                {
+                    //TODO
                 }
             }
         }
