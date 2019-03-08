@@ -34,6 +34,10 @@ function validate_menu_config(raw_text) {
             } else ok = false;
         }
         if(!ok) chrome.extension.getBackgroundPage().alert('Invalid shortcuts in '+id);
+        if(arr_intersection(["hidden", "popup", "selection", "page", "hoverlink", "hoverimage"], item['contexts']).length == 0) {
+            ok = false;
+            chrome.extension.getBackgroundPage().alert('Shortcuts set, but no shortcut-supporting contexts in '+id);
+        }
         return ok;
     };
     var menuConfig = null;

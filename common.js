@@ -43,7 +43,8 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
     "delay": 5
   }
 ]  
-}, null, 2);
+, null, 2);
+var SHORTCUT_CONTEXT_PRIORITY = ["hoverlink", "hoverimage", "page", "selection", "popup", "hidden"]
 
 function format_params(params) {
     return "?" + Object
