@@ -412,10 +412,10 @@ chrome.commands.onCommand.addListener(function(cmd) {
     if(cmd.startsWith("action-"))
     {
         var num = parseInt(cmd.substr(7));
-            chrome.storage.sync.get({
-        MenuConfig: DEFAULT_MENU_CONFIG
+        chrome.storage.sync.get({
+        MenuConfigRaw: DEFAULT_MENU_CONFIG
     }, function(items) {
-        var menuConfig = JSON.parse(items.MenuConfig);
+        var menuConfig = JSON.parse(items.MenuConfigRaw);
         for(var i = 0; i < menuConfig.length; i++)
         {
             if(menuConfig[i].hasOwnProperty('shortcuts'))
@@ -428,7 +428,7 @@ chrome.commands.onCommand.addListener(function(cmd) {
         }
     });
 
-});
+}});
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (request.what == "popupButtonClicked") {
@@ -605,10 +605,10 @@ function open_links_action(a, items) {
 function execute_user_action(action_id, action_data) {
     chrome.extension.getBackgroundPage().alert('exec');
             chrome.storage.sync.get({
-        MenuConfig: DEFAULT_MENU_CONFIG,
+        MenuConfigRaw: DEFAULT_MENU_CONFIG,
         CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS
     }, function(items) {
-        var menuConfig = JSON.parse(items.MenuConfig);
+        var menuConfig = JSON.parse(items.MenuConfigRaw);
         for(var i = 0; i < menuConfig.length; i++)
         {
             var a = menuConfig[i];

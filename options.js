@@ -87,7 +87,7 @@ function validate_menu_config(raw_text) {
                         }
                     }
                     if(item.hasOwnProperty('contexts')) {
-                        if(arr1_subset_of_arr2(item['contexts'],["selection", "hidden", "popup"])) {
+                        if(!arr1_subset_of_arr2(item['contexts'],["selection", "hidden", "popup"])) {
                             chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in '+id);
                             return false;
                         }
@@ -170,7 +170,8 @@ function save_options() {
             SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
             SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
             MenuConfigRaw: MenuConfigRaw,
-            CompactNotifications: document.getElementById('CompactNotifications').checked
+            CompactNotifications: document.getElementById('CompactNotifications').checked,
+            InlineLinkLookup: document.getElementById('InlineLinkLookup').checked            
         }, function() {
             recreate_menus();
             status.textContent = 'Settings saved!';
@@ -201,7 +202,8 @@ function restore_options() {
         SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
         SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
         MenuConfigRaw: DEFAULT_MENU_CONFIG,
-        CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS
+        CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
+        InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP
     }, function(items) {
         document.getElementById('APIKey').value = items.APIKey;
         document.getElementById('APIURL').value = items.APIURL;
@@ -222,6 +224,7 @@ function restore_options() {
         document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
         document.getElementById('MenuConfig').value = items.MenuConfigRaw;
         document.getElementById('CompactNotifications').checked = items.CompactNotifications;
+        document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
     });
 }
 

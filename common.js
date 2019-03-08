@@ -34,12 +34,14 @@ var DEFAULT_SAUCENAO_SIMILARITY = "70";
 var DEFAULT_IQDB3_SIMILARITY = "70";
 var DEFAULT_IQDB_SIMILARITY = "70";
 var DEFAULT_COMPACT_NOTIFICATIONS = false;
+var DEFAULT_INLINE_LINK_LOOKUP = false;
 var DEFAULT_MENU_CONFIG = JSON.stringify(
 [
   {
     "id":"test_item",
     "title":"muh title",
     "action":"open_links",
+    "contexts":["hidden"],
     "delay": 5
   }
 ]  
@@ -160,9 +162,9 @@ function arr1_subset_of_arr2(arr1, arr2)
 function recreate_menus() {
      chrome.contextMenus.removeAll(function() {
     chrome.storage.sync.get({
-        MenuConfig: DEFAULT_MENU_CONFIG
+        MenuConfigRaw: DEFAULT_MENU_CONFIG
     }, function(items) {
-        var menuConfig = JSON.parse(items.MenuConfig);
+        var menuConfig = JSON.parse(items.MenuConfigRaw);
         for(var i = 0; i < menuConfig.length; i++)
         {
             var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
@@ -189,7 +191,7 @@ function customAlert(text, callback) {
                     'what': "alert",
                     'text': text
                 }, function(response) { callback(response.result); })
-});
+});};
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
@@ -200,7 +202,7 @@ function customPrompt(text, defaultText, callback) {
                     'text': text,
                     'defaultText': defaultText
                 }, function(response) { callback(response.result); })
-});
+});};
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
@@ -210,4 +212,4 @@ function customConfirm(text, callback) {
                     'what': "confirm",
                     'text': text
                 }, function(response) { callback(response.result); })
-});
+});};

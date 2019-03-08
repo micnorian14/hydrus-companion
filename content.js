@@ -82,8 +82,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({result: confirm(request.text)});
     } else if (request.what == "prompt") {
         sendResponse({result: prompt(request.text, request.defaultText)});
-    }
-} else {
+    } else {
     sendResponse({});
 }
 });
@@ -117,4 +116,97 @@ document.addEventListener('mouseover', function(event) {
     if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'IMG') {} else {
         currentHoveredImage = hoveredEl.src;
     }
+});
+
+function hydrus_url_lookup(apiurl, apikey, url, element) {
+        if(url.startsWith('javascript:') || element.attr('data-hydrus') == 'DONE') return;
+        var url_xhr = new XMLHttpRequest();
+        url_xhr.open("GET", apiurl + '/add_urls/get_url_files' + format_params({
+            url: url
+        }), true);
+        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
+
+        url_xhr.onreadystatechange = function() {
+            if (url_xhr.readyState == 4) {
+                if (url_xhr.status == 200) {
+                    var response = JSON.parse(url_xhr.responseText)["url_file_statuses"];
+                    var inDB = false;
+                    var deleted = false;
+                    for (var i = 0; i < response.length; i++) {
+                        if (response[i]["status"] == 2) inDB = true;
+                        if (response[i]["status"] == 3) deleted = true;
+                    }
+                    if(inDB || deleted) {
+                        element.css('border-style','dashed');
+                        element.css('border-width', '3px');
+                    }
+                    if(inDB && deleted) {
+                        element.css('border-color', "yellow"/*"#fdfd96"*/);
+                    } else if(inDB) {
+                        element.css('border-color', "green"/*"#77dd77"*/);
+                    } else if(deleted) {
+                        element.css('border-color', "red"/*"#ff6961"*/);
+                    }
+                }
+                element.attr('data-hydrus', 'DONE');
+            }
+        }
+        url_xhr.send();
+}
+
+function get_div_bkg_image(div) {
+   var bg_url = div.css('background-image');
+    // ^ Either "none" or url("...urlhere..")
+    bg_url = /^url\((['"]?)(.*)\1\)$/.exec(bg_url);
+    bg_url = bg_url ? bg_url[2] : ""; // If matched, retrieve url, otherwise ""
+    return bg_url; 
+}
+
+function do_inline_link_lookups() {
+      chrome.storage.sync.get({
+        InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
+        APIKey: DEFAULT_API_KEY,
+        APIURL: DEFAULT_API_URL 
+    }, function(items) {
+        if(items.InlineLinkLookup) {
+            $("img").each(function () {
+                    if($(this).attr('data-hydrus') != 'DONE') {
+                if($(this).parent().prop("tagName") != "A") {
+                    hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
+                }}
+            });
+            $("a").each(function () {
+                    if($(this).attr('data-hydrus') != 'DONE') {
+                var children_found = false;
+                var href = this.href;
+                $(this).children().each(function() {
+                        if($(this).attr('data-hydrus') != 'DONE') {
+                    if($(this).prop("tagName") == "IMG") {
+                        children_found = true;
+                        hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
+                        hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                    } else if($(this).prop("tagName") == "DIV") {
+                        var bkgname = get_div_bkg_image($(this));
+                        if(bkgname != "") {
+                        children_found = true;                        
+                        hydrus_url_lookup(items.APIURL, items.APIKey, bkgname, $(this));
+                        hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                    }
+                    }
+                } else
+                {
+                    children_found=true;
+                    }
+                });
+                if(!children_found) {
+                        hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                }}
+            });
+            
+            }});
+}
+
+$(document).ready(function(){
+    do_inline_link_lookups();
+      setInterval(function() { do_inline_link_lookups(); }, 1250);
 });
