@@ -38,15 +38,29 @@ var DEFAULT_INLINE_LINK_LOOKUP = false;
 var DEFAULT_MENU_CONFIG = JSON.stringify(
 [
   {
-    "id":"test_item",
-    "title":"muh title",
+    "id":"open_links HIDDEN",
+    "title":"open links HIDDEN",
     "action":"open_links",
     "contexts":["hidden"],
-    "delay": 5
+    "shortcuts":[1,5],
+    "delay": 0
+  },
+  {
+    "id":"open_links NO DELAY",
+    "title":"open links NO DELAY",
+    "action":"open_links",
+    "contexts":["popup", "selection"],
+    "shortcuts":[1]
+  },
+  {
+    "id":"open_links DELAY",
+    "title":"open links DELAY",
+    "action":"open_links",
+    "contexts":["selection"],
+    "delay":5
   }
-]  
+]
 , null, 2);
-var SHORTCUT_CONTEXT_PRIORITY = ["hoverlink", "hoverimage", "page", "selection", "popup", "hidden"]
 
 function format_params(params) {
     return "?" + Object
@@ -144,7 +158,7 @@ function arr_intersection(arr1, arr2)
     return res;
 }
 
-function get_random_notification_id(disable)
+function get_random_id(disable)
 {
     if(disable) return '';
     return Math.random().toString(36);

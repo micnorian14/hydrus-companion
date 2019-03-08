@@ -24,6 +24,7 @@ var currentHoveredImage = '';
  * From: https://github.com/savdb/Get-selected-text
  */
 function getSelectionHTML() {
+    try{
     var userSelection;
     if (window.getSelection) {
         // W3C Ranges
@@ -48,6 +49,10 @@ function getSelectionHTML() {
     } else {
         return '';
     }
+}catch(err) {
+    console.log(err);
+    return '';
+}
 }
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
@@ -193,10 +198,7 @@ function do_inline_link_lookups() {
                         hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
                     }
                     }
-                } else
-                {
-                    children_found=true;
-                    }
+                } else children_found=true;
                 });
                 if(!children_found) {
                         hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));

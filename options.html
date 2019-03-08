@@ -163,8 +163,8 @@
             <tr><td>tab</td><td>Adds a context menu item which appears if you right click on a tab.
             <b>This only works in Firefox!</b></td><td>No</td></tr>
         </table>
-        If an action is activated by a shortcut and there are multiple valid contexts to get data from, the priorities are the following, from highest to lowest:
-        hoverlink, hoverimage, page, selection, popup, hidden.
+        If an action is activated by a shortcut and there are multiple valid contexts to get data from, the context used will be the first suitable which is listed
+        in the <b>contexts</b> array.
         <br>
         <h3>The open_links action</h3>
         Valid contexts for this action are hidden, popup and selection. Optionally it may have a <b>delay</b> property, with a non-negative integer as value.

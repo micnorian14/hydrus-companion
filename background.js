@@ -467,12 +467,7 @@ chrome.tabs.query({
 
             $container.find("a").each(function() {
                 var extprefix = get_extension_prefix();
-                var final_url;
-                if(this.href.startsWith('/')) {
-                    final_url = this.href.replace(extprefix + chrome.runtime.id + "/", url); } else
-                    {
-                        final_url = this.href.replace(extprefix + chrome.runtime.id + "/", "http://");
-                    }
+                var final_url = this.href.replace(extprefix + chrome.runtime.id + "/", url);
                 if (extprefix.startsWith("moz")) {
                     var uuid_regex = new RegExp("^moz-extension://[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}/");
                     final_url = final_url.replace(uuid_regex, url);
@@ -589,21 +584,27 @@ function open_links_action(a, items) {
                             title: 'Open links: no links found',
                             message: "There were no links found in the current page's selection!"
                         });
-                        }
-                        for(var j = 0; j < urls.length; j++)
+                        } else{
+                    customConfirm('Are you sure you want to open the following ' + urls.length.toString() + ' URLs in separate tabs?\n' + urls.join('\n'),
+                    function(result) { if(result)
                         {
-                            if(delay > 0)
+  for(var j = 0; j < urls.length; j++)
+                        {
+                            if(delay > 0 && j > 0)
                             {
-                                setTimeout(function() { chrome.tabs.create({url: urls[j], active: false}); }, delay);
+                                function outer(k) {
+                                setTimeout(function() { chrome.tabs.create({url: urls[k], active: false}); }, delay*k);}
+                                outer(j);
                             } else
                             {
                                 chrome.tabs.create({url: urls[j], active: false});
                             }
                         }
+                            } });
+                      }
                     });
 }
 function execute_user_action(action_id, action_data) {
-    chrome.extension.getBackgroundPage().alert('exec');
             chrome.storage.sync.get({
         MenuConfigRaw: DEFAULT_MENU_CONFIG,
         CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS

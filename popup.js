@@ -21,32 +21,38 @@ function generate_buttons() {
         MenuConfig: DEFAULT_MENU_CONFIG
     }, function(items) {
         var menuConfig = JSON.parse(items.MenuConfig);
+        var menuItems = 0;
         for(var i = 0; i < menuConfig.length; i++)
         {
             if(menuConfig[i]['contexts'].includes('popup'))
             {
-                $('#buttons').append('<button id="'+menuConfig[i]['id']+'">'+menuConfig[i]['title']+'</button><br>');
-                document.getElementById(menuConfig[i]['id']).addEventListener('click', function(ev) {
+                function outer(j) {
+                $('#buttons').append('<button id="'+menuConfig[j]['id']+'">'+menuConfig[j]['title']+'</button><br>');
+                document.getElementById(menuConfig[j]['id']).addEventListener('click', function(ev) {
                     chrome.runtime.sendMessage({
                         what: "popupButtonClicked",
-                        id: menuConfig[i]['id'],
+                        id: menuConfig[j]['id'],
                         middleClick: false
                     });
                     window.close();
                 });
-                document.getElementById(menuConfig[i]['id']).addEventListener('auxclick', function(ev) {
+                document.getElementById(menuConfig[j]['id']).addEventListener('auxclick', function(ev) {
                     if(ev.button == 1) {
                         ev.preventDefault();
                     }
                     chrome.runtime.sendMessage({
                         what: "popupButtonClicked",
-                        id: menuConfig[i]['id'],
+                        id: menuConfig[j]['id'],
                         middleClick: ev.button == 1
                     });
                     window.close();
                 });
+            };
+            outer(i);
+            menuItems++;
             }
         }
+        if(menuItems > 0) { $('button').last().addClass('lastbutton'); }
     });
 }
 
