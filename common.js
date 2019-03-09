@@ -36,31 +36,29 @@ var DEFAULT_IQDB_SIMILARITY = "70";
 var DEFAULT_COMPACT_NOTIFICATIONS = false;
 var DEFAULT_INLINE_LINK_LOOKUP = false;
 var DEFAULT_MENU_CONFIG = JSON.stringify(
-[
-  {
-    "id":"open_links HIDDEN",
-    "title":"open links HIDDEN",
-    "action":"open_links",
-    "contexts":["hidden"],
-    "shortcuts":[1,5],
-    "delay": 0
-  },
-  {
-    "id":"open_links NO DELAY",
-    "title":"open links NO DELAY",
-    "action":"open_links",
-    "contexts":["popup", "selection"],
-    "shortcuts":[1]
-  },
-  {
-    "id":"open_links DELAY",
-    "title":"open links DELAY",
-    "action":"open_links",
-    "contexts":["selection"],
-    "delay":5
-  }
-]
-, null, 2);
+    [{
+            "id": "open_links HIDDEN",
+            "title": "open links HIDDEN",
+            "action": "open_links",
+            "contexts": ["hidden"],
+            "shortcuts": [1, 5],
+            "delay": 0
+        },
+        {
+            "id": "open_links NO DELAY",
+            "title": "open links NO DELAY",
+            "action": "open_links",
+            "contexts": ["popup", "selection"],
+            "shortcuts": [1]
+        },
+        {
+            "id": "open_links DELAY",
+            "title": "open links DELAY",
+            "action": "open_links",
+            "contexts": ["selection"],
+            "delay": 5
+        }
+    ], null, 2);
 
 function format_params(params) {
     return "?" + Object
@@ -145,90 +143,100 @@ function remove_arr_dupes(a) {
     return Object.keys(temp);
 }
 
-function arr_intersection(arr1, arr2)
-{
+function arr_intersection(arr1, arr2) {
     var res = [];
-    for(var i = 0; i < arr1.length; i++)
-    {
-        if(arr2.includes(arr1[i]))
-        {
+    for (var i = 0; i < arr1.length; i++) {
+        if (arr2.includes(arr1[i])) {
             res.push(arr1[i]);
         }
     }
     return res;
 }
 
-function get_random_id(disable)
-{
-    if(disable) return '';
+function get_random_id(disable) {
+    if (disable) return '';
     return Math.random().toString(36);
 }
 
-function arr1_subset_of_arr2(arr1, arr2)
-{
-    for(var i = 0; i < arr1.length; i++)
-    {
-        if(!arr2.includes(arr1[i])) return false;
+function arr1_subset_of_arr2(arr1, arr2) {
+    for (var i = 0; i < arr1.length; i++) {
+        if (!arr2.includes(arr1[i])) return false;
     }
     return true;
 }
 
 function recreate_menus() {
-     chrome.contextMenus.removeAll(function() {
-    getMenuConfig(function(MenuConfigRaw) {
-        var menuConfig = JSON.parse(MenuConfigRaw);
-        for(var i = 0; i < menuConfig.length; i++)
-        {
-            var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
-            if(menuConfig[i]['contexts'].includes('tab') && chrome.extension.getURL("/").startsWith("moz")) { //Tab context is not supported on chrome
-                intersection.push("tab");
+    chrome.contextMenus.removeAll(function() {
+        getMenuConfig(function(MenuConfigRaw) {
+            var menuConfig = JSON.parse(MenuConfigRaw);
+            for (var i = 0; i < menuConfig.length; i++) {
+                var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
+                if (menuConfig[i]['contexts'].includes('tab') && chrome.extension.getURL("/").startsWith("moz")) { //Tab context is not supported on chrome
+                    intersection.push("tab");
+                }
+                if (intersection.length > 0) {
+                    chrome.contextMenus.create({
+                        "title": menuConfig[i]['title'],
+                        "contexts": intersection,
+                        "id": menuConfig[i]['id']
+                    });
+                }
             }
-            if(intersection.length > 0)
-            {
-                chrome.contextMenus.create({
-                    "title":menuConfig[i]['title'],
-                    "contexts":intersection,
-                    "id":menuConfig[i]['id']
-                });
-            }
-        }
-    })});
+        })
+    });
 }
-        
+
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customAlert(text, callback) {
-    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-                chrome.tabs.sendMessage(tabs[0].id, {
-                    'what': "alert",
-                    'text': text
-                }, function(response) { callback(response.result); })
-});};
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+            'what': "alert",
+            'text': text
+        }, function(response) {
+            callback(response.result);
+        })
+    });
+};
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customPrompt(text, defaultText, callback) {
-    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-                chrome.tabs.sendMessage(tabs[0].id, {
-                    'what': "prompt",
-                    'text': text,
-                    'defaultText': defaultText
-                }, function(response) { callback(response.result); })
-});};
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+            'what': "prompt",
+            'text': text,
+            'defaultText': defaultText
+        }, function(response) {
+            callback(response.result);
+        })
+    });
+};
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customConfirm(text, callback) {
-    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-                chrome.tabs.sendMessage(tabs[0].id, {
-                    'what': "confirm",
-                    'text': text
-                }, function(response) { callback(response.result); })
-});};
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+            'what': "confirm",
+            'text': text
+        }, function(response) {
+            callback(response.result);
+        })
+    });
+};
 
 //To work around 8192 byte quote per storage item (fuck you google)
-function getMenuConfig(callback)
-{
+function getMenuConfig(callback) {
     chrome.storage.sync.get({
         MenuConfig0: DEFAULT_MENU_CONFIG,
         MenuConfig1: '',
@@ -241,35 +249,33 @@ function getMenuConfig(callback)
         MenuConfig8: '',
         MenuConfig9: ''
     }, function(items) {
-                var cfg = items.MenuConfig0+items.MenuConfig1+items.MenuConfig2+items.MenuConfig3+items.MenuConfig4+items.MenuConfig5+items.MenuConfig6+items.MenuConfig7+items.MenuConfig8+items.MenuConfig9;
+        var cfg = items.MenuConfig0 + items.MenuConfig1 + items.MenuConfig2 + items.MenuConfig3 + items.MenuConfig4 + items.MenuConfig5 + items.MenuConfig6 + items.MenuConfig7 + items.MenuConfig8 + items.MenuConfig9;
         callback(cfg);
     });
 }
 
-function setMenuConfig(text)
-{
-var chunks = [];
-for(var i = 8190; i < text.length; i += 8190){
-    chunks.push(text.slice(i-8190, i));
-}
-chunks.push(text.slice(text.length - (8190 - text.length % 4)));    
-if(chunks.length > 10) {
-    return false;
-} else
-{
-    while(chunks.length < 10) chunks.push('');
-    chrome.storage.sync.set({
-        MenuConfig0: chunks[0],
-        MenuConfig1: chunks[1],
-        MenuConfig2: chunks[2],
-        MenuConfig3: chunks[3],
-        MenuConfig4: chunks[4],
-        MenuConfig5: chunks[5],
-        MenuConfig6: chunks[6],
-        MenuConfig7: chunks[7],
-        MenuConfig8: chunks[8],
-        MenuConfig9: chunks[9]
-    }, function() {});
-}
-return true;
+function setMenuConfig(text) {
+    var chunks = [];
+    for (var i = 8190; i < text.length; i += 8190) {
+        chunks.push(text.slice(i - 8190, i));
+    }
+    chunks.push(text.slice(text.length - (8190 - text.length % 4)));
+    if (chunks.length > 10) {
+        return false;
+    } else {
+        while (chunks.length < 10) chunks.push('');
+        chrome.storage.sync.set({
+            MenuConfig0: chunks[0],
+            MenuConfig1: chunks[1],
+            MenuConfig2: chunks[2],
+            MenuConfig3: chunks[3],
+            MenuConfig4: chunks[4],
+            MenuConfig5: chunks[5],
+            MenuConfig6: chunks[6],
+            MenuConfig7: chunks[7],
+            MenuConfig8: chunks[8],
+            MenuConfig9: chunks[9]
+        }, function() {});
+    }
+    return true;
 }

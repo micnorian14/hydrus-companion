@@ -276,7 +276,9 @@ function saucenao_lookup(u) {
 }
 
 function onClickHandler(info, tab) {
-    var data = {'source': 'contextMenu'};
+    var data = {
+        'source': 'contextMenu'
+    };
     if (info.hasOwnProperty('srcUrl')) data.srcUrl = info.srcUrl;
     if (info.hasOwnProperty('linkUrl')) data.linkUrl = info.linkUrl;
     if (info.hasOwnProperty('pageUrl')) data.pageUrl = info.pageUrl;
@@ -409,28 +411,30 @@ chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
 })
 
 chrome.commands.onCommand.addListener(function(cmd) {
-    if(cmd.startsWith("action-"))
-    {
+    if (cmd.startsWith("action-")) {
         var num = parseInt(cmd.substr(7));
         getMenuConfig(function(MenuConfigRaw) {
-        var menuConfig = JSON.parse(MenuConfigRaw);
-        for(var i = 0; i < menuConfig.length; i++)
-        {
-            if(menuConfig[i].hasOwnProperty('shortcuts'))
-            {
-                if(menuConfig[i]['shortcuts'].includes(num))
-                {
-                    execute_user_action(menuConfig[i]["id"], {"source":"shortcut"});
+            var menuConfig = JSON.parse(MenuConfigRaw);
+            for (var i = 0; i < menuConfig.length; i++) {
+                if (menuConfig[i].hasOwnProperty('shortcuts')) {
+                    if (menuConfig[i]['shortcuts'].includes(num)) {
+                        execute_user_action(menuConfig[i]["id"], {
+                            "source": "shortcut"
+                        });
+                    }
                 }
             }
-        }
-    });
+        });
 
-}});
+    }
+});
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (request.what == "popupButtonClicked") {
-        execute_user_action(request.id, {source: 'popupButton', 'middleClick': request.middleClick});
+        execute_user_action(request.id, {
+            source: 'popupButton',
+            'middleClick': request.middleClick
+        });
     }
 });
 
@@ -438,9 +442,8 @@ chrome.contextMenus.removeAll(function() {
     recreate_menus();
 });
 
-function get_selection_links(callback)
-{
-chrome.tabs.query({
+function get_selection_links(callback) {
+    chrome.tabs.query({
         active: true,
         currentWindow: true
     }, function(tabs) {
@@ -475,9 +478,11 @@ chrome.tabs.query({
             });
 
             urls = remove_arr_dupes(urls);
-            
+
             callback(urls);
-})})}
+        })
+    })
+}
 
 /*
 function download_selection_links() {
@@ -571,90 +576,82 @@ function downloadAllTabsLeft(close) {
     });
 }*/
 function open_links_action(a, items) {
-                    var delay = 0;
-                    if(a.hasOwnProperty('delay')) delay = a['delay']*1000;
-                    get_selection_links(function(urls) {
-                        if(urls.length == 0)
-                        {
-                        chrome.notifications.create('open_links_fail'+get_random_id(items.CompactNotifications), {
-                            type: 'basic',
-                            iconUrl: 'icon200.png',
-                            title: 'Open links: no links found',
-                            message: "There were no links found in the current page's selection!"
-                        });
-                        } else{
-                    customConfirm('Are you sure you want to open the following ' + urls.length.toString() + ' URLs in separate tabs?\n' + urls.join('\n'),
-                    function(result) { if(result)
-                        {
-  for(var j = 0; j < urls.length; j++)
-                        {
-                            if(delay > 0 && j > 0)
-                            {
+    var delay = 0;
+    if (a.hasOwnProperty('delay')) delay = a['delay'] * 1000;
+    get_selection_links(function(urls) {
+        if (urls.length == 0) {
+            chrome.notifications.create('open_links_fail' + get_random_id(items.CompactNotifications), {
+                type: 'basic',
+                iconUrl: 'icon200.png',
+                title: 'Open links: no links found',
+                message: "There were no links found in the current page's selection!"
+            });
+        } else {
+            customConfirm('Are you sure you want to open the following ' + urls.length.toString() + ' URLs in separate tabs?\n' + urls.join('\n'),
+                function(result) {
+                    if (result) {
+                        for (var j = 0; j < urls.length; j++) {
+                            if (delay > 0 && j > 0) {
                                 function outer(k) {
-                                setTimeout(function() { chrome.tabs.create({url: urls[k], active: false}); }, delay*k);}
+                                    setTimeout(function() {
+                                        chrome.tabs.create({
+                                            url: urls[k],
+                                            active: false
+                                        });
+                                    }, delay * k);
+                                }
                                 outer(j);
-                            } else
-                            {
-                                chrome.tabs.create({url: urls[j], active: false});
+                            } else {
+                                chrome.tabs.create({
+                                    url: urls[j],
+                                    active: false
+                                });
                             }
                         }
-                            } });
-                      }
-                    });
-}
-function execute_user_action(action_id, action_data) {
-    getMenuConfig(function(MenuConfigRaw) {
-            chrome.storage.sync.get({
-        CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS
-    }, function(items) {
-        var menuConfig = JSON.parse(MenuConfigRaw);
-        for(var i = 0; i < menuConfig.length; i++)
-        {
-            var a = menuConfig[i];
-            if(a['id'] == action_id)
-            {
-                if(a['action'] == 'open_links')
-                {
-                    open_links_action(a, items);
-                } else if(a['action'] == 'send_to_hydrus')
-                {
-                    //TODO
-                } else if(a['action'] == 'simple_lookup')
-                {
-                    //TODO
-                } else if(a['action'] == 'iqdb')
-                {
-                    //TODO
-                } else if(a['action'] == 'iqdb3d')
-                {
-                    //TODO
-                } else if(a['action'] == 'saucenao')
-                {
-                    //TODO
-                } else if(a['action'] == 'iqdb_saucenao')
-                {
-                    //TODO
-                } else if(a['action'] == 'send_current_tab')
-                {
-                    //TODO
-                } else if(a['action'] == 'send_all_tabs')
-                {
-                    //TODO
-                } else if(a['action'] == 'send_tabs_right')
-                {
-                    //TODO
-                } else if(a['action'] == 'send_tabs_left')
-                {
-                    //TODO
-                } else if(a['action'] == 'send_selected_tabs')
-                {
-                    //TODO
-                } else if(a['action'] == 'send_tabs_url_filter')
-                {
-                    //TODO
-                }
-            }
+                    }
+                });
         }
     });
-});
+}
+
+function execute_user_action(action_id, action_data) {
+    getMenuConfig(function(MenuConfigRaw) {
+        chrome.storage.sync.get({
+            CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS
+        }, function(items) {
+            var menuConfig = JSON.parse(MenuConfigRaw);
+            for (var i = 0; i < menuConfig.length; i++) {
+                var a = menuConfig[i];
+                if (a['id'] == action_id) {
+                    if (a['action'] == 'open_links') {
+                        open_links_action(a, items);
+                    } else if (a['action'] == 'send_to_hydrus') {
+                        //TODO
+                    } else if (a['action'] == 'simple_lookup') {
+                        //TODO
+                    } else if (a['action'] == 'iqdb') {
+                        //TODO
+                    } else if (a['action'] == 'iqdb3d') {
+                        //TODO
+                    } else if (a['action'] == 'saucenao') {
+                        //TODO
+                    } else if (a['action'] == 'iqdb_saucenao') {
+                        //TODO
+                    } else if (a['action'] == 'send_current_tab') {
+                        //TODO
+                    } else if (a['action'] == 'send_all_tabs') {
+                        //TODO
+                    } else if (a['action'] == 'send_tabs_right') {
+                        //TODO
+                    } else if (a['action'] == 'send_tabs_left') {
+                        //TODO
+                    } else if (a['action'] == 'send_selected_tabs') {
+                        //TODO
+                    } else if (a['action'] == 'send_tabs_url_filter') {
+                        //TODO
+                    }
+                }
+            }
+        });
+    });
 }

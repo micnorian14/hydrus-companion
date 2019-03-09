@@ -20,37 +20,37 @@ function generate_buttons() {
     getMenuConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);
         var menuItems = 0;
-        for(var i = 0; i < menuConfig.length; i++)
-        {
-            if(menuConfig[i]['contexts'].includes('popup'))
-            {
+        for (var i = 0; i < menuConfig.length; i++) {
+            if (menuConfig[i]['contexts'].includes('popup')) {
                 function outer(j) {
-                $('#buttons').append('<button id="'+menuConfig[j]['id']+'">'+menuConfig[j]['title']+'</button><br>');
-                document.getElementById(menuConfig[j]['id']).addEventListener('click', function(ev) {
-                    chrome.runtime.sendMessage({
-                        what: "popupButtonClicked",
-                        id: menuConfig[j]['id'],
-                        middleClick: false
+                    $('#buttons').append('<button id="' + menuConfig[j]['id'] + '">' + menuConfig[j]['title'] + '</button><br>');
+                    document.getElementById(menuConfig[j]['id']).addEventListener('click', function(ev) {
+                        chrome.runtime.sendMessage({
+                            what: "popupButtonClicked",
+                            id: menuConfig[j]['id'],
+                            middleClick: false
+                        });
+                        window.close();
                     });
-                    window.close();
-                });
-                document.getElementById(menuConfig[j]['id']).addEventListener('auxclick', function(ev) {
-                    if(ev.button == 1) {
-                        ev.preventDefault();
-                    }
-                    chrome.runtime.sendMessage({
-                        what: "popupButtonClicked",
-                        id: menuConfig[j]['id'],
-                        middleClick: ev.button == 1
+                    document.getElementById(menuConfig[j]['id']).addEventListener('auxclick', function(ev) {
+                        if (ev.button == 1) {
+                            ev.preventDefault();
+                        }
+                        chrome.runtime.sendMessage({
+                            what: "popupButtonClicked",
+                            id: menuConfig[j]['id'],
+                            middleClick: ev.button == 1
+                        });
+                        window.close();
                     });
-                    window.close();
-                });
-            };
-            outer(i);
-            menuItems++;
+                };
+                outer(i);
+                menuItems++;
             }
         }
-        if(menuItems > 0) { $('button').last().addClass('lastbutton'); }
+        if (menuItems > 0) {
+            $('button').last().addClass('lastbutton');
+        }
     });
 }
 

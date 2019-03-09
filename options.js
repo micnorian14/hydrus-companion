@@ -23,116 +23,98 @@ function api_console_test() {
 function validate_menu_config(raw_text) {
     var validate_shortcuts = function(id, item) {
         ok = true;
-        if(item.hasOwnProperty('shortcuts'))
-        {
-            if(Array.isArray(item.shortcuts))
-            {
-                for(var i = 0; i < item.shortcuts.length; i++)
-                {
-                    if(!Number.isInteger(item.shortcuts[i]) || item.shortcuts[i] < 1 || item.shortcuts[i] > 16) ok = false;
+        if (item.hasOwnProperty('shortcuts')) {
+            if (Array.isArray(item.shortcuts)) {
+                for (var i = 0; i < item.shortcuts.length; i++) {
+                    if (!Number.isInteger(item.shortcuts[i]) || item.shortcuts[i] < 1 || item.shortcuts[i] > 16) ok = false;
                 }
             } else ok = false;
         }
-        if(!ok) chrome.extension.getBackgroundPage().alert('Invalid shortcuts in '+id);
-        if(arr_intersection(["hidden", "popup", "selection", "page", "hoverlink", "hoverimage"], item['contexts']).length == 0) {
+        if (!ok) chrome.extension.getBackgroundPage().alert('Invalid shortcuts in ' + id);
+        if (arr_intersection(["hidden", "popup", "selection", "page", "hoverlink", "hoverimage"], item['contexts']).length == 0) {
             ok = false;
-            chrome.extension.getBackgroundPage().alert('Shortcuts set, but no shortcut-supporting contexts in '+id);
+            chrome.extension.getBackgroundPage().alert('Shortcuts set, but no shortcut-supporting contexts in ' + id);
         }
         return ok;
     };
     var menuConfig = null;
     try {
         menuConfig = JSON.parse(raw_text);
-        if(!Array.isArray(menuConfig)) {
+        if (!Array.isArray(menuConfig)) {
             chrome.extension.getBackgroundPage().alert('Menu config must be a JSON array!');
             return false;
         }
         var ids = [];
         for (var i = 0; i < menuConfig.length; i++) {
-                var item = menuConfig[i];
-                if(!item.hasOwnProperty('id')) {
-                    chrome.extension.getBackgroundPage().alert('Menu item has no ID!');
-                    return false;
-                }
-                var id = item['id'];
-                if(ids.includes(id))
-                {
-                    chrome.extension.getBackgroundPage().alert('Multiple menu items with same ID: '+id);
-                    return false;
-                }
-                ids.push(id);
-                if(!item.hasOwnProperty('title')) {
-                    chrome.extension.getBackgroundPage().alert('Menu item has no title: '+id);
-                    return false;
-                }
-                if(!item.hasOwnProperty('action')) {
-                    chrome.extension.getBackgroundPage().alert('Menu item has no action: '+id);
-                    return false;
-                }
-                if(!item.hasOwnProperty('contexts') || !Array.isArray(item['contexts'])) {
-                    chrome.extension.getBackgroundPage().alert('Menu item has no contexts: '+id);
-                    return false;
-                }
-                if([...new Set(item['contexts'])].length != item['contexts'].length) {
-                    chrome.extension.getBackgroundPage().alert('Menu item has repeated contexts: '+id);
-                    return false;
-                }
-                if(!validate_shortcuts(id, item)) return false;
-                if(item.action == 'open_links')
-                {
-                    if(item.hasOwnProperty('delay')) {
-                        if(!Number.isInteger(item.delay) || item.delay < 0) {
-                            chrome.extension.getBackgroundPage().alert('Invalid delay in '+id);
-                            return false;
-                        }
+            var item = menuConfig[i];
+            if (!item.hasOwnProperty('id')) {
+                chrome.extension.getBackgroundPage().alert('Menu item has no ID!');
+                return false;
+            }
+            var id = item['id'];
+            if (ids.includes(id)) {
+                chrome.extension.getBackgroundPage().alert('Multiple menu items with same ID: ' + id);
+                return false;
+            }
+            ids.push(id);
+            if (!item.hasOwnProperty('title')) {
+                chrome.extension.getBackgroundPage().alert('Menu item has no title: ' + id);
+                return false;
+            }
+            if (!item.hasOwnProperty('action')) {
+                chrome.extension.getBackgroundPage().alert('Menu item has no action: ' + id);
+                return false;
+            }
+            if (!item.hasOwnProperty('contexts') || !Array.isArray(item['contexts'])) {
+                chrome.extension.getBackgroundPage().alert('Menu item has no contexts: ' + id);
+                return false;
+            }
+            if ([...new Set(item['contexts'])].length != item['contexts'].length) {
+                chrome.extension.getBackgroundPage().alert('Menu item has repeated contexts: ' + id);
+                return false;
+            }
+            if (!validate_shortcuts(id, item)) return false;
+            if (item.action == 'open_links') {
+                if (item.hasOwnProperty('delay')) {
+                    if (!Number.isInteger(item.delay) || item.delay < 0) {
+                        chrome.extension.getBackgroundPage().alert('Invalid delay in ' + id);
+                        return false;
                     }
-                    if(item.hasOwnProperty('contexts')) {
-                        if(!arr1_subset_of_arr2(item['contexts'],["selection", "hidden", "popup"])) {
-                            chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in '+id);
-                            return false;
-                        }
-                    }
-                } else if(item.action == 'simple_lookup')
-                {
-                    //TODO
-                } else if(item.action == 'iqdb')
-                {
-                    //TODO
-                } else if(item.action == 'iqdb3d')
-                {
-                    //TODO
-                } else if(item.action == 'saucenao')
-                {
-                    //TODO
-                } else if(item.action == 'iqdb_saucenao')
-                {
-                    //TODO
-                } else if(item.action == 'send_current_tab')
-                {
-                    //TODO
-                } else if(item.action == 'send_all_tabs')
-                {
-                    //TODO
-                } else if(item.action == 'send_tabs_right')
-                {
-                    //TODO
-                } else if(item.action == 'send_tabs_left')
-                {
-                    //TODO
-                } else if(item.action == 'send_selected_tabs')
-                {
-                    //TODO
-                } else if(item.action == 'send_tabs_url_filter')
-                {
-                    //TODO
-                } else
-                {
-                    chrome.extension.getBackgroundPage().alert('Invalid menu item type: '+item.type);
-                    return false;
                 }
+                if (item.hasOwnProperty('contexts')) {
+                    if (!arr1_subset_of_arr2(item['contexts'], ["selection", "hidden", "popup"])) {
+                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                        return false;
+                    }
+                }
+            } else if (item.action == 'simple_lookup') {
+                //TODO
+            } else if (item.action == 'iqdb') {
+                //TODO
+            } else if (item.action == 'iqdb3d') {
+                //TODO
+            } else if (item.action == 'saucenao') {
+                //TODO
+            } else if (item.action == 'iqdb_saucenao') {
+                //TODO
+            } else if (item.action == 'send_current_tab') {
+                //TODO
+            } else if (item.action == 'send_all_tabs') {
+                //TODO
+            } else if (item.action == 'send_tabs_right') {
+                //TODO
+            } else if (item.action == 'send_tabs_left') {
+                //TODO
+            } else if (item.action == 'send_selected_tabs') {
+                //TODO
+            } else if (item.action == 'send_tabs_url_filter') {
+                //TODO
+            } else {
+                chrome.extension.getBackgroundPage().alert('Invalid menu item type: ' + item.type);
+                return false;
+            }
         }
-    }
-    catch(err) {
+    } catch (err) {
         chrome.extension.getBackgroundPage().alert(err.message);
         return false;
     }
@@ -149,90 +131,91 @@ function save_options() {
             status.textContent = '';
         }, 1250);
     } else {
-        if(!setMenuConfig(MenuConfigRaw)) {
-        chrome.extension.getBackgroundPage().alert('The menu configuration text is too long and exceeds the extension API data quota, your settings were not saved!');
-        status.textContent = 'Failed to save settings!';
-        setTimeout(function() {
-            status.textContent = '';
-        }, 1250);
-        } else {
-        var APIURL = document.getElementById('APIURL').value;
-        while (APIURL.slice(-1) === "/") APIURL = APIURL.slice(0, -1);
-        chrome.storage.sync.set({
-            APIKey: document.getElementById('APIKey').value,
-            APIURL: APIURL,
-            IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
-            IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
-            IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
-            IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
-            IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
-            IQDB3FailAlert: document.getElementById('IQDB3FailAlert').checked,
-            IQDB3SuccessAlert: document.getElementById('IQDB3SuccessAlert').checked,
-            IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
-            IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
-            IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
-            SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
-            SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
-            SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
-            SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
-            SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
-            CompactNotifications: document.getElementById('CompactNotifications').checked,
-            InlineLinkLookup: document.getElementById('InlineLinkLookup').checked            
-        }, function() {
-            recreate_menus();
-            status.textContent = 'Settings saved!';
+        if (!setMenuConfig(MenuConfigRaw)) {
+            chrome.extension.getBackgroundPage().alert('The menu configuration text is too long and exceeds the extension API data quota, your settings were not saved!');
+            status.textContent = 'Failed to save settings!';
             setTimeout(function() {
                 status.textContent = '';
             }, 1250);
-        });
-    }
+        } else {
+            var APIURL = document.getElementById('APIURL').value;
+            while (APIURL.slice(-1) === "/") APIURL = APIURL.slice(0, -1);
+            chrome.storage.sync.set({
+                APIKey: document.getElementById('APIKey').value,
+                APIURL: APIURL,
+                IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
+                IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
+                IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
+                IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
+                IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
+                IQDB3FailAlert: document.getElementById('IQDB3FailAlert').checked,
+                IQDB3SuccessAlert: document.getElementById('IQDB3SuccessAlert').checked,
+                IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
+                IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
+                IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
+                SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
+                SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
+                SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
+                SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
+                SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
+                CompactNotifications: document.getElementById('CompactNotifications').checked,
+                InlineLinkLookup: document.getElementById('InlineLinkLookup').checked
+            }, function() {
+                recreate_menus();
+                status.textContent = 'Settings saved!';
+                setTimeout(function() {
+                    status.textContent = '';
+                }, 1250);
+            });
+        }
     }
 }
 
 function restore_options() {
     getMenuConfig(function(MenuConfigRaw) {
-    chrome.storage.sync.get({
-        APIKey: DEFAULT_API_KEY,
-        APIURL: DEFAULT_API_URL,
-        IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
-        IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
-        IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
-        IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
-        IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
-        IQDB3FailAlert: DEFAULT_IQDB3_FAIL_ALERT,
-        IQDB3SuccessAlert: DEFAULT_IQDB3_SUCCESS_ALERT,
-        IQDB3SendOriginalAlways: DEFAULT_IQDB3_SEND_ORIGINAL_ALWAYS,
-        IQDB3SendOriginalNoResult: DEFAULT_IQDB3_SEND_ORIGINAL_NO_RESULT,
-        IQDB3Similarity: DEFAULT_IQDB3_SIMILARITY,
-        SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
-        SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
-        SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
-        SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
-        SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
-        CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
-        InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP
-    }, function(items) {
-        document.getElementById('APIKey').value = items.APIKey;
-        document.getElementById('APIURL').value = items.APIURL;
-        document.getElementById('IQDBFailAlert').checked = items.IQDBFailAlert;
-        document.getElementById('IQDBSuccessAlert').checked = items.IQDBSuccessAlert;
-        document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
-        document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;
-        document.getElementById('IQDBSimilarity').value = items.IQDBSimilarity;
-        document.getElementById('IQDB3FailAlert').checked = items.IQDB3FailAlert;
-        document.getElementById('IQDB3SuccessAlert').checked = items.IQDB3SuccessAlert;
-        document.getElementById('IQDB3SendOriginalAlways').checked = items.IQDB3SendOriginalAlways;
-        document.getElementById('IQDB3SendOriginalNoResult').checked = items.IQDB3SendOriginalNoResult;
-        document.getElementById('IQDB3Similarity').value = items.IQDB3Similarity;
-        document.getElementById('SauceNaoFailAlert').checked = items.SauceNaoFailAlert;
-        document.getElementById('SauceNaoSuccessAlert').checked = items.SauceNaoSuccessAlert;
-        document.getElementById('SauceNaoSendOriginalAlways').checked = items.SauceNaoSendOriginalAlways;
-        document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
-        document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
-        document.getElementById('MenuConfig').value = MenuConfigRaw;
-        document.getElementById('CompactNotifications').checked = items.CompactNotifications;
-        document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
-    }); });
+        chrome.storage.sync.get({
+            APIKey: DEFAULT_API_KEY,
+            APIURL: DEFAULT_API_URL,
+            IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
+            IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
+            IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
+            IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
+            IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
+            IQDB3FailAlert: DEFAULT_IQDB3_FAIL_ALERT,
+            IQDB3SuccessAlert: DEFAULT_IQDB3_SUCCESS_ALERT,
+            IQDB3SendOriginalAlways: DEFAULT_IQDB3_SEND_ORIGINAL_ALWAYS,
+            IQDB3SendOriginalNoResult: DEFAULT_IQDB3_SEND_ORIGINAL_NO_RESULT,
+            IQDB3Similarity: DEFAULT_IQDB3_SIMILARITY,
+            SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
+            SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
+            SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
+            SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
+            SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
+            CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
+            InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP
+        }, function(items) {
+            document.getElementById('APIKey').value = items.APIKey;
+            document.getElementById('APIURL').value = items.APIURL;
+            document.getElementById('IQDBFailAlert').checked = items.IQDBFailAlert;
+            document.getElementById('IQDBSuccessAlert').checked = items.IQDBSuccessAlert;
+            document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
+            document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;
+            document.getElementById('IQDBSimilarity').value = items.IQDBSimilarity;
+            document.getElementById('IQDB3FailAlert').checked = items.IQDB3FailAlert;
+            document.getElementById('IQDB3SuccessAlert').checked = items.IQDB3SuccessAlert;
+            document.getElementById('IQDB3SendOriginalAlways').checked = items.IQDB3SendOriginalAlways;
+            document.getElementById('IQDB3SendOriginalNoResult').checked = items.IQDB3SendOriginalNoResult;
+            document.getElementById('IQDB3Similarity').value = items.IQDB3Similarity;
+            document.getElementById('SauceNaoFailAlert').checked = items.SauceNaoFailAlert;
+            document.getElementById('SauceNaoSuccessAlert').checked = items.SauceNaoSuccessAlert;
+            document.getElementById('SauceNaoSendOriginalAlways').checked = items.SauceNaoSendOriginalAlways;
+            document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
+            document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
+            document.getElementById('MenuConfig').value = MenuConfigRaw;
+            document.getElementById('CompactNotifications').checked = items.CompactNotifications;
+            document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
+        });
+    });
 }
 
 function test_access() {
