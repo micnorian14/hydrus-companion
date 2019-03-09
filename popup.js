@@ -17,10 +17,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 function generate_buttons() {
-    chrome.storage.sync.get({
-        MenuConfig: DEFAULT_MENU_CONFIG
-    }, function(items) {
-        var menuConfig = JSON.parse(items.MenuConfig);
+    getMenuConfig(function(MenuConfigRaw) {
+        var menuConfig = JSON.parse(MenuConfigRaw);
         var menuItems = 0;
         for(var i = 0; i < menuConfig.length; i++)
         {

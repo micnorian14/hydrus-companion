@@ -149,6 +149,13 @@ function save_options() {
             status.textContent = '';
         }, 1250);
     } else {
+        if(!setMenuConfig(MenuConfigRaw)) {
+        chrome.extension.getBackgroundPage().alert('The menu configuration text is too long and exceeds the extension API data quota, your settings were not saved!');
+        status.textContent = 'Failed to save settings!';
+        setTimeout(function() {
+            status.textContent = '';
+        }, 1250);
+        } else {
         var APIURL = document.getElementById('APIURL').value;
         while (APIURL.slice(-1) === "/") APIURL = APIURL.slice(0, -1);
         chrome.storage.sync.set({
@@ -169,7 +176,6 @@ function save_options() {
             SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
             SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
             SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
-            MenuConfigRaw: MenuConfigRaw,
             CompactNotifications: document.getElementById('CompactNotifications').checked,
             InlineLinkLookup: document.getElementById('InlineLinkLookup').checked            
         }, function() {
@@ -180,9 +186,11 @@ function save_options() {
             }, 1250);
         });
     }
+    }
 }
 
 function restore_options() {
+    getMenuConfig(function(MenuConfigRaw) {
     chrome.storage.sync.get({
         APIKey: DEFAULT_API_KEY,
         APIURL: DEFAULT_API_URL,
@@ -201,7 +209,6 @@ function restore_options() {
         SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
         SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
         SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
-        MenuConfigRaw: DEFAULT_MENU_CONFIG,
         CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
         InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP
     }, function(items) {
@@ -222,10 +229,10 @@ function restore_options() {
         document.getElementById('SauceNaoSendOriginalAlways').checked = items.SauceNaoSendOriginalAlways;
         document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
         document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
-        document.getElementById('MenuConfig').value = items.MenuConfigRaw;
+        document.getElementById('MenuConfig').value = MenuConfigRaw;
         document.getElementById('CompactNotifications').checked = items.CompactNotifications;
         document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
-    });
+    }); });
 }
 
 function test_access() {

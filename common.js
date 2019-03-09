@@ -175,10 +175,8 @@ function arr1_subset_of_arr2(arr1, arr2)
 
 function recreate_menus() {
      chrome.contextMenus.removeAll(function() {
-    chrome.storage.sync.get({
-        MenuConfigRaw: DEFAULT_MENU_CONFIG
-    }, function(items) {
-        var menuConfig = JSON.parse(items.MenuConfigRaw);
+    getMenuConfig(function(MenuConfigRaw) {
+        var menuConfig = JSON.parse(MenuConfigRaw);
         for(var i = 0; i < menuConfig.length; i++)
         {
             var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
@@ -227,3 +225,51 @@ function customConfirm(text, callback) {
                     'text': text
                 }, function(response) { callback(response.result); })
 });};
+
+//To work around 8192 byte quote per storage item (fuck you google)
+function getMenuConfig(callback)
+{
+    chrome.storage.sync.get({
+        MenuConfig0: DEFAULT_MENU_CONFIG,
+        MenuConfig1: '',
+        MenuConfig2: '',
+        MenuConfig3: '',
+        MenuConfig4: '',
+        MenuConfig5: '',
+        MenuConfig6: '',
+        MenuConfig7: '',
+        MenuConfig8: '',
+        MenuConfig9: ''
+    }, function(items) {
+                var cfg = items.MenuConfig0+items.MenuConfig1+items.MenuConfig2+items.MenuConfig3+items.MenuConfig4+items.MenuConfig5+items.MenuConfig6+items.MenuConfig7+items.MenuConfig8+items.MenuConfig9;
+        callback(cfg);
+    });
+}
+
+function setMenuConfig(text)
+{
+var chunks = [];
+for(var i = 8190; i < text.length; i += 8190){
+    chunks.push(text.slice(i-8190, i));
+}
+chunks.push(text.slice(text.length - (8190 - text.length % 4)));    
+if(chunks.length > 10) {
+    return false;
+} else
+{
+    while(chunks.length < 10) chunks.push('');
+    chrome.storage.sync.set({
+        MenuConfig0: chunks[0],
+        MenuConfig1: chunks[1],
+        MenuConfig2: chunks[2],
+        MenuConfig3: chunks[3],
+        MenuConfig4: chunks[4],
+        MenuConfig5: chunks[5],
+        MenuConfig6: chunks[6],
+        MenuConfig7: chunks[7],
+        MenuConfig8: chunks[8],
+        MenuConfig9: chunks[9]
+    }, function() {});
+}
+return true;
+}

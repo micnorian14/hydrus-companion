@@ -412,10 +412,8 @@ chrome.commands.onCommand.addListener(function(cmd) {
     if(cmd.startsWith("action-"))
     {
         var num = parseInt(cmd.substr(7));
-        chrome.storage.sync.get({
-        MenuConfigRaw: DEFAULT_MENU_CONFIG
-    }, function(items) {
-        var menuConfig = JSON.parse(items.MenuConfigRaw);
+        getMenuConfig(function(MenuConfigRaw) {
+        var menuConfig = JSON.parse(MenuConfigRaw);
         for(var i = 0; i < menuConfig.length; i++)
         {
             if(menuConfig[i].hasOwnProperty('shortcuts'))
@@ -605,11 +603,11 @@ function open_links_action(a, items) {
                     });
 }
 function execute_user_action(action_id, action_data) {
+    getMenuConfig(function(MenuConfigRaw) {
             chrome.storage.sync.get({
-        MenuConfigRaw: DEFAULT_MENU_CONFIG,
         CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS
     }, function(items) {
-        var menuConfig = JSON.parse(items.MenuConfigRaw);
+        var menuConfig = JSON.parse(MenuConfigRaw);
         for(var i = 0; i < menuConfig.length; i++)
         {
             var a = menuConfig[i];
@@ -658,4 +656,5 @@ function execute_user_action(action_id, action_data) {
             }
         }
     });
+});
 }
