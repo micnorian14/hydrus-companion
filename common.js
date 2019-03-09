@@ -254,6 +254,7 @@ function getMenuConfig(callback) {
     });
 }
 
+//To work around 8192 byte quote per storage item (fuck you google)
 function setMenuConfig(text) {
     var chunks = [];
     for (var i = 8190; i < text.length; i += 8190) {
