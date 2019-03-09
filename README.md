@@ -26,7 +26,7 @@ Browser extension for Hydrus.
 3. Click on the button for loading unpacked extensions (top left), select the hydrus-companion directory to install it.
 4. Open the options page of the extension and set your API KEY and API URL.
 
-Note: developer mode can be turned off after step 3.
+Note: developer mode can be turned off after step 3, but you can leave it on to avoid Chrome bitching about using an unpacked extension.
 
 To update, just do git pull then go to your browser's Extensions and reload the extension. You will need to reload your tabs opened before the update to get the extension working correctly on those pages.
 

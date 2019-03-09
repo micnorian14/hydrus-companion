@@ -37,6 +37,109 @@ function validate_menu_config(raw_text) {
         }
         return ok;
     };
+    var validate_notify = function(id, item, prefix) {
+        if(item.hasOwnProperty(prefix+'notify')) {
+            if(!['always', 'on_fail', 'never'].includes(item[prefix+'notify']) {
+                chrome.extension.getBackgroundPage().alert('Invalid notification settings in ' + id);
+                return false;
+            }
+        }
+        return true;
+    };
+    var validate_tags_and_pages = function(id, item) {
+        if(item.hasOwnProperty("tags")) {
+            for(var tagservice in item['tags']) {
+                if(typeof tagservice === 'string') {
+                    if(!isStringArray(['tags'][tagservice])) {
+                        chrome.extension.getBackgroundPage().alert('Tags must be given as an array of strings, in: ' + id);
+                        return false;
+                    }
+                } else {
+                    chrome.extension.getBackgroundPage().alert('Tag service names must be strings, in: ' + id);
+                    return false;
+                }
+            }
+        }
+        if(item.hasOwnProperty("ask_tags")) {
+            if(!Array.isArray(item['ask_tags']) {
+                chrome.extension.getBackgroundPage().alert('The value of ask_tags should be an array of arrays of strings in ' + id);
+                return false;
+            } else {
+                for(var k = 0; k < item['ask_tags'].length; k++) {
+                    if(!isStringArray(item['ask_tags'][i])) {
+                        chrome.extension.getBackgroundPage().alert('The value of ask_tags should be an array of arrays of strings in ' + id);
+                        return false;
+                    }
+                }
+            }
+        }
+        if(item.hasOwnProperty("target_page")) {
+            if(["new","name","ask"].includes(item["target_page"]) {
+                if(item["target_page"] == "name" && (!item.hasOwnProperty("target_page_name") || typeof item["target_page_name"] !== 'string')) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or missing target_page_name in ' + id);
+                    return false;
+                }
+            } else {
+                chrome.extension.getBackgroundPage().alert('Value of target_page property is invalid in ' + id);
+                return false;
+            }
+        }
+        return true;
+    };
+    var validate_reverse_lookup_options(id, item, prefix) {
+        if(prefix != '' && item.hasOwnProperty("regex_filters")) {
+            chrome.extension.getBackgroundPage().alert("You can't have a regex_filters property in " + id + ", it needs to be prefixed with the site name");
+            return false;
+        }
+        if(prefix != '' && item.hasOwnProperty("similarity")) {
+            chrome.extension.getBackgroundPage().alert("You can't have a similarity property in " + id + ", it needs to be prefixed with the site name");
+            return false;
+        }
+        if(prefix != '' && item.hasOwnProperty("notify")) {
+            chrome.extension.getBackgroundPage().alert("You can't have a notify property in " + id + ", it needs to be prefixed with the site name");
+            return false;
+        }
+        if(prefix != '' && item.hasOwnProperty(prefix+"send_original")) {
+            chrome.extension.getBackgroundPage().alert("The send_original property can't have a prefix, in: "+id);
+            return false;
+        }
+        if(prefix != '' && !item.hasOwnProperty("send_original")) {
+            chrome.extension.getBackgroundPage().alert("You must set the send_original property in "+id);
+            return false;
+        }
+        if(item.hasOwnProperty(prefix+"similarity") && (!Number.isInteger(item[prefix+"similarity"]) || item[prefix+"similarity"] < 0 || item[prefix+"similarity"] > 100)) {
+            chrome.extension.getBackgroundPage().alert("The value of the "+prefix+"similarity property is invalid in "+id);
+            return false;
+        }
+        if(item.hasOwnProperty(prefix+"regex_filters") && !isStringArray(item[prefix+"regex_filters"])) {
+            chrome.extension.getBackgroundPage().alert("The value of the "+prefix+"regex_filters property is invalid in "+id);
+            return false;
+        }
+        if(item.hasOwnProperty("send_original") && !["always", "never", "on_fail"].includes(item["send_original"])) {
+            chrome.extension.getBackgroundPage().alert("The value of the send_originals property is invalid in "+id);
+            return false;
+        }
+        return true;
+    };
+    var validate_send_tabs = function(id, item) {
+        if(!arr1_subset_of_arr2(item['contexts'], ["tab", "hidden", "page", "popup"])) {
+            chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+            return false;
+        }
+        if(!validate_notify(id, item, '')) {
+            return false;
+        }
+        if(!validate_tags_and_pages(id, item)) {
+            return false;
+        }
+        if(item.hasOwnProperty("close_tabs")) {
+            if(!["always","never","auto"].includes(item['close_tabs'])) {
+                chrome.extension.getBackgroundPage().alert('The value of the close_tabs property is invalid in ' + id);
+                return false;
+            }
+        }
+        return true;
+    }
     var menuConfig = null;
     try {
         menuConfig = JSON.parse(raw_text);
@@ -81,34 +184,85 @@ function validate_menu_config(raw_text) {
                         return false;
                     }
                 }
-                if (item.hasOwnProperty('contexts')) {
                     if (!arr1_subset_of_arr2(item['contexts'], ["selection", "hidden", "popup"])) {
                         chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                         return false;
                     }
-                }
             } else if (item.action == 'simple_lookup') {
-                //TODO
+                    if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "video", "audio", "hoverlink", "hoverimage"])) {
+                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                        return false;
+                    }
+                if(!item.hasOwnProperty('site') || !["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "trace.moe", "custom"].includes(item['site'])) {
+                    chrome.extension.getBackgroundPage().alert('Missing site property in ' + id);
+                    return false;
+                }
+                if(item['site'] == 'custom' && (!item.hasOwnProperty('url') || typeof item['url'] !== 'string')) {
+                    chrome.extension.getBackgroundPage().alert('Missing url property in ' + id);
+                    return false;
+                }
+                if(!item.hasOwnProperty('target') || !["new_tab", "current_tab", "background_tab"].includes(item['target'])) {
+                    chrome.extension.getBackgroundPage().alert('Missing or invalid target property in ' + id);
+                    return false;
+                }
             } else if (item.action == 'iqdb') {
-                //TODO
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
+                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                        return false;
+                    }
+                                        if(!validate_tags_and_pages(id, item)) return false;
+                    if(!validate_notify(id, item, '')) return false;
+                    if(!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'iqdb3d') {
-                //TODO
+                                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
+                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                        return false;
+                    }
+                                        if(!validate_tags_and_pages(id, item)) return false;
+                    if(!validate_notify(id, item, '')) return false;
+                    if(!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'saucenao') {
-                //TODO
+                                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
+                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                        return false;
+                    }
+                    if(!validate_tags_and_pages(id, item)) return false;
+                    if(!validate_notify(id, item, '')) return false;
+                    if(!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'iqdb_saucenao') {
-                //TODO
+                                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
+                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                        return false;
+                    }
+                    if(!validate_tags_and_pages(id, item)) return false;
+                    if(!validate_notify(id, item, 'iqdb_')) return false;
+                    if(!validate_reverse_lookup_options(id, item, 'iqdb_')) return false;
+                    if(!validate_notify(id, item, 'saucenao_')) return false;
+                    if(!validate_reverse_lookup_options(id, item, 'saucenao_')) return false;
+                    if(!item.hasOwnProperty('lookup_mode') || !['iqdb_saucenao', 'saucenao_iqdb', 'both'].includes(item['lookup_mode'])) {
+                        chrome.extension.getBackgroundPage().alert('Missing or invalid lookup_mode property in ' + id);
+                        return false;
+                    }
             } else if (item.action == 'send_current_tab') {
-                //TODO
+                if(!validate_send_tabs(id, item)) return false;
             } else if (item.action == 'send_all_tabs') {
-                //TODO
+                if(!validate_send_tabs(id, item)) return false;
             } else if (item.action == 'send_tabs_right') {
-                //TODO
+                if(!validate_send_tabs(id, item)) return false;
             } else if (item.action == 'send_tabs_left') {
-                //TODO
+                if(!validate_send_tabs(id, item)) return false;
             } else if (item.action == 'send_selected_tabs') {
-                //TODO
+                if(!validate_send_tabs(id, item)) return false;
             } else if (item.action == 'send_tabs_url_filter') {
-                //TODO
+                if(!validate_send_tabs(id, item)) return false;
+                if(!item.hasOwnProperty('filter_mode') || !["ask_title","ask_url","predefined_title","predefined_url"].includes(item['filter_mode'])) {
+                    chrome.extension.getBackgroundPage().alert('Missing or invalid filter_mode property in ' + id);
+                    return false;
+                }
+                if(item['filter_mode'].startsWith('predefined_') && (!item.hasOwnProperty("filter_regex") || typeof item["filter_regex"] !== 'string')) {
+                    chrome.extension.getBackgroundPage().alert('Missing or invalid filter_regex property in ' + id);
+                    return false;
+                }
             } else {
                 chrome.extension.getBackgroundPage().alert('Invalid menu item type: ' + item.type);
                 return false;
