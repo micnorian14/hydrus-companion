@@ -282,9 +282,9 @@ function setMenuConfig(text) {
 }
 
 function isStringArray(obj) {
-    if(Array.isArray(obj)) {
-        for(var i = 0; i < obj.length; i++) {
-            if(typeof obj[i] !== 'string') return false,
+    if (Array.isArray(obj)) {
+        for (var i = 0; i < obj.length; i++) {
+            if (typeof obj[i] !== 'string') return false,
         }
     } else return false;
     return true;
