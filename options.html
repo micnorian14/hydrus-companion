@@ -298,11 +298,12 @@
             </tr>
             <tr>
                 <td>api_console_test()</td>
-                <td>Just a test function to see if you're in the right place.</td>
+                <td>Just a test function to see if you're in the right place. If running this doesn't give an error that means you can use the API console functions.</td>
             </tr>
             <tr>
                 <td>rename_namespace(source_namespace, target_namespace, service_name)</td>
-                <td>Renames the source namespace to the target in the given service. All arguments are strings. Be careful.</td>
+                <td>Renames the source namespace to the target in the given service. All arguments are strings. Do not include the ':' character in namespace names. Be careful. Note that if you didn't turn off the forced
+                system:limit for all searches in the Hydrus options this might not get all occurrences in one run.</td>
             </tr>
         </table>
     </div>

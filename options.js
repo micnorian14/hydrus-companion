@@ -90,7 +90,7 @@ function validate_menu_config(raw_text) {
         }
         return true;
     };
-    var validate_reverse_lookup_options(id, item, prefix) {
+    var validate_reverse_lookup_options = function(id, item, prefix) {
         if (prefix != '' && item.hasOwnProperty("regex_filters")) {
             chrome.extension.getBackgroundPage().alert("You can't have a regex_filters property in " + id + ", it needs to be prefixed with the site name");
             return false;

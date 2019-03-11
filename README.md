@@ -64,11 +64,11 @@ Various status messages may appear on the toolbar icon:
 
 #### Can be done with current API:
 * "Reverse lookup & download" for multiple links/tabs - this will need timing and some UI to show number of jobs in progress/remaining
-* Generating cookies.txt
 
 ####  Needs extended API:
 * "Create subscription from this page" button
 * Generate/send cookies.txt to hydrus
+* Similarity based image lookup
 
 ## License
 
