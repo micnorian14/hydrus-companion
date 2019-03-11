@@ -20,6 +20,10 @@ function api_console_test() {
     console.log('Hello API World!');
 }
 
+function rename_namespace(source_namespace, target_namespace, service_name) {
+    //TODO
+}
+
 function validate_menu_config(raw_text) {
     var validate_shortcuts = function(id, item) {
         ok = true;
@@ -74,357 +78,357 @@ function validate_menu_config(raw_text) {
             }
         }
         if (item.hasOwnProperty("target_page")) {
-            if (["new", "name", "ask"].includes(item["target_page"]) {
-                    if (item["target_page"] == "name" && (!item.hasOwnProperty("target_page_name") || typeof item["target_page_name"] !== 'string')) {
-                        chrome.extension.getBackgroundPage().alert('Invalid or missing target_page_name in ' + id);
-                        return false;
-                    }
-                } else {
-                    chrome.extension.getBackgroundPage().alert('Value of target_page property is invalid in ' + id);
+            if (["new", "name", "ask"].includes(item["target_page"])) {
+                if (item["target_page"] == "name" && (!item.hasOwnProperty("target_page_name") || typeof item["target_page_name"] !== 'string')) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or missing target_page_name in ' + id);
                     return false;
                 }
-            }
-            return true;
-        };
-        var validate_reverse_lookup_options(id, item, prefix) {
-            if (prefix != '' && item.hasOwnProperty("regex_filters")) {
-                chrome.extension.getBackgroundPage().alert("You can't have a regex_filters property in " + id + ", it needs to be prefixed with the site name");
+            } else {
+                chrome.extension.getBackgroundPage().alert('Value of target_page property is invalid in ' + id);
                 return false;
             }
-            if (prefix != '' && item.hasOwnProperty("similarity")) {
-                chrome.extension.getBackgroundPage().alert("You can't have a similarity property in " + id + ", it needs to be prefixed with the site name");
-                return false;
-            }
-            if (prefix != '' && item.hasOwnProperty("notify")) {
-                chrome.extension.getBackgroundPage().alert("You can't have a notify property in " + id + ", it needs to be prefixed with the site name");
-                return false;
-            }
-            if (prefix != '' && item.hasOwnProperty(prefix + "send_original")) {
-                chrome.extension.getBackgroundPage().alert("The send_original property can't have a prefix, in: " + id);
-                return false;
-            }
-            if (prefix != '' && !item.hasOwnProperty("send_original")) {
-                chrome.extension.getBackgroundPage().alert("You must set the send_original property in " + id);
-                return false;
-            }
-            if (item.hasOwnProperty(prefix + "similarity") && (!Number.isInteger(item[prefix + "similarity"]) || item[prefix + "similarity"] < 0 || item[prefix + "similarity"] > 100)) {
-                chrome.extension.getBackgroundPage().alert("The value of the " + prefix + "similarity property is invalid in " + id);
-                return false;
-            }
-            if (item.hasOwnProperty(prefix + "regex_filters") && !isStringArray(item[prefix + "regex_filters"])) {
-                chrome.extension.getBackgroundPage().alert("The value of the " + prefix + "regex_filters property is invalid in " + id);
-                return false;
-            }
-            if (item.hasOwnProperty("send_original") && !["always", "never", "on_fail"].includes(item["send_original"])) {
-                chrome.extension.getBackgroundPage().alert("The value of the send_originals property is invalid in " + id);
-                return false;
-            }
-            return true;
-        };
-        var validate_send_tabs = function(id, item) {
-            if (!arr1_subset_of_arr2(item['contexts'], ["tab", "hidden", "page", "popup"])) {
-                chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
-                return false;
-            }
-            if (!validate_notify(id, item, '')) {
-                return false;
-            }
-            if (!validate_tags_and_pages(id, item)) {
-                return false;
-            }
-            if (item.hasOwnProperty("close_tabs")) {
-                if (!["always", "never", "auto"].includes(item['close_tabs'])) {
-                    chrome.extension.getBackgroundPage().alert('The value of the close_tabs property is invalid in ' + id);
-                    return false;
-                }
-            }
-            return true;
         }
-        var menuConfig = null;
-        try {
-            menuConfig = JSON.parse(raw_text);
-            if (!Array.isArray(menuConfig)) {
-                chrome.extension.getBackgroundPage().alert('Menu config must be a JSON array!');
-                return false;
-            }
-            var ids = [];
-            for (var i = 0; i < menuConfig.length; i++) {
-                var item = menuConfig[i];
-                if (!item.hasOwnProperty('id')) {
-                    chrome.extension.getBackgroundPage().alert('Menu item has no ID!');
-                    return false;
-                }
-                var id = item['id'];
-                if (ids.includes(id)) {
-                    chrome.extension.getBackgroundPage().alert('Multiple menu items with same ID: ' + id);
-                    return false;
-                }
-                ids.push(id);
-                if (!item.hasOwnProperty('title')) {
-                    chrome.extension.getBackgroundPage().alert('Menu item has no title: ' + id);
-                    return false;
-                }
-                if (!item.hasOwnProperty('action')) {
-                    chrome.extension.getBackgroundPage().alert('Menu item has no action: ' + id);
-                    return false;
-                }
-                if (!item.hasOwnProperty('contexts') || !Array.isArray(item['contexts'])) {
-                    chrome.extension.getBackgroundPage().alert('Menu item has no contexts: ' + id);
-                    return false;
-                }
-                if ([...new Set(item['contexts'])].length != item['contexts'].length) {
-                    chrome.extension.getBackgroundPage().alert('Menu item has repeated contexts: ' + id);
-                    return false;
-                }
-                if (!validate_shortcuts(id, item)) return false;
-                if (item.action == 'open_links') {
-                    if (item.hasOwnProperty('delay')) {
-                        if (!Number.isInteger(item.delay) || item.delay < 0) {
-                            chrome.extension.getBackgroundPage().alert('Invalid delay in ' + id);
-                            return false;
-                        }
-                    }
-                    if (!arr1_subset_of_arr2(item['contexts'], ["selection", "hidden", "popup"])) {
-                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
-                        return false;
-                    }
-                } else if (item.action == 'simple_lookup') {
-                    if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "video", "audio", "hoverlink", "hoverimage"])) {
-                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
-                        return false;
-                    }
-                    if (!item.hasOwnProperty('site') || !["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "trace.moe", "custom"].includes(item['site'])) {
-                        chrome.extension.getBackgroundPage().alert('Missing site property in ' + id);
-                        return false;
-                    }
-                    if (item['site'] == 'custom' && (!item.hasOwnProperty('url') || typeof item['url'] !== 'string')) {
-                        chrome.extension.getBackgroundPage().alert('Missing url property in ' + id);
-                        return false;
-                    }
-                    if (!item.hasOwnProperty('target') || !["new_tab", "current_tab", "background_tab"].includes(item['target'])) {
-                        chrome.extension.getBackgroundPage().alert('Missing or invalid target property in ' + id);
-                        return false;
-                    }
-                } else if (item.action == 'iqdb') {
-                    if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
-                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
-                        return false;
-                    }
-                    if (!validate_tags_and_pages(id, item)) return false;
-                    if (!validate_notify(id, item, '')) return false;
-                    if (!validate_reverse_lookup_options(id, item, '')) return false;
-                } else if (item.action == 'iqdb3d') {
-                    if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
-                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
-                        return false;
-                    }
-                    if (!validate_tags_and_pages(id, item)) return false;
-                    if (!validate_notify(id, item, '')) return false;
-                    if (!validate_reverse_lookup_options(id, item, '')) return false;
-                } else if (item.action == 'saucenao') {
-                    if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
-                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
-                        return false;
-                    }
-                    if (!validate_tags_and_pages(id, item)) return false;
-                    if (!validate_notify(id, item, '')) return false;
-                    if (!validate_reverse_lookup_options(id, item, '')) return false;
-                } else if (item.action == 'iqdb_saucenao') {
-                    if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
-                        chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
-                        return false;
-                    }
-                    if (!validate_tags_and_pages(id, item)) return false;
-                    if (!validate_notify(id, item, 'iqdb_')) return false;
-                    if (!validate_reverse_lookup_options(id, item, 'iqdb_')) return false;
-                    if (!validate_notify(id, item, 'saucenao_')) return false;
-                    if (!validate_reverse_lookup_options(id, item, 'saucenao_')) return false;
-                    if (!item.hasOwnProperty('lookup_mode') || !['iqdb_saucenao', 'saucenao_iqdb', 'both'].includes(item['lookup_mode'])) {
-                        chrome.extension.getBackgroundPage().alert('Missing or invalid lookup_mode property in ' + id);
-                        return false;
-                    }
-                } else if (item.action == 'send_current_tab') {
-                    if (!validate_send_tabs(id, item)) return false;
-                } else if (item.action == 'send_all_tabs') {
-                    if (!validate_send_tabs(id, item)) return false;
-                } else if (item.action == 'send_tabs_right') {
-                    if (!validate_send_tabs(id, item)) return false;
-                } else if (item.action == 'send_tabs_left') {
-                    if (!validate_send_tabs(id, item)) return false;
-                } else if (item.action == 'send_selected_tabs') {
-                    if (!validate_send_tabs(id, item)) return false;
-                } else if (item.action == 'send_tabs_url_filter') {
-                    if (!validate_send_tabs(id, item)) return false;
-                    if (!item.hasOwnProperty('filter_mode') || !["ask_title", "ask_url", "predefined_title", "predefined_url"].includes(item['filter_mode'])) {
-                        chrome.extension.getBackgroundPage().alert('Missing or invalid filter_mode property in ' + id);
-                        return false;
-                    }
-                    if (item['filter_mode'].startsWith('predefined_') && (!item.hasOwnProperty("filter_regex") || typeof item["filter_regex"] !== 'string')) {
-                        chrome.extension.getBackgroundPage().alert('Missing or invalid filter_regex property in ' + id);
-                        return false;
-                    }
-                } else {
-                    chrome.extension.getBackgroundPage().alert('Invalid menu item type: ' + item.type);
-                    return false;
-                }
-            }
-        } catch (err) {
-            chrome.extension.getBackgroundPage().alert(err.message);
+        return true;
+    };
+    var validate_reverse_lookup_options(id, item, prefix) {
+        if (prefix != '' && item.hasOwnProperty("regex_filters")) {
+            chrome.extension.getBackgroundPage().alert("You can't have a regex_filters property in " + id + ", it needs to be prefixed with the site name");
+            return false;
+        }
+        if (prefix != '' && item.hasOwnProperty("similarity")) {
+            chrome.extension.getBackgroundPage().alert("You can't have a similarity property in " + id + ", it needs to be prefixed with the site name");
+            return false;
+        }
+        if (prefix != '' && item.hasOwnProperty("notify")) {
+            chrome.extension.getBackgroundPage().alert("You can't have a notify property in " + id + ", it needs to be prefixed with the site name");
+            return false;
+        }
+        if (prefix != '' && item.hasOwnProperty(prefix + "send_original")) {
+            chrome.extension.getBackgroundPage().alert("The send_original property can't have a prefix, in: " + id);
+            return false;
+        }
+        if (prefix != '' && !item.hasOwnProperty("send_original")) {
+            chrome.extension.getBackgroundPage().alert("You must set the send_original property in " + id);
+            return false;
+        }
+        if (item.hasOwnProperty(prefix + "similarity") && (!Number.isInteger(item[prefix + "similarity"]) || item[prefix + "similarity"] < 0 || item[prefix + "similarity"] > 100)) {
+            chrome.extension.getBackgroundPage().alert("The value of the " + prefix + "similarity property is invalid in " + id);
+            return false;
+        }
+        if (item.hasOwnProperty(prefix + "regex_filters") && !isStringArray(item[prefix + "regex_filters"])) {
+            chrome.extension.getBackgroundPage().alert("The value of the " + prefix + "regex_filters property is invalid in " + id);
+            return false;
+        }
+        if (item.hasOwnProperty("send_original") && !["always", "never", "on_fail"].includes(item["send_original"])) {
+            chrome.extension.getBackgroundPage().alert("The value of the send_originals property is invalid in " + id);
             return false;
         }
         return true;
+    };
+    var validate_send_tabs = function(id, item) {
+        if (!arr1_subset_of_arr2(item['contexts'], ["tab", "hidden", "page", "popup"])) {
+            chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+            return false;
+        }
+        if (!validate_notify(id, item, '')) {
+            return false;
+        }
+        if (!validate_tags_and_pages(id, item)) {
+            return false;
+        }
+        if (item.hasOwnProperty("close_tabs")) {
+            if (!["always", "never", "auto"].includes(item['close_tabs'])) {
+                chrome.extension.getBackgroundPage().alert('The value of the close_tabs property is invalid in ' + id);
+                return false;
+            }
+        }
+        return true;
     }
+    var menuConfig = null;
+    try {
+        menuConfig = JSON.parse(raw_text);
+        if (!Array.isArray(menuConfig)) {
+            chrome.extension.getBackgroundPage().alert('Menu config must be a JSON array!');
+            return false;
+        }
+        var ids = [];
+        for (var i = 0; i < menuConfig.length; i++) {
+            var item = menuConfig[i];
+            if (!item.hasOwnProperty('id')) {
+                chrome.extension.getBackgroundPage().alert('Menu item has no ID!');
+                return false;
+            }
+            var id = item['id'];
+            if (ids.includes(id)) {
+                chrome.extension.getBackgroundPage().alert('Multiple menu items with same ID: ' + id);
+                return false;
+            }
+            ids.push(id);
+            if (!item.hasOwnProperty('title')) {
+                chrome.extension.getBackgroundPage().alert('Menu item has no title: ' + id);
+                return false;
+            }
+            if (!item.hasOwnProperty('action')) {
+                chrome.extension.getBackgroundPage().alert('Menu item has no action: ' + id);
+                return false;
+            }
+            if (!item.hasOwnProperty('contexts') || !Array.isArray(item['contexts'])) {
+                chrome.extension.getBackgroundPage().alert('Menu item has no contexts: ' + id);
+                return false;
+            }
+            if ([...new Set(item['contexts'])].length != item['contexts'].length) {
+                chrome.extension.getBackgroundPage().alert('Menu item has repeated contexts: ' + id);
+                return false;
+            }
+            if (!validate_shortcuts(id, item)) return false;
+            if (item.action == 'open_links') {
+                if (item.hasOwnProperty('delay')) {
+                    if (!Number.isInteger(item.delay) || item.delay < 0) {
+                        chrome.extension.getBackgroundPage().alert('Invalid delay in ' + id);
+                        return false;
+                    }
+                }
+                if (!arr1_subset_of_arr2(item['contexts'], ["selection", "hidden", "popup"])) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+            } else if (item.action == 'simple_lookup') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "video", "audio", "hoverlink", "hoverimage"])) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (!item.hasOwnProperty('site') || !["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "trace.moe", "custom"].includes(item['site'])) {
+                    chrome.extension.getBackgroundPage().alert('Missing site property in ' + id);
+                    return false;
+                }
+                if (item['site'] == 'custom' && (!item.hasOwnProperty('url') || typeof item['url'] !== 'string')) {
+                    chrome.extension.getBackgroundPage().alert('Missing url property in ' + id);
+                    return false;
+                }
+                if (!item.hasOwnProperty('target') || !["new_tab", "current_tab", "background_tab"].includes(item['target'])) {
+                    chrome.extension.getBackgroundPage().alert('Missing or invalid target property in ' + id);
+                    return false;
+                }
+            } else if (item.action == 'iqdb') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (!validate_tags_and_pages(id, item)) return false;
+                if (!validate_notify(id, item, '')) return false;
+                if (!validate_reverse_lookup_options(id, item, '')) return false;
+            } else if (item.action == 'iqdb3d') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (!validate_tags_and_pages(id, item)) return false;
+                if (!validate_notify(id, item, '')) return false;
+                if (!validate_reverse_lookup_options(id, item, '')) return false;
+            } else if (item.action == 'saucenao') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (!validate_tags_and_pages(id, item)) return false;
+                if (!validate_notify(id, item, '')) return false;
+                if (!validate_reverse_lookup_options(id, item, '')) return false;
+            } else if (item.action == 'iqdb_saucenao') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage"])) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (!validate_tags_and_pages(id, item)) return false;
+                if (!validate_notify(id, item, 'iqdb_')) return false;
+                if (!validate_reverse_lookup_options(id, item, 'iqdb_')) return false;
+                if (!validate_notify(id, item, 'saucenao_')) return false;
+                if (!validate_reverse_lookup_options(id, item, 'saucenao_')) return false;
+                if (!item.hasOwnProperty('lookup_mode') || !['iqdb_saucenao', 'saucenao_iqdb', 'both'].includes(item['lookup_mode'])) {
+                    chrome.extension.getBackgroundPage().alert('Missing or invalid lookup_mode property in ' + id);
+                    return false;
+                }
+            } else if (item.action == 'send_current_tab') {
+                if (!validate_send_tabs(id, item)) return false;
+            } else if (item.action == 'send_all_tabs') {
+                if (!validate_send_tabs(id, item)) return false;
+            } else if (item.action == 'send_tabs_right') {
+                if (!validate_send_tabs(id, item)) return false;
+            } else if (item.action == 'send_tabs_left') {
+                if (!validate_send_tabs(id, item)) return false;
+            } else if (item.action == 'send_selected_tabs') {
+                if (!validate_send_tabs(id, item)) return false;
+            } else if (item.action == 'send_tabs_url_filter') {
+                if (!validate_send_tabs(id, item)) return false;
+                if (!item.hasOwnProperty('filter_mode') || !["ask_title", "ask_url", "predefined_title", "predefined_url"].includes(item['filter_mode'])) {
+                    chrome.extension.getBackgroundPage().alert('Missing or invalid filter_mode property in ' + id);
+                    return false;
+                }
+                if (item['filter_mode'].startsWith('predefined_') && (!item.hasOwnProperty("filter_regex") || typeof item["filter_regex"] !== 'string')) {
+                    chrome.extension.getBackgroundPage().alert('Missing or invalid filter_regex property in ' + id);
+                    return false;
+                }
+            } else {
+                chrome.extension.getBackgroundPage().alert('Invalid menu item type: ' + item.type);
+                return false;
+            }
+        }
+    } catch (err) {
+        chrome.extension.getBackgroundPage().alert(err.message);
+        return false;
+    }
+    return true;
+}
 
-    function save_options() {
-        var MenuConfigRaw = document.getElementById('MenuConfig').value;
-        var status = document.getElementById('status');
-        if (!validate_menu_config(MenuConfigRaw)) {
-            chrome.extension.getBackgroundPage().alert('The menu configuration is invalid, your settings were not saved!');
+function save_options() {
+    var MenuConfigRaw = document.getElementById('MenuConfig').value;
+    var status = document.getElementById('status');
+    if (!validate_menu_config(MenuConfigRaw)) {
+        chrome.extension.getBackgroundPage().alert('The menu configuration is invalid, your settings were not saved!');
+        status.textContent = 'Failed to save settings!';
+        setTimeout(function() {
+            status.textContent = '';
+        }, 1250);
+    } else {
+        if (!setMenuConfig(MenuConfigRaw)) {
+            chrome.extension.getBackgroundPage().alert('The menu configuration text is too long and exceeds the extension API data quota, your settings were not saved!');
             status.textContent = 'Failed to save settings!';
             setTimeout(function() {
                 status.textContent = '';
             }, 1250);
         } else {
-            if (!setMenuConfig(MenuConfigRaw)) {
-                chrome.extension.getBackgroundPage().alert('The menu configuration text is too long and exceeds the extension API data quota, your settings were not saved!');
-                status.textContent = 'Failed to save settings!';
+            var APIURL = document.getElementById('APIURL').value;
+            while (APIURL.slice(-1) === "/") APIURL = APIURL.slice(0, -1);
+            chrome.storage.sync.set({
+                APIKey: document.getElementById('APIKey').value,
+                APIURL: APIURL,
+                IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
+                IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
+                IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
+                IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
+                IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
+                IQDB3FailAlert: document.getElementById('IQDB3FailAlert').checked,
+                IQDB3SuccessAlert: document.getElementById('IQDB3SuccessAlert').checked,
+                IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
+                IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
+                IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
+                SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
+                SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
+                SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
+                SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
+                SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
+                CompactNotifications: document.getElementById('CompactNotifications').checked,
+                InlineLinkLookup: document.getElementById('InlineLinkLookup').checked
+            }, function() {
+                recreate_menus();
+                status.textContent = 'Settings saved!';
                 setTimeout(function() {
                     status.textContent = '';
                 }, 1250);
-            } else {
-                var APIURL = document.getElementById('APIURL').value;
-                while (APIURL.slice(-1) === "/") APIURL = APIURL.slice(0, -1);
-                chrome.storage.sync.set({
-                    APIKey: document.getElementById('APIKey').value,
-                    APIURL: APIURL,
-                    IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
-                    IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
-                    IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
-                    IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
-                    IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
-                    IQDB3FailAlert: document.getElementById('IQDB3FailAlert').checked,
-                    IQDB3SuccessAlert: document.getElementById('IQDB3SuccessAlert').checked,
-                    IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
-                    IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
-                    IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
-                    SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
-                    SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
-                    SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
-                    SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
-                    SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
-                    CompactNotifications: document.getElementById('CompactNotifications').checked,
-                    InlineLinkLookup: document.getElementById('InlineLinkLookup').checked
-                }, function() {
-                    recreate_menus();
-                    status.textContent = 'Settings saved!';
-                    setTimeout(function() {
-                        status.textContent = '';
-                    }, 1250);
-                });
-            }
+            });
         }
     }
+}
 
-    function restore_options() {
-        getMenuConfig(function(MenuConfigRaw) {
-            chrome.storage.sync.get({
-                APIKey: DEFAULT_API_KEY,
-                APIURL: DEFAULT_API_URL,
-                IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
-                IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
-                IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
-                IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
-                IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
-                IQDB3FailAlert: DEFAULT_IQDB3_FAIL_ALERT,
-                IQDB3SuccessAlert: DEFAULT_IQDB3_SUCCESS_ALERT,
-                IQDB3SendOriginalAlways: DEFAULT_IQDB3_SEND_ORIGINAL_ALWAYS,
-                IQDB3SendOriginalNoResult: DEFAULT_IQDB3_SEND_ORIGINAL_NO_RESULT,
-                IQDB3Similarity: DEFAULT_IQDB3_SIMILARITY,
-                SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
-                SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
-                SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
-                SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
-                SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
-                CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
-                InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP
-            }, function(items) {
-                document.getElementById('APIKey').value = items.APIKey;
-                document.getElementById('APIURL').value = items.APIURL;
-                document.getElementById('IQDBFailAlert').checked = items.IQDBFailAlert;
-                document.getElementById('IQDBSuccessAlert').checked = items.IQDBSuccessAlert;
-                document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
-                document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;
-                document.getElementById('IQDBSimilarity').value = items.IQDBSimilarity;
-                document.getElementById('IQDB3FailAlert').checked = items.IQDB3FailAlert;
-                document.getElementById('IQDB3SuccessAlert').checked = items.IQDB3SuccessAlert;
-                document.getElementById('IQDB3SendOriginalAlways').checked = items.IQDB3SendOriginalAlways;
-                document.getElementById('IQDB3SendOriginalNoResult').checked = items.IQDB3SendOriginalNoResult;
-                document.getElementById('IQDB3Similarity').value = items.IQDB3Similarity;
-                document.getElementById('SauceNaoFailAlert').checked = items.SauceNaoFailAlert;
-                document.getElementById('SauceNaoSuccessAlert').checked = items.SauceNaoSuccessAlert;
-                document.getElementById('SauceNaoSendOriginalAlways').checked = items.SauceNaoSendOriginalAlways;
-                document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
-                document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
-                document.getElementById('MenuConfig').value = MenuConfigRaw;
-                document.getElementById('CompactNotifications').checked = items.CompactNotifications;
-                document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
-            });
-        });
-    }
-
-    function test_access() {
+function restore_options() {
+    getMenuConfig(function(MenuConfigRaw) {
         chrome.storage.sync.get({
+            APIKey: DEFAULT_API_KEY,
             APIURL: DEFAULT_API_URL,
-            APIKey: DEFAULT_API_KEY
+            IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
+            IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
+            IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
+            IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
+            IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
+            IQDB3FailAlert: DEFAULT_IQDB3_FAIL_ALERT,
+            IQDB3SuccessAlert: DEFAULT_IQDB3_SUCCESS_ALERT,
+            IQDB3SendOriginalAlways: DEFAULT_IQDB3_SEND_ORIGINAL_ALWAYS,
+            IQDB3SendOriginalNoResult: DEFAULT_IQDB3_SEND_ORIGINAL_NO_RESULT,
+            IQDB3Similarity: DEFAULT_IQDB3_SIMILARITY,
+            SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
+            SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
+            SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
+            SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
+            SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
+            CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
+            InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP
         }, function(items) {
-            var apiver = document.getElementById('apiver');
-            var apistatus = document.getElementById('apistatus');
-
-            var api_ver_xhr = new XMLHttpRequest();
-            try {
-                api_ver_xhr.open("GET", items.APIURL + '/api_version', true);
-                api_ver_xhr.onreadystatechange = function() {
-                    if (api_ver_xhr.readyState == 4) {
-                        if (api_ver_xhr.status == 200) {
-                            apiver.textContent = 'API version: ' + JSON.parse(api_ver_xhr.responseText)["version"];
-                        } else {
-                            apiver.textContent = 'Something went wrong while querying API version, check your API URL and that Hydrus is running!';
-                        }
-                    }
-                };
-                api_ver_xhr.send();
-            } catch (error) {
-                apiver.textContent = 'Error while querying API version: ' + error;
-            }
-
-            var api_key_xhr = new XMLHttpRequest();
-            try {
-                api_key_xhr.open("GET", items.APIURL + '/verify_access_key', true);
-                api_key_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
-                api_key_xhr.onreadystatechange = function() {
-                    if (api_key_xhr.readyState == 4) {
-                        if (api_key_xhr.status == 200) {
-                            apistatus.textContent = JSON.parse(api_key_xhr.responseText)['human_description'];
-                        } else {
-                            apistatus.textContent = 'Something went wrong while querying API permissions, check your settings and that Hydrus is running!';
-                        }
-                    }
-                };
-                api_key_xhr.send();
-            } catch (error) {
-                apistatus.textContent = 'Error while querying API permissions: ' + error;
-            }
+            document.getElementById('APIKey').value = items.APIKey;
+            document.getElementById('APIURL').value = items.APIURL;
+            document.getElementById('IQDBFailAlert').checked = items.IQDBFailAlert;
+            document.getElementById('IQDBSuccessAlert').checked = items.IQDBSuccessAlert;
+            document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
+            document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;
+            document.getElementById('IQDBSimilarity').value = items.IQDBSimilarity;
+            document.getElementById('IQDB3FailAlert').checked = items.IQDB3FailAlert;
+            document.getElementById('IQDB3SuccessAlert').checked = items.IQDB3SuccessAlert;
+            document.getElementById('IQDB3SendOriginalAlways').checked = items.IQDB3SendOriginalAlways;
+            document.getElementById('IQDB3SendOriginalNoResult').checked = items.IQDB3SendOriginalNoResult;
+            document.getElementById('IQDB3Similarity').value = items.IQDB3Similarity;
+            document.getElementById('SauceNaoFailAlert').checked = items.SauceNaoFailAlert;
+            document.getElementById('SauceNaoSuccessAlert').checked = items.SauceNaoSuccessAlert;
+            document.getElementById('SauceNaoSendOriginalAlways').checked = items.SauceNaoSendOriginalAlways;
+            document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
+            document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
+            document.getElementById('MenuConfig').value = MenuConfigRaw;
+            document.getElementById('CompactNotifications').checked = items.CompactNotifications;
+            document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
         });
-    }
-
-    document.addEventListener('DOMContentLoaded', restore_options);
-    document.getElementById('save').addEventListener('click', save_options);
-    document.getElementById('test').addEventListener('click', test_access);
-
-    $('#menu-help-expander').click(function() {
-        $('#menu-help-content').slideToggle();
     });
+}
 
-    $('#menu-help-default').text(DEFAULT_MENU_CONFIG);
+function test_access() {
+    chrome.storage.sync.get({
+        APIURL: DEFAULT_API_URL,
+        APIKey: DEFAULT_API_KEY
+    }, function(items) {
+        var apiver = document.getElementById('apiver');
+        var apistatus = document.getElementById('apistatus');
 
-    test_access();
+        var api_ver_xhr = new XMLHttpRequest();
+        try {
+            api_ver_xhr.open("GET", items.APIURL + '/api_version', true);
+            api_ver_xhr.onreadystatechange = function() {
+                if (api_ver_xhr.readyState == 4) {
+                    if (api_ver_xhr.status == 200) {
+                        apiver.textContent = 'API version: ' + JSON.parse(api_ver_xhr.responseText)["version"];
+                    } else {
+                        apiver.textContent = 'Something went wrong while querying API version, check your API URL and that Hydrus is running!';
+                    }
+                }
+            };
+            api_ver_xhr.send();
+        } catch (error) {
+            apiver.textContent = 'Error while querying API version: ' + error;
+        }
+
+        var api_key_xhr = new XMLHttpRequest();
+        try {
+            api_key_xhr.open("GET", items.APIURL + '/verify_access_key', true);
+            api_key_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+            api_key_xhr.onreadystatechange = function() {
+                if (api_key_xhr.readyState == 4) {
+                    if (api_key_xhr.status == 200) {
+                        apistatus.textContent = JSON.parse(api_key_xhr.responseText)['human_description'];
+                    } else {
+                        apistatus.textContent = 'Something went wrong while querying API permissions, check your settings and that Hydrus is running!';
+                    }
+                }
+            };
+            api_key_xhr.send();
+        } catch (error) {
+            apistatus.textContent = 'Error while querying API permissions: ' + error;
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', restore_options);
+document.getElementById('save').addEventListener('click', save_options);
+document.getElementById('test').addEventListener('click', test_access);
+
+$('#menu-help-expander').click(function() {
+    $('#menu-help-content').slideToggle();
+});
+
+$('#menu-help-default').text(DEFAULT_MENU_CONFIG);
+
+test_access();
