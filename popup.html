@@ -8,12 +8,17 @@
             padding: 0px;
             margin: 1px;
         }
+        
+        #queue {
+            display: none;
+        }
 
         #buttons {
             text-align: center;
         }
 
         #title,
+        #queueTitle,
         #currTabTitle {
             text-align: center;
             display: flex;
@@ -78,7 +83,7 @@
             }
         }
 
-        #tabinfo {
+        #tabinfo, #queue {
             text-align: center;
             margin-bottom: 6px;
         }
@@ -96,6 +101,10 @@
 
 <body>
     <div id="title"><img src="icon200.png" width=30 style="margin:4px;">Hydrus Companion</div>
+    <div id="queue">
+    <div id="queueTitle">Queued jobs</div>
+    <div id="queueText"></div>
+    </div>
     <div id="currTabTitle">This tab</div>
     <div id="tabinfo">
         <div id="tabtype">URL type: no information</div>

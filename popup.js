@@ -16,6 +16,22 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+function updateQueueText(resp) {
+        if(resp.jobCount > 0) {
+            $('#queueText').text('Currently there are '+resp.jobCount.toString()+ ' jobs in the queue.');
+            $('#queue').show();
+        } else {
+            $('#queue').hide();
+        }
+}
+
+chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+    if (request.what == "updateQueue") {
+        updateQueueText(request);
+        sendResponse({});
+    }
+});
+
 function generate_buttons() {
     getMenuConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);
@@ -86,3 +102,7 @@ chrome.tabs.query({
 }, updateCurrTabInfo);
 
 generate_buttons();
+
+$('#queue').hide();
+
+chrome.runtime.sendMessage({'what':'needQueueUpdate'}, function(resp) { updateQueueText(resp); });
