@@ -9,8 +9,8 @@
       }],
       "browser_specific_settings": {
           "gecko": {
-              "id": "hydrus-companion@hydrus-companion.hydrus-companion",
-              "strict_min_version": "42.0"
+              "id": "hydruscompanion@hydruscompanion.hydruscompanion",
+              "strict_min_version": "57.0"
           }
       },
       "background": {

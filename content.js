@@ -175,45 +175,45 @@ function get_div_bkg_image(div) {
 
 function do_inline_link_lookups() {
     chrome.storage.sync.get({
-        InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
-        APIKey: DEFAULT_API_KEY,
-        APIURL: DEFAULT_API_URL
-    }, function(items) {
-        if (items.InlineLinkLookup) {
-            $("img").each(function() {
-                if ($(this).attr('data-hydrus') != 'DONE') {
-                    if ($(this).parent().prop("tagName") != "A") {
-                        hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
+        InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP
+    }, function(opts) {
+        withCurrentClientCredentials(function(items) {
+            if (opts.InlineLinkLookup) {
+                $("img").each(function() {
+                    if ($(this).attr('data-hydrus') != 'DONE') {
+                        if ($(this).parent().prop("tagName") != "A") {
+                            hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
+                        }
                     }
-                }
-            });
-            $("a").each(function() {
-                if ($(this).attr('data-hydrus') != 'DONE') {
-                    var children_found = false;
-                    var href = this.href;
-                    $(this).children().each(function() {
-                        if ($(this).attr('data-hydrus') != 'DONE') {
-                            if ($(this).prop("tagName") == "IMG") {
-                                children_found = true;
-                                hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
-                                hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
-                            } else if ($(this).prop("tagName") == "DIV") {
-                                var bkgname = get_div_bkg_image($(this));
-                                if (bkgname != "") {
+                });
+                $("a").each(function() {
+                    if ($(this).attr('data-hydrus') != 'DONE') {
+                        var children_found = false;
+                        var href = this.href;
+                        $(this).children().each(function() {
+                            if ($(this).attr('data-hydrus') != 'DONE') {
+                                if ($(this).prop("tagName") == "IMG") {
                                     children_found = true;
-                                    hydrus_url_lookup(items.APIURL, items.APIKey, bkgname, $(this));
+                                    hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
                                     hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                                } else if ($(this).prop("tagName") == "DIV") {
+                                    var bkgname = get_div_bkg_image($(this));
+                                    if (bkgname != "") {
+                                        children_found = true;
+                                        hydrus_url_lookup(items.APIURL, items.APIKey, bkgname, $(this));
+                                        hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                                    }
                                 }
-                            }
-                        } else children_found = true;
-                    });
-                    if (!children_found) {
-                        hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                            } else children_found = true;
+                        });
+                        if (!children_found) {
+                            hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                        }
                     }
-                }
-            });
+                });
 
-        }
+            }
+        })
     });
 }
 

@@ -16,14 +16,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-function api_console_test() {
-    console.log('Hello API World!');
-}
-
-function rename_namespace(source_namespace, target_namespace, service_name) {
-    //TODO
-}
-
 function validate_menu_config(raw_text) {
     var validate_shortcuts = function(id, item) {
         ok = true;
@@ -78,7 +70,7 @@ function validate_menu_config(raw_text) {
             }
         }
         if (item.hasOwnProperty("target_page")) {
-            if (["new", "name", "ask"].includes(item["target_page"])) {
+            if (["new", "name", "ask", "default"].includes(item["target_page"])) {
                 if (item["target_page"] == "name" && (!item.hasOwnProperty("target_page_name") || typeof item["target_page_name"] !== 'string')) {
                     chrome.extension.getBackgroundPage().alert('Invalid or missing target_page_name in ' + id);
                     return false;
@@ -180,6 +172,10 @@ function validate_menu_config(raw_text) {
                 chrome.extension.getBackgroundPage().alert('Menu item has repeated contexts: ' + id);
                 return false;
             }
+            if (item.hasOwnProperty('client_id') && typeof item.client_id != 'string') {
+                chrome.extension.getBackgroundPage().alert('Invalid client ID in ' + id);
+                return false;
+            }
             if (!validate_shortcuts(id, item)) return false;
             if (item.action == 'open_links') {
                 if (item.hasOwnProperty('delay')) {
@@ -192,21 +188,32 @@ function validate_menu_config(raw_text) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
+            } else if (item.action == 'send_to_hydrus') {
+                if (!arr1_subset_of_arr2(item['contexts'], ['link', 'image', 'video', 'audio', 'selection', 'page', 'hoverlink', 'hoverimage'])) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (item.hasOwnProperty('force_media_src') && !(typeof item.force_image_src === 'boolean')) {
+                    chrome.extension.getBackgroundPage().alert('The value of the force_media_src property is invalid in ' + id);
+                    return false;
+                }
+                if (!validate_tags_and_pages(id, item)) return false;
+                if (!validate_notify(id, item, '')) return false;
             } else if (item.action == 'simple_lookup') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "video", "audio", "hoverlink", "hoverimage"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
-                if (!item.hasOwnProperty('site') || !["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "trace.moe", "custom"].includes(item['site'])) {
-                    chrome.extension.getBackgroundPage().alert('Missing site property in ' + id);
+                if (!item.hasOwnProperty('sites') || !isStringArray(item['sites']) || !arr1_subset_of_arr2(item['sites'], ["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "tracedotmoe", "custom"])) {
+                    chrome.extension.getBackgroundPage().alert('Missing sites property in ' + id);
                     return false;
                 }
-                if (item['site'] == 'custom' && (!item.hasOwnProperty('url') || typeof item['url'] !== 'string')) {
-                    chrome.extension.getBackgroundPage().alert('Missing url property in ' + id);
+                if (item['sites'].includes('custom') && (!item.hasOwnProperty('urls') || !isStringArray(item['urls']))) {
+                    chrome.extension.getBackgroundPage().alert('Missing urls property in ' + id);
                     return false;
                 }
-                if (!item.hasOwnProperty('target') || !["new_tab", "current_tab", "background_tab"].includes(item['target'])) {
-                    chrome.extension.getBackgroundPage().alert('Missing or invalid target property in ' + id);
+                if (item.hasOwnProperty('target') && !["new_tab", "current_tab", "background_tab"].includes(item['target'])) {
+                    chrome.extension.getBackgroundPage().alert('Invalid target property in ' + id);
                     return false;
                 }
             } else if (item.action == 'iqdb') {
@@ -267,6 +274,15 @@ function validate_menu_config(raw_text) {
                     chrome.extension.getBackgroundPage().alert('Missing or invalid filter_regex property in ' + id);
                     return false;
                 }
+            } else if (item.action == 'switch_client') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (!item.hasOwnProperty('client_id') || typeof item.client_id != 'string') {
+                    chrome.extension.getBackgroundPage().alert('Missing or invalid client ID in ' + id);
+                    return false;
+                }
             } else {
                 chrome.extension.getBackgroundPage().alert('Invalid menu item type: ' + item.type);
                 return false;
@@ -287,32 +303,33 @@ function save_options() {
         status.textContent = 'Failed to save settings!';
         setTimeout(function() {
             status.textContent = '';
-        }, 1250);
+        }, 2250);
+    } else if (document.getElementById('APIKey').value.split(",").length != document.getElementById('APIURL').value.split(",").length ||
+        document.getElementById('APIURL').value.split(",").length != document.getElementById('ClientIDs').value.split(",").length) {
+        chrome.extension.getBackgroundPage().alert('You must have the same number of entries in each of the API URL, API key and client IDs fields if you want to use multiple clients!');
+        status.textContent = 'Failed to save settings: invalid multiple client configuration!';
+        setTimeout(function() {
+            status.textContent = '';
+        }, 2250);
     } else {
         if (!setMenuConfig(MenuConfigRaw)) {
-            chrome.extension.getBackgroundPage().alert('The menu configuration text is too long and exceeds the extension API data quota, your settings were not saved!');
+            chrome.extension.getBackgroundPage().alert('The menu configuration text is too long and exceeds the extension API data quota, your settings couldn\'t be saved!');
             status.textContent = 'Failed to save settings!';
             setTimeout(function() {
                 status.textContent = '';
-            }, 1250);
+            }, 2250);
         } else {
-            var APIURL = document.getElementById('APIURL').value;
-            while (APIURL.slice(-1) === "/") APIURL = APIURL.slice(0, -1);
             chrome.storage.sync.set({
                 APIKey: document.getElementById('APIKey').value,
-                APIURL: APIURL,
-                IQDBFailAlert: document.getElementById('IQDBFailAlert').checked,
-                IQDBSuccessAlert: document.getElementById('IQDBSuccessAlert').checked,
+                APIURL: document.getElementById('APIURL').value,
+                ClientIDs: document.getElementById('ClientIDs').value,
+                CurrentClient: document.getElementById('CurrentClient').value,
                 IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
                 IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
                 IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
-                IQDB3FailAlert: document.getElementById('IQDB3FailAlert').checked,
-                IQDB3SuccessAlert: document.getElementById('IQDB3SuccessAlert').checked,
                 IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
                 IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
                 IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
-                SauceNaoFailAlert: document.getElementById('SauceNaoFailAlert').checked,
-                SauceNaoSuccessAlert: document.getElementById('SauceNaoSuccessAlert').checked,
                 SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
                 SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
                 SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
@@ -323,7 +340,7 @@ function save_options() {
                 status.textContent = 'Settings saved!';
                 setTimeout(function() {
                     status.textContent = '';
-                }, 1250);
+                }, 2250);
             });
         }
     }
@@ -334,18 +351,14 @@ function restore_options() {
         chrome.storage.sync.get({
             APIKey: DEFAULT_API_KEY,
             APIURL: DEFAULT_API_URL,
-            IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
-            IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
+            ClientIDs: DEFAULT_CLIENT_IDS,
+            CurrentClient: DEFAULT_CURRENT_CLIENT,
             IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
             IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
             IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
-            IQDB3FailAlert: DEFAULT_IQDB3_FAIL_ALERT,
-            IQDB3SuccessAlert: DEFAULT_IQDB3_SUCCESS_ALERT,
             IQDB3SendOriginalAlways: DEFAULT_IQDB3_SEND_ORIGINAL_ALWAYS,
             IQDB3SendOriginalNoResult: DEFAULT_IQDB3_SEND_ORIGINAL_NO_RESULT,
             IQDB3Similarity: DEFAULT_IQDB3_SIMILARITY,
-            SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
-            SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
             SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
             SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
             SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
@@ -354,18 +367,14 @@ function restore_options() {
         }, function(items) {
             document.getElementById('APIKey').value = items.APIKey;
             document.getElementById('APIURL').value = items.APIURL;
-            document.getElementById('IQDBFailAlert').checked = items.IQDBFailAlert;
-            document.getElementById('IQDBSuccessAlert').checked = items.IQDBSuccessAlert;
+            document.getElementById('ClientIDs').value = items.ClientIDs;
+            document.getElementById('CurrentClient').value = items.CurrentClient;
             document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
             document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;
             document.getElementById('IQDBSimilarity').value = items.IQDBSimilarity;
-            document.getElementById('IQDB3FailAlert').checked = items.IQDB3FailAlert;
-            document.getElementById('IQDB3SuccessAlert').checked = items.IQDB3SuccessAlert;
             document.getElementById('IQDB3SendOriginalAlways').checked = items.IQDB3SendOriginalAlways;
             document.getElementById('IQDB3SendOriginalNoResult').checked = items.IQDB3SendOriginalNoResult;
             document.getElementById('IQDB3Similarity').value = items.IQDB3Similarity;
-            document.getElementById('SauceNaoFailAlert').checked = items.SauceNaoFailAlert;
-            document.getElementById('SauceNaoSuccessAlert').checked = items.SauceNaoSuccessAlert;
             document.getElementById('SauceNaoSendOriginalAlways').checked = items.SauceNaoSendOriginalAlways;
             document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
             document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
@@ -376,11 +385,19 @@ function restore_options() {
     });
 }
 
+function meme() {
+    var text = '';
+    for (var i = 0; i < 50; i++) {
+        text += MEME;
+    }
+    $('#right').css('height', $('#main').css('height'));
+    $('#left').css('height', $('#main').css('height'));
+    $('#right').html(text);
+    $('#left').html(text);
+}
+
 function test_access() {
-    chrome.storage.sync.get({
-        APIURL: DEFAULT_API_URL,
-        APIKey: DEFAULT_API_KEY
-    }, function(items) {
+    withCurrentClientCredentials(function(items) {
         var apiver = document.getElementById('apiver');
         var apistatus = document.getElementById('apistatus');
 
@@ -392,7 +409,7 @@ function test_access() {
                     if (api_ver_xhr.status == 200) {
                         apiver.textContent = 'API version: ' + JSON.parse(api_ver_xhr.responseText)["version"];
                     } else {
-                        apiver.textContent = 'Something went wrong while querying API version, check your API URL and that Hydrus is running!';
+                        apiver.textContent = 'Something went wrong while querying API version (HTTP status code: ' + api_ver_xhr.status.toString() + '), check your API URL and that Hydrus is running!';
                     }
                 }
             };
@@ -410,7 +427,7 @@ function test_access() {
                     if (api_key_xhr.status == 200) {
                         apistatus.textContent = JSON.parse(api_key_xhr.responseText)['human_description'];
                     } else {
-                        apistatus.textContent = 'Something went wrong while querying API permissions, check your settings and that Hydrus is running!';
+                        apistatus.textContent = 'Something went wrong while querying API permissions (HTTP status code: ' + api_key_xhr.toString() + '), check your settings and that Hydrus is running!';
                     }
                 }
             };
@@ -421,6 +438,7 @@ function test_access() {
     });
 }
 
+meme();
 document.addEventListener('DOMContentLoaded', restore_options);
 document.getElementById('save').addEventListener('click', save_options);
 document.getElementById('test').addEventListener('click', test_access);
@@ -429,6 +447,8 @@ $('#menu-help-expander').click(function() {
     $('#menu-help-content').slideToggle();
 });
 
-$('#menu-help-default').text(DEFAULT_MENU_CONFIG);
+$('#menu-help-default').click(function() {
+    $('#MenuConfig').val(DEFAULT_MENU_CONFIG);
+});
 
 test_access();

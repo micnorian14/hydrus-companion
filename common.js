@@ -18,16 +18,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 var DEFAULT_API_URL = 'http://127.0.0.1:45869';
 var DEFAULT_API_KEY = '';
-var DEFAULT_IQDB_FAIL_ALERT = true;
-var DEFAULT_IQDB_SUCCESS_ALERT = true;
+var DEFAULT_CLIENT_IDS = '';
+var DEFAULT_CURRENT_CLIENT = '';
 var DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS = false;
 var DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT = true;
-var DEFAULT_IQDB3_FAIL_ALERT = true;
-var DEFAULT_IQDB3_SUCCESS_ALERT = true;
 var DEFAULT_IQDB3_SEND_ORIGINAL_ALWAYS = false;
 var DEFAULT_IQDB3_SEND_ORIGINAL_NO_RESULT = true;
-var DEFAULT_SAUCENAO_FAIL_ALERT = true;
-var DEFAULT_SAUCENAO_SUCCESS_ALERT = true;
 var DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS = false;
 var DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT = true;
 var DEFAULT_SAUCENAO_SIMILARITY = "70";
@@ -59,6 +55,39 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
             "delay": 5
         }
     ], null, 2);
+var MEME = "You guys know that there are people who actually use hydrus for searching their files instead of just downloading every trash they can find? So since people exist who want to actually use hydrus, it's way more useful to have or-search instead of a shitty API that only retards would benefit from (that's not true but or-search is easier to implement and IT IS USEFUL.. especially if you use your own tagging style instead of the bs ptr tagging system which is just stupid imo) - end of discussion.";
+
+function withCurrentClientCredentials(callback, action = {}) {
+    chrome.storage.sync.get({
+        APIURL: DEFAULT_API_URL,
+        APIKey: DEFAULT_API_KEY,
+        ClientIDs: DEFAULT_CLIENT_IDS,
+        CurrentClient: DEFAULT_CURRENT_CLIENT
+    }, function(items) {
+        var curr_client = items.CurrentClient;
+        if (action.hasOwnProperty('client_id')) curr_client = action.client_id;
+        var api_urls = items.APIURL.split(',');
+        var api_keys = items.APIKey.split(',');
+        var client_ids = items.ClientIDs.split(',');
+        for (var i = 0; i < api_urls.length; i++) {
+            api_urls[i] = api_urls[i].trim();
+            while (api_urls[i].slice(-1) === "/") api_urls[i] = api_urls[i].slice(0, -1);
+            api_keys[i] = api_keys[i].trim();
+        }
+        var res = {
+            CurrentClient: curr_client
+        };
+        res.APIURL = api_urls[0];
+        res.APIKey = api_keys[0];
+        for (var i = 0; i < client_ids.length; i++) {
+            if (client_ids[i] == curr_client) {
+                res.APIURL = api_urls[i];
+                res.APIKey = api_keys[i];
+            }
+        }
+        callback(res);
+    });
+}
 
 function format_params(params) {
     return "?" + Object
@@ -77,53 +106,16 @@ function get_extension_prefix() {
     }
 }
 
-function download_url(url_to_dl) {
-    chrome.storage.sync.get({
-        APIURL: DEFAULT_API_URL,
-        APIKey: DEFAULT_API_KEY
-    }, function(items) {
-        var url_xhr = new XMLHttpRequest();
-        url_xhr.open("POST", items.APIURL + '/add_urls/add_url', true);
-        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
-        url_xhr.setRequestHeader("Content-Type", "application/json");
-        console.log(url_to_dl);
-        url_xhr.onreadystatechange = function() {
-            if (url_xhr.readyState == 4) {
-                if (url_xhr.status == 500) {
-                    chrome.notifications.create('urlerror', {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'Error while adding URL',
-                        message: 'Internal server error (500), URL was: ' + url_to_dl
-                    });
-                } else if (url_xhr.status == 401) {
-                    chrome.notifications.create('urlerror', {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'Error while adding URL',
-                        message: 'Missing or insufficient access (401), URL was: ' + url_to_dl
-                    });
-                } else if (url_xhr.status == 403) {
-                    chrome.notifications.create('urlerror', {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'Error while adding URL',
-                        message: 'Missing or insufficient access (403), URL was: ' + url_to_dl
-                    });
-                } else if (url_xhr.status != 200) {
-                    chrome.notifications.create('urlerror', {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'Error while adding URL',
-                        message: 'Unknown error (maybe Hydrus is not running?), URL was: ' + url_to_dl
-                    });
-                }
-            }
-        }
-        url_xhr.send(JSON.stringify({
-            url: url_to_dl
-        }));
-    });
+function get_div_bkg_image(div) {
+    var bg_url = div.css('background-image');
+    // ^ Either "none" or url("...urlhere..")
+    bg_url = /^url\((['"]?)(.*)\1\)$/.exec(bg_url);
+    bg_url = bg_url ? bg_url[2] : ""; // If matched, retrieve url, otherwise ""
+    return bg_url;
+}
+
+function isImageURL(str) {
+    return /.*\.(jpg|png|jpeg|bmp|gif|flif|heif|heic|webp|djvu|tiff|tif)$/.test(str.toLowerCase());
 }
 
 function resolve_redirect_and_download_url(url_to_dl) {
@@ -186,9 +178,27 @@ function recreate_menus() {
     });
 }
 
+function unquote_comma(str) {
+    var is_quoted = false;
+    var res = '';
+    for (var i = 0; i < str.length; i++) {
+        if (is_quoted) {
+            res = res + str[i];
+            is_quoted = false;
+        } else {
+            if (str[i] == '\\') {
+                is_quoted = true;
+            } else res = res + str[i];
+        }
+    }
+    return res;
+}
+
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
-function customAlert(text, callback) {
+function customAlert(text) {
+    var respReceived = false;
+    var result = false;
     chrome.tabs.query({
         active: true,
         currentWindow: true
@@ -197,14 +207,19 @@ function customAlert(text, callback) {
             'what': "alert",
             'text': text
         }, function(response) {
-            callback(response.result);
+            respReceived = true;
+            result = response.result;
         })
     });
+    while (!respReceived) {}
+    return result;
 };
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
-function customPrompt(text, defaultText, callback) {
+function customPrompt(text, defaultText) {
+    var respReceived = false;
+    var result = '';
     chrome.tabs.query({
         active: true,
         currentWindow: true
@@ -214,14 +229,19 @@ function customPrompt(text, defaultText, callback) {
             'text': text,
             'defaultText': defaultText
         }, function(response) {
-            callback(response.result);
+            respReceived = true;
+            result = response.result;
         })
     });
+    while (!respReceived) {}
+    return result;
 };
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
-function customConfirm(text, callback) {
+function customConfirm(text) {
+    var respReceived = false;
+    var result = false;
     chrome.tabs.query({
         active: true,
         currentWindow: true
@@ -230,9 +250,12 @@ function customConfirm(text, callback) {
             'what': "confirm",
             'text': text
         }, function(response) {
-            callback(response.result);
+            respReceived = true;
+            result = response.result;
         })
     });
+    while (!respReceived) {}
+    return result;
 };
 
 //To work around 8192 byte quote per storage item (fuck you google)

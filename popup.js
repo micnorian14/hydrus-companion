@@ -17,17 +17,33 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 function updateQueueText(resp) {
-        if(resp.jobCount > 0) {
-            $('#queueText').text('Currently there are '+resp.jobCount.toString()+ ' jobs in the queue.');
-            $('#queue').show();
-        } else {
-            $('#queue').hide();
-        }
+    if (resp.jobCount > 0) {
+        $('#queueText').text('Currently there are ' + resp.jobCount.toString() + ' jobs in the queue.');
+        $('#queue').show();
+    } else {
+        $('#queue').hide();
+    }
+}
+
+function updateClientText(resp) {
+    if (resp.clientID != '') {
+        $('#queueText').text('Client ID: ' + resp.clientID);
+        $('#queue').show();
+    } else {
+        $('#queue').hide();
+    }
 }
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (request.what == "updateQueue") {
         updateQueueText(request);
+        sendResponse({});
+    }
+});
+
+chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+    if (request.what == "updateClient") {
+        updateClientText(request);
         sendResponse({});
     }
 });
@@ -74,10 +90,7 @@ function updateCurrTabInfo(tabs) {
     var tab = tabs[0];
     var tabtype = document.getElementById("tabtype");
     var match = document.getElementById("match");
-    chrome.storage.sync.get({
-        APIURL: DEFAULT_API_URL,
-        APIKey: DEFAULT_API_KEY
-    }, function(items) {
+    withCurrentClientCredentials(function(items) {
         var url_xhr = new XMLHttpRequest();
         url_xhr.open("GET", items.APIURL + '/add_urls/get_url_info' + format_params({
             url: tab.url
@@ -103,6 +116,16 @@ chrome.tabs.query({
 
 generate_buttons();
 
+$('#currentClient').hide();
 $('#queue').hide();
 
-chrome.runtime.sendMessage({'what':'needQueueUpdate'}, function(resp) { updateQueueText(resp); });
+chrome.runtime.sendMessage({
+    'what': 'needQueueUpdate'
+}, function(resp) {
+    updateQueueText(resp);
+});
+chrome.runtime.sendMessage({
+    'what': 'needClientUpdate'
+}, function(resp) {
+    updateClientText(resp);
+});
