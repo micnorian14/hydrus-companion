@@ -30,7 +30,11 @@ Note: developer mode can be turned off after step 3.
 
 To update, just do git pull then go to your browser's Extensions and reload the extension. You will need to reload your tabs opened before the update to get the extension working correctly on those pages.
 
-## Installation on Firefox (experimental)
+## Installation on Firefox (signed xpi)
+
+0. Open the extensions page in Firefox, then use the 'install add-ons from file' menu.
+
+## Installation on Firefox (running from git source)
 
 0. The addon should work on Firefox, but it isn't really tested. The Chrome version is recommended. A nightly/developer or unbranded edition of Firefox is required, since otherwise
 there is no way to install unsigned addons (fuck you, Mozilla!). Unbranded builds are the same as regular Firefox except for the lack of branding and that you can disable the
@@ -40,6 +44,21 @@ extension signing requirement, see [here](https://wiki.mozilla.org/Add-ons/Exten
 3. Zip the contents of the hydrus-companion directory (but not the directory itself!) and change the extension of the zip file to xpi.
 4. Set xpinstall.signatures.required to false in Firefox about:config
 5. Go to the extensions page and use the load extension from file option to load the xpi.
+
+## Browser-specific limitations
+
+#### Firefox
+
+0. There seems to be no UI in Firefox currently to configure extension shortcuts. You either have to manually edit manifest.json in the extension source, or
+wait for the next Firefox release (66) which should have this feature.
+1. Many features (especially those that send files/URLs to Hydrus) will not work on special browser pages (like the about:* pages) or if the current active page
+is such a page.
+2. You won't get specific error messages about problems in the menu configuration (it will still show a message below the save button if it could save the config or not).
+
+#### Chrome and derivatives
+
+0. The 'tab' context is not supported by the Chrome engine, so you can't add menu items to the context menu you get when you right click on tabs.
+1. The 'send selected tabs to Hydrus' action might not work, proper support for tab selection seems to be missing/buggy in the extension API.
 
 ## Shortcuts
 
