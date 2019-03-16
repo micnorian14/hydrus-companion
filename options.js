@@ -194,7 +194,7 @@ function validate_menu_config(raw_text) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
-                if (item.hasOwnProperty('force_media_src') && !(typeof item.force_image_src === 'boolean')) {
+                if (item.hasOwnProperty('force_media_src') && !(typeof item.force_media_src === 'boolean')) {
                     chrome.extension.getBackgroundPage().alert('The value of the force_media_src property is invalid in ' + id);
                     return false;
                 }
