@@ -81,7 +81,13 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
             "id": "send_to_hydrus_generic",
             "title": "Send to Hydrus",
             "action": "send_to_hydrus",
-            "contexts": ["image", "video", "audio", "link", "selection"]
+            "contexts": ["image", "video", "audio", "link"]
+        },
+        {
+            "id": "send_to_hydrus_selection",
+            "title": "Send links from selection to Hydrus",
+            "action": "send_to_hydrus",
+            "contexts": ["selection"]
         },
         {
             "id": "send_to_hydrus_page",
