@@ -1,18 +1,153 @@
 <!DOCTYPE html>
 <html>
+<!--
+Fuck mozilla/google walled garden extension store/signing shit.
+I should be able to run whatever code I want on my own PC.
+The people who introduced walled gardens security theatre deserve nothing but to rot in hell.
+                                                                                   
+FFFFFFFFFFFFFFFFFFFFFFUUUUUUUU     UUUUUUUU       CCCCCCCCCCCCCKKKKKKKKK    KKKKKKK
+F::::::::::::::::::::FU::::::U     U::::::U    CCC::::::::::::CK:::::::K    K:::::K
+F::::::::::::::::::::FU::::::U     U::::::U  CC:::::::::::::::CK:::::::K    K:::::K
+FF::::::FFFFFFFFF::::FUU:::::U     U:::::UU C:::::CCCCCCCC::::CK:::::::K   K::::::K
+  F:::::F       FFFFFF U:::::U     U:::::U C:::::C       CCCCCCKK::::::K  K:::::KKK
+  F:::::F              U:::::D     D:::::UC:::::C                K:::::K K:::::K   
+  F::::::FFFFFFFFFF    U:::::D     D:::::UC:::::C                K::::::K:::::K    
+  F:::::::::::::::F    U:::::D     D:::::UC:::::C                K:::::::::::K     
+  F:::::::::::::::F    U:::::D     D:::::UC:::::C                K:::::::::::K     
+  F::::::FFFFFFFFFF    U:::::D     D:::::UC:::::C                K::::::K:::::K    
+  F:::::F              U:::::D     D:::::UC:::::C                K:::::K K:::::K   
+  F:::::F              U::::::U   U::::::U C:::::C       CCCCCCKK::::::K  K:::::KKK
+FF:::::::FF            U:::::::UUU:::::::U  C:::::CCCCCCCC::::CK:::::::K   K::::::K
+F::::::::FF             UU:::::::::::::UU    CC:::::::::::::::CK:::::::K    K:::::K
+F::::::::FF               UU:::::::::UU        CCC::::::::::::CK:::::::K    K:::::K
+FFFFFFFFFFF                 UUUUUUUUU             CCCCCCCCCCCCCKKKKKKKKK    KKKKKKK
+
+
+YYYYYYY       YYYYYYY     OOOOOOOOO     UUUUUUUU     UUUUUUUU
+Y:::::Y       Y:::::Y   OO:::::::::OO   U::::::U     U::::::U
+Y:::::Y       Y:::::Y OO:::::::::::::OO U::::::U     U::::::U
+Y::::::Y     Y::::::YO:::::::OOO:::::::OUU:::::U     U:::::UU
+YYY:::::Y   Y:::::YYYO::::::O   O::::::O U:::::U     U:::::U 
+   Y:::::Y Y:::::Y   O:::::O     O:::::O U:::::D     D:::::U 
+    Y:::::Y:::::Y    O:::::O     O:::::O U:::::D     D:::::U 
+     Y:::::::::Y     O:::::O     O:::::O U:::::D     D:::::U 
+      Y:::::::Y      O:::::O     O:::::O U:::::D     D:::::U 
+       Y:::::Y       O:::::O     O:::::O U:::::D     D:::::U 
+       Y:::::Y       O:::::O     O:::::O U:::::D     D:::::U 
+       Y:::::Y       O::::::O   O::::::O U::::::U   U::::::U 
+       Y:::::Y       O:::::::OOO:::::::O U:::::::UUU:::::::U 
+    YYYY:::::YYYY     OO:::::::::::::OO   UU:::::::::::::UU  
+    Y:::::::::::Y       OO:::::::::OO       UU:::::::::UU    
+    YYYYYYYYYYYYY         OOOOOOOOO           UUUUUUUUU      
+
+
+MMMMMMMM               MMMMMMMM     OOOOOOOOO     ZZZZZZZZZZZZZZZZZZZIIIIIIIIIILLLLLLLLLLL             LLLLLLLLLLL                            AAA               
+M:::::::M             M:::::::M   OO:::::::::OO   Z:::::::::::::::::ZI::::::::IL:::::::::L             L:::::::::L                           A:::A              
+M::::::::M           M::::::::M OO:::::::::::::OO Z:::::::::::::::::ZI::::::::IL:::::::::L             L:::::::::L                          A:::::A             
+M:::::::::M         M:::::::::MO:::::::OOO:::::::OZ:::ZZZZZZZZ:::::Z II::::::IILL:::::::LL             LL:::::::LL                         A:::::::A            
+M::::::::::M       M::::::::::MO::::::O   O::::::OZZZZZ     Z:::::Z    I::::I    L:::::L                 L:::::L                          A:::::::::A           
+M:::::::::::M     M:::::::::::MO:::::O     O:::::O        Z:::::Z      I::::I    L:::::L                 L:::::L                         A:::::A:::::A          
+M:::::::M::::M   M::::M:::::::MO:::::O     O:::::O       Z:::::Z       I::::I    L:::::L                 L:::::L                        A:::::A A:::::A         
+M::::::M M::::M M::::M M::::::MO:::::O     O:::::O      Z:::::Z        I::::I    L:::::L                 L:::::L                       A:::::A   A:::::A        
+M::::::M  M::::M::::M  M::::::MO:::::O     O:::::O     Z:::::Z         I::::I    L:::::L                 L:::::L                      A:::::A     A:::::A       
+M::::::M   M:::::::M   M::::::MO:::::O     O:::::O    Z:::::Z          I::::I    L:::::L                 L:::::L                     A:::::AAAAAAAAA:::::A      
+M::::::M    M:::::M    M::::::MO:::::O     O:::::O   Z:::::Z           I::::I    L:::::L                 L:::::L                    A:::::::::::::::::::::A     
+M::::::M     MMMMM     M::::::MO::::::O   O::::::OZZZ:::::Z     ZZZZZ  I::::I    L:::::L         LLLLLL  L:::::L         LLLLLL    A:::::AAAAAAAAAAAAA:::::A    
+M::::::M               M::::::MO:::::::OOO:::::::OZ::::::ZZZZZZZZ:::ZII::::::IILL:::::::LLLLLLLLL:::::LLL:::::::LLLLLLLLL:::::L   A:::::A             A:::::A   
+M::::::M               M::::::M OO:::::::::::::OO Z:::::::::::::::::ZI::::::::IL::::::::::::::::::::::LL::::::::::::::::::::::L  A:::::A               A:::::A  
+M::::::M               M::::::M   OO:::::::::OO   Z:::::::::::::::::ZI::::::::IL::::::::::::::::::::::LL::::::::::::::::::::::L A:::::A                 A:::::A 
+MMMMMMMM               MMMMMMMM     OOOOOOOOO     ZZZZZZZZZZZZZZZZZZZIIIIIIIIIILLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLAAAAAAA                   AAAAAAA
+
+
+FFFFFFFFFFFFFFFFFFFFFFUUUUUUUU     UUUUUUUU       CCCCCCCCCCCCCKKKKKKKKK    KKKKKKK
+F::::::::::::::::::::FU::::::U     U::::::U    CCC::::::::::::CK:::::::K    K:::::K
+F::::::::::::::::::::FU::::::U     U::::::U  CC:::::::::::::::CK:::::::K    K:::::K
+FF::::::FFFFFFFFF::::FUU:::::U     U:::::UU C:::::CCCCCCCC::::CK:::::::K   K::::::K
+  F:::::F       FFFFFF U:::::U     U:::::U C:::::C       CCCCCCKK::::::K  K:::::KKK
+  F:::::F              U:::::D     D:::::UC:::::C                K:::::K K:::::K   
+  F::::::FFFFFFFFFF    U:::::D     D:::::UC:::::C                K::::::K:::::K    
+  F:::::::::::::::F    U:::::D     D:::::UC:::::C                K:::::::::::K     
+  F:::::::::::::::F    U:::::D     D:::::UC:::::C                K:::::::::::K     
+  F::::::FFFFFFFFFF    U:::::D     D:::::UC:::::C                K::::::K:::::K    
+  F:::::F              U:::::D     D:::::UC:::::C                K:::::K K:::::K   
+  F:::::F              U::::::U   U::::::U C:::::C       CCCCCCKK::::::K  K:::::KKK
+FF:::::::FF            U:::::::UUU:::::::U  C:::::CCCCCCCC::::CK:::::::K   K::::::K
+F::::::::FF             UU:::::::::::::UU    CC:::::::::::::::CK:::::::K    K:::::K
+F::::::::FF               UU:::::::::UU        CCC::::::::::::CK:::::::K    K:::::K
+FFFFFFFFFFF                 UUUUUUUUU             CCCCCCCCCCCCCKKKKKKKKK    KKKKKKK
+
+
+YYYYYYY       YYYYYYY     OOOOOOOOO     UUUUUUUU     UUUUUUUU
+Y:::::Y       Y:::::Y   OO:::::::::OO   U::::::U     U::::::U
+Y:::::Y       Y:::::Y OO:::::::::::::OO U::::::U     U::::::U
+Y::::::Y     Y::::::YO:::::::OOO:::::::OUU:::::U     U:::::UU
+YYY:::::Y   Y:::::YYYO::::::O   O::::::O U:::::U     U:::::U 
+   Y:::::Y Y:::::Y   O:::::O     O:::::O U:::::D     D:::::U 
+    Y:::::Y:::::Y    O:::::O     O:::::O U:::::D     D:::::U 
+     Y:::::::::Y     O:::::O     O:::::O U:::::D     D:::::U 
+      Y:::::::Y      O:::::O     O:::::O U:::::D     D:::::U 
+       Y:::::Y       O:::::O     O:::::O U:::::D     D:::::U 
+       Y:::::Y       O:::::O     O:::::O U:::::D     D:::::U 
+       Y:::::Y       O::::::O   O::::::O U::::::U   U::::::U 
+       Y:::::Y       O:::::::OOO:::::::O U:::::::UUU:::::::U 
+    YYYY:::::YYYY     OO:::::::::::::OO   UU:::::::::::::UU  
+    Y:::::::::::Y       OO:::::::::OO       UU:::::::::UU    
+    YYYYYYYYYYYYY         OOOOOOOOO           UUUUUUUUU      
+
+
+        GGGGGGGGGGGGG     OOOOOOOOO          OOOOOOOOO             GGGGGGGGGGGGGLLLLLLLLLLL             EEEEEEEEEEEEEEEEEEEEEE
+     GGG::::::::::::G   OO:::::::::OO      OO:::::::::OO        GGG::::::::::::GL:::::::::L             E::::::::::::::::::::E
+   GG:::::::::::::::G OO:::::::::::::OO  OO:::::::::::::OO    GG:::::::::::::::GL:::::::::L             E::::::::::::::::::::E
+  G:::::GGGGGGGG::::GO:::::::OOO:::::::OO:::::::OOO:::::::O  G:::::GGGGGGGG::::GLL:::::::LL             EE::::::EEEEEEEEE::::E
+ G:::::G       GGGGGGO::::::O   O::::::OO::::::O   O::::::O G:::::G       GGGGGG  L:::::L                 E:::::E       EEEEEE
+G:::::G              O:::::O     O:::::OO:::::O     O:::::OG:::::G                L:::::L                 E:::::E             
+G:::::G              O:::::O     O:::::OO:::::O     O:::::OG:::::G                L:::::L                 E::::::EEEEEEEEEE   
+G:::::G    GGGGGGGGGGO:::::O     O:::::OO:::::O     O:::::OG:::::G    GGGGGGGGGG  L:::::L                 E:::::::::::::::E   
+G:::::G    G::::::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G    G::::::::G  L:::::L                 E:::::::::::::::E   
+G:::::G    GGGGG::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G    GGGGG::::G  L:::::L                 E::::::EEEEEEEEEE   
+G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G  L:::::L                 E:::::E             
+ G:::::G       G::::GO::::::O   O::::::OO::::::O   O::::::O G:::::G       G::::G  L:::::L         LLLLLL  E:::::E       EEEEEE
+  G:::::GGGGGGGG::::GO:::::::OOO:::::::OO:::::::OOO:::::::O  G:::::GGGGGGGG::::GLL:::::::LLLLLLLLL:::::LEE::::::EEEEEEEE:::::E
+   GG:::::::::::::::G OO:::::::::::::OO  OO:::::::::::::OO    GG:::::::::::::::GL::::::::::::::::::::::LE::::::::::::::::::::E
+     GGG::::::GGG:::G   OO:::::::::OO      OO:::::::::OO        GGG::::::GGG:::GL::::::::::::::::::::::LE::::::::::::::::::::E
+        GGGGGG   GGGG     OOOOOOOOO          OOOOOOOOO             GGGGGG   GGGGLLLLLLLLLLLLLLLLLLLLLLLLEEEEEEEEEEEEEEEEEEEEEE
+-->
 
 <head>
     <title>Hydrus Companion Options</title>
-    <script src="jquery.min.js"></script>
+    <meta charset="utf-8">
+    <script src="jquery.js"></script>
     <style>
+        #menu-help-content {
+            max-height: 400px;
+            overflow-y: scroll;
+        }
+
         body {
             background-color: #d3d3d3;
+        }
+
+        #container {
+            display: flex;
+        }
+
+        #left,
+        #right {
+            flex-grow: 100;
+            overflow-y: hidden;
+            height: 100vh;
+            overflow-x: hidden;
+            max-width: calc(50% - 400px);
+            display: inline-block;
+            cursor: default;
+            color: #d3d3d3;
         }
 
         #main {
             color: #303030;
             background-color: #f5f5f5;
-            display: block;
+            flex-grow: 0;
+            display: inline-block;
             margin: auto;
             padding: 8px;
             width: 800px;
@@ -56,106 +191,242 @@
 </head>
 
 <body>
-    <div id="main">
-        <div id="title"><img src="icon200.png" width=60 style="margin:4px;">Hydrus Companion Options</div><br>
-        <div class="smalltitle"><b>API access options</b></div><br>
-        <label>API key: <input type="text" id="APIKey"></label>
-        <br>
-        <div style="font-size:x-small; font-weight:bold;">Enable all permissions when setting up the API key in the client.</div>
-        <br>
-        <label>API URL (with port): <input type="text" id="APIURL"></label>
-        <div style="display:none;">
+    <div id="container">
+        <div id="left">
+        </div>
+        <div id="main">
+            <script src="common.js"></script>
+            <div id="title"><img src="icon200.png" width=60 style="margin:4px;">Hydrus Companion Options</div><br>
+            <div class="smalltitle"><b>API access options</b></div><br>
+            <label>API key: <input type="text" id="APIKey"></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">Enable all permissions when setting up the API key in the client.</div>
+            <br>
+            <label>API URL (with port): <input type="text" id="APIURL"></label>
+            <br>
+            <br>
+            <label>Client IDs: <input type="text" id="ClientIDs"></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">This has no effect and can be left empty unless you use multiple clients. To use multiple clients, enter multiple values into the above three fields, separated by commas. Client IDs will be used to display the active client and for identifying which client to use. Each client must have a unique ID.
+            </div>
+            <br>
+            <label>Current client ID: <input type="text" id="CurrentClient"></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">This has no effect and can be left empty unless you use multiple clients. You can set the currently used client here.
+            </div>
+            <br>
+            <div class="smalltitle"><b>Default IQDB lookup options</b></div><br>
+            <label>Require at least <input id="IQDBSimilarity" type="number" min="1" max="100" value="70"></input>% similarity for an URL to be accepted.</label>
             <br><br>
-            <label><input type="checkbox" id="cryzedAPI">Use unofficial cryzed API (<b>NEEDS PATCHED HYDRUS!</b>)</label>
+            <label><input type="checkbox" id="IQDBSendOriginalNoResult">Send the original URL to Hydrus if there are no results on IQDB</label>
+            <br>
+            <label><input type="checkbox" id="IQDBSendOriginalAlways">Always send the original URL to Hydrus when doing IQDB lookups</label>
+            <br><br>
+            <div class="smalltitle"><b>Default IQDB (3D) lookup options</b></div><br>
+            <label>Require at least <input id="IQDB3Similarity" type="number" min="1" max="100" value="70"></input>% similarity for an URL to be accepted.</label>
+            <br><br>
+            <label><input type="checkbox" id="IQDB3SendOriginalNoResult">Send the original URL to Hydrus if there are no results on IQDB (3D)</label>
+            <br>
+            <label><input type="checkbox" id="IQDB3SendOriginalAlways">Always send the original URL to Hydrus when doing IQDB (3D) lookups</label>
+            <br><br>
+            <div class="smalltitle"><b>Default SauceNao lookup options</b></div><br>
+            <label>Require at least <input id="SauceNaoSimilarity" type="number" min="1" max="100" value="70"></input>% similarity for an URL to be accepted.</label>
+            <br><br>
+            <label><input type="checkbox" id="SauceNaoSendOriginalNoResult">Send the original URL to Hydrus if there are no results on SauceNao</label>
+            <br>
+            <label><input type="checkbox" id="SauceNaoSendOriginalAlways">Always send the original URL to Hydrus when doing SauceNao lookups</label>
+            <br><br>
+            <div class="smalltitle"><b>Menus</b></div><br>
+            <b>The default menu configuration mainly serves as an example and is not intended to be used as is. You should review and customize it as you see fit.</b>
+            <div id="menu-help-expander"><a href="#menu-help-content">Click here to show/hide menu configuration help</a></div>
+            <div id="menu-help-content" style="display:none;">
+                <h3>Overview</h3>
+                <p>
+                    The menu configuration is stored in JSON. You can edit it in the text area below. The basic structure is a JSON array containing JSON objects where each objects is a menu item. There is some validation before saving, but pay attention and don't rely on it to catch all errors.</p>
+                <p>
+                    All menu items must have the <b>id</b> (the unique identifier of the menu), <b>title</b> (this is the actual text which will appear in the UI), <b>action</b> (what kind of action this item does) and
+                    <b>contexts</b> (where/when does this menu item appear) properties.</p>
+                <p>
+                    Optionally, items with shortcut-supporting contexts can have a <b>shortcuts</b> property, which is an array of integers between 1 and 16 (inclusive). Each number represents the generic shortcut with the same number, which you can set in your browser's extension shortcuts page. Note that the value of this property is always an array of numbers, not a single number (this way you can have multiple shortcuts for the same action). It has to work this way because browser developers won't allow to define entirely new shortcuts after the extension is installed, so you can't just write the key combination you want in the config here (fuck you google and fuck you mozilla!). See the default configuration for examples.</p>
+                <p>
+                    Similarly to shortcuts, the value of the <b>contexts</b> key is also always an array, even if there is only one context listed.
+                </p>
+                <p>
+                    For each action, there may be additional properties which must be set. These depend on the type of action and are described further down.
+                </p>
+                The following actions are supported:<br>
+                <table>
+                    <tr>
+                        <th>Action name</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td>open_links</td>
+                        <td>Opens all links in the selection (in the current tab) on separate browser tabs. This does not send anything to Hydrus and exists so I don't have to use a separate extension for this.</td>
+                    </tr>
+                    <tr>
+                        <td>send_to_hydrus</td>
+                        <td>Send the current item (link, image, video, etc.) to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>simple_lookup</td>
+                        <td>Look up the current item (usually an image) on some reverse search services. Does not send to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>iqdb</td>
+                        <td>Look up image on IQDB, send results to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>iqdb3d</td>
+                        <td>Look up image on IQDB 3D, send results to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>saucenao</td>
+                        <td>Look up image on SauceNao, send results to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>iqdb_saucenao</td>
+                        <td>Look up image on both SauceNao and IQDB, send results to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>send_current_tab</td>
+                        <td>Send the current tab to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>send_all_tabs</td>
+                        <td>Send all tabs in the window to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>send_tabs_right</td>
+                        <td>Send tabs right of the current tab to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>send_tabs_left</td>
+                        <td>Send tabs left of the current tab to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>send_selected_tabs</td>
+                        <td>Send selected tabs to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>send_tabs_url_filter</td>
+                        <td>Send tabs from the current window matching an URL or title filter regex to Hydrus.</td>
+                    </tr>
+                    <tr>
+                        <td>switch_client</td>
+                        <td>Switch the default client</td>
+                    </tr>
+                </table>
+                Scroll down for the detailed requirements of each action.
+                <br>
+                <br> The following contexts are supported (not all contexts can be used for all actions!):
+                <table>
+                    <tr>
+                        <th>Context name</th>
+                        <th>Description</th>
+                        <th>Shortcuts supported</th>
+                    </tr>
+                    <tr>
+                        <td>hidden</td>
+                        <td>This item won't be visible on the UI (but sill can be actived with shortcuts if set).</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>popup</td>
+                        <td>Adds an item to the popup menu you get when you click on the extension icon.</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>selection</td>
+                        <td>Adds a context menu item which appears if you right click on a selection.</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>link</td>
+                        <td>Adds a context menu item which appears if you right click on a link.</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>image</td>
+                        <td>Adds a context menu item which appears if you right click on an image.</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>video</td>
+                        <td>Adds a context menu item which appears if you right click on a video file.</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>audio</td>
+                        <td>Adds a context menu item which appears if you right click on an audio file.</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>page</td>
+                        <td>Adds a context menu item which appears if you right click anywhere on a page.</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>hoverlink</td>
+                        <td>The link the mouse pointer is currently hovering over (if any).</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>hoverimage</td>
+                        <td>The image the mouse pointer is currently hovering over (if any).</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>tab</td>
+                        <td>Adds a context menu item which appears if you right click on a tab.
+                            <b>This only works in Firefox!</b></td>
+                        <td>No</td>
+                    </tr>
+                </table>
+                If when an action is activated and there are multiple valid contexts to get data from, the context used will be the first suitable which is listed in the <b>contexts</b> array. All actions which communicate with Hydrus can have an optional <b>client_id</b> property, which specifies which client the action will talk to regardless of the currently selected default client. This is only relevant if you use multiple clients, otherwise it has no effect even if set.
+                <br>
+                <h3>The open_links action</h3>
+                Valid contexts for this action are hidden, popup and selection. Optionally it may have a <b>delay</b> property, with a non-negative integer as value. The extension will wait this many seconds before opening the next tab (by default there is no delay).
+                <h3>The send_to_hydrus action</h3>
+                Valid contexts for this action are link, image, video, audio, selection, page, hoverlink and hoverimage. Optionally it may have a <b>notify</b> property with the following values: always (always show notification), on_fail (only show notification on failure), never (never show notifications). Default notification mode is always. Optionally it may have a <b>tags</b> property whose value is a JSON object with Hydrus service name &harr; array of tags pairs. It may also have an <b>ask_tags</b> property which is an array of arrays of Hydrus service names. The user will be asked for additional tags for each group of service names. It may have a <b>target_page</b> property which can have a value of new, name or ask. If it is set to new, the files will be sent to a new downloader page with a randomly generated name. If it is set to name, then a <b>target_page_name</b> property must be provided which sets the name of the target page. If it is set to ask, the user will be asked for a page name each time the action is activated (the prompt will be pre-filled with the value of <b>target_page_name</b>, if set). If this property is not present or set to default, Hydrus' default behavior will be used which is finding a suitable download page or creating one if there isn't any. If the <b>force_media_src</b> property is present and set to true, it will prefer to send the source URLs of media files instead of the link destination on media files that are also links.
+                <h3>The simple_lookup action</h3>
+                Valid contexts for this action are link, image, video, audio, hoverlink, hoverimage and selection. It must have a <b>sites</b> property, which is a string array with some of the following values: iqdb, iqdb3d, saucenao, tineye, google, yandex, tracedotmoe, custom. If the <b>sites</b> property includes custom, it must have an <b>urls</b> property with the URLs of the lookup sites to use as a string array. Use %TARGET_URL% in the custom lookup URLs as a placeholder for the URL being looked up. It can have a <b>target</b> property with one of the following values: current_tab (does the search in the current tab), new_tab (does the search in a new tab and switches to it), background_tab (does the search in a new background tab). If there are multiple included in the lookup action, or there is no target property then it defaults to opening background tabs. Using the selection context means that all images from the selection will be looked up individually. There is an enforced delay between such lookups to avoid raping the servers. Progress will be displayed in notifications.
+                <h3>The iqdb, iqdb3d and saucenao actions</h3>
+                Valid contexts for these actions are image, hoverimage, link, hoverlink and selection. These actions support the same <b>tag, target page and notification related properties</b> as the send_to_hydrus action. Optionally, they may have a <b>regex_filters</b> property which is an array of regexes. URLs will be filtered against each of these regexes in order and only URLs matching the first regex which has any matching URLs at all will be sent to Hydrus. They may have the <b>similarity</b> property, which must be an integer between 0 and 100 (inclusive). Only matches which are at least this similar to the original will be sent to Hydrus. They may have the <b>send_original</b> property with values never, always or on_fail. The original image will also be sent to Hydrus depending on the value of this property (if it's set to on_fail, the original image will be sent only if there are no acceptable results). Using the selection context means that all images from the selection will be looked up individually. There is an enforced delay between such lookups to avoid raping the servers. Progress will be displayed in notifications.
+                <h3>The iqdb_saucenao action</h3>
+                Valid contexts for this action are link, image, hoverimage and selection. The same properties as in the individual lookup actions can be used, but the notification settings, <b>similarity</b> and <b>regex_filters</b> properties need to be prefixed with either <b>iqdb_</b> or <b>saucenao_</b>. The <b>send_original</b> property which applies to both is mandatory here. You must set the <b>lookup_mode</b> property to one of iqdb_saucenao (first lookup on IQDB, if no results then continue on SauceNao), saucenao_iqdb (first lookup on SauceNao, if no results then continue on IQDB) or both (always lookup on both sites). Using the selection context means that all images from the selection will be looked up individually. There is an enforced delay between such lookups to avoid raping the servers. Progress will be displayed in notifications.
+                <h3>The send_current_tab, send_all_tabs, send_tabs_right, send_tabs_left, send_selected_tabs actions</h3>
+                Valid contexts for these actions are tab, hidden, page and popup. The same <b>tag, target page and notification related properties</b> can be used as with the send_to_hydrus action. Optionally, they may have a <b>close_tabs</b> property with the values always, never or auto. If this is set to auto, then the sent tabs will be closed only if the action was activated by middle clicking on a popup menu item.
+                <h3>The send_tabs_url_filter action</h3>
+                Same as the other tab sending actions. Additionally, you must set the <b>filter_mode</b> property to one of ask_title, ask_url, predefined_title or predefined_url. If it is set to predefined, you must specify the <b>filter_regex</b> property. If it's set to ask, it will ask every time the action is activated.
+                <h3>The switch_client action</h3>
+                Valid contexts for this action are hidden and popup. If there are multiple clients specified in the options, this will switch the default to the one with the ID set in the (mandatory) <b>client_id</b> property. It may have shortcuts.
+                <h3>Default menu config</h3>
+                <div id="menu-help-default"><a href="#menu-help-default">Click here to reset the menu config to the default (you will still have to save it)</a></div>
+                </pre>
+            </div>
+            <br>
+            <label><textarea id="MenuConfig" rows="30" cols="80"></textarea>
+        <br><br>
+        <div class="smalltitle"><b>Miscellaneous</b></div><br>
+        <label><input type="checkbox" id="CompactNotifications">Try to update existing visible notifications instead of creating multiple notifications of the same kind</label>
+            <br>
+            <label><input type="checkbox" id="InlineLinkLookup">Enable inline link lookup (EXPERIMENTAL)</label>
+            <br>
+            <br><br>
+            <button id="save">Save settings</button>
+            <button id="test">Test API access</button>
+            <br>
+            <div id="status"></div>
+            <br>
+            <div><b>API access test results</b></div>
+            <div id="apiver"></div>
+            <div id="apistatus"></div>
         </div>
-        <br><br>
-        <div class="smalltitle"><b>IQDB lookup options</b></div><br>
-        <label>Require at least <input id="IQDBSimilarity" type="number" min="1" max="100" value="70"></input>% similarity for an URL to be accepted.</label>
-        <br><br>
-        <label><input type="checkbox" id="IQDBFailAlert">Notification on failed IQDB lookups</label>
-        <br>
-        <label><input type="checkbox" id="IQDBSuccessAlert">Notification on successful IQDB lookups</label>
-        <br>
-        <label><input type="checkbox" id="IQDBSendOriginalNoResult">Send the original URL to Hydrus if there are no results on IQDB</label>
-        <br>
-        <label><input type="checkbox" id="IQDBSendOriginalAlways">Always send the original URL to Hydrus when doing IQDB lookups</label>
-        <br><br>
-        <label>IQDB URL regex filter #1: <input type="text" id="IQDBRegexFilter1"></label>
-        <br>
-        <label>IQDB URL regex filter #2: <input type="text" id="IQDBRegexFilter2"></label>
-        <br>
-        <label>IQDB URL regex filter #3: <input type="text" id="IQDBRegexFilter3"></label>
-        <br>
-        <div style="font-size:x-small;">URLs found on IQDB will only be sent to Hydrus if they match the filter regex.<br>The first regex will be used which has matching URLs.</div>
-        <br><br>
-        <div class="smalltitle"><b>IQDB (3D) lookup options</b></div><br>
-        <label>Require at least <input id="IQDB3Similarity" type="number" min="1" max="100" value="70"></input>% similarity for an URL to be accepted.</label>
-        <br><br>
-        <label><input type="checkbox" id="IQDB3FailAlert">Notification on failed IQDB (3D) lookups</label>
-        <br>
-        <label><input type="checkbox" id="IQDB3SuccessAlert">Notification on successful IQDB (3D) lookups</label>
-        <br>
-        <label><input type="checkbox" id="IQDB3SendOriginalNoResult">Send the original URL to Hydrus if there are no results on IQDB (3D)</label>
-        <br>
-        <label><input type="checkbox" id="IQDB3SendOriginalAlways">Always send the original URL to Hydrus when doing IQDB (3D) lookups</label>
-        <br><br>
-        <label>IQDB (3D) URL regex filter #1: <input type="text" id="IQDB3RegexFilter1"></label>
-        <br>
-        <label>IQDB (3D) URL regex filter #2: <input type="text" id="IQDB3RegexFilter2"></label>
-        <br>
-        <label>IQDB (3D) URL regex filter #3: <input type="text" id="IQDB3RegexFilter3"></label>
-        <br>
-        <div style="font-size:x-small;">URLs found on IQDB (3D) will only be sent to Hydrus if they match the filter regex.<br>The first regex will be used which has matching URLs.</div>
-        <br><br>
-        <div class="smalltitle"><b>SauceNao lookup options</b></div><br>
-        <label>Require at least <input id="SauceNaoSimilarity" type="number" min="1" max="100" value="70"></input>% similarity for an URL to be accepted.</label>
-        <br><br>
-        <label><input type="checkbox" id="SauceNaoFailAlert">Notification on failed SauceNao lookups</label>
-        <br>
-        <label><input type="checkbox" id="SauceNaoSuccessAlert">Notification on successful SauceNao lookups</label>
-        <br>
-        <label><input type="checkbox" id="SauceNaoSendOriginalNoResult">Send the original URL to Hydrus if there are no results on SauceNao</label>
-        <br>
-        <label><input type="checkbox" id="SauceNaoSendOriginalAlways">Always send the original URL to Hydrus when doing SauceNao lookups</label>
-        <br><br>
-        <label>SauceNao URL regex filter #1: <input type="text" id="SauceNaoRegexFilter1"></label>
-        <br>
-        <label>SauceNao URL regex filter #2: <input type="text" id="SauceNaoRegexFilter2"></label>
-        <br>
-        <label>SauceNao URL regex filter #3: <input type="text" id="SauceNaoRegexFilter3"></label>
-        <br>
-        <div style="font-size:x-small;">URLs found on SauceNao will only be sent to Hydrus if they match the filter regex.<br>The first regex will be used which has matching URLs.</div>
-        <br><br>
-        <div class="smalltitle"><b>Mouse, menus &amp; shortcuts</b></div><br>
-        <label><input type="checkbox" id="HoverClickNotification">Notification after sending link to Hydrus by hover + shortcut</label>
-        <br><br>
-        <button id="save">Save settings</button>
-        <button id="test">Test API access</button>
-        <br>
-        <div id="status"></div>
-        <br>
-        <div><b>API access test results</b></div>
-        <div id="apiver"></div>
-        <div id="apistatus"></div>
-        <script src="common.js"></script>
-        <script src="options.js"></script>
-
-        <h1>API Console</h1>
-        <div id="consolewarning">
-            To access advanced script functions provided by Hydrus Companion, open the developer console on this page (Ctrl+Shift+I). Use at your own risk. You've been warned.
+        <div id="right">
         </div>
-        <br>
-        <table>
-            <tr>
-                <th>Function</th>
-                <th>Description</th>
-            </tr>
-            <tr>
-                <td>api_console_test()</td>
-                <td>Just a test function to see if you're in the right place.</td>
-            </tr>
-        </table>
     </div>
+    <script src="options.js"></script>
 </body>
 
 </html>

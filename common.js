@@ -18,26 +18,248 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 var DEFAULT_API_URL = 'http://127.0.0.1:45869';
 var DEFAULT_API_KEY = '';
-var DEFAULT_CRYZED_API = false;
-var DEFAULT_IQDB_FAIL_ALERT = true;
-var DEFAULT_IQDB_SUCCESS_ALERT = true;
-var DEFAULT_IQDB_REGEX = '.*';
+var DEFAULT_CLIENT_IDS = '';
+var DEFAULT_CURRENT_CLIENT = '';
 var DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS = false;
 var DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT = true;
-var DEFAULT_IQDB3_FAIL_ALERT = true;
-var DEFAULT_IQDB3_SUCCESS_ALERT = true;
-var DEFAULT_IQDB3_REGEX = '.*';
 var DEFAULT_IQDB3_SEND_ORIGINAL_ALWAYS = false;
 var DEFAULT_IQDB3_SEND_ORIGINAL_NO_RESULT = true;
-var DEFAULT_SAUCENAO_FAIL_ALERT = true;
-var DEFAULT_SAUCENAO_SUCCESS_ALERT = true;
-var DEFAULT_SAUCENAO_REGEX = '.*';
 var DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS = false;
 var DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT = true;
-var DEFAULT_HOVER_CLICK_NOTIFICATION = true;
 var DEFAULT_SAUCENAO_SIMILARITY = "70";
 var DEFAULT_IQDB3_SIMILARITY = "70";
 var DEFAULT_IQDB_SIMILARITY = "70";
+var DEFAULT_COMPACT_NOTIFICATIONS = false;
+var DEFAULT_INLINE_LINK_LOOKUP = false;
+var DEFAULT_MENU_CONFIG = JSON.stringify(
+    [{
+            "id": "send_current_tab",
+            "title": "Send this tab to Hydrus",
+            "action": "send_current_tab",
+            "contexts": ["tab", "popup"],
+            "shortcuts": [1]
+        },
+        {
+            "id": "send_all_tabs",
+            "title": "Send all tabs to Hydrus",
+            "action": "send_all_tabs",
+            "contexts": ["popup"],
+        },
+        {
+            "id": "send_selected_tabs",
+            "title": "Send selected tabs to Hydrus",
+            "action": "send_selected_tabs",
+            "contexts": ["tab", "popup"],
+        },
+        {
+            "id": "send_tabs_right",
+            "title": "Send tabs to the right to Hydrus",
+            "action": "send_tabs_right",
+            "contexts": ["tab", "popup"]
+        },
+        {
+            "id": "send_tabs_left",
+            "title": "Send tabs to the left to Hydrus",
+            "action": "send_tabs_left",
+            "contexts": ["tab", "popup"]
+        },
+        {
+            "id": "filter_by_url",
+            "title": "Filter tabs by URL then send to Hydrus",
+            "action": "send_tabs_url_filter",
+            "contexts": ["popup"],
+            "filter_mode": "ask_url"
+        },
+        {
+            "id": "filter_by_title",
+            "title": "Filter tabs by title then send to Hydrus",
+            "action": "send_tabs_url_filter",
+            "contexts": ["popup"],
+            "filter_mode": "ask_title"
+        },
+        {
+            "id": "send_to_hydrus_generic",
+            "title": "Send to Hydrus",
+            "action": "send_to_hydrus",
+            "contexts": ["image", "video", "audio", "link"]
+        },
+        {
+            "id": "send_to_hydrus_selection",
+            "title": "Send links from selection to Hydrus",
+            "action": "send_to_hydrus",
+            "contexts": ["selection"]
+        },
+        {
+            "id": "send_to_hydrus_page",
+            "title": "Send this page to Hydrus",
+            "action": "send_to_hydrus",
+            "contexts": ["page"]
+        },
+        {
+            "id": "send_to_hydrus_hoverlink",
+            "title": "Send to Hydrus (hovered link)",
+            "action": "send_to_hydrus",
+            "contexts": ["hoverlink"],
+            "shortcuts": [2]
+        },
+        {
+            "id": "saucenao_iqdb",
+            "title": "SauceNao && IQDB lookup, then send to Hydrus page 'HC'",
+            "action": "iqdb_saucenao",
+            "contexts": ["image"],
+            "lookup_mode": "saucenao_iqdb",
+            "send_original": "on_fail",
+            "saucenao_regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
+            "iqdb_regex_filters": [".*gelbooru.*", ".*"],
+            "target_page": "name",
+            "target_page_name": "HC"
+        },
+        {
+            "id": "saucenao_iqdb_hover",
+            "title": "SauceNao && IQDB lookup, then send to Hydrus page 'HC' (hovered image)",
+            "action": "iqdb_saucenao",
+            "contexts": ["hoverimage"],
+            "lookup_mode": "saucenao_iqdb",
+            "send_original": "on_fail",
+            "saucenao_regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
+            "iqdb_regex_filters": [".*gelbooru.*", ".*"],
+            "target_page": "name",
+            "target_page_name": "HC",
+            "shortcuts": [3]
+        },
+        {
+            "id": "saucenao_iqdb_selection",
+            "title": "SauceNao && IQDB lookup images in selection, then send to Hydrus page 'HC'",
+            "action": "iqdb_saucenao",
+            "contexts": ["selection"],
+            "lookup_mode": "saucenao_iqdb",
+            "send_original": "on_fail",
+            "saucenao_regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
+            "iqdb_regex_filters": [".*gelbooru.*", ".*"],
+            "target_page": "name",
+            "target_page_name": "HC",
+            "shortcuts": [4]
+        },
+        {
+            "id": "send_to_hydrus_tags",
+            "title": "Ask for tags then send to Hydrus page 'HC'",
+            "action": "send_to_hydrus",
+            "contexts": ["image", "video", "audio", "link"],
+            "target_page": "name",
+            "target_page_name": "HC",
+            "ask_tags": [
+                ["local tags"]
+            ]
+        },
+        {
+            "id": "send_to_hydrus_meme",
+            "title": "Send to Hydrus page 'HC', tag with meme",
+            "action": "send_to_hydrus",
+            "contexts": ["image", "video", "audio", "link"],
+            "target_page": "name",
+            "target_page_name": "HC",
+            "tags": {
+                "local tags": ["meme"]
+            }
+        },
+        {
+            "id": "saucenao",
+            "title": "SauceNao lookup, then send to Hydrus page 'HC'",
+            "action": "saucenao",
+            "contexts": ["image"],
+            "send_original": "on_fail",
+            "regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
+            "target_page": "name",
+            "target_page_name": "HC"
+        },
+        {
+            "id": "iqdb",
+            "title": "IQDB lookup, then send to Hydrus page 'HC'",
+            "action": "iqdb",
+            "contexts": ["image"],
+            "send_original": "on_fail",
+            "regex_filters": [".*gelbooru.*", ".*"],
+            "target_page": "name",
+            "target_page_name": "HC"
+        },
+        {
+            "id": "iqdb3d",
+            "title": "IQDB 3D lookup, then send to Hydrus page 'HC'",
+            "action": "iqdb3d",
+            "contexts": ["image"],
+            "send_original": "on_fail",
+            "target_page": "name",
+            "target_page_name": "HC"
+        },
+        {
+            "id": "saucenao_simple",
+            "title": "SauceNao reverse image search",
+            "action": "simple_lookup",
+            "contexts": ["image"],
+            "sites": ["saucenao"]
+        },
+        {
+            "id": "yandex",
+            "title": "Yandex reverse image search",
+            "action": "simple_lookup",
+            "contexts": ["image", "link", "selection"],
+            "sites": ["yandex"],
+            "target": "current_tab"
+        },
+        {
+            "id": "yandex_iqdb_saucenao",
+            "title": "Yandex + IQDB + SauceNao reverse image search",
+            "action": "simple_lookup",
+            "contexts": ["image", "link"],
+            "sites": ["yandex", "iqdb", "saucenao"],
+        },
+        {
+            "id": "tracedotmoe",
+            "title": "trace.moe lookup",
+            "action": "simple_lookup",
+            "contexts": ["image"],
+            "sites": ["tracedotmoe"],
+        },
+        {
+            "id": "open_links",
+            "title": "Open links in selection on new tabs",
+            "action": "open_links",
+            "contexts": ["selection"]
+        }
+    ], null, 2);
+var MEME = "You guys know that there are people who actually use hydrus for searching their files instead of just downloading every trash they can find? So since people exist who want to actually use hydrus, it's way more useful to have or-search instead of a shitty API that only retards would benefit from (that's not true but or-search is easier to implement and IT IS USEFUL.. especially if you use your own tagging style instead of the bs ptr tagging system which is just stupid imo) - end of discussion.";
+
+function withCurrentClientCredentials(callback, action = {}) {
+    chrome.storage.sync.get({
+        APIURL: DEFAULT_API_URL,
+        APIKey: DEFAULT_API_KEY,
+        ClientIDs: DEFAULT_CLIENT_IDS,
+        CurrentClient: DEFAULT_CURRENT_CLIENT
+    }, function(items) {
+        var curr_client = items.CurrentClient;
+        if (action.hasOwnProperty('client_id')) curr_client = action.client_id;
+        var api_urls = items.APIURL.split(',');
+        var api_keys = items.APIKey.split(',');
+        var client_ids = items.ClientIDs.split(',');
+        for (var i = 0; i < api_urls.length; i++) {
+            api_urls[i] = api_urls[i].trim();
+            while (api_urls[i].slice(-1) === "/") api_urls[i] = api_urls[i].slice(0, -1);
+            api_keys[i] = api_keys[i].trim();
+        }
+        var res = {
+            CurrentClient: curr_client
+        };
+        res.APIURL = api_urls[0];
+        res.APIKey = api_keys[0];
+        for (var i = 0; i < client_ids.length; i++) {
+            if (client_ids[i] == curr_client) {
+                res.APIURL = api_urls[i];
+                res.APIKey = api_keys[i];
+            }
+        }
+        callback(res);
+    });
+}
 
 function format_params(params) {
     return "?" + Object
@@ -56,69 +278,202 @@ function get_extension_prefix() {
     }
 }
 
-function download_url(url_to_dl) {
-    chrome.storage.sync.get({
-        APIURL: DEFAULT_API_URL,
-        APIKey: DEFAULT_API_KEY
-    }, function(items) {
-        var url_xhr = new XMLHttpRequest();
-        url_xhr.open("POST", items.APIURL + '/add_urls/add_url', true);
-        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
-        url_xhr.setRequestHeader("Content-Type", "application/json");
-        console.log(url_to_dl);
-        url_xhr.onreadystatechange = function() {
-            if (url_xhr.readyState == 4) {
-                if (url_xhr.status == 500) {
-                    chrome.notifications.create('urlerror', {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'Error while adding URL',
-                        message: 'Internal server error (500), URL was: ' + url_to_dl
-                    });
-                } else if (url_xhr.status == 401) {
-                    chrome.notifications.create('urlerror', {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'Error while adding URL',
-                        message: 'Missing/insufficient access (401), URL was: ' + url_to_dl
-                    });
-                } else if (url_xhr.status == 403) {
-                    chrome.notifications.create('urlerror', {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'Error while adding URL',
-                        message: 'Missing/insufficient access (403), URL was: ' + url_to_dl
-                    });
-                } else if (url_xhr.status != 200)
-                {
-                    chrome.notifications.create('urlerror', {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'Error while adding URL',
-                        message: 'Unknown error (maybe Hydrus is not running?), URL was: ' + url_to_dl
-                    });
-                }
-            }
-        }
-        url_xhr.send(JSON.stringify({
-            url: url_to_dl
-        }));
-    });
+function get_div_bkg_image(div) {
+    var bg_url = div.css('background-image');
+    // ^ Either "none" or url("...urlhere..")
+    bg_url = /^url\((['"]?)(.*)\1\)$/.exec(bg_url);
+    bg_url = bg_url ? bg_url[2] : ""; // If matched, retrieve url, otherwise ""
+    return bg_url;
 }
 
-function resolve_redirect_and_download_url(url_to_dl) {
-    var req = new XMLHttpRequest();
-    req.onreadystatechange = function() {
-        if (req.readyState === 4) {
-            download_url(req.responseURL);
-        }
-    }
-    req.open('GET', url_to_dl, true);
-    req.send();
+function isImageURL(str) {
+    return /.*\.(jpg|png|jpeg|bmp|gif|flif|heif|heic|webp|djvu|tiff|tif)$/.test(str.toLowerCase());
 }
 
 function remove_arr_dupes(a) {
     var temp = {};
     for (var i = 0; i < a.length; i++) temp[a[i]] = true;
     return Object.keys(temp);
+}
+
+function arr_intersection(arr1, arr2) {
+    var res = [];
+    for (var i = 0; i < arr1.length; i++) {
+        if (arr2.includes(arr1[i])) {
+            res.push(arr1[i]);
+        }
+    }
+    return res;
+}
+
+function get_random_id(disable) {
+    if (disable) return '';
+    return Math.random().toString(36);
+}
+
+function arr1_subset_of_arr2(arr1, arr2) {
+    for (var i = 0; i < arr1.length; i++) {
+        if (!arr2.includes(arr1[i])) return false;
+    }
+    return true;
+}
+
+function recreate_menus() {
+    chrome.contextMenus.removeAll(function() {
+        getMenuConfig(function(MenuConfigRaw) {
+            var menuConfig = JSON.parse(MenuConfigRaw);
+            for (var i = 0; i < menuConfig.length; i++) {
+                var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
+                if (menuConfig[i]['contexts'].includes('tab') && chrome.extension.getURL("/").startsWith("moz")) { //Tab context is not supported on chrome
+                    intersection.push("tab");
+                }
+                if (intersection.length > 0) {
+                    chrome.contextMenus.create({
+                        "title": menuConfig[i]['title'],
+                        "contexts": intersection,
+                        "id": menuConfig[i]['id']
+                    });
+                }
+            }
+        })
+    });
+}
+
+function unquote_comma(str) {
+    var is_quoted = false;
+    var res = '';
+    for (var i = 0; i < str.length; i++) {
+        if (is_quoted) {
+            res = res + str[i];
+            is_quoted = false;
+        } else {
+            if (str[i] == '\\') {
+                is_quoted = true;
+            } else res = res + str[i];
+        }
+    }
+    return res;
+}
+
+//This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
+//Fuck you mozilla, hope firefox dies
+function customAlert(text) {
+    if (!get_extension_prefix().startsWith("moz")) {
+        chrome.extension.getBackgroundPage().alert(text);
+        return;
+    }
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+            'what': "alert",
+            'text': text
+        }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
+        })
+    });
+};
+
+//This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
+//Fuck you mozilla, hope firefox dies
+function customPrompt(text, defaultText, callback) {
+    if (!get_extension_prefix().startsWith("moz")) {
+        callback(chrome.extension.getBackgroundPage().prompt(text, defaultText));
+        return;
+    }
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+            'what': "prompt",
+            'text': text,
+            'defaultText': defaultText
+        }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
+            callback(response.result);
+        })
+    });
+};
+
+//This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
+//Fuck you mozilla, hope firefox dies
+function customConfirm(text, callback) {
+    if (!get_extension_prefix().startsWith("moz")) {
+        callback(chrome.extension.getBackgroundPage().confirm(text));
+        return;
+    }
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+            'what': "confirm",
+            'text': text
+        }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
+            callback(response.result);
+        })
+    });
+};
+
+//To work around 8192 byte quote per storage item (fuck you google)
+function getMenuConfig(callback) {
+    chrome.storage.sync.get({
+        MenuConfig0: '*INVALID*',
+        MenuConfig1: '',
+        MenuConfig2: '',
+        MenuConfig3: '',
+        MenuConfig4: '',
+        MenuConfig5: '',
+        MenuConfig6: '',
+        MenuConfig7: '',
+        MenuConfig8: '',
+        MenuConfig9: ''
+    }, function(items) {
+        var cfg = items.MenuConfig0 + items.MenuConfig1 + items.MenuConfig2 + items.MenuConfig3 + items.MenuConfig4 + items.MenuConfig5 + items.MenuConfig6 + items.MenuConfig7 + items.MenuConfig8 + items.MenuConfig9;
+        if (cfg == '*INVALID*') cfg = DEFAULT_MENU_CONFIG;
+        callback(cfg);
+    });
+}
+
+//To work around 8192 byte quote per storage item (fuck you google)
+function setMenuConfig(text) {
+    var chunks = [].concat.apply([], text.split('').map(function(x, i) {
+        return i % 8190 ? [] : text.slice(i, i + 8190)
+    }));
+    if (chunks.length > 10) {
+        return false;
+    } else {
+        while (chunks.length < 10) chunks.push('');
+        chrome.storage.sync.set({
+            MenuConfig0: chunks[0],
+            MenuConfig1: chunks[1],
+            MenuConfig2: chunks[2],
+            MenuConfig3: chunks[3],
+            MenuConfig4: chunks[4],
+            MenuConfig5: chunks[5],
+            MenuConfig6: chunks[6],
+            MenuConfig7: chunks[7],
+            MenuConfig8: chunks[8],
+            MenuConfig9: chunks[9]
+        }, function() {});
+    }
+    return true;
+}
+
+function isStringArray(obj) {
+    if (Array.isArray(obj)) {
+        for (var i = 0; i < obj.length; i++) {
+            if (typeof obj[i] != 'string') return false;
+        }
+    } else return false;
+    return true;
 }

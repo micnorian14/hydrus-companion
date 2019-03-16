@@ -16,90 +16,85 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-document.getElementById('downloadTabBtn').addEventListener('click', function() {
-    chrome.runtime.sendMessage({
-        what: "downloadCurrTab",
-        close: false
-    });
-    window.close();
-});
+function updateQueueText(resp) {
+    if (resp.jobCount > 0) {
+        if (resp.jobCount == 1) {
+            $('#queueText').text('Currently there is 1 job in the queue.');
+        } else {
+            $('#queueText').text('Currently there are ' + resp.jobCount.toString() + ' jobs in the queue.');
+        }
+        $('#queue').show();
+    } else {
+        $('#queue').hide();
+    }
+}
 
-document.getElementById('downloadTabBtn').addEventListener('auxclick', function(ev) {
-    if (ev.button == 1) {
-        ev.preventDefault();
-        chrome.runtime.sendMessage({
-            what: "downloadCurrTab",
-            close: true
-        });
-        window.close();
+function updateClientText(resp) {
+    if (resp.clientID != '') {
+        $('#clientText').text('Client ID: ' + resp.clientID);
+        $('#currentClient').show();
+    } else {
+        $('#currentClient').hide();
+    }
+}
+
+chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+    if (chrome.runtime.lastError) {
+        console.log(chrome.runtime.lastError.message);
+    }
+    if (request.what == "updateQueue") {
+        updateQueueText(request);
+        sendResponse({});
+    } else
+    if (request.what == "updateClient") {
+        updateClientText(request);
+        sendResponse({});
     }
 });
 
-document.getElementById('downloadAllTabsBtn').addEventListener('click', function() {
-    chrome.runtime.sendMessage({
-        what: "downloadAllTabs",
-        close: false
+function generate_buttons() {
+    getMenuConfig(function(MenuConfigRaw) {
+        var menuConfig = JSON.parse(MenuConfigRaw);
+        var menuItems = 0;
+        for (var i = 0; i < menuConfig.length; i++) {
+            if (menuConfig[i]['contexts'].includes('popup')) {
+                function outer(j) {
+                    $('#buttons').append('<button id="' + menuConfig[j]['id'] + '">' + menuConfig[j]['title'] + '</button><br>');
+                    document.getElementById(menuConfig[j]['id']).addEventListener('click', function(ev) {
+                        chrome.runtime.sendMessage({
+                            what: "popupButtonClicked",
+                            id: menuConfig[j]['id'],
+                            middleClick: false
+                        });
+                        window.close();
+                    });
+                    document.getElementById(menuConfig[j]['id']).addEventListener('auxclick', function(ev) {
+                        if (ev.button == 1) {
+                            ev.preventDefault();
+                        }
+                        chrome.runtime.sendMessage({
+                            what: "popupButtonClicked",
+                            id: menuConfig[j]['id'],
+                            middleClick: ev.button == 1
+                        });
+                        window.close();
+                    });
+                };
+                outer(i);
+                menuItems++;
+            }
+        }
+        if (menuItems > 0) {
+            $('button').last().addClass('lastbutton');
+        }
     });
-    window.close();
-});
-
-document.getElementById('downloadAllTabsBtn').addEventListener('auxclick', function(ev) {
-    if (ev.button == 1) {
-        ev.preventDefault();
-        chrome.runtime.sendMessage({
-            what: "downloadAllTabs",
-            close: true
-        });
-        window.close();
-    }
-});
-
-document.getElementById('downloadAllTabsRightBtn').addEventListener('click', function() {
-    chrome.runtime.sendMessage({
-        what: "downloadAllTabsRight",
-        close: false
-    });
-    window.close();
-});
-
-document.getElementById('downloadAllTabsRightBtn').addEventListener('auxclick', function(ev) {
-    if (ev.button == 1) {
-        ev.preventDefault();
-        chrome.runtime.sendMessage({
-            what: "downloadAllTabsRight",
-            close: true
-        });
-        window.close();
-    }
-});
-
-document.getElementById('downloadAllTabsLeftBtn').addEventListener('click', function() {
-    chrome.runtime.sendMessage({
-        what: "downloadAllTabsLeft",
-        close: false
-    });
-    window.close();
-});
-
-document.getElementById('downloadAllTabsLeftBtn').addEventListener('auxclick', function(ev) {
-    if (ev.button == 1) {
-        ev.preventDefault();
-        chrome.runtime.sendMessage({
-            what: "downloadAllTabsLeft",
-            close: true
-        });
-        window.close();
-    }
-});
+}
 
 function updateCurrTabInfo(tabs) {
     var tab = tabs[0];
     var tabtype = document.getElementById("tabtype");
     var match = document.getElementById("match");
-    chrome.storage.sync.get({
-        APIURL: DEFAULT_API_URL,
-        APIKey: DEFAULT_API_KEY
-    }, function(items) {
+    withCurrentClientCredentials(function(items) {
         var url_xhr = new XMLHttpRequest();
         url_xhr.open("GET", items.APIURL + '/add_urls/get_url_info' + format_params({
             url: tab.url
@@ -122,3 +117,20 @@ chrome.tabs.query({
     active: true,
     currentWindow: true
 }, updateCurrTabInfo);
+
+generate_buttons();
+
+$('#currentClient').hide();
+$('#queue').hide();
+
+chrome.runtime.sendMessage({
+    'what': 'needQueueUpdate'
+}, function(resp) {
+    updateQueueText(resp);
+});
+
+chrome.runtime.sendMessage({
+    'what': 'needClientUpdate'
+}, function(resp) {
+    updateClientText(resp);
+});

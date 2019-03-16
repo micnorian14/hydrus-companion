@@ -2,6 +2,7 @@
 <html>
 
 <head>
+    <meta charset="utf-8">
     <style>
         body {
             width: 300px;
@@ -9,11 +10,17 @@
             margin: 1px;
         }
 
+        #queue {
+            display: none;
+        }
+
         #buttons {
             text-align: center;
         }
 
         #title,
+        #queueTitle,
+        #clientTitle,
         #currTabTitle {
             text-align: center;
             display: flex;
@@ -23,62 +30,75 @@
             font-size: 16px;
         }
 
-        #currTabTitle {
+        #currTabTitle,
+        #queueTitle,
+        #clientTitle {
             font-size: 14px;
         }
 
         @supports not ( -moz-appearance:none) {
-
             button {
-                width: 100%;
-                background: #434343;
-                color: #fff;
-                border: none;
-                position: relative;
-                height: 60px;
-                font-size: 1.6em;
-                padding: 0 2em;
-                cursor: pointer;
-                transition: 800ms ease all;
-                outline: none;
-            }
-
-            button:hover {
-                background: #fff;
-                color: #434343;
-            }
-
-            button:before,
-            button:after {
-                content: '';
-                position: absolute;
-                top: 0;
-                right: 0;
-                height: 2px;
-                width: 0;
-                background: #434343;
-                transition: 400ms ease all;
-            }
-
-            button:after {
-                right: inherit;
-                top: inherit;
-                left: 0;
-                bottom: 0;
-            }
-
-            button:hover:before,
-            button:hover:after {
-                width: 100%;
-                transition: 800ms ease all;
-            }
-
-            button {
-                margin-bottom: 1px;
+                font-size: 1.5em;
             }
         }
 
-        #tabinfo {
+        @supports ( -moz-appearance:none) {
+            button {
+                font-size: 1.2em;
+            }
+        }
+
+        button {
+            width: 100%;
+            background: #434343;
+            color: #fff;
+            border: none;
+            position: relative;
+            height: 60px;
+            padding: 0 2em;
+            cursor: pointer;
+            transition: 800ms ease all;
+            outline: none;
+            overflow-wrap: normal;
+        }
+
+        button:hover {
+            background: #fff;
+            color: #434343;
+        }
+
+        button:before,
+        button:after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 2px;
+            width: 0;
+            background: #434343;
+            transition: 400ms ease all;
+        }
+
+        button:after {
+            right: inherit;
+            top: inherit;
+            left: 0;
+            bottom: 0;
+        }
+
+        button:hover:before,
+        button:hover:after {
+            width: 100%;
+            transition: 800ms ease all;
+        }
+
+        button {
+            margin-bottom: 1px;
+        }
+
+        #tabinfo,
+        #queue,
+        #currentClient {
             text-align: center;
             margin-bottom: 6px;
         }
@@ -96,21 +116,22 @@
 
 <body>
     <div id="title"><img src="icon200.png" width=30 style="margin:4px;">Hydrus Companion</div>
+    <div id="currentClient">
+        <div id="clientTitle">Active client</div>
+        <div id="clientText"></div>
+    </div>
+    <div id="queue">
+        <div id="queueTitle">Queued jobs</div>
+        <div id="queueText"></div>
+    </div>
     <div id="currTabTitle">This tab</div>
     <div id="tabinfo">
         <div id="tabtype">URL type: no information</div>
         <div id="match">Matches: no information</div>
     </div>
     <div id="buttons">
-        <button id="downloadTabBtn">Send this tab to Hydrus</button>
-        <br>
-        <button id="downloadAllTabsBtn">Send all tabs to Hydrus</button>
-        <br>
-        <button id="downloadAllTabsRightBtn">Send tabs right of this tab to Hydrus</button>
-        <br>
-        <button id="downloadAllTabsLeftBtn" class="lastbutton">Send tabs left of this tab to Hydrus</button>
     </div>
-    <div id="middleclicktext">Use middle click to automatically close the pages sent to Hydrus.</div>
+    <script src="jquery.js"></script>
     <script src="common.js"></script>
     <script src="popup.js"></script>
 </body>

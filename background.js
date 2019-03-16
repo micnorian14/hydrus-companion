@@ -16,495 +16,207 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-function downloadCurrTab(close) {
-    chrome.tabs.query({
-        active: true,
-        currentWindow: true
-    }, function(tabs) {
-        download_url(tabs[0].url);
-        if (close) chrome.tabs.remove(tabs[0].id);
+var queueJobCount = 0;
+
+function increaseQueueJobCount(n) {
+    queueJobCount += n;
+    chrome.runtime.sendMessage({
+        'what': 'updateQueue',
+        'jobCount': queueJobCount
     });
 }
 
-function downloadAllTabs(close) {
-    chrome.tabs.query({
-        currentWindow: true
-    }, function(tabs) {
-        for (var i = 0; i < tabs.length; i++) {
-            download_url(tabs[i].url);
-            if (close) chrome.tabs.remove(tabs[i].id);
-        }
+function decreaseQueueJobCount(n) {
+    queueJobCount -= n;
+    if (queueJobCount < 0) queueJobCount = 0;
+    chrome.runtime.sendMessage({
+        'what': 'updateQueue',
+        'jobCount': queueJobCount
     });
 }
 
-function downloadAllTabsRight(close) {
-    chrome.tabs.query({
-        currentWindow: true
-    }, function(tabs) {
-        var activeIndex = -1;
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].active) {
-                activeIndex = tabs[i].index;
-                break;
-            }
-        }
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].index > activeIndex) {
-                download_url(tabs[i].url);
-                if (close) chrome.tabs.remove(tabs[i].id);
-            }
-        }
-    });
-}
+function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, continue_callback) {
+    var url_xhr = new XMLHttpRequest();
+    var baseUrl = 'https://iqdb.org/';
+    var serviceName = 'IQDB';
+    var failId = 'iqdbfail';
+    var succId = 'iqdbsucc';
+    if (lookup3d) {
+        baseUrl = 'https://3d.iqdb.org/';
+        serviceName = 'IQDB (3D)';
+        failId = 'iqdb3fail';
+        succId = 'iqdb3succ';
+    }
+    url_xhr.open("GET", baseUrl + format_params({
+        url: u
+    }), true);
+    url_xhr.onreadystatechange = function() {
+        if (url_xhr.readyState == 4) {
+            var $container = $('<div/>').html(url_xhr.responseText);
+            var similarity_regex = new RegExp("[^0-9]([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)% similarity");
 
-function downloadAllTabsLeft(close) {
-    chrome.tabs.query({
-        currentWindow: true
-    }, function(tabs) {
-        var activeIndex = -1;
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].active) {
-                activeIndex = tabs[i].index;
-                break;
-            }
-        }
-        for (var i = 0; i < tabs.length; i++) {
-            if (tabs[i].index < activeIndex) {
-                download_url(tabs[i].url);
-                if (close) chrome.tabs.remove(tabs[i].id);
-            }
-        }
-    });
-}
-
-function iqdb_lookup(u, disable_send_original_url, lookup3d) {
-    chrome.storage.sync.get({
-        IQDBFailAlert: DEFAULT_IQDB_FAIL_ALERT,
-        IQDBSuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
-        IQDBRegexFilter1: DEFAULT_IQDB_REGEX,
-        IQDBRegexFilter2: DEFAULT_IQDB_REGEX,
-        IQDBRegexFilter3: DEFAULT_IQDB_REGEX,
-        IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
-        IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
-        IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
-        IQDB3FailAlert: DEFAULT_IQDB_FAIL_ALERT,
-        IQDB3SuccessAlert: DEFAULT_IQDB_SUCCESS_ALERT,
-        IQDB3RegexFilter1: DEFAULT_IQDB_REGEX,
-        IQDB3RegexFilter2: DEFAULT_IQDB_REGEX,
-        IQDB3RegexFilter3: DEFAULT_IQDB_REGEX,
-        IQDB3SendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
-        IQDB3SendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
-        IQDB3Similarity: DEFAULT_IQDB3_SIMILARITY
-    }, function(items) {
-        var url_xhr = new XMLHttpRequest();
-        var baseUrl = 'https://iqdb.org/';
-        var IQDBFailAlert = items.IQDBFailAlert;
-        var IQDBSuccessAlert = items.IQDBSuccessAlert;
-        var IQDBRegexFilter1 = items.IQDBRegexFilter1;
-        var IQDBRegexFilter2 = items.IQDBRegexFilter2;
-        var IQDBRegexFilter3 = items.IQDBRegexFilter3;
-        var IQDBSendOriginalAlways = items.IQDBSendOriginalAlways;
-        var IQDBSendOriginalNoResult = items.IQDBSendOriginalNoResult;
-        var IQDBSimilarity = items.IQDBSimilarity;
-        var serviceName = 'IQDB';
-        var failId = 'iqdbfail';
-        var succId = 'iqdbsucc';
-        if (lookup3d) {
-            baseUrl = 'https://3d.iqdb.org/';
-            IQDBFailAlert = items.IQDB3FailAlert;
-            IQDBSuccessAlert = items.IQDB3SuccessAlert;
-            IQDBRegexFilter1 = items.IQDB3RegexFilter1;
-            IQDBRegexFilter2 = items.IQDB3RegexFilter2;
-            IQDBRegexFilter3 = items.IQDB3RegexFilter3;
-            IQDBSendOriginalAlways = items.IQDB3SendOriginalAlways;
-            IQDBSendOriginalNoResult = items.IQDB3SendOriginalNoResult;
-            IQDBSimilarity = items.IQDB3Similarity;
-            serviceName = 'IQDB (3D)';
-            failId = 'iqdb3fail';
-            succId = 'iqdb3succ';
-        }
-        url_xhr.open("GET", baseUrl + format_params({
-            url: u
-        }), true);
-        url_xhr.onreadystatechange = function() {
-            if (url_xhr.readyState == 4) {
-                var $container = $('<div/>').html(url_xhr.responseText);
-                var similarity_regex = new RegExp("[^0-9]([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)% similarity");
-                var url_filter_regex1 = new RegExp(IQDBRegexFilter1);
-                var url_filter_regex2 = new RegExp(IQDBRegexFilter2);
-                var url_filter_regex3 = new RegExp(IQDBRegexFilter3);
-
-                var urls = [];
-                $container_best = $container.find("table:contains('Best match')").filter(function() {
-                    var match = similarity_regex.exec($(this).text());
-                    if (match.length == 2 && Number(match[1]) >= Number(IQDBSimilarity)) return true;
-                    return false;
-                }).first();
-                $container_best.find("a").each(function() {
+            var urls = [];
+            $container_best = $container.find("table:contains('Best match')").filter(function() {
+                var match = similarity_regex.exec($(this).text());
+                if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
+                return false;
+            }).first();
+            $container_best.find("a").each(function() {
+                var extprefix = get_extension_prefix();
+                var final_url = this.href.replace(extprefix, "https://");
+                urls.push(final_url);
+            });
+            $container_additional = $container.find("table:contains('Additional match')").filter(function() {
+                var match = similarity_regex.exec($(this).text());
+                if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
+                return false;
+            });
+            $container_additional.each(function() {
+                $(this).find("a").each(function() {
                     var extprefix = get_extension_prefix();
                     var final_url = this.href.replace(extprefix, "https://");
                     urls.push(final_url);
                 });
-                $container_additional = $container.find("table:contains('Additional match')").filter(function() {
-                    var match = similarity_regex.exec($(this).text());
-                    if (match.length == 2 && Number(match[1]) >= Number(IQDBSimilarity)) return true;
-                    return false;
-                });
-                $container_additional.each(function() {
-                    $(this).find("a").each(function() {
-                        var extprefix = get_extension_prefix();
-                        var final_url = this.href.replace(extprefix, "https://");
-                        urls.push(final_url);
-                    });
-                });
-                $container_possible = $container.find("table:contains('Possible match')").filter(function() {
-                    var match = similarity_regex.exec($(this).text());
-                    if (match.length == 2 && Number(match[1]) >= Number(IQDBSimilarity)) return true;
-                    return false;
-                });
-                $container_possible.each(function() {
-                    $(this).find("a").each(function() {
-                        var extprefix = get_extension_prefix();
-                        var final_url = this.href.replace(extprefix, "https://");
-                        urls.push(final_url);
-                    });
-                });
-
-                var url_list_filtered = [];
-
-                for (var i = 0; i < urls.length; i++) {
-                    if (url_filter_regex1.test(urls[i])) url_list_filtered.push(urls[i]);
-                }
-
-                if (url_list_filtered.length == 0) {
-                    for (var i = 0; i < urls.length; i++) {
-                        if (url_filter_regex2.test(urls[i])) url_list_filtered.push(urls[i]);
-                    }
-                }
-
-                if (url_list_filtered.length == 0) {
-                    for (var i = 0; i < urls.length; i++) {
-                        if (url_filter_regex3.test(urls[i])) url_list_filtered.push(urls[i]);
-                    }
-                }
-
-                urls = url_list_filtered;
-
-                urls = remove_arr_dupes(urls);
-
-                if (urls.length == 0) {
-                    if ((!IQDBSendOriginalAlways && !IQDBSendOriginalNoResult) || disable_send_original_url) {
-                        if (IQDBFailAlert) {
-                            chrome.notifications.create(failId, {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'IQDB lookup failed!',
-                                message: 'No good match found or couldn\'t parse ' + serviceName + ' response.'
-                            });
-                        }
-                    } else {
-                        download_url(u);
-                        if (IQDBFailAlert) {
-                            chrome.notifications.create(failId, {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'IQDB lookup failed!',
-                                message: 'No good match found or couldn\'t parse ' + serviceName + ' response. The original URL was sent to Hydrus.'
-                            });
-                        }
-                    }
-                } else {
-                    if (IQDBSendOriginalAlways && !disable_send_original_url) urls.push(u);
-                    for (var i = 0; i < urls.length; i++) {
-                        if (urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
-                        {
-                            resolve_redirect_and_download_url(urls[i]);
-                        } else {
-                            download_url(urls[i]);
-                        }
-                    }
-                    if (IQDBSuccessAlert) chrome.notifications.create(succId, {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'Successful IQDB lookup',
-                        message: serviceName + ' lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.'
-                    });
-                }
-            }
-        }
-        url_xhr.send();
-    });
-}
-
-function saucenao_lookup(u) {
-    chrome.storage.sync.get({
-        SauceNaoFailAlert: DEFAULT_SAUCENAO_FAIL_ALERT,
-        SauceNaoSuccessAlert: DEFAULT_SAUCENAO_SUCCESS_ALERT,
-        SauceNaoRegexFilter1: DEFAULT_SAUCENAO_REGEX,
-        SauceNaoRegexFilter2: DEFAULT_SAUCENAO_REGEX,
-        SauceNaoRegexFilter3: DEFAULT_SAUCENAO_REGEX,
-        SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
-        SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
-        SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY
-    }, function(items) {
-        var url_xhr = new XMLHttpRequest();
-        url_xhr.open("GET", 'https://saucenao.com/search.php' + format_params({
-            db: '999',
-            url: u
-        }), true);
-        url_xhr.onreadystatechange = function() {
-            if (url_xhr.readyState == 4) {
-                var $container = $('<div/>').html(url_xhr.responseText);
-                var similarity_regex = new RegExp("^([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)%");
-                var url_filter_regex1 = new RegExp(items.SauceNaoRegexFilter1);
-                var url_filter_regex2 = new RegExp(items.SauceNaoRegexFilter2);
-                var url_filter_regex3 = new RegExp(items.SauceNaoRegexFilter3);
-
-                var urls = [];
-                $container = $container.find(".resulttablecontent").filter(function() {
-                    var match = similarity_regex.exec($(this).find(".resultsimilarityinfo").first().html());
-                    if (match.length == 2 && Number(match[1]) >= Number(items.SauceNaoSimilarity)) return true;
-                    return false;
-                });
-                $container.each(function() {
-                    $(this).find("a").each(function() {
-                        var extprefix = get_extension_prefix();
-                        var final_url = this.href.replace(extprefix, "https://");
-                        //filter out URLS we don't want
-                        if (final_url.indexOf("pixiv.net/member.php?") == -1 && final_url.indexOf("saucenao.com") == -1 && final_url.indexOf("seiga.nicovideo.jp/user/illust/") == -1 && final_url.indexOf("nijie.info/members.php") == -1) {
-                            urls.push(final_url);
-                        }
-                    });
-                });
-
-                var url_list_filtered = [];
-
-                for (var i = 0; i < urls.length; i++) {
-                    if (url_filter_regex1.test(urls[i])) url_list_filtered.push(urls[i]);
-                }
-
-                if (url_list_filtered.length == 0) {
-                    for (var i = 0; i < urls.length; i++) {
-                        if (url_filter_regex2.test(urls[i])) url_list_filtered.push(urls[i]);
-                    }
-                }
-
-                if (url_list_filtered.length == 0) {
-                    for (var i = 0; i < urls.length; i++) {
-                        if (url_filter_regex3.test(urls[i])) url_list_filtered.push(urls[i]);
-                    }
-                }
-
-                urls = url_list_filtered;
-
-                urls = remove_arr_dupes(urls);
-
-                if (urls.length == 0) {
-                    if (!items.SauceNaoSendOriginalNoResult && !items.SauceNaoSendOriginalAlways) {
-                        if (items.SauceNaoFailAlert) {
-                            chrome.notifications.create('saucenaofail', {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'SauceNao lookup failed!',
-                                message: 'No good match found or couldn\'t parse SauceNao response.'
-                            });
-                        }
-                    } else {
-                        download_url(u);
-                        if (items.SauceNaoFailAlert) {
-                            chrome.notifications.create('saucenaofail', {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'SauceNao lookup failed!',
-                                message: 'No good match found or couldn\'t parse SauceNao response. The original URL was sent to Hydrus.'
-                            });
-                        }
-                    }
-                } else {
-                    if (items.SauceNaoSendOriginalAlways) urls.push(u);
-                    for (var i = 0; i < urls.length; i++) download_url(urls[i]);
-                    if (items.SauceNaoSuccessAlert) chrome.notifications.create('saucenaosucc', {
-                        type: 'basic',
-                        iconUrl: 'icon200.png',
-                        title: 'Successful SauceNao lookup',
-                        message: 'SauceNao lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.'
-                    });
-                }
-            }
-        }
-        url_xhr.send();
-    });
-}
-
-function FF_download_selection() {
-    browser.tabs.query({
-        highlighted: true,
-        currentWindow: true
-    }, function(tabs) {
-        for (tab of tabs) {
-            download_url(tab.url);
-        }
-    });
-};
-
-function download_selection_links() {
-    chrome.tabs.query({
-        active: true,
-        currentWindow: true
-    }, function(tabs) {
-        if (chrome.runtime.lastError) {
-            console.error(chrome.runtime.lastError);
-        } //fuck you, firefox
-        chrome.tabs.sendMessage(tabs[0].id, {
-            what: "getSelection"
-        }, function(response) {
-
-            var url = response.url;
-            var pathname = new URL(url).pathname;
-            url = url.substring(0, url.indexOf(pathname));
-            if (!url.endsWith("/")) url = url + "/";
-
-            var subject = response.subject;
-            var body = response.body;
-
-            var $container = $('<div/>').html(response.body);
-
-            var urls = [];
-
-            $container.find("a").each(function() {
-                var extprefix = get_extension_prefix();
-                var final_url = this.href.replace(extprefix + chrome.runtime.id + "/", url);
-                if (extprefix.startsWith("moz")) {
-                    var uuid_regex = new RegExp("^moz-extension://[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}/");
-                    final_url = final_url.replace(uuid_regex, url);
-                }
-                if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
-                    urls.push(final_url);
             });
+            $container_possible = $container.find("table:contains('Possible match')").filter(function() {
+                var match = similarity_regex.exec($(this).text());
+                if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
+                return false;
+            });
+            $container_possible.each(function() {
+                $(this).find("a").each(function() {
+                    var extprefix = get_extension_prefix();
+                    var final_url = this.href.replace(extprefix, "https://");
+                    urls.push(final_url);
+                });
+            });
+
+            if (items.IQDBRegexFilters.length > 0) {
+                var url_list_filtered = [];
+
+                for (var i = 0; i < items.IQDBRegexFilters.length; i++) {
+                    for (var j = 0; j < urls.length; j++) {
+                        if (RegExp(items.IQDBRegexFilters[i]).test(urls[j])) url_list_filtered.push(urls[j]);
+                    }
+                    if (url_list_filtered.length > 0) break;
+                }
+
+                urls = url_list_filtered;
+            }
 
             urls = remove_arr_dupes(urls);
 
-            if (get_extension_prefix().startsWith("moz")) //FUCK YOU firefox, can't use confirm from background page
-            {
-                for (var i = 0; i < urls.length; i++) download_url(urls[i]);
-                chrome.notifications.create('sendlinks', {
-                    type: 'basic',
-                    iconUrl: 'icon200.png',
-                    title: 'URLs from selection sent to Hydrus',
-                    message: urls.length.toString() + ' URLs were sent to Hydrus.'
-                });
-            } else {
-                if (urls.length == 0) {
-                    chrome.extension.getBackgroundPage().alert("No URLs found in the selection!");
+            if (urls.length == 0) {
+                if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult)) {
+                    notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ' response.', prefix);
                 } else {
-                    if (chrome.extension.getBackgroundPage().confirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
-                        for (var i = 0; i < urls.length; i++) download_url(urls[i]);
-                        chrome.notifications.create('sendlinks', {
-                            type: 'basic',
-                            iconUrl: 'icon200.png',
-                            title: 'URLs from selection sent to Hydrus',
-                            message: urls.length.toString() + ' URLs were sent to Hydrus.'
-                        });
+                    download_url(u, tags_page_data, action, prefix);
+                    notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ' response. The original URL was sent to Hydrus.', prefix);
+                }
+                continue_callback(false);
+            } else {
+                if (items.IQDBSendOriginalAlways) urls.push(u);
+                for (var i = 0; i < urls.length; i++) {
+                    if (urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
+                    {
+                        resolve_redirect_and_download_url(urls[i], tags_page_data, action, prefix);
+                    } else {
+                        download_url(urls[i], tags_page_data, action, prefix);
                     }
                 }
+                notify_succ(action, succId, 'Successful IQDB lookup', serviceName + ' lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.', prefix);
+                continue_callback(true);
             }
-        });
-    });
-};
+        }
+    }
+    url_xhr.send();
+}
+
+function saucenao_lookup(u, action, items, tags_page_data, prefix, continue_callback) {
+    var url_xhr = new XMLHttpRequest();
+    url_xhr.open("GET", 'https://saucenao.com/search.php' + format_params({
+        db: '999',
+        url: u
+    }), true);
+    url_xhr.onreadystatechange = function() {
+        if (url_xhr.readyState == 4) {
+            var $container = $('<div/>').html(url_xhr.responseText);
+            var similarity_regex = new RegExp("^([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)%");
+
+            var urls = [];
+            $container = $container.find(".resulttablecontent").filter(function() {
+                var match = similarity_regex.exec($(this).find(".resultsimilarityinfo").first().html());
+                if (match.length == 2 && Number(match[1]) >= Number(items.SauceNaoSimilarity)) return true;
+                return false;
+            });
+            $container.each(function() {
+                $(this).find("a").each(function() {
+                    var extprefix = get_extension_prefix();
+                    var final_url = this.href.replace(extprefix, "https://");
+                    //filter out URLS we don't want
+                    if (final_url.indexOf("pixiv.net/member.php?") == -1 && final_url.indexOf("saucenao.com") == -1 && final_url.indexOf("seiga.nicovideo.jp/user/illust/") == -1 && final_url.indexOf("nijie.info/members.php") == -1) {
+                        urls.push(final_url);
+                    }
+                });
+            });
+
+            if (items.SauceNaoRegexFilters.length > 0) {
+                var url_list_filtered = [];
+
+                for (var i = 0; i < items.SauceNaoRegexFilters.length; i++) {
+                    for (var j = 0; j < urls.length; j++) {
+                        if (RegExp(items.SauceNaoRegexFilters[i]).test(urls[j])) url_list_filtered.push(urls[j]);
+                    }
+                    if (url_list_filtered.length > 0) break;
+                }
+
+                urls = url_list_filtered;
+            }
+
+            urls = remove_arr_dupes(urls);
+
+            if (urls.length == 0) {
+                if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult)) {
+                    notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response.', prefix);
+                } else {
+                    download_url(u, tags_page_data, action, prefix);
+                    notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response. The original URL was sent to Hydrus.', prefix);
+                }
+                continue_callback(false);
+            } else {
+                if (items.SauceNaoSendOriginalAlways) urls.push(u);
+                for (var i = 0; i < urls.length; i++) {
+                    if (urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
+                    {
+                        resolve_redirect_and_download_url(urls[i], tags_page_data, action, prefix);
+                    } else {
+                        download_url(urls[i], tags_page_data, action, prefix);
+                    }
+                }
+                notify_succ(action, "saucenaosucc", 'Successful SauceNao lookup', 'SauceNao lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.', prefix);
+                continue_callback(true);
+            }
+        }
+    }
+    url_xhr.send();
+}
 
 function onClickHandler(info, tab) {
-    if (info.menuItemId == "sendFile") {
-        if (info.hasOwnProperty('srcUrl')) {
-            download_url(info.srcUrl);
-        } else {
-            download_url(info.linkUrl);
-        }
-    } else if (info.menuItemId == "sendLink") {
-        download_url(info.linkUrl);
-    } else if (info.menuItemId == "sendPage") {
-        download_url(info.pageUrl);
-    } else if (info.menuItemId == "sendSelection") {
-        download_selection_links();
-    } else if (info.menuItemId == "sendFileIQDB") {
-        iqdb_lookup(info.srcUrl, false, false);
-    } else if (info.menuItemId == "sendFileIQDB3") {
-        iqdb_lookup(info.srcUrl, false, true);
-    } else if (info.menuItemId == "sendFileSauceNao") {
-        saucenao_lookup(info.srcUrl);
-    } else if (info.menuItemId == "sendFileIQDBSauceNao") {
-        iqdb_lookup(info.srcUrl, true, false);
-        saucenao_lookup(info.srcUrl);
-    } else if (info.menuItemId == "FFsendTab") {
-        download_url(tab.url);
-    } else if (info.menuItemId == "FFsendSelected") {
-        FF_download_selection();
-    }
+    var data = {
+        'source': 'contextMenu'
+    };
+    if (info.hasOwnProperty('srcUrl')) data.srcUrl = info.srcUrl;
+    if (info.hasOwnProperty('linkUrl')) data.linkUrl = info.linkUrl;
+    if (info.hasOwnProperty('pageUrl')) data.pageUrl = info.pageUrl;
+    if (tab && tab.hasOwnProperty('url')) data.tabUrl = tab.url;
+    if (tab && tab.hasOwnProperty('id')) data.tabId = tab.id;
+    execute_user_action(info.menuItemId, data);
 };
 
 chrome.contextMenus.onClicked.addListener(onClickHandler);
 
-chrome.runtime.onInstalled.addListener(function() {
-    chrome.contextMenus.removeAll(function() {
-        chrome.contextMenus.create({
-            "title": "Send link to Hydrus",
-            "contexts": ["link"],
-            "id": "sendLink"
-        });
-        chrome.contextMenus.create({
-            "title": "Send file to Hydrus",
-            "contexts": ["image", "video", "audio"],
-            "id": "sendFile"
-        });
-        chrome.contextMenus.create({
-            "title": "SauceNao lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileSauceNao"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDB"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB && SauceNao lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDBSauceNao"
-        });
-        chrome.contextMenus.create({
-            "title": "IQDB (3D) lookup then send to Hydrus",
-            "contexts": ["image"],
-            "id": "sendFileIQDB3"
-        });
-        chrome.contextMenus.create({
-            "title": "Send links in selection to Hydrus",
-            "contexts": ["selection"],
-            "id": "sendSelection"
-        });
-        chrome.contextMenus.create({
-            "title": "Send this page to Hydrus",
-            "contexts": ["page"],
-            "id": "sendPage"
-        });
-        if (chrome.extension.getURL("/").startsWith("moz")) {
-            browser.contextMenus.create({
-                "title": "Send this tab to Hydrus",
-                "contexts": ["tab"],
-                "id": "FFsendTab"
-            });
-            browser.contextMenus.create({
-                "title": "Send selected tabs to Hydrus",
-                "contexts": ["tab"],
-                "id": "FFsendSelected"
-            });
-        };
-    });
-});
-
 function updateBadgeWithURLFileInfo(targetUrl, tabId) {
-    chrome.storage.sync.get({
-        APIURL: DEFAULT_API_URL,
-        APIKey: DEFAULT_API_KEY
-    }, function(items) {
+    withCurrentClientCredentials(function(items) {
         var url_xhr = new XMLHttpRequest();
         url_xhr.open("GET", items.APIURL + '/add_urls/get_url_files' + format_params({
             url: targetUrl
@@ -520,6 +232,9 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                     for (var i = 0; i < response.length; i++) {
                         if (response[i]["status"] == 2) inDB = true;
                         if (response[i]["status"] == 3) deleted = true;
+                    }
+                    if (chrome.runtime.lastError) {
+                        console.error(chrome.runtime.lastError.message);
                     }
                     if (inDB && deleted) {
                         chrome.browserAction.setBadgeText({
@@ -558,10 +273,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
 }
 
 function updateBadge(tabId, changeInfo, tab) {
-    chrome.storage.sync.get({
-        APIURL: DEFAULT_API_URL,
-        APIKey: DEFAULT_API_KEY
-    }, function(items) {
+    withCurrentClientCredentials(function(items) {
         var url_xhr = new XMLHttpRequest();
         url_xhr.open("GET", items.APIURL + '/add_urls/get_url_info' + format_params({
             url: tab.url
@@ -571,6 +283,9 @@ function updateBadge(tabId, changeInfo, tab) {
         url_xhr.onreadystatechange = function() {
             if (url_xhr.readyState == 4) {
                 if (url_xhr.status == 200) {
+                    if (chrome.runtime.lastError) {
+                        console.error(chrome.runtime.lastError.message);
+                    }
                     resp = JSON.parse(url_xhr.responseText);
                     var badgeText = "???";
                     switch (resp['url_type']) {
@@ -623,102 +338,816 @@ chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
 })
 
 chrome.commands.onCommand.addListener(function(cmd) {
-    if (cmd == "current-page-to-hydrus") {
+    if (cmd.startsWith("action-")) {
+        var num = parseInt(cmd.substr(7));
+        getMenuConfig(function(MenuConfigRaw) {
+            var menuConfig = JSON.parse(MenuConfigRaw);
+            for (var i = 0; i < menuConfig.length; i++) {
+                if (menuConfig[i].hasOwnProperty('shortcuts')) {
+                    if (menuConfig[i]['shortcuts'].includes(num)) {
+                        execute_user_action(menuConfig[i]["id"], {
+                            "source": "shortcut"
+                        });
+                    }
+                }
+            }
+        });
+
+    }
+});
+
+chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+    if (chrome.runtime.lastError) {
+        console.error(chrome.runtime.lastError.message);
+    }
+    if (request.what == "popupButtonClicked") {
+        execute_user_action(request.id, {
+            source: 'popupButton',
+            'middleClick': request.middleClick
+        });
+        sendResponse({});
+    } else if (request.what == "needQueueUpdate") {
+        sendResponse({
+            'what': 'updateQueue',
+            'jobCount': queueJobCount
+        });
+    } else if (request.what == "needClientUpdate") {
+        chrome.storage.sync.get({
+            CurrentClient: DEFAULT_CURRENT_CLIENT
+        }, function(items) {
+            sendResponse({
+                'what': 'updateClient',
+                'clientID': items.CurrentClient
+            });
+        });
+        return true;
+    }
+});
+
+chrome.contextMenus.removeAll(function() {
+    recreate_menus();
+});
+
+function notify_internal(a, id, title, text, prefix, error) {
+    chrome.storage.sync.get({
+        CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS
+    }, function(items) {
+        var randomID = get_random_id(items.CompactNotifications);
+        var do_notify = true;
+        if (a.hasOwnProperty(prefix + 'notify')) {
+            if (a[prefix + 'notify'] == 'never') {
+                do_notify = false;
+            } else if (a[prefix + 'notify'] == 'on_fail') {
+                do_notify = error;
+            }
+        }
+        if (do_notify) {
+            chrome.notifications.create(id + randomID, {
+                type: 'basic',
+                iconUrl: 'icon200.png',
+                title: title,
+                message: text
+            });
+        }
+    });
+}
+
+function notify_error(a, id, title, text, prefix = '') {
+    notify_internal(a, id, title, text, prefix, true);
+}
+
+function notify_succ(a, id, title, text, prefix = '') {
+    notify_internal(a, id, title, text, prefix, false);
+}
+
+function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, prefix = '') {
+    var req = new XMLHttpRequest();
+    req.onreadystatechange = function() {
+        if (req.readyState === 4) {
+            download_url(req.responseURL, tag_page_data, action, prefix);
+        }
+    }
+    req.open('GET', url_to_dl, true);
+    req.send();
+}
+
+function download_url(url_to_dl, tag_page_data, action, prefix = '') {
+    withCurrentClientCredentials(function(items) {
+        var url_xhr = new XMLHttpRequest();
+        url_xhr.open("POST", items.APIURL + '/add_urls/add_url', true);
+        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+        url_xhr.setRequestHeader("Content-Type", "application/json");
+        url_xhr.onreadystatechange = function() {
+            if (url_xhr.readyState == 4) {
+                if (url_xhr.status == 500) {
+                    notify_error(action, 'urlerror', 'Error while adding URL', 'Internal server error (500), URL was: ' + url_to_dl, prefix);
+                } else if (url_xhr.status == 401) {
+                    notify_error(action, 'urlerror', 'Error while adding URL', 'Missing or insufficient access (401), URL was: ' + url_to_dl, prefix);
+                } else if (url_xhr.status == 403) {
+                    notify_error(action, 'urlerror', 'Error while adding URL', 'Missing or insufficient access (403), URL was: ' + url_to_dl, prefix);
+                } else if (url_xhr.status != 200) {
+                    notify_error(action, 'urlerror', 'Error while adding URL', 'Unknown error (maybe Hydrus is not running?), URL was: ' + url_to_dl, prefix);
+                }
+            }
+        }
+        var req_data = {
+            url: url_to_dl
+        };
+        if (tag_page_data.hasOwnProperty('destination_page_name')) {
+            req_data.destination_page_name = tag_page_data.destination_page_name;
+        }
+        if (tag_page_data.hasOwnProperty('service_names_to_tags')) {
+            req_data.service_names_to_tags = tag_page_data.service_names_to_tags;
+        }
+        url_xhr.send(JSON.stringify(req_data));
+    }, action);
+}
+
+function get_selection_links(image_mode, callback) {
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        if (chrome.runtime.lastError) {
+            console.error(chrome.runtime.lastError);
+        } //fuck you, firefox
+        chrome.tabs.sendMessage(tabs[0].id, {
+            what: "getSelection"
+        }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.error(chrome.runtime.lastError.message);
+            }
+            var url = response.url;
+            var pathname = new URL(url).pathname;
+            url = url.substring(0, url.indexOf(pathname));
+            if (!url.endsWith("/")) url = url + "/";
+
+            var subject = response.subject;
+            var body = response.body;
+
+            var $container = $('<div/>').html(response.body);
+
+            var urls = [];
+            var extprefix = get_extension_prefix();
+            var uuid_regex = new RegExp("^moz-extension://[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}/");
+
+            if (image_mode) {
+                var tmp_urls = [];
+                $container.find("img").each(function() {
+                    tmp_urls.push($(this).prop('src'));
+                });
+                $container.find("a").each(function() {
+                    if (isImageURL(this.href)) tmp_urls.push(this.href);
+                    $(this).children().each(function() {
+                        if ($(this).prop("tagName") == "DIV") {
+                            var bkgname = get_div_bkg_image($(this));
+                            if (bkgname != "") tmp_urls.push(bkgname);
+                        }
+                    });
+                });
+                for (var i = 0; i < tmp_urls.length; i++) {
+                    var final_url = tmp_urls[i].replace(extprefix + chrome.runtime.id + "/", url);
+                    if (extprefix.startsWith("moz")) final_url = final_url.replace(uuid_regex, url);
+                    if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
+                        urls.push(final_url);
+                }
+            } else {
+                $container.find("a").each(function() {
+                    var final_url = this.href.replace(extprefix + chrome.runtime.id + "/", url);
+                    if (extprefix.startsWith("moz")) final_url = final_url.replace(uuid_regex, url);
+                    if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
+                        urls.push(final_url);
+                });
+            }
+
+            urls = remove_arr_dupes(urls);
+
+            callback(urls);
+        })
+    })
+}
+
+function open_links_action(a) {
+    var delay = 0;
+    if (a.hasOwnProperty('delay')) delay = a['delay'] * 1000;
+    get_selection_links(false, function(urls) {
+        if (urls.length == 0) {
+            notify_error(a, 'open_links_fail', 'Open links: no links found', "There were no links found in the selection!");
+        } else {
+            customConfirm('Are you sure you want to open the following ' + urls.length.toString() + ' URLs in separate tabs?\n' + urls.join('\n'), function(result) {
+                if (result) {
+                    if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
+                    for (var j = 0; j < urls.length; j++) {
+                        if (delay > 0 && j > 0) {
+                            function outer(k) {
+                                setTimeout(function() {
+                                    chrome.tabs.create({
+                                        url: urls[k],
+                                        active: false
+                                    });
+                                    decreaseQueueJobCount(1);
+                                }, delay * k);
+                            }
+                            outer(j);
+                        } else {
+                            chrome.tabs.create({
+                                url: urls[j],
+                                active: false
+                            });
+                        }
+                    }
+                }
+            });
+        }
+    });
+}
+
+function download_tabs_filter_action(a, tabs, filterText, action_data) {
+    var filter = new RegExp(filterText);
+    var filtered_tabs = [];
+    var filtered_texts = [];
+    for (var i = 0; i < tabs.length; i++) {
+        if (a['filter_mode'].endsWith('_url')) {
+            if (filter.test(tabs[i].url)) {
+                filtered_tabs.push(tabs[i]);
+                filtered_texts.push(tabs[i].url);
+            }
+        } else {
+            if (filter.test(tabs[i].title)) {
+                filtered_tabs.push(tabs[i]);
+                filtered_texts.push(tabs[i].title);
+            }
+        }
+    }
+    if (filtered_tabs.length == 0) {
+        customAlert('No tabs matched the filter!');
+    } else {
+        if (a['filter_mode'].startsWith('ask_')) {
+            var result = customConfirm('Do you want to proceed with sending the matched tabs to Hydrus?\nThe following ' + filtered_tabs.length.toString() + ' items matched the filter:\n' + filtered_texts.join('\n'),
+                function(result) {
+                    if (result) download_tabs_action(a, filtered_tabs, action_data);
+                });
+        } else {
+            download_tabs_action(a, filtered_tabs, action_data);
+        }
+    }
+}
+
+function download_tabs_action(a, tabs, action_data) {
+    if (tabs.length == 0) {
+        customAlert('There are no tabs to download!');
+        return;
+    }
+    var middleClick = action_data.hasOwnProperty('middleClick') && action_data['middleClick'];
+    get_tag_page_data_as_needed(a, function(tag_page_data) {
+        if (tag_page_data === null) return null;
+        var close_tabs = (a.hasOwnProperty('close_tabs') && (a['close_tabs'] == 'always' || (a['close_tabs'] == 'auto' && middleClick))) || (!a.hasOwnProperty('close_tabs') && middleClick);
+        for (var i = 0; i < tabs.length; i++) {
+            download_url(tabs[i].url, tag_page_data, a);
+            if (close_tabs) chrome.tabs.remove(tabs[i].id, function() {});
+        }
+        if (tabs.length == 1) {
+            notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", "1 tab was sent to Hydrus!", '');
+        } else {
+            notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", tabs.length.toString() + " tabs were sent to Hydrus!", '');
+        }
+    });
+}
+
+function get_tag_page_data_as_needed_chrome_only(a) {
+    var res = {};
+    var service_names_to_tags = {};
+    if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
+    if (a.hasOwnProperty('ask_tags')) {
+        for (var i = 0; i < a['ask_tags'].length; i++) {
+            var services = a['ask_tags'][i].join(", ");
+            var msg = "Comma separated tags for services " + services + ":";
+            if (a['ask_tags'][i].length < 2) msg = "Comma separated tags for service " + services + ":";
+            var res_ = window.prompt(msg, "");
+            if (res_ !== null && res_ !== undefined) {
+                var unescaped = unquote_comma(res_);
+                var tags = unescaped.split(",");
+                for (var j = 0; j < a['ask_tags'][i].length; j++) {
+                    if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
+                    for (var k = 0; k < tags.length; k++) {
+                        service_names_to_tags[a['ask_tags'][i][j]].push(tags[k].trim());
+                    }
+                }
+            } else {
+                return null;
+            };
+        }
+    }
+    res.service_names_to_tags = service_names_to_tags;
+    if (a.hasOwnProperty('target_page')) {
+        if (a.target_page == "new") {
+            res.destination_page_name = "HC-" + get_random_id(false);
+        } else if (a.target_page == "ask") {
+            var default_prompt_val = '';
+            if (a.hasOwnProperty('target_page_name')) default_prompt_val = a.target_page_name;
+            var res_ = window.prompt('Destination page:', default_prompt_val);
+            if (res_ !== null && res_ !== undefined) {
+                res.destination_page_name = res_;
+            } else {
+                return null;
+            }
+        } else if (a.target_page == "name") {
+            res.destination_page_name = a.target_page_name;
+        }
+    }
+    return res;
+}
+
+function get_tag_page_data_as_needed(a, callback) {
+    if (get_extension_prefix().startsWith('moz')) {
+        if (chrome.runtime.lastError) {
+            console.error(chrome.runtime.lastError);
+        } //fuck you, firefox
         chrome.tabs.query({
             active: true,
             currentWindow: true
         }, function(tabs) {
-            download_url(tabs[0].url);
+            if (chrome.runtime.lastError) {
+                console.error(chrome.runtime.lastError);
+            } //fuck you, firefox
+            chrome.tabs.sendMessage(tabs[0].id, {
+                what: "getTagPageData",
+                action: a
+            }, function(response) {
+                if (chrome.runtime.lastError) {
+                    console.error(chrome.runtime.lastError.message);
+                }
+                callback(response.res);
+            });
         });
-    } else if (cmd == "hover-link-to-hydrus") {
-        chrome.storage.sync.get({
-            HoverClickNotification: DEFAULT_HOVER_CLICK_NOTIFICATION
-        }, function(items) {
+    } else {
+        callback(get_tag_page_data_as_needed_chrome_only(a));
+    }
+}
+
+function get_urls_from_data(action, source_data, callback) {
+    var res = [];
+    var noCallbackAtEnd = false;
+    for (var i = 0; i < action['contexts'].length; i++) {
+        if (action['contexts'][i] == 'selection') {
+            noCallbackAtEnd = true;
+            //first arg: if we're sending to hydrus we prefer links in the selection, while for reverse lookup we prefer images
+            get_selection_links(action['action'] != 'send_to_hydrus', function(links) {
+                callback(links);
+            });
+            break;
+        } else if (['image', 'audio', 'video'].includes(action['contexts'][i])) {
+            if (action['action'] == 'send_to_hydrus' && (!action.hasOwnProperty('force_media_src') || !action.force_media_src)) {
+                if (source_data.hasOwnProperty('linkUrl')) {
+                    res.push(source_data.linkUrl);
+                    break;
+                } else if (source_data.hasOwnProperty('srcUrl')) {
+                    res.push(source_data.srcUrl);
+                    break;
+                }
+            } else {
+                if (source_data.hasOwnProperty('srcUrl')) {
+                    res.push(source_data.srcUrl);
+                    break;
+                } else if (source_data.hasOwnProperty('linkUrl')) {
+                    res.push(source_data.linkUrl);
+                    break;
+                }
+            }
+        } else if (action['contexts'][i] == 'link') {
+            if (source_data.hasOwnProperty('linkUrl')) {
+                res.push(source_data.linkUrl);
+                break;
+            }
+        } else if (action['contexts'][i] == 'page') {
+            if (source_data.hasOwnProperty('pageUrl')) {
+                res.push(source_data.pageUrl);
+                break;
+            } else if (source_data.hasOwnProperty('tabUrl')) {
+                res.push(source_data.tabUrl);
+                break;
+            }
+        } else if (action['contexts'][i] == 'hoverlink') {
             chrome.tabs.query({
                 active: true,
                 currentWindow: true
             }, function(tabs) {
+                if (chrome.runtime.lastError) {
+                    console.error(chrome.runtime.lastError);
+                } //fuck you, firefox
                 chrome.tabs.sendMessage(tabs[0].id, {
                     what: "getHoveredLink"
                 }, function(response) {
-                    if (response !== undefined && response.hoveredLink != '') {
-                        download_url(response.hoveredLink);
-                        if (items.HoverClickNotification) {
-                            chrome.notifications.create('hoversucc', {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'Hovered link sent to Hydrus!',
-                                message: response.hoveredLink
-                            });
-                        }
+                    if (chrome.runtime.lastError) {
+                        console.error(chrome.runtime.lastError.message);
+                    }
+                    if (response.hoveredLink && response.hoveredLink != '') {
+                        callback([response.hoveredLink]);
                     } else {
-                        if (items.HoverClickNotification) {
-                            chrome.notifications.create('hoverfail', {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'No hovered link found!',
-                                message: ':('
-                            });
-                        }
+                        callback([]);
                     }
                 });
             });
-        });
-    } else if(cmd == "all-in-one-search")
-    {
-        chrome.storage.sync.get({
-            HoverClickNotification: DEFAULT_HOVER_CLICK_NOTIFICATION
-        }, function(items) {
+            noCallbackAtEnd = true;
+            break;
+        } else if (action['contexts'][i] == 'hoverimage') {
             chrome.tabs.query({
                 active: true,
                 currentWindow: true
             }, function(tabs) {
+                if (chrome.runtime.lastError) {
+                    console.error(chrome.runtime.lastError);
+                } //fuck you, firefox
                 chrome.tabs.sendMessage(tabs[0].id, {
                     what: "getHoveredImage"
                 }, function(response) {
-                    if (response !== undefined && response.hoveredImage != '') {
-                        if (items.HoverClickNotification) {
-                            chrome.notifications.create('hoverimgsucc', {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'Hovered image sent to SauceNao & IQDB!',
-                                message: response.hoveredImage
-                            });
-                        }
-                        iqdb_lookup(response.hoveredImage, true, false);
-                        saucenao_lookup(response.hoveredImage);
+                    if (chrome.runtime.lastError) {
+                        console.error(chrome.runtime.lastError.message);
+                    }
+                    if (response.hoveredImage && response.hoveredImage != '') {
+                        callback([response.hoveredImage]);
                     } else {
-                        if (items.HoverClickNotification) {
-                            chrome.notifications.create('hoverimgfail', {
-                                type: 'basic',
-                                iconUrl: 'icon200.png',
-                                title: 'No hovered image found!',
-                                message: ':('
-                            });
-                        }
+                        callback([]);
                     }
                 });
             });
+            noCallbackAtEnd = true;
+            break;
+        }
+    }
+    if (!noCallbackAtEnd) callback(res);
+}
+
+var lookup_site_to_url_map = {
+    iqdb: "http://iqdb.org/?url=%TARGET_URL%",
+    iqdb3d: "http://3d.iqdb.org/?url=%TARGET_URL%",
+    saucenao: "http://saucenao.com/search.php?db=999&url=%TARGET_URL%",
+    tineye: "http://tineye.com/search/?url=%TARGET_URL%",
+    google: "http://www.google.com/searchbyimage?image_url=%TARGET_URL%",
+    yandex: "https://yandex.com/images/search?source=collections&&url=%TARGET_URL%&rpt=imageview",
+    tracedotmoe: "https://trace.moe/?url=%TARGET_URL%"
+}
+
+function simple_lookup_single_url(url_template, url, target) {
+    var final_url = url_template.replace('%TARGET_URL%', encodeURIComponent(url));
+    if (target == "current_tab") {
+        chrome.tabs.query({
+            currentWindow: true,
+            active: true
+        }, function(tabs) {
+            chrome.tabs.update(tabs[0].id, {
+                url: final_url
+            });
+        });
+    } else {
+        chrome.tabs.create({
+            url: final_url,
+            active: target != "background_tab"
         });
     }
-})
+}
 
-chrome.runtime.onMessage.addListener(
-    function(request, sender, sendResponse) {
-        if (request.what == "downloadAllTabsLeft") {
-            downloadAllTabsLeft(request.close);
-            sendResponse({});
-        } else
-        if (request.what == "downloadAllTabsRight") {
-            downloadAllTabsRight(request.close);
-            sendResponse({});
-        } else
-        if (request.what == "downloadAllTabs") {
-            downloadAllTabs(request.close);
-            sendResponse({});
-        } else
-        if (request.what == "downloadCurrTab") {
-            downloadCurrTab(request.close);
-            sendResponse({});
+function simple_lookup_action(action, urls) {
+    if (urls.length == 0) {
+        notify_error(action, 'simple_lookup_fail', 'Simple lookup: no links found', "There were no links found in the selection!");
+        return;
+    }
+    var target = 'background_tab';
+    if (action.hasOwnProperty('target')) target = action.target;
+    if (urls.length > 1 || action.sites.length > 1 || (action.sites.includes("custom") && action.urls.length > 1)) target = 'background_tab';
+    for (var k = 0; k < urls.length; k++) {
+        for (var i = 0; i < action.sites.length; i++) {
+            if (action.sites[i] != "custom") {
+                simple_lookup_single_url(lookup_site_to_url_map[action.sites[i]], urls[k], target);
+            } else {
+                for (var j = 0; j < action['urls'].length; j++) {
+                    simple_lookup_single_url(action['urls'][j], urls[k], target);
+                }
+            }
+        }
+    }
+}
+
+function send_to_hydrus_action(action, urls) {
+    if (urls.length == 0) {
+        notify_error(action, 'no_urls_to_send', 'No URLs to send', 'There were no URLs found to send to Hydrus!');
+        return;
+    }
+    get_tag_page_data_as_needed(action, function(tag_page_data) {
+        if (tag_page_data === null) return null;
+        if (urls.length == 1) {
+            download_url(urls[0], tag_page_data, action);
+            notify_succ(action, 'url_sent', 'URL sent to Hydrus', 'URL sent to Hydrus: ' + urls[0]);
+        } else {
+            customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'), function(result) {
+                if (result) {
+                    for (var i = 0; i < urls.length; i++) {
+                        download_url(urls[i], tag_page_data, action);
+                    }
+                    notify_succ(action, 'urls_sent', 'URLs sent to Hydrus', urls.length.toString() + ' URLs were sent to Hydrus');
+                }
+            });
         }
     });
+}
+
+function create_reverse_lookup_config(action, iqdb3d, callback) {
+    chrome.storage.sync.get({
+        IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
+        IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
+        IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
+        IQDB3SendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
+        IQDB3SendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
+        IQDB3Similarity: DEFAULT_IQDB3_SIMILARITY,
+        SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
+        SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
+        SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY
+    }, function(items) {
+        var lookup_config = {
+            IQDBSendOriginalAlways: iqdb3d ? items.IQDB3SendOriginalAlways : items.IQDBSendOriginalAlways,
+            IQDBSendOriginalNoResult: iqdb3d ? items.IQDB3SendOriginalNoResult : items.IQDBSendOriginalNoResult,
+            IQDBSimilarity: iqdb3d ? items.IQDB3Similarity : items.IQDBSimilarity,
+            IQDBRegexFilters: [],
+            SauceNaoRegexFilters: [],
+            SauceNaoSendOriginalAlways: items.SauceNaoSendOriginalAlways,
+            SauceNaoSendOriginalNoResult: items.SauceNaoSendOriginalNoResult,
+            SauceNaoSimilarity: items.SauceNaoSimilarity
+        };
+        if (action.hasOwnProperty('similarity')) {
+            lookup_config.IQDBSimilarity = action.similarity;
+            lookup_config.SauceNaoSimilarity = action.similarity;
+        }
+        if (action.hasOwnProperty('regex_filters')) {
+            lookup_config.IQDBRegexFilters = action.regex_filters;
+            lookup_config.SauceNaoRegexFilters = action.regex_filters;
+        }
+        if (action.hasOwnProperty('send_original')) {
+            lookup_config.IQDBSendOriginalAlways = action.send_original == 'always';
+            lookup_config.IQDBSendOriginalNoResult = action.send_original != 'never';
+            lookup_config.SauceNaoSendOriginalAlways = action.send_original == 'always';
+            lookup_config.SauceNaoSendOriginalNoResult = action.send_original != 'never';
+        }
+        if (action.hasOwnProperty('iqdb_similarity')) {
+            lookup_config.IQDBSimilarity = action.iqdb_similarity;
+        }
+        if (action.hasOwnProperty('saucenao_similarity')) {
+            lookup_config.SauceNaoSimilarity = action.saucenao_similarity;
+        }
+        if (action.hasOwnProperty('iqdb_regex_filters')) {
+            lookup_config.IQDBRegexFilters = action.iqdb_regex_filters;
+        }
+        if (action.hasOwnProperty('saucenao_regex_filters')) {
+            lookup_config.SauceNaoRegexFilters = action.saucenao_regex_filters;
+        }
+        callback(lookup_config);
+    });
+}
+
+function exec_lookup_action_with_url_timeouts(action, urls, callback) {
+    if (urls.length == 0) {
+        notify_error(action, 'no_urls_to_look_up', 'No URLs to look up', 'There were no URLs found to look up!');
+        return;
+    }
+    create_reverse_lookup_config(action, action['action'] == 'iqdb3d', function(lookup_config) {
+        get_tag_page_data_as_needed(action, function(tag_page_data) {
+            if (tag_page_data === null) return null;
+            if (urls.length == 1) {
+                callback(action, tag_page_data, lookup_config, urls[0]);
+            } else {
+                customConfirm('Are you sure you want to look up the following ' + urls.length.toString() + ' URLs?\n' + urls.join('\n'), function(result) {
+                    if (result) {
+                        var delay = 5000;
+                        increaseQueueJobCount(urls.length);
+                        for (var i = 0; i < urls.length; i++) {
+                            var wrapper = function(url) {
+                                setTimeout(function() {
+                                    callback(action, tag_page_data, lookup_config, url);
+                                    decreaseQueueJobCount(1);
+                                }, delay * i);
+                            }
+                            wrapper(urls[i]);
+                        }
+                    }
+                });
+            }
+        });
+    });
+}
+
+function iqdb_action(action, tag_page_data, lookup_config, url) {
+    iqdb_lookup(url, false, action, lookup_config, tag_page_data, '', function(res) {});
+}
+
+function iqdb3d_action(action, tag_page_data, lookup_config, url) {
+    iqdb_lookup(url, true, action, lookup_config, tag_page_data, '', function(res) {});
+}
+
+function saucenao_action(action, tag_page_data, lookup_config, url) {
+    saucenao_lookup(url, action, lookup_config, tag_page_data, '', function(res) {});
+}
+
+function iqdb_saucenao_action(action, tag_page_data, lookup_config, url) {
+    if (action['lookup_mode'] == 'iqdb_saucenao') {
+        iqdb_lookup(url, false, action, lookup_config, tag_page_data, 'iqdb_', function(res) {
+            if (!res) saucenao_lookup(url, action, lookup_config, tag_page_data, 'saucenao_', function(res) {});
+        });
+    } else {
+        saucenao_lookup(url, action, lookup_config, tag_page_data, 'saucenao_', function(res) {
+            if (!res || action['lookup_mode'] == 'both') iqdb_lookup(url, false, action, lookup_config, tag_page_data, 'iqdb_', function(res) {});
+        });
+    }
+}
+
+function execute_user_action(action_id, action_data) {
+    getMenuConfig(function(MenuConfigRaw) {
+        var menuConfig = JSON.parse(MenuConfigRaw);
+        for (var i = 0; i < menuConfig.length; i++) {
+            var a = menuConfig[i];
+            if (a['id'] == action_id) {
+                if (a['action'] == 'open_links') {
+                    open_links_action(a);
+                } else if (a['action'] == 'send_to_hydrus') {
+                    function wrapper(a_) {
+                        get_urls_from_data(a_, action_data, function(urls) {
+                            send_to_hydrus_action(a_, urls);
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'simple_lookup') {
+                    function wrapper(a_) {
+                        get_urls_from_data(a_, action_data, function(urls) {
+                            simple_lookup_action(a_, urls);
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'iqdb') {
+                    function wrapper(a_) {
+                        get_urls_from_data(a_, action_data, function(urls) {
+                            exec_lookup_action_with_url_timeouts(a_, urls, iqdb_action);
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'iqdb3d') {
+                    function wrapper(a_) {
+                        get_urls_from_data(a_, action_data, function(urls) {
+                            exec_lookup_action_with_url_timeouts(a_, urls, iqdb3d_action);
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'saucenao') {
+                    function wrapper(a_) {
+                        get_urls_from_data(a_, action_data, function(urls) {
+                            exec_lookup_action_with_url_timeouts(a_, urls, saucenao_action);
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'iqdb_saucenao') {
+                    function wrapper(a_) {
+                        get_urls_from_data(a_, action_data, function(urls) {
+                            exec_lookup_action_with_url_timeouts(a_, urls, iqdb_saucenao_action);
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'send_current_tab') {
+                    function wrapper(menuData) {
+                        if (action_data.hasOwnProperty('tabId')) {
+                            if (get_extension_prefix().startsWith("moz")) {
+                                chrome.tabs.get(action_data.tabId, function(tab) {
+                                    download_tabs_action(menuData, [tab], action_data);
+                                });
+                            } else {
+                                chrome.tabs.query({
+                                    currentWindow: true,
+                                    id: action_data.tabId
+                                }, function(tabs) {
+                                    download_tabs_action(menuData, tabs, action_data);
+                                });
+                            }
+                        } else {
+                            chrome.tabs.query({
+                                currentWindow: true,
+                                active: true
+                            }, function(tabs) {
+                                download_tabs_action(menuData, tabs, action_data);
+                            });
+                        }
+                    };
+                    wrapper(menuConfig[i]);
+                } else if (a['action'] == 'send_all_tabs') {
+                    function wrapper(menuData) {
+                        chrome.tabs.query({
+                            currentWindow: true
+                        }, function(tabs) {
+                            download_tabs_action(menuData, tabs, action_data);
+                        });
+                    };
+                    wrapper(menuConfig[i]);
+                } else if (a['action'] == 'send_tabs_right') {
+                    function wrapper(menuData) {
+                        chrome.tabs.query({
+                            currentWindow: true
+                        }, function(tabs) {
+                            var filtered_tabs = [];
+                            var activeIndex = -1;
+                            if (action_data.hasOwnProperty('tabId')) {
+                                for (var i = 0; i < tabs.length; i++) {
+                                    if (tabs[i].id == action_data.tabId) {
+                                        activeIndex = tabs[i].index;
+                                        break;
+                                    }
+                                }
+                            } else {
+                                for (var i = 0; i < tabs.length; i++) {
+                                    if (tabs[i].active) {
+                                        activeIndex = tabs[i].index;
+                                        break;
+                                    }
+                                }
+                            }
+                            for (var i = 0; i < tabs.length; i++) {
+                                if (tabs[i].index > activeIndex) {
+                                    filtered_tabs.push(tabs[i]);
+                                }
+                            }
+                            download_tabs_action(menuData, filtered_tabs, action_data);
+                        });
+                    };
+                    wrapper(menuConfig[i]);
+                } else if (a['action'] == 'send_tabs_left') {
+                    function wrapper(menuData) {
+                        chrome.tabs.query({
+                            currentWindow: true
+                        }, function(tabs) {
+                            var filtered_tabs = [];
+                            var activeIndex = -1;
+                            if (action_data.hasOwnProperty('tabId')) {
+                                for (var i = 0; i < tabs.length; i++) {
+                                    if (tabs[i].id == action_data.tabId) {
+                                        activeIndex = tabs[i].index;
+                                        break;
+                                    }
+                                }
+                            } else {
+                                for (var i = 0; i < tabs.length; i++) {
+                                    if (tabs[i].active) {
+                                        activeIndex = tabs[i].index;
+                                        break;
+                                    }
+                                }
+                            }
+                            for (var i = 0; i < tabs.length; i++) {
+                                if (tabs[i].index < activeIndex) {
+                                    filtered_tabs.push(tabs[i]);
+                                }
+                            }
+                            download_tabs_action(menuData, filtered_tabs, action_data);
+                        });
+                    };
+                    wrapper(menuConfig[i]);
+                } else if (a['action'] == 'send_selected_tabs') {
+                    function wrapper(menuData) {
+                        chrome.tabs.query({
+                            highlighted: true
+                        }, function(tabs) {
+                            download_tabs_action(menuData, tabs, action_data);
+                        });
+                    };
+                    wrapper(menuConfig[i]);
+                } else if (a['action'] == 'send_tabs_url_filter') {
+                    function wrapper(menuData) {
+                        chrome.tabs.query({
+                            currentWindow: true
+                        }, function(tabs) {
+                            var filtered_tabs = [];
+                            if (menuData['filter_mode'].startsWith('ask_')) {
+                                if (menuData['filter_mode'] == 'ask_url') {
+                                    customPrompt('URL filter regex:', '', function(result) {
+                                        download_tabs_filter_action(menuData, tabs, result, action_data);
+                                    });
+                                } else if (menuData['filter_mode'] == 'ask_title') {
+                                    customPrompt('Title filter regex:', '', function(result) {
+                                        download_tabs_filter_action(menuData, tabs, result, action_data);
+                                    });
+                                }
+                            } else download_tabs_filter_action(menuData, tabs, menuData['filter_regex'], action_data);
+                        });
+                    };
+                    wrapper(menuConfig[i]);
+                } else if (a['action'] == 'switch_client') {
+                    function wrapper(menuData) {
+                        chrome.storage.sync.set({
+                            CurrentClient: menuData['client_id']
+                        }, function() {
+                            chrome.runtime.sendMessage({
+                                'what': 'updateClient',
+                                'clientID': menuData['client_id']
+                            });
+                            notify_succ({}, 'client_changed', 'Default client changed', 'Default client changed to ' + menuData['client_id']);
+                        });
+                    };
+                    wrapper(a);
+                }
+            }
+        }
+    });
+}
