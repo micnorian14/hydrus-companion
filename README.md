@@ -64,6 +64,10 @@ is such a page.
 0. The 'tab' context is not supported by the Chrome engine, so you can't add menu items to the context menu you get when you right click on tabs.
 1. The 'send selected tabs to Hydrus' action might not work, proper support for tab selection seems to be missing/buggy in the extension API.
 
+## Note on menu configuration
+
+The default menu configuration mainly serves as an example. It is not intended to be used as is. You should review and customize it as you see fit.
+
 ## Shortcuts
 
 Shortcuts are not configured in Hydrus Companion's options page, but in the browser-wide extension shortcut page.
