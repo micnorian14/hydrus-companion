@@ -234,7 +234,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                         if (response[i]["status"] == 3) deleted = true;
                     }
                     if (chrome.runtime.lastError) {
-                        console.log(chrome.runtime.lastError.message);
+                        console.error(chrome.runtime.lastError.message);
                     }
                     if (inDB && deleted) {
                         chrome.browserAction.setBadgeText({
@@ -284,7 +284,7 @@ function updateBadge(tabId, changeInfo, tab) {
             if (url_xhr.readyState == 4) {
                 if (url_xhr.status == 200) {
                     if (chrome.runtime.lastError) {
-                        console.log(chrome.runtime.lastError.message);
+                        console.error(chrome.runtime.lastError.message);
                     }
                     resp = JSON.parse(url_xhr.responseText);
                     var badgeText = "???";
@@ -358,33 +358,30 @@ chrome.commands.onCommand.addListener(function(cmd) {
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
-        console.log(chrome.runtime.lastError.message);
+        console.error(chrome.runtime.lastError.message);
     }
-    chrome.storage.sync.get({
-        CurrentClient: DEFAULT_CURRENT_CLIENT
-    }, function(items) {
-        if (chrome.runtime.lastError) {
-            console.log(chrome.runtime.lastError.message);
-        }
-        if (request.what == "popupButtonClicked") {
-            execute_user_action(request.id, {
-                source: 'popupButton',
-                'middleClick': request.middleClick
-            });
-            sendResponse({});
-        } else if (request.what == "needQueueUpdate") {
-            sendResponse({
-                'what': 'updateQueue',
-                'jobCount': queueJobCount
-            });
-        } else if (request.what == "needClientUpdate") {
+    if (request.what == "popupButtonClicked") {
+        execute_user_action(request.id, {
+            source: 'popupButton',
+            'middleClick': request.middleClick
+        });
+        sendResponse({});
+    } else if (request.what == "needQueueUpdate") {
+        sendResponse({
+            'what': 'updateQueue',
+            'jobCount': queueJobCount
+        });
+    } else if (request.what == "needClientUpdate") {
+        chrome.storage.sync.get({
+            CurrentClient: DEFAULT_CURRENT_CLIENT
+        }, function(items) {
             sendResponse({
                 'what': 'updateClient',
                 'clientID': items.CurrentClient
             });
-        }
-    });
-    return true;
+        });
+        return true;
+    }
 });
 
 chrome.contextMenus.removeAll(function() {
@@ -477,6 +474,9 @@ function get_selection_links(image_mode, callback) {
         chrome.tabs.sendMessage(tabs[0].id, {
             what: "getSelection"
         }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.error(chrome.runtime.lastError.message);
+            }
             var url = response.url;
             var pathname = new URL(url).pathname;
             url = url.substring(0, url.indexOf(pathname));
@@ -534,29 +534,30 @@ function open_links_action(a) {
         if (urls.length == 0) {
             notify_error(a, 'open_links_fail', 'Open links: no links found', "There were no links found in the selection!");
         } else {
-            var result = customConfirm('Are you sure you want to open the following ' + urls.length.toString() + ' URLs in separate tabs?\n' + urls.join('\n'));
-            if (result) {
-                if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
-                for (var j = 0; j < urls.length; j++) {
-                    if (delay > 0 && j > 0) {
-                        function outer(k) {
-                            setTimeout(function() {
-                                chrome.tabs.create({
-                                    url: urls[k],
-                                    active: false
-                                });
-                                decreaseQueueJobCount(1);
-                            }, delay * k);
+            customConfirm('Are you sure you want to open the following ' + urls.length.toString() + ' URLs in separate tabs?\n' + urls.join('\n'), function(result) {
+                if (result) {
+                    if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
+                    for (var j = 0; j < urls.length; j++) {
+                        if (delay > 0 && j > 0) {
+                            function outer(k) {
+                                setTimeout(function() {
+                                    chrome.tabs.create({
+                                        url: urls[k],
+                                        active: false
+                                    });
+                                    decreaseQueueJobCount(1);
+                                }, delay * k);
+                            }
+                            outer(j);
+                        } else {
+                            chrome.tabs.create({
+                                url: urls[j],
+                                active: false
+                            });
                         }
-                        outer(j);
-                    } else {
-                        chrome.tabs.create({
-                            url: urls[j],
-                            active: false
-                        });
                     }
                 }
-            }
+            });
         }
     });
 }
@@ -582,8 +583,10 @@ function download_tabs_filter_action(a, tabs, filterText, action_data) {
         customAlert('No tabs matched the filter!');
     } else {
         if (a['filter_mode'].startsWith('ask_')) {
-            var result = customConfirm('Do you want to proceed with sending the matched tabs to Hydrus?\nThe following ' + filtered_tabs.length.toString() + ' items matched the filter:\n' + filtered_texts.join('\n'));
-            if (result) download_tabs_action(a, filtered_tabs, action_data);
+            var result = customConfirm('Do you want to proceed with sending the matched tabs to Hydrus?\nThe following ' + filtered_tabs.length.toString() + ' items matched the filter:\n' + filtered_texts.join('\n'),
+                function(result) {
+                    if (result) download_tabs_action(a, filtered_tabs, action_data);
+                });
         } else {
             download_tabs_action(a, filtered_tabs, action_data);
         }
@@ -596,58 +599,42 @@ function download_tabs_action(a, tabs, action_data) {
         return;
     }
     var middleClick = action_data.hasOwnProperty('middleClick') && action_data['middleClick'];
-    var tag_page_data = get_tag_page_data_as_needed(a);
-    if (tag_page_data === null) return null;
-    var close_tabs = (a.hasOwnProperty('close_tabs') && (a['close_tabs'] == 'always' || (a['close_tabs'] == 'auto' && middleClick))) || (!a.hasOwnProperty('close_tabs') && middleClick);
-    for (var i = 0; i < tabs.length; i++) {
-        download_url(tabs[i].url, tag_page_data, a);
-        if (close_tabs) chrome.tabs.remove(tabs[i].id, function() {});
-    }
-    if (tabs.length == 1) {
-        notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", "1 tab was sent to Hydrus!", '');
-    } else {
-        notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", tabs.length.toString() + " tabs were sent to Hydrus!", '');
-    }
+    get_tag_page_data_as_needed(a, function(tag_page_data) {
+        if (tag_page_data === null) return null;
+        var close_tabs = (a.hasOwnProperty('close_tabs') && (a['close_tabs'] == 'always' || (a['close_tabs'] == 'auto' && middleClick))) || (!a.hasOwnProperty('close_tabs') && middleClick);
+        for (var i = 0; i < tabs.length; i++) {
+            download_url(tabs[i].url, tag_page_data, a);
+            if (close_tabs) chrome.tabs.remove(tabs[i].id, function() {});
+        }
+        if (tabs.length == 1) {
+            notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", "1 tab was sent to Hydrus!", '');
+        } else {
+            notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", tabs.length.toString() + " tabs were sent to Hydrus!", '');
+        }
+    });
 }
 
-function get_tag_page_data_as_needed(a) {
-    var res = {};
-    var service_names_to_tags = {};
-    if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
-    if (a.hasOwnProperty('ask_tags')) {
-        for (var i = 0; i < a['ask_tags'].length; i++) {
-            var services = a['ask_tags'][i].join(", ");
-            var msg = "Comma separated tags for services " + services + ":";
-            if (a['ask_tags'][i].length < 2) msg = "Comma separated tags for service " + services + ":";
-            var res_ = customPrompt(msg, "");
-            if (res_ !== null && res_ !== undefined) {
-                var unescaped = unquote_comma(res_);
-                var tags = unescaped.split(",");
-                for (var j = 0; j < a['ask_tags'][i].length; j++) {
-                    if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
-                    for (var k = 0; k < tags.length; k++) {
-                        service_names_to_tags[a['ask_tags'][i][j]].push(tags[k].trim());
-                    }
-                }
-            } else return null;
-        }
-    }
-    res.service_names_to_tags = service_names_to_tags;
-    if (a.hasOwnProperty('target_page')) {
-        if (a.target_page == "new") {
-            res.destination_page_name = "HC-" + get_random_id(false);
-        } else if (a.target_page == "ask") {
-            var default_prompt_val = '';
-            if (a.hasOwnProperty('target_page_name')) default_prompt_val = a.target_page_name;
-            var res_ = customPrompt('Destination page:', default_prompt_val);
-            if (res_ !== null && res_ !== undefined) {
-                res.destination_page_name = res_;
-            } else return null;
-        } else if (a.target_page == "name") {
-            res.destination_page_name = a.target_page_name;
-        }
-    }
-    return res;
+function get_tag_page_data_as_needed(a, callback) {
+    if (chrome.runtime.lastError) {
+        console.error(chrome.runtime.lastError);
+    } //fuck you, firefox
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        if (chrome.runtime.lastError) {
+            console.error(chrome.runtime.lastError);
+        } //fuck you, firefox
+        chrome.tabs.sendMessage(tabs[0].id, {
+            what: "getTagPageData",
+            action: a
+        }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.error(chrome.runtime.lastError.message);
+            }
+            callback(response.res);
+        });
+    });
 }
 
 function get_urls_from_data(action, source_data, callback) {
@@ -703,6 +690,9 @@ function get_urls_from_data(action, source_data, callback) {
                 chrome.tabs.sendMessage(tabs[0].id, {
                     what: "getHoveredLink"
                 }, function(response) {
+                    if (chrome.runtime.lastError) {
+                        console.error(chrome.runtime.lastError.message);
+                    }
                     if (response.hoveredLink && response.hoveredLink != '') {
                         callback([response.hoveredLink]);
                     } else {
@@ -723,6 +713,9 @@ function get_urls_from_data(action, source_data, callback) {
                 chrome.tabs.sendMessage(tabs[0].id, {
                     what: "getHoveredImage"
                 }, function(response) {
+                    if (chrome.runtime.lastError) {
+                        console.error(chrome.runtime.lastError.message);
+                    }
                     if (response.hoveredImage && response.hoveredImage != '') {
                         callback([response.hoveredImage]);
                     } else {
@@ -792,18 +785,22 @@ function send_to_hydrus_action(action, urls) {
         notify_error(action, 'no_urls_to_send', 'No URLs to send', 'There were no URLs found to send to Hydrus!');
         return;
     }
-    var tag_page_data = get_tag_page_data_as_needed(action);
-    if (tag_page_data === null) return null;
-    if (urls.length == 1 || customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
-        for (var i = 0; i < urls.length; i++) {
-            download_url(urls[i], tag_page_data, action);
-        }
+    get_tag_page_data_as_needed(action, function(tag_page_data) {
+        if (tag_page_data === null) return null;
         if (urls.length == 1) {
+            download_url(urls[0], tag_page_data, action);
             notify_succ(action, 'url_sent', 'URL sent to Hydrus', 'URL sent to Hydrus: ' + urls[0]);
         } else {
-            notify_succ(action, 'urls_sent', 'URLs sent to Hydrus', urls.length.toString() + ' URLs were sent to Hydrus');
+            customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'), function(result) {
+                if (result) {
+                    for (var i = 0; i < urls.length; i++) {
+                        download_url(urls[i], tag_page_data, action);
+                    }
+                    notify_succ(action, 'urls_sent', 'URLs sent to Hydrus', urls.length.toString() + ' URLs were sent to Hydrus');
+                }
+            });
         }
-    }
+    });
 }
 
 function create_reverse_lookup_config(action, iqdb3d, callback) {
@@ -864,25 +861,28 @@ function exec_lookup_action_with_url_timeouts(action, urls, callback) {
         return;
     }
     create_reverse_lookup_config(action, action['action'] == 'iqdb3d', function(lookup_config) {
-        var tag_page_data = get_tag_page_data_as_needed(action);
-        if (tag_page_data === null) return null;
-        if (urls.length == 1) {
-            callback(action, tag_page_data, lookup_config, urls[0]);
-        } else {
-            if (customConfirm('Are you sure you want to look up the following ' + urls.length.toString() + ' URLs?\n' + urls.join('\n'))) {
-                var delay = 5000;
-                increaseQueueJobCount(urls.length);
-                for (var i = 0; i < urls.length; i++) {
-                    var wrapper = function(url) {
-                        setTimeout(function() {
-                            callback(action, tag_page_data, lookup_config, url);
-                            decreaseQueueJobCount(1);
-                        }, delay * i);
+        get_tag_page_data_as_needed(action, function(tag_page_data) {
+            if (tag_page_data === null) return null;
+            if (urls.length == 1) {
+                callback(action, tag_page_data, lookup_config, urls[0]);
+            } else {
+                customConfirm('Are you sure you want to look up the following ' + urls.length.toString() + ' URLs?\n' + urls.join('\n'), function(result) {
+                    if (result) {
+                        var delay = 5000;
+                        increaseQueueJobCount(urls.length);
+                        for (var i = 0; i < urls.length; i++) {
+                            var wrapper = function(url) {
+                                setTimeout(function() {
+                                    callback(action, tag_page_data, lookup_config, url);
+                                    decreaseQueueJobCount(1);
+                                }, delay * i);
+                            }
+                            wrapper(urls[i]);
+                        }
                     }
-                    wrapper(urls[i]);
-                }
+                });
             }
-        }
+        });
     });
 }
 
@@ -963,12 +963,18 @@ function execute_user_action(action_id, action_data) {
                 } else if (a['action'] == 'send_current_tab') {
                     function wrapper(menuData) {
                         if (action_data.hasOwnProperty('tabId')) {
-                            chrome.tabs.query({
-                                currentWindow: true,
-                                id: action_data.tabId
-                            }, function(tabs) {
-                                download_tabs_action(menuData, tabs, action_data);
-                            });
+                            if (get_extension_prefix().startsWith("moz")) {
+                                chrome.tabs.get(action_data.tabId, function(tab) {
+                                    download_tabs_action(menuData, [tab], action_data);
+                                });
+                            } else {
+                                chrome.tabs.query({
+                                    currentWindow: true,
+                                    id: action_data.tabId
+                                }, function(tabs) {
+                                    download_tabs_action(menuData, tabs, action_data);
+                                });
+                            }
                         } else {
                             chrome.tabs.query({
                                 currentWindow: true,
@@ -996,7 +1002,12 @@ function execute_user_action(action_id, action_data) {
                             var filtered_tabs = [];
                             var activeIndex = -1;
                             if (action_data.hasOwnProperty('tabId')) {
-                                activeIndex = action_data.tabId;
+                                for (var i = 0; i < tabs.length; i++) {
+                                    if (tabs[i].id == action_data.tabId) {
+                                        activeIndex = tabs[i].index;
+                                        break;
+                                    }
+                                }
                             } else {
                                 for (var i = 0; i < tabs.length; i++) {
                                     if (tabs[i].active) {
@@ -1022,7 +1033,12 @@ function execute_user_action(action_id, action_data) {
                             var filtered_tabs = [];
                             var activeIndex = -1;
                             if (action_data.hasOwnProperty('tabId')) {
-                                activeIndex = action_data.tabId;
+                                for (var i = 0; i < tabs.length; i++) {
+                                    if (tabs[i].id == action_data.tabId) {
+                                        activeIndex = tabs[i].index;
+                                        break;
+                                    }
+                                }
                             } else {
                                 for (var i = 0; i < tabs.length; i++) {
                                     if (tabs[i].active) {
@@ -1057,11 +1073,13 @@ function execute_user_action(action_id, action_data) {
                             var filtered_tabs = [];
                             if (menuData['filter_mode'].startsWith('ask_')) {
                                 if (menuData['filter_mode'] == 'ask_url') {
-                                    var result = customPrompt('URL filter regex:', '');
-                                    download_tabs_filter_action(menuData, tabs, result, action_data);
+                                    customPrompt('URL filter regex:', '', function(result) {
+                                        download_tabs_filter_action(menuData, tabs, result, action_data);
+                                    });
                                 } else if (menuData['filter_mode'] == 'ask_title') {
-                                    var result = customPrompt('Title filter regex:', '');
-                                    download_tabs_filter_action(menuData, tabs, result, action_data);
+                                    customPrompt('Title filter regex:', '', function(result) {
+                                        download_tabs_filter_action(menuData, tabs, result, action_data);
+                                    });
                                 }
                             } else download_tabs_filter_action(menuData, tabs, menuData['filter_regex'], action_data);
                         });

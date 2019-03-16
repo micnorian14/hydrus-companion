@@ -355,14 +355,10 @@ function unquote_comma(str) {
     return res;
 }
 
-var respReceived = false;
-
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customAlert(text) {
-    if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().alert(text);
-    var respReceived = false;
-    var result = false;
+    //if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().alert(text);
     chrome.tabs.query({
         active: true,
         currentWindow: true
@@ -374,20 +370,14 @@ function customAlert(text) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
-            respReceived = true;
-            result = response.result;
         })
     });
-    while (!respReceived) {}
-    return result;
 };
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
-function customPrompt(text, defaultText) {
-    if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().prompt(text, defaultText);
-    respReceived = false;
-    var result = '';
+function customPrompt(text, defaultText, callback) {
+    //if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().prompt(text, defaultText);
     chrome.tabs.query({
         active: true,
         currentWindow: true
@@ -400,25 +390,15 @@ function customPrompt(text, defaultText) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
-            result = response.result;
-            respReceived = true;
+            callback(response.result);
         })
     });
-    var waitForCallback = function() {
-        if (!respReceived) {
-            setTimeout(waitForCallback, 1);
-        }
-    }
-    waitForCallback();
-    return result;
 };
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
-function customConfirm(text) {
+function customConfirm(text, callback) {
     if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().confirm(text);
-    var respReceived = false;
-    var result = false;
     chrome.tabs.query({
         active: true,
         currentWindow: true
@@ -430,12 +410,9 @@ function customConfirm(text) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
-            respReceived = true;
-            result = response.result;
+            callback(response.result);
         })
     });
-    while (!respReceived) {}
-    return result;
 };
 
 //To work around 8192 byte quote per storage item (fuck you google)

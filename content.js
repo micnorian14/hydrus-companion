@@ -75,20 +75,70 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             hoveredImage: currentHoveredImage
         });
     } else if (request.what == "alert") {
-        alert(request.text);
+        window.alert(request.text);
         sendResponse({
             result: true
         });
     } else if (request.what == "confirm") {
         sendResponse({
-            result: confirm(request.text)
+            result: window.confirm(request.text)
         });
     } else if (request.what == "prompt") {
         sendResponse({
-            result: prompt(request.text, request.defaultText)
+            result: window.prompt(request.text, request.defaultText)
+        });
+    } else if (request.what == "getTagPageData") { //The proper place of this code would be in the background script but retarded mozilla devs won't support calling prompt/confirm from there
+        var a = request.action;
+        var res = {};
+        var service_names_to_tags = {};
+        if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
+        if (a.hasOwnProperty('ask_tags')) {
+            for (var i = 0; i < a['ask_tags'].length; i++) {
+                var services = a['ask_tags'][i].join(", ");
+                var msg = "Comma separated tags for services " + services + ":";
+                if (a['ask_tags'][i].length < 2) msg = "Comma separated tags for service " + services + ":";
+                var res_ = window.prompt(msg, "");
+                if (res_ !== null && res_ !== undefined) {
+                    var unescaped = unquote_comma(res_);
+                    var tags = unescaped.split(",");
+                    for (var j = 0; j < a['ask_tags'][i].length; j++) {
+                        if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
+                        for (var k = 0; k < tags.length; k++) {
+                            service_names_to_tags[a['ask_tags'][i][j]].push(tags[k].trim());
+                        }
+                    }
+                } else {
+                    sendResponse({
+                        res: null
+                    });
+                    return;
+                };
+            }
+        }
+        res.service_names_to_tags = service_names_to_tags;
+        if (a.hasOwnProperty('target_page')) {
+            if (a.target_page == "new") {
+                res.destination_page_name = "HC-" + get_random_id(false);
+            } else if (a.target_page == "ask") {
+                var default_prompt_val = '';
+                if (a.hasOwnProperty('target_page_name')) default_prompt_val = a.target_page_name;
+                var res_ = window.prompt('Destination page:', default_prompt_val);
+                if (res_ !== null && res_ !== undefined) {
+                    res.destination_page_name = res_;
+                } else {
+                    sendResponse({
+                        res: null
+                    });
+                    return;
+                }
+            } else if (a.target_page == "name") {
+                res.destination_page_name = a.target_page_name;
+            }
+        }
+        sendResponse({
+            res: res
         });
     }
-    return true;
 });
 
 document.addEventListener('mouseover', function(event) {
