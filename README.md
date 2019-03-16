@@ -5,11 +5,15 @@ Browser extension for Hydrus.
 
 * Highly configurable
 * Displays page status on toolbar icon (see below for more info)
-* Context menus for sending current page/link/image to Hydrus
+* Context menus for sending current page/link/image to Hydrus, optionally with tags (predefined or user input) and to specific target page
 * Looking up images on IQDB and/or SauceNao and automatically sending results to Hydrus
-* Sending current tab, all tabs, tabs to the left/right to Hydrus
+* Sending current tab, all tabs, tabs to the left/right, tabs matching URL/title filter to Hydrus
 * Send links to Hydrus by hovering + pressing shortcut
 * Send all links from selection to Hydrus
+* 100% user-defined, highly customizable menu and shortcut system
+* Highlight links/images already in Hydrus
+* Look up images on various reverse image search sites
+* Supports using multiple Hydrus clients and switching between them
 
 ## Make API Key and Turn it on
 
@@ -51,9 +55,9 @@ extension signing requirement, see [here](https://wiki.mozilla.org/Add-ons/Exten
 
 0. There seems to be no UI in Firefox currently to configure extension shortcuts. You either have to manually edit manifest.json in the extension source, or
 wait for the next Firefox release (66) which should have this feature.
-1. Many features (especially those that send files/URLs to Hydrus) will not work on special browser pages (like the about:* pages) or if the current active page
+1. You won't get specific error messages about problems in the menu configuration (it will still show a message below the save button if it could save the config or not).
+2. Many features (especially those that send files/URLs to Hydrus) will not work on empty or special browser pages (like the about:* pages) or if the current active page
 is such a page.
-2. You won't get specific error messages about problems in the menu configuration (it will still show a message below the save button if it could save the config or not).
 
 #### Chrome and derivatives
 

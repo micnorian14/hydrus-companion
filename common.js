@@ -358,7 +358,10 @@ function unquote_comma(str) {
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customAlert(text) {
-    //if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().alert(text);
+    if (!get_extension_prefix().startsWith("moz")) {
+        chrome.extension.getBackgroundPage().alert(text);
+        return;
+    }
     chrome.tabs.query({
         active: true,
         currentWindow: true
@@ -377,7 +380,10 @@ function customAlert(text) {
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customPrompt(text, defaultText, callback) {
-    //if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().prompt(text, defaultText);
+    if (!get_extension_prefix().startsWith("moz")) {
+        callback(chrome.extension.getBackgroundPage().prompt(text, defaultText));
+        return;
+    }
     chrome.tabs.query({
         active: true,
         currentWindow: true
@@ -398,7 +404,10 @@ function customPrompt(text, defaultText, callback) {
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customConfirm(text, callback) {
-    if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().confirm(text);
+    if (!get_extension_prefix().startsWith("moz")) {
+        callback(chrome.extension.getBackgroundPage().confirm(text));
+        return;
+    }
     chrome.tabs.query({
         active: true,
         currentWindow: true
