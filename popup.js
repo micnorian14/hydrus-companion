@@ -18,7 +18,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 function updateQueueText(resp) {
     if (resp.jobCount > 0) {
-        $('#queueText').text('Currently there are ' + resp.jobCount.toString() + ' jobs in the queue.');
+        if (resp.jobCount == 1) {
+            $('#queueText').text('Currently there is 1 job in the queue.');
+        } else {
+            $('#queueText').text('Currently there are ' + resp.jobCount.toString() + ' jobs in the queue.');
+        }
         $('#queue').show();
     } else {
         $('#queue').hide();
@@ -27,21 +31,21 @@ function updateQueueText(resp) {
 
 function updateClientText(resp) {
     if (resp.clientID != '') {
-        $('#queueText').text('Client ID: ' + resp.clientID);
-        $('#queue').show();
+        $('#clientText').text('Client ID: ' + resp.clientID);
+        $('#currentClient').show();
     } else {
-        $('#queue').hide();
+        $('#currentClient').hide();
     }
 }
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+    if (chrome.runtime.lastError) {
+        console.log(chrome.runtime.lastError.message);
+    }
     if (request.what == "updateQueue") {
         updateQueueText(request);
         sendResponse({});
-    }
-});
-
-chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+    } else
     if (request.what == "updateClient") {
         updateClientText(request);
         sendResponse({});
@@ -124,6 +128,7 @@ chrome.runtime.sendMessage({
 }, function(resp) {
     updateQueueText(resp);
 });
+
 chrome.runtime.sendMessage({
     'what': 'needClientUpdate'
 }, function(resp) {

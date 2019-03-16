@@ -33,26 +33,192 @@ var DEFAULT_COMPACT_NOTIFICATIONS = false;
 var DEFAULT_INLINE_LINK_LOOKUP = false;
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
-            "id": "open_links HIDDEN",
-            "title": "open links HIDDEN",
-            "action": "open_links",
-            "contexts": ["hidden"],
-            "shortcuts": [1, 5],
-            "delay": 0
-        },
-        {
-            "id": "open_links NO DELAY",
-            "title": "open links NO DELAY",
-            "action": "open_links",
-            "contexts": ["popup", "selection"],
+            "id": "send_current_tab",
+            "title": "Send this tab to Hydrus",
+            "action": "send_current_tab",
+            "contexts": ["tab", "popup"],
             "shortcuts": [1]
         },
         {
-            "id": "open_links DELAY",
-            "title": "open links DELAY",
-            "action": "open_links",
+            "id": "send_all_tabs",
+            "title": "Send all tabs to Hydrus",
+            "action": "send_all_tabs",
+            "contexts": ["popup"],
+        },
+        {
+            "id": "send_selected_tabs",
+            "title": "Send selected tabs to Hydrus",
+            "action": "send_selected_tabs",
+            "contexts": ["tab", "popup"],
+        },
+        {
+            "id": "send_tabs_right",
+            "title": "Send tabs to the right to Hydrus",
+            "action": "send_tabs_right",
+            "contexts": ["tab", "popup"]
+        },
+        {
+            "id": "send_tabs_left",
+            "title": "Send tabs to the left to Hydrus",
+            "action": "send_tabs_left",
+            "contexts": ["tab", "popup"]
+        },
+        {
+            "id": "filter_by_url",
+            "title": "Filter tabs by URL then send to Hydrus",
+            "action": "send_tabs_url_filter",
+            "contexts": ["popup"],
+            "filter_mode": "ask_url"
+        },
+        {
+            "id": "filter_by_title",
+            "title": "Filter tabs by title then send to Hydrus",
+            "action": "send_tabs_url_filter",
+            "contexts": ["popup"],
+            "filter_mode": "ask_title"
+        },
+        {
+            "id": "send_to_hydrus_generic",
+            "title": "Send to Hydrus",
+            "action": "send_to_hydrus",
+            "contexts": ["image", "video", "audio", "link", "selection"]
+        },
+        {
+            "id": "send_to_hydrus_page",
+            "title": "Send this page to Hydrus",
+            "action": "send_to_hydrus",
+            "contexts": ["page"]
+        },
+        {
+            "id": "send_to_hydrus_hoverlink",
+            "title": "Send to Hydrus (hovered link)",
+            "action": "send_to_hydrus",
+            "contexts": ["hoverlink"],
+            "shortcuts": [2]
+        },
+        {
+            "id": "saucenao_iqdb",
+            "title": "SauceNao && IQDB lookup, then send to Hydrus page 'HC'",
+            "action": "iqdb_saucenao",
+            "contexts": ["image"],
+            "lookup_mode": "saucenao_iqdb",
+            "send_original": "on_fail",
+            "saucenao_regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
+            "iqdb_regex_filters": [".*gelbooru.*", ".*"],
+            "target_page": "name",
+            "target_page_name": "HC"
+        },
+        {
+            "id": "saucenao_iqdb_hover",
+            "title": "SauceNao && IQDB lookup, then send to Hydrus page 'HC' (hovered image)",
+            "action": "iqdb_saucenao",
+            "contexts": ["hoverimage"],
+            "lookup_mode": "saucenao_iqdb",
+            "send_original": "on_fail",
+            "saucenao_regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
+            "iqdb_regex_filters": [".*gelbooru.*", ".*"],
+            "target_page": "name",
+            "target_page_name": "HC",
+            "shortcuts": [3]
+        },
+        {
+            "id": "saucenao_iqdb_selection",
+            "title": "SauceNao && IQDB lookup images in selection, then send to Hydrus page 'HC'",
+            "action": "iqdb_saucenao",
             "contexts": ["selection"],
-            "delay": 5
+            "lookup_mode": "saucenao_iqdb",
+            "send_original": "on_fail",
+            "saucenao_regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
+            "iqdb_regex_filters": [".*gelbooru.*", ".*"],
+            "target_page": "name",
+            "target_page_name": "HC",
+            "shortcuts": [4]
+        },
+        {
+            "id": "send_to_hydrus_tags",
+            "title": "Ask for tags then send to Hydrus page 'HC'",
+            "action": "send_to_hydrus",
+            "contexts": ["image", "video", "audio", "link"],
+            "target_page": "name",
+            "target_page_name": "HC",
+            "ask_tags": [
+                ["local tags"]
+            ]
+        },
+        {
+            "id": "send_to_hydrus_meme",
+            "title": "Send to Hydrus page 'HC', tag with meme",
+            "action": "send_to_hydrus",
+            "contexts": ["image", "video", "audio", "link"],
+            "target_page": "name",
+            "target_page_name": "HC",
+            "tags": {
+                "local tags": ["meme"]
+            }
+        },
+        {
+            "id": "saucenao",
+            "title": "SauceNao lookup, then send to Hydrus page 'HC'",
+            "action": "saucenao",
+            "contexts": ["image"],
+            "send_original": "on_fail",
+            "regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
+            "target_page": "name",
+            "target_page_name": "HC"
+        },
+        {
+            "id": "iqdb",
+            "title": "IQDB lookup, then send to Hydrus page 'HC'",
+            "action": "iqdb",
+            "contexts": ["image"],
+            "send_original": "on_fail",
+            "regex_filters": [".*gelbooru.*", ".*"],
+            "target_page": "name",
+            "target_page_name": "HC"
+        },
+        {
+            "id": "iqdb3d",
+            "title": "IQDB 3D lookup, then send to Hydrus page 'HC'",
+            "action": "iqdb3d",
+            "contexts": ["image"],
+            "send_original": "on_fail",
+            "target_page": "name",
+            "target_page_name": "HC"
+        },
+        {
+            "id": "saucenao_simple",
+            "title": "SauceNao reverse image search",
+            "action": "simple_lookup",
+            "contexts": ["image"],
+            "sites": ["saucenao"]
+        },
+        {
+            "id": "yandex",
+            "title": "Yandex reverse image search",
+            "action": "simple_lookup",
+            "contexts": ["image", "link", "selection"],
+            "sites": ["yandex"],
+            "target": "current_tab"
+        },
+        {
+            "id": "yandex_iqdb_saucenao",
+            "title": "Yandex + IQDB + SauceNao reverse image search",
+            "action": "simple_lookup",
+            "contexts": ["image", "link"],
+            "sites": ["yandex", "iqdb", "saucenao"],
+        },
+        {
+            "id": "tracedotmoe",
+            "title": "trace.moe lookup",
+            "action": "simple_lookup",
+            "contexts": ["image"],
+            "sites": ["tracedotmoe"],
+        },
+        {
+            "id": "open_links",
+            "title": "Open links in selection on new tabs",
+            "action": "open_links",
+            "contexts": ["selection"]
         }
     ], null, 2);
 var MEME = "You guys know that there are people who actually use hydrus for searching their files instead of just downloading every trash they can find? So since people exist who want to actually use hydrus, it's way more useful to have or-search instead of a shitty API that only retards would benefit from (that's not true but or-search is easier to implement and IT IS USEFUL.. especially if you use your own tagging style instead of the bs ptr tagging system which is just stupid imo) - end of discussion.";
@@ -116,17 +282,6 @@ function get_div_bkg_image(div) {
 
 function isImageURL(str) {
     return /.*\.(jpg|png|jpeg|bmp|gif|flif|heif|heic|webp|djvu|tiff|tif)$/.test(str.toLowerCase());
-}
-
-function resolve_redirect_and_download_url(url_to_dl) {
-    var req = new XMLHttpRequest();
-    req.onreadystatechange = function() {
-        if (req.readyState === 4) {
-            download_url(req.responseURL);
-        }
-    }
-    req.open('GET', url_to_dl, true);
-    req.send();
 }
 
 function remove_arr_dupes(a) {
@@ -194,9 +349,12 @@ function unquote_comma(str) {
     return res;
 }
 
+var respReceived = false;
+
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customAlert(text) {
+    if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().alert(text);
     var respReceived = false;
     var result = false;
     chrome.tabs.query({
@@ -207,6 +365,9 @@ function customAlert(text) {
             'what': "alert",
             'text': text
         }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
             respReceived = true;
             result = response.result;
         })
@@ -218,7 +379,8 @@ function customAlert(text) {
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customPrompt(text, defaultText) {
-    var respReceived = false;
+    if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().prompt(text, defaultText);
+    respReceived = false;
     var result = '';
     chrome.tabs.query({
         active: true,
@@ -229,17 +391,26 @@ function customPrompt(text, defaultText) {
             'text': text,
             'defaultText': defaultText
         }, function(response) {
-            respReceived = true;
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
             result = response.result;
+            respReceived = true;
         })
     });
-    while (!respReceived) {}
+    var waitForCallback = function() {
+        if (!respReceived) {
+            setTimeout(waitForCallback, 1);
+        }
+    }
+    waitForCallback();
     return result;
 };
 
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customConfirm(text) {
+    if (!get_extension_prefix().startsWith("moz")) return chrome.extension.getBackgroundPage().confirm(text);
     var respReceived = false;
     var result = false;
     chrome.tabs.query({
@@ -250,6 +421,9 @@ function customConfirm(text) {
             'what': "confirm",
             'text': text
         }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
             respReceived = true;
             result = response.result;
         })
@@ -261,7 +435,7 @@ function customConfirm(text) {
 //To work around 8192 byte quote per storage item (fuck you google)
 function getMenuConfig(callback) {
     chrome.storage.sync.get({
-        MenuConfig0: DEFAULT_MENU_CONFIG,
+        MenuConfig0: '*INVALID*',
         MenuConfig1: '',
         MenuConfig2: '',
         MenuConfig3: '',
@@ -273,17 +447,16 @@ function getMenuConfig(callback) {
         MenuConfig9: ''
     }, function(items) {
         var cfg = items.MenuConfig0 + items.MenuConfig1 + items.MenuConfig2 + items.MenuConfig3 + items.MenuConfig4 + items.MenuConfig5 + items.MenuConfig6 + items.MenuConfig7 + items.MenuConfig8 + items.MenuConfig9;
+        if (cfg == '*INVALID*') cfg = DEFAULT_MENU_CONFIG;
         callback(cfg);
     });
 }
 
 //To work around 8192 byte quote per storage item (fuck you google)
 function setMenuConfig(text) {
-    var chunks = [];
-    for (var i = 8190; i < text.length; i += 8190) {
-        chunks.push(text.slice(i - 8190, i));
-    }
-    chunks.push(text.slice(text.length - (8190 - text.length % 4)));
+    var chunks = [].concat.apply([], text.split('').map(function(x, i) {
+        return i % 8190 ? [] : text.slice(i, i + 8190)
+    }));
     if (chunks.length > 10) {
         return false;
     } else {
@@ -307,7 +480,7 @@ function setMenuConfig(text) {
 function isStringArray(obj) {
     if (Array.isArray(obj)) {
         for (var i = 0; i < obj.length; i++) {
-            if (typeof obj[i] !== 'string') return false;
+            if (typeof obj[i] != 'string') return false;
         }
     } else return false;
     return true;

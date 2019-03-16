@@ -91,16 +91,19 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, continu
                 });
             });
 
-            var url_list_filtered = [];
+            if (items.IQDBRegexFilters.length > 0) {
+                var url_list_filtered = [];
 
-            for (var i = 0; i < items.IQDBRegexFilters.length; i++) {
-                for (var j = 0; j < urls.length; j++) {
-                    if (RegExp(items.IQDBRegexFilters[i]).test(urls[j])) url_list_filtered.push(urls[j]);
+                for (var i = 0; i < items.IQDBRegexFilters.length; i++) {
+                    for (var j = 0; j < urls.length; j++) {
+                        if (RegExp(items.IQDBRegexFilters[i]).test(urls[j])) url_list_filtered.push(urls[j]);
+                    }
+                    if (url_list_filtered.length > 0) break;
                 }
-                if (url_list_filtered.length > 0) break;
+
+                urls = url_list_filtered;
             }
 
-            urls = url_list_filtered;
             urls = remove_arr_dupes(urls);
 
             if (urls.length == 0) {
@@ -157,24 +160,27 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, continue_call
                 });
             });
 
-            var url_list_filtered = [];
+            if (items.SauceNaoRegexFilters.length > 0) {
+                var url_list_filtered = [];
 
-            for (var i = 0; i < items.SauceNaoRegexFilters.length; i++) {
-                for (var j = 0; j < urls.length; j++) {
-                    if (RegExp(items.SauceNaoRegexFilters[i]).test(urls[j])) url_list_filtered.push(urls[j]);
+                for (var i = 0; i < items.SauceNaoRegexFilters.length; i++) {
+                    for (var j = 0; j < urls.length; j++) {
+                        if (RegExp(items.SauceNaoRegexFilters[i]).test(urls[j])) url_list_filtered.push(urls[j]);
+                    }
+                    if (url_list_filtered.length > 0) break;
                 }
-                if (url_list_filtered.length > 0) break;
+
+                urls = url_list_filtered;
             }
 
-            urls = url_list_filtered;
             urls = remove_arr_dupes(urls);
 
             if (urls.length == 0) {
                 if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult)) {
-                    notify_error(action, failId, 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response.', prefix);
+                    notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response.', prefix);
                 } else {
                     download_url(u, tags_page_data, action, prefix);
-                    notify_error(action, failId, 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response. The original URL was sent to Hydrus.', prefix);
+                    notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response. The original URL was sent to Hydrus.', prefix);
                 }
                 continue_callback(false);
             } else {
@@ -187,7 +193,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, continue_call
                         download_url(urls[i], tags_page_data, action, prefix);
                     }
                 }
-                notify_succ(action, succId, 'Successful SauceNao lookup', 'SauceNao lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.', prefix);
+                notify_succ(action, "saucenaosucc", 'Successful SauceNao lookup', 'SauceNao lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.', prefix);
                 continue_callback(true);
             }
         }
@@ -226,6 +232,9 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                     for (var i = 0; i < response.length; i++) {
                         if (response[i]["status"] == 2) inDB = true;
                         if (response[i]["status"] == 3) deleted = true;
+                    }
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
                     }
                     if (inDB && deleted) {
                         chrome.browserAction.setBadgeText({
@@ -274,6 +283,9 @@ function updateBadge(tabId, changeInfo, tab) {
         url_xhr.onreadystatechange = function() {
             if (url_xhr.readyState == 4) {
                 if (url_xhr.status == 200) {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
                     resp = JSON.parse(url_xhr.responseText);
                     var badgeText = "???";
                     switch (resp['url_type']) {
@@ -345,26 +357,34 @@ chrome.commands.onCommand.addListener(function(cmd) {
 });
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
-    if (request.what == "popupButtonClicked") {
-        execute_user_action(request.id, {
-            source: 'popupButton',
-            'middleClick': request.middleClick
-        });
-    } else if (request.what == "needQueueUpdate") {
-        sendResponse({
-            'what': 'updateQueue',
-            'jobCount': queueJobCount
-        });
-    } else if (request.what == "needQueueUpdate") {
-        chrome.storage.sync.get({
-            CurrentClient: DEFAULT_CURRENT_CLIENT
-        }, function(items) {
+    if (chrome.runtime.lastError) {
+        console.log(chrome.runtime.lastError.message);
+    }
+    chrome.storage.sync.get({
+        CurrentClient: DEFAULT_CURRENT_CLIENT
+    }, function(items) {
+        if (chrome.runtime.lastError) {
+            console.log(chrome.runtime.lastError.message);
+        }
+        if (request.what == "popupButtonClicked") {
+            execute_user_action(request.id, {
+                source: 'popupButton',
+                'middleClick': request.middleClick
+            });
+            sendResponse({});
+        } else if (request.what == "needQueueUpdate") {
+            sendResponse({
+                'what': 'updateQueue',
+                'jobCount': queueJobCount
+            });
+        } else if (request.what == "needClientUpdate") {
             sendResponse({
                 'what': 'updateClient',
                 'clientID': items.CurrentClient
             });
-        });
-    }
+        }
+    });
+    return true;
 });
 
 chrome.contextMenus.removeAll(function() {
@@ -403,6 +423,17 @@ function notify_succ(a, id, title, text, prefix = '') {
     notify_internal(a, id, title, text, prefix, false);
 }
 
+function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, prefix = '') {
+    var req = new XMLHttpRequest();
+    req.onreadystatechange = function() {
+        if (req.readyState === 4) {
+            download_url(req.responseURL, tag_page_data, action, prefix);
+        }
+    }
+    req.open('GET', url_to_dl, true);
+    req.send();
+}
+
 function download_url(url_to_dl, tag_page_data, action, prefix = '') {
     withCurrentClientCredentials(function(items) {
         var url_xhr = new XMLHttpRequest();
@@ -429,7 +460,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '') {
             req_data.destination_page_name = tag_page_data.destination_page_name;
         }
         if (tag_page_data.hasOwnProperty('service_names_to_tags')) {
-            req_data.service_names_to_tags = tag_page_data.service_name_to_tags;
+            req_data.service_names_to_tags = tag_page_data.service_names_to_tags;
         }
         url_xhr.send(JSON.stringify(req_data));
     }, action);
@@ -446,7 +477,6 @@ function get_selection_links(image_mode, callback) {
         chrome.tabs.sendMessage(tabs[0].id, {
             what: "getSelection"
         }, function(response) {
-
             var url = response.url;
             var pathname = new URL(url).pathname;
             url = url.substring(0, url.indexOf(pathname));
@@ -463,11 +493,11 @@ function get_selection_links(image_mode, callback) {
 
             if (image_mode) {
                 var tmp_urls = [];
-                $("img").each(function() {
+                $container.find("img").each(function() {
                     tmp_urls.push($(this).prop('src'));
                 });
-                $("a").each(function() {
-                    if (isImageURL($(this).href)) tmp_urls.push($(this).href);
+                $container.find("a").each(function() {
+                    if (isImageURL(this.href)) tmp_urls.push(this.href);
                     $(this).children().each(function() {
                         if ($(this).prop("tagName") == "DIV") {
                             var bkgname = get_div_bkg_image($(this));
@@ -476,7 +506,7 @@ function get_selection_links(image_mode, callback) {
                     });
                 });
                 for (var i = 0; i < tmp_urls.length; i++) {
-                    var final_url = this.href.replace(extprefix + chrome.runtime.id + "/", tmp_urls[i]);
+                    var final_url = tmp_urls[i].replace(extprefix + chrome.runtime.id + "/", url);
                     if (extprefix.startsWith("moz")) final_url = final_url.replace(uuid_regex, url);
                     if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
                         urls.push(final_url);
@@ -566,11 +596,17 @@ function download_tabs_action(a, tabs, action_data) {
         return;
     }
     var middleClick = action_data.hasOwnProperty('middleClick') && action_data['middleClick'];
-    var tag_page_data = get_tag_page_data_as_needed(action);
+    var tag_page_data = get_tag_page_data_as_needed(a);
+    if (tag_page_data === null) return null;
     var close_tabs = (a.hasOwnProperty('close_tabs') && (a['close_tabs'] == 'always' || (a['close_tabs'] == 'auto' && middleClick))) || (!a.hasOwnProperty('close_tabs') && middleClick);
     for (var i = 0; i < tabs.length; i++) {
         download_url(tabs[i].url, tag_page_data, a);
         if (close_tabs) chrome.tabs.remove(tabs[i].id, function() {});
+    }
+    if (tabs.length == 1) {
+        notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", "1 tab was sent to Hydrus!", '');
+    } else {
+        notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", tabs.length.toString() + " tabs were sent to Hydrus!", '');
     }
 }
 
@@ -579,19 +615,21 @@ function get_tag_page_data_as_needed(a) {
     var service_names_to_tags = {};
     if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
     if (a.hasOwnProperty('ask_tags')) {
-        for (var i = 0; i < ask_tags.length; i++) {
-            var services = ask_tags[i].join(", ");
-            var res = customPrompt("Comma separated tags for services " + services + ":", "");
-            if (res !== null && res !== undefined) {
-                var unescaped = unquote_comma(res);
-                var tags = unescaped.split();
-                for (var j = 0; j < ask_tags[i].length; j++) {
-                    if (!service_names_to_tags.hasOwnProperty(ask_tags[i][j])) service_names_to_tags[ask_tags[i][j]] = [];
+        for (var i = 0; i < a['ask_tags'].length; i++) {
+            var services = a['ask_tags'][i].join(", ");
+            var msg = "Comma separated tags for services " + services + ":";
+            if (a['ask_tags'][i].length < 2) msg = "Comma separated tags for service " + services + ":";
+            var res_ = customPrompt(msg, "");
+            if (res_ !== null && res_ !== undefined) {
+                var unescaped = unquote_comma(res_);
+                var tags = unescaped.split(",");
+                for (var j = 0; j < a['ask_tags'][i].length; j++) {
+                    if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
                     for (var k = 0; k < tags.length; k++) {
-                        service_names_to_tags[ask_tags[i][j]].push(tags[k].trim());
+                        service_names_to_tags[a['ask_tags'][i][j]].push(tags[k].trim());
                     }
                 }
-            }
+            } else return null;
         }
     }
     res.service_names_to_tags = service_names_to_tags;
@@ -601,8 +639,10 @@ function get_tag_page_data_as_needed(a) {
         } else if (a.target_page == "ask") {
             var default_prompt_val = '';
             if (a.hasOwnProperty('target_page_name')) default_prompt_val = a.target_page_name;
-            var res = customPrompt('Destination page:', default_prompt_val);
-            if (res !== null && res !== undefined) res.destination_page_name = res;
+            var res_ = customPrompt('Destination page:', default_prompt_val);
+            if (res_ !== null && res_ !== undefined) {
+                res.destination_page_name = res_;
+            } else return null;
         } else if (a.target_page == "name") {
             res.destination_page_name = a.target_page_name;
         }
@@ -620,6 +660,7 @@ function get_urls_from_data(action, source_data, callback) {
             get_selection_links(action['action'] != 'send_to_hydrus', function(links) {
                 callback(links);
             });
+            break;
         } else if (['image', 'audio', 'video'].includes(action['contexts'][i])) {
             if (action['action'] == 'send_to_hydrus' && (!action.hasOwnProperty('force_media_src') || !action.force_media_src)) {
                 if (source_data.hasOwnProperty('linkUrl')) {
@@ -660,14 +701,17 @@ function get_urls_from_data(action, source_data, callback) {
                     console.error(chrome.runtime.lastError);
                 } //fuck you, firefox
                 chrome.tabs.sendMessage(tabs[0].id, {
-                    what: "getHoverLink"
+                    what: "getHoveredLink"
                 }, function(response) {
-                    if (response.hoverLink && response.hoverLink != '') {
-                        noCallbackAtEnd = true;
-                        callback([response.hoverLink]);
+                    if (response.hoveredLink && response.hoveredLink != '') {
+                        callback([response.hoveredLink]);
+                    } else {
+                        callback([]);
                     }
                 });
             });
+            noCallbackAtEnd = true;
+            break;
         } else if (action['contexts'][i] == 'hoverimage') {
             chrome.tabs.query({
                 active: true,
@@ -677,14 +721,17 @@ function get_urls_from_data(action, source_data, callback) {
                     console.error(chrome.runtime.lastError);
                 } //fuck you, firefox
                 chrome.tabs.sendMessage(tabs[0].id, {
-                    what: "getHoverImage"
+                    what: "getHoveredImage"
                 }, function(response) {
-                    if (response.hoverImage && response.hoverImage != '') {
-                        noCallbackAtEnd = true;
-                        callback([response.hoverImage]);
+                    if (response.hoveredImage && response.hoveredImage != '') {
+                        callback([response.hoveredImage]);
+                    } else {
+                        callback([]);
                     }
                 });
             });
+            noCallbackAtEnd = true;
+            break;
         }
     }
     if (!noCallbackAtEnd) callback(res);
@@ -702,7 +749,7 @@ var lookup_site_to_url_map = {
 
 function simple_lookup_single_url(url_template, url, target) {
     var final_url = url_template.replace('%TARGET_URL%', encodeURIComponent(url));
-    if (target == "current") {
+    if (target == "current_tab") {
         chrome.tabs.query({
             currentWindow: true,
             active: true
@@ -714,7 +761,7 @@ function simple_lookup_single_url(url_template, url, target) {
     } else {
         chrome.tabs.create({
             url: final_url,
-            active: target != "background"
+            active: target != "background_tab"
         });
     }
 }
@@ -724,9 +771,9 @@ function simple_lookup_action(action, urls) {
         notify_error(action, 'simple_lookup_fail', 'Simple lookup: no links found', "There were no links found in the selection!");
         return;
     }
-    var target = 'background';
-    if (action.hasOwnProperty['target']) target = action.target;
-    if (urls.length > 1 || action.sites.length > 1 || (action.sites.includes("custom") && action.urls.length > 1)) target = 'background';
+    var target = 'background_tab';
+    if (action.hasOwnProperty('target')) target = action.target;
+    if (urls.length > 1 || action.sites.length > 1 || (action.sites.includes("custom") && action.urls.length > 1)) target = 'background_tab';
     for (var k = 0; k < urls.length; k++) {
         for (var i = 0; i < action.sites.length; i++) {
             if (action.sites[i] != "custom") {
@@ -746,6 +793,7 @@ function send_to_hydrus_action(action, urls) {
         return;
     }
     var tag_page_data = get_tag_page_data_as_needed(action);
+    if (tag_page_data === null) return null;
     if (urls.length == 1 || customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'))) {
         for (var i = 0; i < urls.length; i++) {
             download_url(urls[i], tag_page_data, action);
@@ -817,6 +865,7 @@ function exec_lookup_action_with_url_timeouts(action, urls, callback) {
     }
     create_reverse_lookup_config(action, action['action'] == 'iqdb3d', function(lookup_config) {
         var tag_page_data = get_tag_page_data_as_needed(action);
+        if (tag_page_data === null) return null;
         if (urls.length == 1) {
             callback(action, tag_page_data, lookup_config, urls[0]);
         } else {
@@ -824,10 +873,13 @@ function exec_lookup_action_with_url_timeouts(action, urls, callback) {
                 var delay = 5000;
                 increaseQueueJobCount(urls.length);
                 for (var i = 0; i < urls.length; i++) {
-                    setTimeout(function() {
-                        callback(action, tag_page_data, lookup_config, urls[i]);
-                        decreaseQueueJobCount(1);
-                    }, delay * i);
+                    var wrapper = function(url) {
+                        setTimeout(function() {
+                            callback(action, tag_page_data, lookup_config, url);
+                            decreaseQueueJobCount(1);
+                        }, delay * i);
+                    }
+                    wrapper(urls[i]);
                 }
             }
         }
@@ -1003,11 +1055,11 @@ function execute_user_action(action_id, action_data) {
                             currentWindow: true
                         }, function(tabs) {
                             var filtered_tabs = [];
-                            if (a['filter_mode'].startsWith('ask_')) {
-                                if (a['filter_mode'] == 'ask_url') {
+                            if (menuData['filter_mode'].startsWith('ask_')) {
+                                if (menuData['filter_mode'] == 'ask_url') {
                                     var result = customPrompt('URL filter regex:', '');
                                     download_tabs_filter_action(menuData, tabs, result, action_data);
-                                } else if (a['filter_mode'] == 'ask_title') {
+                                } else if (menuData['filter_mode'] == 'ask_title') {
                                     var result = customPrompt('Title filter regex:', '');
                                     download_tabs_filter_action(menuData, tabs, result, action_data);
                                 }

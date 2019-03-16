@@ -381,7 +381,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
                         <td>No</td>
                     </tr>
                 </table>
-                If an action is activated by a shortcut and there are multiple valid contexts to get data from, the context used will be the first suitable which is listed in the <b>contexts</b> array. All actions which communicate with Hydrus can have an optional <b>client_id</b> property, which specifies which client the action will talk to regardless of the currently selected default client. This is only relevant if you use multiple clients, otherwise it has no effect even if set.
+                If when an action is activated and there are multiple valid contexts to get data from, the context used will be the first suitable which is listed in the <b>contexts</b> array. All actions which communicate with Hydrus can have an optional <b>client_id</b> property, which specifies which client the action will talk to regardless of the currently selected default client. This is only relevant if you use multiple clients, otherwise it has no effect even if set.
                 <br>
                 <h3>The open_links action</h3>
                 Valid contexts for this action are hidden, popup and selection. Optionally it may have a <b>delay</b> property, with a non-negative integer as value. The extension will wait this many seconds before opening the next tab (by default there is no delay).

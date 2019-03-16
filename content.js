@@ -56,10 +56,10 @@ function getSelectionHTML() {
 }
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+    if (chrome.runtime.lastError) {
+        console.error(chrome.runtime.lastError);
+    } //fuck you, firefox
     if (request.what == "getSelection") {
-        if (chrome.runtime.lastError) {
-            console.error(chrome.runtime.lastError);
-        } //fuck you, firefox
         var selection = getSelectionHTML();
         sendResponse({
             body: selection,
@@ -67,16 +67,10 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             subject: document.title
         });
     } else if (request.what == "getHoveredLink") {
-        if (chrome.runtime.lastError) {
-            console.error(chrome.runtime.lastError);
-        } //fuck you, firefox
         sendResponse({
             hoveredLink: currentHoveredLink
         });
     } else if (request.what == "getHoveredImage") {
-        if (chrome.runtime.lastError) {
-            console.error(chrome.runtime.lastError);
-        } //fuck you, firefox
         sendResponse({
             hoveredImage: currentHoveredImage
         });
@@ -93,9 +87,8 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             result: prompt(request.text, request.defaultText)
         });
-    } else {
-        sendResponse({});
     }
+    return true;
 });
 
 document.addEventListener('mouseover', function(event) {

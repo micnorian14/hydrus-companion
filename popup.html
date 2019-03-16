@@ -19,6 +19,7 @@
 
         #title,
         #queueTitle,
+        #clientTitle,
         #currTabTitle {
             text-align: center;
             display: flex;
@@ -28,7 +29,9 @@
             font-size: 16px;
         }
 
-        #currTabTitle {
+        #currTabTitle,
+        #queueTitle,
+        #clientTitle {
             font-size: 14px;
         }
 
@@ -104,7 +107,7 @@
 <body>
     <div id="title"><img src="icon200.png" width=30 style="margin:4px;">Hydrus Companion</div>
     <div id="currentClient">
-        <div id="clientTitle">Currently active client</div>
+        <div id="clientTitle">Active client</div>
         <div id="clientText"></div>
     </div>
     <div id="queue">
