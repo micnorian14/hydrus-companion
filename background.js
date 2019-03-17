@@ -233,35 +233,56 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                         if (response[i]["status"] == 2) inDB = true;
                         if (response[i]["status"] == 3) deleted = true;
                     }
-                    if (chrome.runtime.lastError) {
-                        console.error(chrome.runtime.lastError.message);
-                    }
                     if (inDB && deleted) {
                         chrome.browserAction.setBadgeText({
                             text: "✓|🗙",
                             tabId: tabId
+                        }, function() {
+                            if (chrome.runtime.lastError) {
+                                console.error(chrome.runtime.lastError.message);
+                            }
                         });
                         chrome.browserAction.setBadgeBackgroundColor({
                             color: "#fdfd96",
                             tabId: tabId
+                        }, function() {
+                            if (chrome.runtime.lastError) {
+                                console.error(chrome.runtime.lastError.message);
+                            }
                         });
                     } else if (inDB) {
                         chrome.browserAction.setBadgeText({
                             text: "✓",
                             tabId: tabId
+                        }, function() {
+                            if (chrome.runtime.lastError) {
+                                console.error(chrome.runtime.lastError.message);
+                            }
                         });
                         chrome.browserAction.setBadgeBackgroundColor({
                             color: "#77dd77",
                             tabId: tabId
+                        }, function() {
+                            if (chrome.runtime.lastError) {
+                                console.error(chrome.runtime.lastError.message);
+                            }
                         });
                     } else if (deleted) {
                         chrome.browserAction.setBadgeText({
                             text: "🗙",
                             tabId: tabId
+                        }, function() {
+                            if (chrome.runtime.lastError) {
+                                console.error(chrome.runtime.lastError.message);
+                            }
                         });
                         chrome.browserAction.setBadgeBackgroundColor({
                             color: "#ff6961",
                             tabId: tabId
+                        }, function() {
+                            if (chrome.runtime.lastError) {
+                                console.error(chrome.runtime.lastError.message);
+                            }
                         });
                     }
                 }
@@ -308,10 +329,18 @@ function updateBadge(tabId, changeInfo, tab) {
                     chrome.browserAction.setBadgeText({
                         text: badgeText,
                         tabId: tabId
+                    }, function() {
+                        if (chrome.runtime.lastError) {
+                            console.error(chrome.runtime.lastError.message);
+                        }
                     });
                     chrome.browserAction.setBadgeBackgroundColor({
                         color: "#242424",
                         tabId: tabId
+                    }, function() {
+                        if (chrome.runtime.lastError) {
+                            console.error(chrome.runtime.lastError.message);
+                        }
                     });
                     updateBadgeWithURLFileInfo(tab.url, tabId);
                 }
@@ -365,9 +394,8 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             source: 'popupButton',
             'middleClick': request.middleClick
         });
-        sendResponse({});
     } else if (request.what == "needQueueUpdate") {
-        sendResponse({
+        chrome.runtime.sendMessage({
             'what': 'updateQueue',
             'jobCount': queueJobCount
         });
@@ -375,7 +403,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         chrome.storage.sync.get({
             CurrentClient: DEFAULT_CURRENT_CLIENT
         }, function(items) {
-            sendResponse({
+            chrome.runtime.sendMessage({
                 'what': 'updateClient',
                 'clientID': items.CurrentClient
             });
@@ -741,7 +769,7 @@ function get_urls_from_data(action, source_data, callback) {
                     if (chrome.runtime.lastError) {
                         console.error(chrome.runtime.lastError.message);
                     }
-                    if (response.hoveredLink && response.hoveredLink != '') {
+                    if (response !== undefined && response.hoveredLink && response.hoveredLink != '') {
                         callback([response.hoveredLink]);
                     } else {
                         callback([]);
@@ -764,7 +792,7 @@ function get_urls_from_data(action, source_data, callback) {
                     if (chrome.runtime.lastError) {
                         console.error(chrome.runtime.lastError.message);
                     }
-                    if (response.hoveredImage && response.hoveredImage != '') {
+                    if (response !== undefined && response.hoveredImage && response.hoveredImage != '') {
                         callback([response.hoveredImage]);
                     } else {
                         callback([]);

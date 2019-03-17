@@ -124,13 +124,17 @@ $('#currentClient').hide();
 $('#queue').hide();
 
 chrome.runtime.sendMessage({
-    'what': 'needQueueUpdate'
-}, function(resp) {
-    updateQueueText(resp);
-});
+        'what': 'needQueueUpdate'
+    }
+    /*, function(resp) {
+        updateQueueText(resp);
+    }*/
+);
 
 chrome.runtime.sendMessage({
-    'what': 'needClientUpdate'
-}, function(resp) {
-    updateClientText(resp);
-});
+        'what': 'needClientUpdate'
+    }
+    /*, function(resp) {
+        updateClientText(resp);
+    }*/
+);
