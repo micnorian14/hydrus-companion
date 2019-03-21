@@ -58,7 +58,6 @@ wait for the next Firefox release (66) which should have this feature.
 1. You won't get specific error messages about problems in the menu configuration (it will still show a message below the save button if it could save the config or not).
 2. Many features (especially those that send files/URLs to Hydrus) will not work on empty or special browser pages (like the about:* pages) or if the current active page
 is such a page.
-3. ascii2d lookup doesn't work on Firefox (it's a Firefox bug: [https://bugzilla.mozilla.org/show_bug.cgi?id=1344465](https://bugzilla.mozilla.org/show_bug.cgi?id=1344465)).
 
 #### Chrome and derivatives
 

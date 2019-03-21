@@ -826,51 +826,8 @@ var lookup_site_to_url_map = {
     tineye: "http://tineye.com/search/?url=%TARGET_URL%",
     google: "http://www.google.com/searchbyimage?image_url=%TARGET_URL%",
     yandex: "https://yandex.com/images/search?source=collections&&url=%TARGET_URL%&rpt=imageview",
-    tracedotmoe: "https://trace.moe/?url=%TARGET_URL%"
-}
-
-//From: https://stackoverflow.com/questions/7387217/chrome-extension-development-post-to-new-tab
-function postData(url, data, target) {
-    var tab_callback = function(tab) {
-        var handler = function(tabId, changeInfo) {
-            if (tabId === tab.id && changeInfo.status === "complete") {
-                chrome.tabs.onUpdated.removeListener(handler);
-                chrome.tabs.sendMessage(tabId, {
-                    url: url,
-                    data: data
-                });
-            }
-        }
-        // in case we're faster than page load (usually):
-        chrome.tabs.onUpdated.addListener(handler);
-        // just in case we're too late with the listener:
-        chrome.tabs.sendMessage(tab.id, {
-            url: url,
-            data: data
-        });
-    };
-
-    if (target == "current_tab") {
-        chrome.tabs.query({
-            currentWindow: true,
-            active: true
-        }, function(tabs) {
-            chrome.tabs.update(tabs[0].id, {
-                url: chrome.runtime.getURL("post.html")
-            }, tab_callback);
-        });
-    } else {
-        chrome.tabs.create({
-            url: chrome.runtime.getURL("post.html"),
-            active: target != "background_tab"
-        }, tab_callback);
-    }
-}
-
-function simple_lookup_ascii2d(url, target) {
-    postData("http://ascii2d.net/imagesearch/search", {
-        "uri": url
-    }, target);
+    tracedotmoe: "https://trace.moe/?url=%TARGET_URL%",
+    ascii2d: "https://ascii2d.net/search/url/%TARGET_URL%"
 }
 
 function simple_lookup_single_url(url_template, url, target) {
@@ -903,11 +860,7 @@ function simple_lookup_action(action, urls) {
     for (var k = 0; k < urls.length; k++) {
         for (var i = 0; i < action.sites.length; i++) {
             if (action.sites[i] != "custom") {
-                if (action.sites[i] == "ascii2d") {
-                    simple_lookup_ascii2d(urls[k], target);
-                } else {
-                    simple_lookup_single_url(lookup_site_to_url_map[action.sites[i]], urls[k], target);
-                }
+                simple_lookup_single_url(lookup_site_to_url_map[action.sites[i]], urls[k], target);
             } else {
                 for (var j = 0; j < action['urls'].length; j++) {
                     simple_lookup_single_url(action['urls'][j], urls[k], target);
