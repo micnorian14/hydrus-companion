@@ -452,14 +452,12 @@ function setMenuConfig(objectToStore) {
     var i = 0,
         storageObj = {},
         // (note: QUOTA_BYTES_PER_ITEM only on sync storage)
-        // subtract two for the quotes added by stringification     
         // extra -16 to err on the safe side
         maxBytesPerItem = chrome.storage.sync.QUOTA_BYTES_PER_ITEM - 16,
         // since the key uses up some per-item quota, use
         // "maxValueBytes" to see how much is left for the value
         maxValueBytes, index, segment, counter;
 
-    // split jsonstr into chunks and store them in an object
     while (objectToStore.length > 0) {
         index = "MenuConfig" + i++;
         if (i > 9) return false;

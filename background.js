@@ -366,6 +366,12 @@ chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
     }
 })
 
+chrome.tabs.onRemoved.addListener(function(tabId, removeInfo) {
+chrome.tabs.query({active:true,currentWindow:true}, function(tabs) {
+    updateBadge(tabs[0].id, {}, tabs[0]);
+});
+})
+
 chrome.commands.onCommand.addListener(function(cmd) {
     if (cmd.startsWith("action-")) {
         var num = parseInt(cmd.substr(7));
