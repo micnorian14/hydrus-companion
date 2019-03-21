@@ -444,28 +444,57 @@ function getMenuConfig(callback) {
     });
 }
 
-//To work around 8192 byte quote per storage item (fuck you google)
-function setMenuConfig(text) {
-    var chunks = [].concat.apply([], text.split('').map(function(x, i) {
-        return i % 8190 ? [] : text.slice(i, i + 8190)
-    }));
-    if (chunks.length > 10) {
-        return false;
-    } else {
-        while (chunks.length < 10) chunks.push('');
-        chrome.storage.sync.set({
-            MenuConfig0: chunks[0],
-            MenuConfig1: chunks[1],
-            MenuConfig2: chunks[2],
-            MenuConfig3: chunks[3],
-            MenuConfig4: chunks[4],
-            MenuConfig5: chunks[5],
-            MenuConfig6: chunks[6],
-            MenuConfig7: chunks[7],
-            MenuConfig8: chunks[8],
-            MenuConfig9: chunks[9]
-        }, function() {});
+function lengthInUtf8Bytes(str) {
+    return (new TextEncoder('utf-8').encode(str)).length;
+}
+
+function setMenuConfig(objectToStore) {
+    var i = 0,
+        storageObj = {},
+        // (note: QUOTA_BYTES_PER_ITEM only on sync storage)
+        // subtract two for the quotes added by stringification     
+        // extra -16 to err on the safe side
+        maxBytesPerItem = chrome.storage.sync.QUOTA_BYTES_PER_ITEM - 16,
+        // since the key uses up some per-item quota, use
+        // "maxValueBytes" to see how much is left for the value
+        maxValueBytes, index, segment, counter;
+
+    // split jsonstr into chunks and store them in an object
+    while (objectToStore.length > 0) {
+        index = "MenuConfig" + i++;
+        if (i > 9) return false;
+        maxValueBytes = maxBytesPerItem - lengthInUtf8Bytes(index);
+
+        counter = maxValueBytes;
+        segment = objectToStore.substr(0, counter);
+        while (lengthInUtf8Bytes(JSON.stringify(segment)) > maxValueBytes)
+            segment = objectToStore.substr(0, --counter);
+
+        storageObj[index] = segment;
+        objectToStore = objectToStore.substr(counter);
     }
+
+    chrome.storage.sync.set({
+        MenuConfig0: '*INVALID*',
+        MenuConfig1: '',
+        MenuConfig2: '',
+        MenuConfig3: '',
+        MenuConfig4: '',
+        MenuConfig5: '',
+        MenuConfig6: '',
+        MenuConfig7: '',
+        MenuConfig8: '',
+        MenuConfig9: ''
+    }, function() {
+        if (chrome.runtime.lastError) {
+            console.error(chrome.runtime.lastError.message);
+        }
+        chrome.storage.sync.set(storageObj, function() {
+            if (chrome.runtime.lastError) {
+                console.error(chrome.runtime.lastError.message);
+            }
+        });
+    });
     return true;
 }
 

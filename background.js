@@ -487,6 +487,9 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '') {
         if (tag_page_data.hasOwnProperty('service_names_to_tags')) {
             req_data.service_names_to_tags = tag_page_data.service_names_to_tags;
         }
+        if (tag_page_data.hasOwnProperty('show_destination_page')) {
+            req_data.show_destination_page = tag_page_data.show_destination_page;
+        }
         url_xhr.send(JSON.stringify(req_data));
     }, action);
 }
@@ -683,6 +686,7 @@ function get_tag_page_data_as_needed_chrome_only(a) {
             res.destination_page_name = a.target_page_name;
         }
     }
+    if (a.hasOwnProperty('show_destination_page')) res.show_destination_page = a.show_destination_page;
     return res;
 }
 
@@ -865,7 +869,7 @@ function send_to_hydrus_action(action, urls) {
         if (tag_page_data === null) return null;
         if (urls.length == 1) {
             download_url(urls[0], tag_page_data, action);
-            notify_succ(action, 'url_sent', 'URL sent to Hydrus', 'URL sent to Hydrus: ' + urls[0]);
+            notify_succ(action, 'url_sent', 'URL sent to Hydrus', urls[0]);
         } else {
             customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'), function(result) {
                 if (result) {

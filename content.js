@@ -135,6 +135,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                 res.destination_page_name = a.target_page_name;
             }
         }
+        if (a.hasOwnProperty('show_destination_page')) res.show_destination_page = a.show_destination_page;
         sendResponse({
             res: res
         });
