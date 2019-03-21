@@ -449,15 +449,11 @@ function lengthInUtf8Bytes(str) {
 }
 
 function setMenuConfig(objectToStore) {
-    var i = 0,
-        storageObj = {},
-        // (note: QUOTA_BYTES_PER_ITEM only on sync storage)
-        // extra -16 to err on the safe side
-        maxBytesPerItem = chrome.storage.sync.QUOTA_BYTES_PER_ITEM - 16,
-        // since the key uses up some per-item quota, use
-        // "maxValueBytes" to see how much is left for the value
-        maxValueBytes, index, segment, counter;
+    var i = 0, storageObj = {}, maxValueBytes, index, segment, counter;
 
+    var maxBytesPerItem = 8192-16;
+    if(!get_extension_prefix().startsWith("moz")) maxBytesPerItem = chrome.storage.sync.QUOTA_BYTES_PER_ITEM - 16;
+        
     while (objectToStore.length > 0) {
         index = "MenuConfig" + i++;
         if (i > 9) return false;

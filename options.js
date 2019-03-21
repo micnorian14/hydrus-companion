@@ -209,7 +209,7 @@ function validate_menu_config(raw_text) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
-                if (!item.hasOwnProperty('sites') || !isStringArray(item['sites']) || !arr1_subset_of_arr2(item['sites'], ["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "tracedotmoe", "custom"])) {
+                if (!item.hasOwnProperty('sites') || !isStringArray(item['sites']) || !arr1_subset_of_arr2(item['sites'], ["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "tracedotmoe", "custom", "ascii2d"])) {
                     chrome.extension.getBackgroundPage().alert('Missing sites property in ' + id);
                     return false;
                 }
@@ -436,7 +436,7 @@ function test_access() {
                     if (api_key_xhr.status == 200) {
                         apistatus.textContent = JSON.parse(api_key_xhr.responseText)['human_description'];
                     } else {
-                        apistatus.textContent = 'Something went wrong while querying API permissions (HTTP status code: ' + api_key_xhr.toString() + '), check your settings and that Hydrus is running!';
+                        apistatus.textContent = 'Something went wrong while querying API permissions (HTTP status code: ' + api_key_xhr.status.toString() + '), check your settings and that Hydrus is running!';
                     }
                 }
             };

@@ -117,7 +117,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, continu
             } else {
                 if (items.IQDBSendOriginalAlways) urls.push(u);
                 for (var i = 0; i < urls.length; i++) {
-                    if (urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
+                    if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
                     {
                         resolve_redirect_and_download_url(urls[i], tags_page_data, action, prefix);
                     } else {
@@ -186,7 +186,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, continue_call
             } else {
                 if (items.SauceNaoSendOriginalAlways) urls.push(u);
                 for (var i = 0; i < urls.length; i++) {
-                    if (urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
+                    if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
                     {
                         resolve_redirect_and_download_url(urls[i], tags_page_data, action, prefix);
                     } else {
@@ -367,9 +367,12 @@ chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
 })
 
 chrome.tabs.onRemoved.addListener(function(tabId, removeInfo) {
-chrome.tabs.query({active:true,currentWindow:true}, function(tabs) {
-    updateBadge(tabs[0].id, {}, tabs[0]);
-});
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        updateBadge(tabs[0].id, {}, tabs[0]);
+    });
 })
 
 chrome.commands.onCommand.addListener(function(cmd) {
@@ -826,6 +829,50 @@ var lookup_site_to_url_map = {
     tracedotmoe: "https://trace.moe/?url=%TARGET_URL%"
 }
 
+//From: https://stackoverflow.com/questions/7387217/chrome-extension-development-post-to-new-tab
+function postData(url, data, target) {
+    var tab_callback = function(tab) {
+        var handler = function(tabId, changeInfo) {
+            if (tabId === tab.id && changeInfo.status === "complete") {
+                chrome.tabs.onUpdated.removeListener(handler);
+                chrome.tabs.sendMessage(tabId, {
+                    url: url,
+                    data: data
+                });
+            }
+        }
+        // in case we're faster than page load (usually):
+        chrome.tabs.onUpdated.addListener(handler);
+        // just in case we're too late with the listener:
+        chrome.tabs.sendMessage(tab.id, {
+            url: url,
+            data: data
+        });
+    };
+
+    if (target == "current_tab") {
+        chrome.tabs.query({
+            currentWindow: true,
+            active: true
+        }, function(tabs) {
+            chrome.tabs.update(tabs[0].id, {
+                url: chrome.runtime.getURL("post.html")
+            }, tab_callback);
+        });
+    } else {
+        chrome.tabs.create({
+            url: chrome.runtime.getURL("post.html"),
+            active: target != "background_tab"
+        }, tab_callback);
+    }
+}
+
+function simple_lookup_ascii2d(url, target) {
+    postData("http://ascii2d.net/imagesearch/search", {
+        "uri": url
+    }, target);
+}
+
 function simple_lookup_single_url(url_template, url, target) {
     var final_url = url_template.replace('%TARGET_URL%', encodeURIComponent(url));
     if (target == "current_tab") {
@@ -856,7 +903,11 @@ function simple_lookup_action(action, urls) {
     for (var k = 0; k < urls.length; k++) {
         for (var i = 0; i < action.sites.length; i++) {
             if (action.sites[i] != "custom") {
-                simple_lookup_single_url(lookup_site_to_url_map[action.sites[i]], urls[k], target);
+                if (action.sites[i] == "ascii2d") {
+                    simple_lookup_ascii2d(urls[k], target);
+                } else {
+                    simple_lookup_single_url(lookup_site_to_url_map[action.sites[i]], urls[k], target);
+                }
             } else {
                 for (var j = 0; j < action['urls'].length; j++) {
                     simple_lookup_single_url(action['urls'][j], urls[k], target);
