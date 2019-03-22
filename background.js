@@ -35,7 +35,7 @@ function decreaseQueueJobCount(n) {
     });
 }
 
-function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, continue_callback) {
+function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable_send_original, continue_callback) {
     var url_xhr = new XMLHttpRequest();
     var baseUrl = 'https://iqdb.org/';
     var serviceName = 'IQDB';
@@ -107,7 +107,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, continu
             urls = remove_arr_dupes(urls);
 
             if (urls.length == 0) {
-                if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult)) {
+                if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original) {
                     notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ' response.', prefix);
                 } else {
                     download_url(u, tags_page_data, action, prefix);
@@ -115,7 +115,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, continu
                 }
                 continue_callback(false);
             } else {
-                if (items.IQDBSendOriginalAlways) urls.push(u);
+                if (items.IQDBSendOriginalAlways && !disable_send_original) urls.push(u);
                 for (var i = 0; i < urls.length; i++) {
                     if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
                     {
@@ -132,7 +132,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, continu
     url_xhr.send();
 }
 
-function saucenao_lookup(u, action, items, tags_page_data, prefix, continue_callback) {
+function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_original, continue_callback) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("GET", 'https://saucenao.com/search.php' + format_params({
         db: '999',
@@ -176,7 +176,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, continue_call
             urls = remove_arr_dupes(urls);
 
             if (urls.length == 0) {
-                if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult)) {
+                if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult) || disable_send_original) {
                     notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response.', prefix);
                 } else {
                     download_url(u, tags_page_data, action, prefix);
@@ -184,7 +184,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, continue_call
                 }
                 continue_callback(false);
             } else {
-                if (items.SauceNaoSendOriginalAlways) urls.push(u);
+                if (items.SauceNaoSendOriginalAlways && !disable_send_original) urls.push(u);
                 for (var i = 0; i < urls.length; i++) {
                     if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
                     {
@@ -371,7 +371,7 @@ chrome.tabs.onRemoved.addListener(function(tabId, removeInfo) {
         active: true,
         currentWindow: true
     }, function(tabs) {
-        updateBadge(tabs[0].id, {}, tabs[0]);
+        if(tabs[0] !== undefined) updateBadge(tabs[0].id, {}, tabs[0]);
     });
 })
 
@@ -977,25 +977,25 @@ function exec_lookup_action_with_url_timeouts(action, urls, callback) {
 }
 
 function iqdb_action(action, tag_page_data, lookup_config, url) {
-    iqdb_lookup(url, false, action, lookup_config, tag_page_data, '', function(res) {});
+    iqdb_lookup(url, false, action, lookup_config, tag_page_data, '', false, function(res) {});
 }
 
 function iqdb3d_action(action, tag_page_data, lookup_config, url) {
-    iqdb_lookup(url, true, action, lookup_config, tag_page_data, '', function(res) {});
+    iqdb_lookup(url, true, action, lookup_config, tag_page_data, '', false, function(res) {});
 }
 
 function saucenao_action(action, tag_page_data, lookup_config, url) {
-    saucenao_lookup(url, action, lookup_config, tag_page_data, '', function(res) {});
+    saucenao_lookup(url, action, lookup_config, tag_page_data, '', false, function(res) {});
 }
 
 function iqdb_saucenao_action(action, tag_page_data, lookup_config, url) {
     if (action['lookup_mode'] == 'iqdb_saucenao') {
-        iqdb_lookup(url, false, action, lookup_config, tag_page_data, 'iqdb_', function(res) {
-            if (!res) saucenao_lookup(url, action, lookup_config, tag_page_data, 'saucenao_', function(res) {});
+        iqdb_lookup(url, false, action, lookup_config, tag_page_data, 'iqdb_', true, function(res) {
+            if (!res) saucenao_lookup(url, action, lookup_config, tag_page_data, 'saucenao_', false, function(res) {});
         });
     } else {
-        saucenao_lookup(url, action, lookup_config, tag_page_data, 'saucenao_', function(res) {
-            if (!res || action['lookup_mode'] == 'both') iqdb_lookup(url, false, action, lookup_config, tag_page_data, 'iqdb_', function(res) {});
+        saucenao_lookup(url, action, lookup_config, tag_page_data, 'saucenao_', true, function(res) {
+            if (!res || action['lookup_mode'] == 'both') iqdb_lookup(url, false, action, lookup_config, tag_page_data, 'iqdb_', false, function(res) {});
         });
     }
 }
