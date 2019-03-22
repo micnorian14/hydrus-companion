@@ -93,27 +93,30 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         var service_names_to_tags = {};
         if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
         if (a.hasOwnProperty('ask_tags')) {
-            for (var i = 0; i < a['ask_tags'].length; i++) {
-                var services = a['ask_tags'][i].join(", ");
-                var msg = "Comma separated tags for services " + services + ":";
-                if (a['ask_tags'][i].length < 2) msg = "Comma separated tags for service " + services + ":";
-                var res_ = window.prompt(msg, "");
-                if (res_ !== null && res_ !== undefined) {
-                    var unescaped = unquote_comma(res_);
-                    var tags = unescaped.split(",");
-                    for (var j = 0; j < a['ask_tags'][i].length; j++) {
-                        if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
-                        for (var k = 0; k < tags.length; k++) {
-                            service_names_to_tags[a['ask_tags'][i][j]].push(tags[k].trim());
+            chrome.storage.sync.get({
+                TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR
+            }, function(opts) {                
+                for (var i = 0; i < a['ask_tags'].length; i++) {
+                    var services = a['ask_tags'][i].join(", ");
+                    var msg = `${opts.TagInputSeparator} separated tags for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;                    
+                    var res_ = window.prompt(msg, "");
+                    if (res_ !== null && res_ !== undefined) {
+                        var unescaped = unquote_comma(res_);
+                        var tags = unescaped.split(opts.TagInputSeparator);
+                        for (var j = 0; j < a['ask_tags'][i].length; j++) {
+                            if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
+                            for (var k = 0; k < tags.length; k++) {
+                                service_names_to_tags[a['ask_tags'][i][j]].push(tags[k].trim());
+                            }
                         }
-                    }
-                } else {
-                    sendResponse({
-                        res: null
-                    });
-                    return;
-                };
-            }
+                    } else {
+                        sendResponse({
+                            res: null
+                        });
+                        return;
+                    };
+                }
+            });
         }
         res.service_names_to_tags = service_names_to_tags;
         if (a.hasOwnProperty('target_page')) {
