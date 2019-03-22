@@ -142,11 +142,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             res: res
         });
-        
-        return true;
     }
-    
-    return false;
 });
 
 document.addEventListener('mouseover', function(event) {
