@@ -334,13 +334,17 @@ function updateBadge(tabId, changeInfo, tab) {
                             console.error(chrome.runtime.lastError.message);
                         }
                     });
-                    chrome.browserAction.setBadgeBackgroundColor({
-                        color: "#242424",
-                        tabId: tabId
-                    }, function() {
-                        if (chrome.runtime.lastError) {
-                            console.error(chrome.runtime.lastError.message);
-                        }
+                    chrome.storage.sync.get({
+                        ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR
+                    }, function(opts) {
+                        chrome.browserAction.setBadgeBackgroundColor({
+                            color: opts.ExtensionBadgeColor,
+                            tabId: tabId
+                        }, function() {
+                            if (chrome.runtime.lastError) {
+                                console.error(chrome.runtime.lastError.message);
+                            }
+                        });
                     });
                     updateBadgeWithURLFileInfo(tab.url, tabId);
                 }
