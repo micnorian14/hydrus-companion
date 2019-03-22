@@ -658,21 +658,18 @@ function download_tabs_action(a, tabs, action_data) {
     });
 }
 
-function get_tag_page_data_as_needed_chrome_only(a) {
+function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator) {
     var res = {};
     var service_names_to_tags = {};
     if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
-    if (a.hasOwnProperty('ask_tags')) {
-        chrome.storage.sync.get({
-            TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR
-        }, function(opts) {                
+    if (a.hasOwnProperty('ask_tags')) {             
             for (var i = 0; i < a['ask_tags'].length; i++) {
                 var services = a['ask_tags'][i].join(", ");
-                var msg = `${opts.TagInputSeparator} separated tags for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;                    
+                var msg = `Tags separated by '${TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;                    
                 var res_ = window.prompt(msg, "");
                 if (res_ !== null && res_ !== undefined) {
                     var unescaped = unquote_comma(res_);
-                    var tags = unescaped.split(opts.TagInputSeparator);
+                    var tags = unescaped.split(TagInputSeparator);
                     for (var j = 0; j < a['ask_tags'][i].length; j++) {
                         if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
                         for (var k = 0; k < tags.length; k++) {
@@ -683,7 +680,6 @@ function get_tag_page_data_as_needed_chrome_only(a) {
                     return null;
                 };
             }
-        });
     }
     res.service_names_to_tags = service_names_to_tags;
     if (a.hasOwnProperty('target_page')) {
@@ -707,6 +703,9 @@ function get_tag_page_data_as_needed_chrome_only(a) {
 }
 
 function get_tag_page_data_as_needed(a, callback) {
+    chrome.storage.sync.get({
+            TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR
+        }, function(opts) {  
     if (get_extension_prefix().startsWith('moz')) {
         if (chrome.runtime.lastError) {
             console.error(chrome.runtime.lastError);
@@ -720,6 +719,7 @@ function get_tag_page_data_as_needed(a, callback) {
             } //fuck you, firefox
             chrome.tabs.sendMessage(tabs[0].id, {
                 what: "getTagPageData",
+                TagInputSeparator: opts.TagInputSeparator,
                 action: a
             }, function(response) {
                 if (chrome.runtime.lastError) {
@@ -729,8 +729,8 @@ function get_tag_page_data_as_needed(a, callback) {
             });
         });
     } else {
-        callback(get_tag_page_data_as_needed_chrome_only(a));
-    }
+        callback(get_tag_page_data_as_needed_chrome_only(a, opts.TagInputSeparator));
+    }});
 }
 
 function get_urls_from_data(action, source_data, callback) {
