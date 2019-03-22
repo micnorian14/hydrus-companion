@@ -32,6 +32,7 @@ var DEFAULT_IQDB_SIMILARITY = "70";
 var DEFAULT_COMPACT_NOTIFICATIONS = false;
 var DEFAULT_INLINE_LINK_LOOKUP = false;
 var DEFAULT_EXTENSION_BADGE_COLOR = "#242424";
+var DEFAULT_TAG_INPUT_SEPARATOR = ",";
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
             "id": "send_current_tab",
