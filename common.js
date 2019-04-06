@@ -37,6 +37,7 @@ var DEFAULT_ALWAYS_ADD_TAGS = "";
 var DEFAULT_INLINE_LOOKUP_LIMIT = 50;
 var DEFAULT_GALLERY_WARNING = true;
 var DEFAULT_DEFAULT_PAGE = "";
+var DEFAULT_INLINE_LINK_CONTEXT = false;
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
             "id": "send_current_tab",

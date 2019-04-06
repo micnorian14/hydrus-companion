@@ -307,10 +307,80 @@ function do_inline_link_lookups() {
     }
 }
 
+function inline_link_download(id, url) {
+    chrome.runtime.sendMessage({
+        what: "inlineLinkDownload",
+        id: id,
+        url: url
+    });
+}
+
+function set_up_inline_links_4chan(id, title) {
+    $(".file-info").each(function() {
+        var u = $(this).children("a").first().attr('href');
+        $(this).append(" ");
+        $('<a href="#">['+title+']</a>').appendTo(this).click(function() {
+            inline_link_download(id, u);
+            return false;
+        });
+    });
+}
+
+function set_up_inline_links_4plebs(id, title) {
+    $(".thread_image_box").each(function() {
+        var u = $(this).children("a").first().attr('href');
+        $(this).append("<br>");
+        $('<a href="#">['+title+']</a>').appendTo(this).click(function() {
+            inline_link_download(id, u);
+            return false;
+        }).css("font-size", "initial");
+    });
+}
+
+function set_up_inline_links_8ch(id, title) {
+    $(".fileinfo").each(function() {
+        var u = $(this).children("a").first().attr('href');
+        $('<a href="#">['+title+']</a>').click(function() {
+            inline_link_download(id, u);
+            return false;
+        }).insertBefore($(this).children(".unimportant").first());
+        $("<span> </span>").insertBefore($(this).children(".unimportant").first());
+    });
+}
+
+function set_up_inline_links_kohl(id, title) {
+    $(".fileinfo").each(function() {
+        var u = $(this).children("a").first().attr('href');
+        if(!u.startsWith("http")) u = "https://kohlchan.net/"+u;
+        $('<a href="#">['+title+']</a>').click(function() {
+            inline_link_download(id, u);
+            return false;
+        }).insertBefore($(this).children(".unimportant").first());
+    });
+}
+
+function set_up_inline_links(id, title) {
+    var u = window.location.href;
+    if(u.indexOf("boards.4channel.org") != -1 || u.indexOf("boards.4chan.org") != -1)
+    {
+        set_up_inline_links_4chan(id, title);
+    } else if(u.indexOf("8ch.net") != -1)
+    {
+        set_up_inline_links_8ch(id, title);
+    } else if(u.indexOf("kohlchan.net") != -1)
+    {
+        set_up_inline_links_kohl(id, title);
+    } else if(u.indexOf("4plebs.org") != -1)
+    {
+        set_up_inline_links_4plebs(id, title);
+    }
+}
+
 $(document).ready(function() {
     chrome.storage.sync.get({
         InlineLookupLimit : DEFAULT_INLINE_LOOKUP_LIMIT,
-        InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP
+        InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
+        InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT
     }, function(items) {
     if(items.InlineLinkLookup) {
     limit = items.InlineLookupLimit;
@@ -321,6 +391,21 @@ $(document).ready(function() {
     setInterval(function() {
         if(typeof chrome.app =='undefined' || typeof chrome.app.isInstalled!=='undefined') process_lookup_queue();
     }, 100);
+    }
+    
+    if(items.InlineLinkContext) {
+        getMenuConfig(function(MenuConfigRaw) {
+        var menuConfig = JSON.parse(MenuConfigRaw);
+        for (var i = 0; i < menuConfig.length; i++) {
+            if (menuConfig[i]['contexts'].includes('inline_link')) {
+                if(menuConfig[i].hasOwnProperty('inline_title')) {
+                    set_up_inline_links(menuConfig[i]['id'], menuConfig[i]['inline_title']);
+                } else {
+                    set_up_inline_links(menuConfig[i]['id'], menuConfig[i]['title']);
+                }
+            }
+        }
+    });
     }
 });
 });

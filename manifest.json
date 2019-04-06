@@ -5,6 +5,7 @@
       "permissions": ["storage", "contextMenus", "http://*/*", "https://*/*", "tabs", "notifications"],
       "content_scripts": [{
           "matches": ["http://*/*", "https://*/*"],
+          "all_frames": true,
           "js": ["jquery.js", "common.js", "content.js"]
       }],
       "background": {

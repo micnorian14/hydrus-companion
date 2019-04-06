@@ -194,7 +194,7 @@ function validate_menu_config(raw_text) {
                     return false;
                 }
             } else if (item.action == 'send_to_hydrus') {
-                if (!arr1_subset_of_arr2(item['contexts'], ['link', 'image', 'video', 'audio', 'selection', 'page', 'hoverlink', 'hoverimage'])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ['link', 'image', 'video', 'audio', 'selection', 'page', 'hoverlink', 'hoverimage', "inline_link"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -205,7 +205,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_tags_and_pages(id, item)) return false;
                 if (!validate_notify(id, item, '')) return false;
             } else if (item.action == 'simple_lookup') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "video", "audio", "hoverlink", "hoverimage", "selection"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "video", "audio", "hoverlink", "hoverimage", "selection", "inline_link"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -222,7 +222,7 @@ function validate_menu_config(raw_text) {
                     return false;
                 }
             } else if (item.action == 'iqdb') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -230,7 +230,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_notify(id, item, '')) return false;
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'iqdb3d') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -238,7 +238,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_notify(id, item, '')) return false;
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'saucenao') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -246,7 +246,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_notify(id, item, '')) return false;
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'iqdb_saucenao') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -344,6 +344,7 @@ function save_options() {
                 SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
                 CompactNotifications: document.getElementById('CompactNotifications').checked,
                 InlineLinkLookup: document.getElementById('InlineLinkLookup').checked,
+                InlineLinkContext: document.getElementById('InlineLinkContext').checked,
                 GalleryWarning: document.getElementById('GalleryWarning').checked,
                 ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
                 TagInputSeparator: document.getElementById('TagInputSeparator').value,
@@ -379,6 +380,7 @@ function restore_options() {
             SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
             CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
             InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
+            InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT,
             GalleryWarning: DEFAULT_GALLERY_WARNING,
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
@@ -402,6 +404,7 @@ function restore_options() {
             document.getElementById('MenuConfig').value = MenuConfigRaw;
             document.getElementById('CompactNotifications').checked = items.CompactNotifications;
             document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
+            document.getElementById('InlineLinkContext').checked = items.InlineLinkContext;
             document.getElementById('GalleryWarning').checked = items.GalleryWarning;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;

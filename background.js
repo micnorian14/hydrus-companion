@@ -412,6 +412,11 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             'what': 'updateQueue',
             'jobCount': queueJobCount
         });
+    } else if (request.what == "inlineLinkDownload") {
+        execute_user_action(request.id, {
+            source: 'inline_download',
+            linkUrl: request.url
+        });
     } else if (request.what == "needClientUpdate") {
         chrome.storage.sync.get({
             CurrentClient: DEFAULT_CURRENT_CLIENT
@@ -805,7 +810,7 @@ function get_urls_from_data(action, source_data, callback) {
                     break;
                 }
             }
-        } else if (action['contexts'][i] == 'link') {
+        } else if (action['contexts'][i] == 'link' || action['contexts'][i] == 'inline_link') {
             if (source_data.hasOwnProperty('linkUrl')) {
                 res.push(source_data.linkUrl);
                 break;
