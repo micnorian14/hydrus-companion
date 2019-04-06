@@ -189,12 +189,12 @@ function validate_menu_config(raw_text) {
                         return false;
                     }
                 }
-                if (!arr1_subset_of_arr2(item['contexts'], ["selection", "hidden", "popup"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["selection", "hidden", "popup", "inline_link_multiple"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
             } else if (item.action == 'send_to_hydrus') {
-                if (!arr1_subset_of_arr2(item['contexts'], ['link', 'image', 'video', 'audio', 'selection', 'page', 'hoverlink', 'hoverimage', "inline_link"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ['link', 'image', 'video', 'audio', 'selection', 'page', 'hoverlink', 'hoverimage', "inline_link", "inline_link_multiple"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -205,7 +205,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_tags_and_pages(id, item)) return false;
                 if (!validate_notify(id, item, '')) return false;
             } else if (item.action == 'simple_lookup') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "video", "audio", "hoverlink", "hoverimage", "selection", "inline_link"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "video", "audio", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -222,7 +222,7 @@ function validate_menu_config(raw_text) {
                     return false;
                 }
             } else if (item.action == 'iqdb') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -230,7 +230,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_notify(id, item, '')) return false;
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'iqdb3d') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -238,7 +238,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_notify(id, item, '')) return false;
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'saucenao') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -246,7 +246,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_notify(id, item, '')) return false;
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'iqdb_saucenao') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
                     chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
@@ -350,7 +350,14 @@ function save_options() {
                 TagInputSeparator: document.getElementById('TagInputSeparator').value,
                 AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
                 InlineLookupLimit: document.getElementById('InlineLookupLimit').value,
-                DefaultPage: document.getElementById('DefaultPage').value
+                DefaultPage: document.getElementById('DefaultPage').value,
+                InlineLinkOpacity: document.getElementById('InlineLinkOpacity').value,
+                AllowOpacity: document.getElementById('AllowOpacity').checked,
+                AllowBorders: document.getElementById('AllowBorders').checked,
+                AllowInlineTags: document.getElementById('AllowInlineTags').checked,
+                RedBorderColor: document.getElementById('RedBorderColor').value,
+                GreenBorderColor: document.getElementById('GreenBorderColor').value,
+                YellowBorderColor: document.getElementById('YellowBorderColor').value
             }, function() {
                 recreate_menus();
                 status.textContent = 'Settings saved!';
@@ -386,7 +393,14 @@ function restore_options() {
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
             DefaultPage: DEFAULT_DEFAULT_PAGE,
-            InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT
+            InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT,
+            InlineLinkOpacity: DEFAULT_INLINE_LINK_OPACITY,
+            AllowOpacity: DEFAULT_ALLOW_OPACITY,
+            AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS,
+            AllowBorders: DEFAULT_ALLOW_BORDERS,
+            RedBorderColor: DEFAULT_RED_BORDER_COLOR,
+            GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
+            YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR
         }, function(items) {
             document.getElementById('APIKey').value = items.APIKey;
             document.getElementById('APIURL').value = items.APIURL;
@@ -411,6 +425,13 @@ function restore_options() {
             document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
             document.getElementById('DefaultPage').value = items.DefaultPage;
             document.getElementById('InlineLookupLimit').value = items.InlineLookupLimit;
+            document.getElementById('InlineLinkOpacity').value = items.InlineLinkOpacity;
+            document.getElementById('AllowOpacity').checked = items.AllowOpacity;
+            document.getElementById('AllowBorders').checked = items.AllowBorders;
+            document.getElementById('AllowInlineTags').checked = items.AllowInlineTags;
+            document.getElementById('RedBorderColor').value = items.RedBorderColor;
+            document.getElementById('GreenBorderColor').value = items.GreenBorderColor;
+            document.getElementById('YellowBorderColor').value = items.YellowBorderColor;
         });
     });
 }

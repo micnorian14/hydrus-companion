@@ -123,6 +123,13 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                 i++;
             }
         }
+        if(a.hasOwnProperty('inline_tags')) {
+        for (var tservice in service_names_to_tags) {
+            if (service_names_to_tags.hasOwnProperty(tservice) && Array.isArray(service_names_to_tags[tservice])) {
+                for(var j = 0; j < a['inline_tags'].length; j++) service_names_to_tags[tservice].push(a['inline_tags'][j]);
+        }
+        }
+        }
         res.service_names_to_tags = service_names_to_tags;
         if (a.hasOwnProperty('target_page')) {
             if (a.target_page == "new") {
@@ -185,6 +192,13 @@ document.addEventListener('mouseover', function(event) {
 });
 
 var currReqs = 0;
+var limit = 50;
+var allowOpacity = false;
+var allowBorders = false;
+var redBorderColor;
+var greenBorderColor;
+var yellowBorderColor;
+var opacity;
 
 function hydrus_url_lookup(apiurl, apikey, url, element) {
     if (url.startsWith('javascript:') || url.startsWith('data:'))
@@ -209,15 +223,20 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
                     if (response[i]["status"] == 3) deleted = true;
                 }
                 if (inDB || deleted) {
-                    element.css('border-style', 'dashed');
-                    element.css('border-width', '3px');
+                    if(allowOpacity) element.css('opacity', opacity);
+                    if(allowBorders) {
+                        element.css('border-style', 'dashed');
+                        element.css('border-width', '3px');
+                    }
                 }
+                if(allowBorders) {
                 if (inDB && deleted) {
-                    element.css('border-color', "yellow" /*"#fdfd96"*/ );
+                    element.css('border-color', yellowBorderColor /*"#fdfd96"*/ );
                 } else if (inDB) {
-                    element.css('border-color', "green" /*"#77dd77"*/ );
+                    element.css('border-color', greenBorderColor /*"#77dd77"*/ );
                 } else if (deleted) {
-                    element.css('border-color', "red" /*"#ff6961"*/ );
+                    element.css('border-color', redBorderColor /*"#ff6961"*/ );
+                }
                 }
             }
             element.attr('data-hydrus', 'DONE');
@@ -234,8 +253,6 @@ function get_div_bkg_image(div) {
     bg_url = bg_url ? bg_url[2] : ""; // If matched, retrieve url, otherwise ""
     return bg_url;
 }
-
-var limit = 50;
 
 var lookupQueue = [];
 
@@ -264,9 +281,9 @@ function do_inline_link_lookups() {
                     if ($(this).attr('data-hydrus') != 'DONE') {
                         if ($(this).parent().prop("tagName") != "A") {
                             queue_for_lookup($(this).prop('src'), $(this));
+                            $(this).attr('data-hydrus', 'DONE');
                             //hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
                         }
-                        $(this).attr('data-hydrus', 'DONE');
                     }
                 });
                 $("a").each(function() {
@@ -281,24 +298,25 @@ function do_inline_link_lookups() {
                                     //hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
                                     queue_for_lookup($(this).prop('src'), $(this));
                                     queue_for_lookup(href, $(this));
+                                    $(this).attr('data-hydrus', 'DONE');
                                 } else if ($(this).prop("tagName") == "DIV") {
                                     var bkgname = get_div_bkg_image($(this));
                                     if (bkgname != "") {
                                         children_found = true;
                                         queue_for_lookup(bkgname, $(this));
                                         queue_for_lookup(href, $(this));
+                                        $(this).attr('data-hydrus', 'DONE');
                                         //hydrus_url_lookup(items.APIURL, items.APIKey, bkgname, $(this));
                                         //hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
                                     }
                                 }
                             } else children_found = true;
-                            $(this).attr('data-hydrus', 'DONE');
                         });
                         if (!children_found) {
                             //hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
                             queue_for_lookup(href, $(this));
+                            $(this).attr('data-hydrus', 'DONE');
                         }
-                        $(this).attr('data-hydrus', 'DONE');
                     }
                 });
                 process_lookup_queue();
@@ -307,11 +325,21 @@ function do_inline_link_lookups() {
     }
 }
 
-function inline_link_download(id, url) {
+function inline_link_download(id, url, tags) {
     chrome.runtime.sendMessage({
         what: "inlineLinkDownload",
         id: id,
-        url: url
+        url: url,
+        tags: tags
+    });
+}
+
+function inline_link_download_multiple(id, urls, tags) {
+    chrome.runtime.sendMessage({
+        what: "inlineLinkDownloadMultiple",
+        id: id,
+        urls: urls,
+        tags: tags
     });
 }
 
@@ -320,7 +348,9 @@ function set_up_inline_links_4chan(id, title) {
         var u = $(this).children("a").first().attr('href');
         $(this).append(" ");
         $('<a href="#">['+title+']</a>').appendTo(this).click(function() {
-            inline_link_download(id, u);
+        var tags = [];
+        if($(".subject").first().text().length > 0) tags.push('thread:'+$(".subject").first().text());
+            inline_link_download(id, u, tags);
             return false;
         });
     });
@@ -330,21 +360,64 @@ function set_up_inline_links_4chan(id, title) {
         if(u.startsWith("//")) u = "https:"+u;
         $(this).append(" ");
         $('<a href="#">['+title+']</a>').appendTo(this).click(function() {
-            inline_link_download(id, u);
+        var tags = [];
+        if($(".subject").first().text().length > 0) tags.push('thread:'+$(".subject").first().text());
+            inline_link_download(id, u, tags);
             return false;
         });
     });
 }
 }
 
-function set_up_inline_links_4plebs(id, title) {
+function set_up_inline_links_multiple_4chan(id, title) {
+    $(".navLinks").each(function() {
+    $(this).append(" ");
+    $('<a href="#">['+title+']</a>').appendTo(this).click(function() {
+        var tags = [];
+        if($(".subject").first().text().length > 0) tags.push('thread:'+$(".subject").first().text());
+        var urls = [];
+        $(".file-info").each(function() {
+            urls.push($(this).children("a").first().attr('href'));
+        });
+        if(urls.length == 0) {
+        $(".file").each(function() {
+            var u = $(this).children("a").first().attr('href');
+            if(u.startsWith("//")) u = "https:"+u;
+            urls.push(u);
+        });
+        }
+        inline_link_download_multiple(id, urls, tags);
+        return false;
+    });
+    });
+}
+
+function set_up_inline_links_4plebs_desuarchive(id, title) {
     $(".thread_image_box").each(function() {
         var u = $(this).children("a").first().attr('href');
         $(this).append("<br>");
         $('<a href="#">['+title+']</a>').appendTo(this).click(function() {
-            inline_link_download(id, u);
+            var tags = [];
+            if($("h2.post_title").first().text().length > 0) tags.push('thread:'+$("h2.post_title").first().text());
+            inline_link_download(id, u, tags);
             return false;
         }).css("font-size", "13px");
+    });
+}
+
+function set_up_inline_links_4plebs_desuarchive_multiple(id, title) {
+    $(".nav.pull-right").each(function() {
+    $(this).append(" ");
+    $('<div><a href="#">['+title+']</a></div>').appendTo(this).click(function() {
+        var tags = [];
+        if($("h2.post_title").first().text().length > 0) tags.push('thread:'+$("h2.post_title").first().text());
+        var urls = [];
+        $(".thread_image_box").each(function() {
+            urls.push($(this).children("a").first().attr('href'));
+        });
+        inline_link_download_multiple(id, urls, tags);
+        return false;
+    }).css('text-align', 'center').children("a").css('color', 'white');
     });
 }
 
@@ -352,7 +425,7 @@ function set_up_inline_links_8ch(id, title) {
     $(".fileinfo").each(function() {
         var u = $(this).children("a").first().attr('href');
         $('<a href="#">['+title+']</a>').click(function() {
-            inline_link_download(id, u);
+            inline_link_download(id, u, []);
             return false;
         }).insertBefore($(this).children(".unimportant").first());
         $("<span> </span>").insertBefore($(this).children(".unimportant").first());
@@ -364,7 +437,7 @@ function set_up_inline_links_kohl(id, title) {
         var u = $(this).children("a").first().attr('href');
         if(!u.startsWith("http")) u = "https://kohlchan.net/"+u;
         $('<a href="#">['+title+']</a>').click(function() {
-            inline_link_download(id, u);
+            inline_link_download(id, u, []);
             return false;
         }).insertBefore($(this).children(".unimportant").first());
     });
@@ -381,9 +454,26 @@ function set_up_inline_links(id, title) {
     } else if(u.indexOf("kohlchan.net") != -1)
     {
         set_up_inline_links_kohl(id, title);
-    } else if(u.indexOf("4plebs.org") != -1)
+    } else if(u.indexOf("4plebs.org") != -1 || u.indexOf("desuarchive.org") != -1)
     {
-        set_up_inline_links_4plebs(id, title);
+        set_up_inline_links_4plebs_desuarchive(id, title);
+    }
+}
+
+function set_up_inline_links_multiple(id, title) {
+    var u = window.location.href;
+    if(u.indexOf("boards.4channel.org") != -1 || u.indexOf("boards.4chan.org") != -1)
+    {
+        set_up_inline_links_multiple_4chan(id, title);
+    } else if(u.indexOf("8ch.net") != -1)
+    {
+        //TODO
+    } else if(u.indexOf("kohlchan.net") != -1)
+    {
+        //TODO
+    } else if(u.indexOf("4plebs.org") != -1 || u.indexOf("desuarchive.org") != -1)
+    {
+        set_up_inline_links_4plebs_desuarchive_multiple(id, title);
     }
 }
 
@@ -391,10 +481,22 @@ $(document).ready(function() {
     chrome.storage.sync.get({
         InlineLookupLimit : DEFAULT_INLINE_LOOKUP_LIMIT,
         InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
-        InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT
+        InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT,
+        InlineLinkOpacity: DEFAULT_INLINE_LINK_OPACITY,
+        AllowOpacity: DEFAULT_ALLOW_OPACITY,
+        AllowBorders: DEFAULT_ALLOW_BORDERS,
+        RedBorderColor: DEFAULT_RED_BORDER_COLOR,
+        GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
+        YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR
     }, function(items) {
     if(items.InlineLinkLookup) {
     limit = items.InlineLookupLimit;
+    opacity = items.InlineLinkOpacity;
+    allowOpacity = items.AllowOpacity;
+    allowBorders = items.AllowBorders;
+    redBorderColor = items.RedBorderColor;
+    greenBorderColor = items.GreenBorderColor;
+    yellowBorderColor = items.YellowBorderColor;
     do_inline_link_lookups();
     setInterval(function() {
         if(typeof chrome.app =='undefined' || typeof chrome.app.isInstalled!=='undefined') do_inline_link_lookups();
@@ -413,6 +515,13 @@ $(document).ready(function() {
                     set_up_inline_links(menuConfig[i]['id'], menuConfig[i]['inline_title']);
                 } else {
                     set_up_inline_links(menuConfig[i]['id'], menuConfig[i]['title']);
+                }
+            }
+            if (menuConfig[i]['contexts'].includes('inline_link_multiple')) {
+                if(menuConfig[i].hasOwnProperty('inline_title')) {
+                    set_up_inline_links_multiple(menuConfig[i]['id'], menuConfig[i]['inline_title']);
+                } else {
+                    set_up_inline_links_multiple(menuConfig[i]['id'], menuConfig[i]['title']);
                 }
             }
         }

@@ -414,8 +414,15 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         });
     } else if (request.what == "inlineLinkDownload") {
         execute_user_action(request.id, {
-            source: 'inline_download',
-            linkUrl: request.url
+            source: 'inline_link',
+            linkUrl: request.url,
+            inline_tags: request.tags
+        });
+    } else if (request.what == "inlineLinkDownloadMultiple") {
+        execute_user_action(request.id, {
+            source: 'inline_link_multiple',
+            urls: request.urls,
+            inline_tags: request.tags
         });
     } else if (request.what == "needClientUpdate") {
         chrome.storage.sync.get({
@@ -722,6 +729,13 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAdd
         i++;
     }
     }
+    if(a.hasOwnProperty('inline_tags')) {
+        for (var tservice in service_names_to_tags) {
+            if (service_names_to_tags.hasOwnProperty(tservice) && Array.isArray(service_names_to_tags[tservice])) {
+                for(var j = 0; j < a['inline_tags'].length; j++) service_names_to_tags[tservice].push(a['inline_tags'][j]);
+        }
+    }
+    }
     res.service_names_to_tags = service_names_to_tags;
     if (a.hasOwnProperty('target_page')) {
         if (a.target_page == "new") {
@@ -750,8 +764,10 @@ function get_tag_page_data_as_needed(a, callback) {
     chrome.storage.sync.get({
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
-            DefaultPage: DEFAULT_DEFAULT_PAGE
+            DefaultPage: DEFAULT_DEFAULT_PAGE,
+            AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS
         }, function(opts) {  
+    if(!opts.AllowInlineTags) a.inline_tags = [];
     if (get_extension_prefix().startsWith('moz')) {
         if (chrome.runtime.lastError) {
             console.log(chrome.runtime.lastError);
@@ -785,7 +801,13 @@ function get_urls_from_data(action, source_data, callback) {
     var res = [];
     var noCallbackAtEnd = false;
     for (var i = 0; i < action['contexts'].length; i++) {
-        if (action['contexts'][i] == 'selection') {
+        if (action['contexts'][i] == 'inline_link_multiple') {
+            if(source_data.hasOwnProperty('urls')) {
+                noCallbackAtEnd = true;
+                callback(source_data.urls);
+            }
+            break;
+        } else if (action['contexts'][i] == 'selection') {
             noCallbackAtEnd = true;
             //first arg: if we're sending to hydrus we prefer links in the selection, while for reverse lookup we prefer images
             get_selection_links(action['action'] != 'send_to_hydrus', function(links) {
@@ -1013,7 +1035,7 @@ function exec_lookup_action_with_url_timeouts(action, urls, callback) {
             } else {
                 customConfirm('Are you sure you want to look up the following ' + urls.length.toString() + ' URLs?\n' + urls.join('\n'), function(result) {
                     if (result) {
-                        var delay = 5000;
+                        var delay = 6000;
                         increaseQueueJobCount(urls.length);
                         for (var i = 0; i < urls.length; i++) {
                             var wrapper = function(url) {
@@ -1060,6 +1082,7 @@ function execute_user_action(action_id, action_data) {
         var menuConfig = JSON.parse(MenuConfigRaw);
         for (var i = 0; i < menuConfig.length; i++) {
             var a = menuConfig[i];
+            if(action_data.hasOwnProperty('inline_tags')) a.inline_tags = action_data.inline_tags; //Hack to pass tags coming from content scripts
             if (a['id'] == action_id) {
                 if (a['action'] == 'open_links') {
                     open_links_action(a);
