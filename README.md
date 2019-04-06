@@ -90,6 +90,8 @@ Various status messages may appear on the toolbar icon:
 ## TODO
 
 #### Can be done with current API:
+* Embedded download buttons on image boards and other sites besides the images (implemented as a new context type)
+* Graphical menu editor instead of JSON
 
 ####  Needs extended API:
 * "Create subscription from this page" button
