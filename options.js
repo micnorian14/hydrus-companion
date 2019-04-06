@@ -345,7 +345,8 @@ function save_options() {
                 CompactNotifications: document.getElementById('CompactNotifications').checked,
                 InlineLinkLookup: document.getElementById('InlineLinkLookup').checked,
                 ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
-                TagInputSeparator: document.getElementById('TagInputSeparator').value
+                TagInputSeparator: document.getElementById('TagInputSeparator').value,
+                AlwaysAddTags: document.getElementById('AlwaysAddTags').value
             }, function() {
                 recreate_menus();
                 status.textContent = 'Settings saved!';
@@ -376,7 +377,8 @@ function restore_options() {
             CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
             InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
-            TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR
+            TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
+            AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS
         }, function(items) {
             document.getElementById('APIKey').value = items.APIKey;
             document.getElementById('APIURL').value = items.APIURL;
@@ -396,6 +398,7 @@ function restore_options() {
             document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
+            document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
         });
     });
 }

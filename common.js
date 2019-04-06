@@ -33,6 +33,7 @@ var DEFAULT_COMPACT_NOTIFICATIONS = false;
 var DEFAULT_INLINE_LINK_LOOKUP = false;
 var DEFAULT_EXTENSION_BADGE_COLOR = "#242424";
 var DEFAULT_TAG_INPUT_SEPARATOR = ",";
+var DEFAULT_ALWAYS_ADD_TAGS = "";
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
             "id": "send_current_tab",
@@ -341,22 +342,6 @@ function recreate_menus() {
     });
 }
 
-function unquote_comma(str) {
-    var is_quoted = false;
-    var res = '';
-    for (var i = 0; i < str.length; i++) {
-        if (is_quoted) {
-            res = res + str[i];
-            is_quoted = false;
-        } else {
-            if (str[i] == '\\') {
-                is_quoted = true;
-            } else res = res + str[i];
-        }
-    }
-    return res;
-}
-
 //This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
 //Fuck you mozilla, hope firefox dies
 function customAlert(text) {
@@ -483,11 +468,11 @@ function setMenuConfig(objectToStore) {
         MenuConfig9: ''
     }, function() {
         if (chrome.runtime.lastError) {
-            console.error(chrome.runtime.lastError.message);
+            console.log(chrome.runtime.lastError.message);
         }
         chrome.storage.sync.set(storageObj, function() {
             if (chrome.runtime.lastError) {
-                console.error(chrome.runtime.lastError.message);
+                console.log(chrome.runtime.lastError.message);
             }
         });
     });

@@ -57,7 +57,7 @@ function getSelectionHTML() {
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
-        console.error(chrome.runtime.lastError);
+        console.log(chrome.runtime.lastError);
     } //fuck you, firefox
     if (request.what == "getSelection") {
         var selection = getSelectionHTML();
@@ -98,8 +98,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                     var msg = `Tags separated by '${request.TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;                    
                     var res_ = window.prompt(msg, "");
                     if (res_ !== null && res_ !== undefined) {
-                        var unescaped = unquote_comma(res_);
-                        var tags = unescaped.split(request.TagInputSeparator);
+                        var tags = res_.split(request.TagInputSeparator);
                         for (var j = 0; j < a['ask_tags'][i].length; j++) {
                             if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
                             for (var k = 0; k < tags.length; k++) {
@@ -113,6 +112,16 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                         return;
                     };
                 }
+        }
+        var always_add_tags = request.AlwaysAddTags.split(request.TagInputSeparator);
+        if(always_add_tags.length > 0 && always_add_tags.length % 2 == 0)
+        {
+            for(var i = 0; i < always_add_tags.length; i++)
+            {
+                if(!service_names_to_tags.hasOwnProperty(always_add_tags[i])) service_names_to_tags[always_add_tags[i]] = [];
+                service_names_to_tags[always_add_tags[i]].push(always_add_tags[i+1]);
+                i++;
+            }
         }
         res.service_names_to_tags = service_names_to_tags;
         if (a.hasOwnProperty('target_page')) {
@@ -258,11 +267,20 @@ function do_inline_link_lookups() {
             }
         })
     });
+    if (chrome.runtime.lastError) {
+        console.log(chrome.runtime.lastError);
+    }
 }
+
+var stopLookup = false;
 
 $(document).ready(function() {
     do_inline_link_lookups();
     setInterval(function() {
-        do_inline_link_lookups();
+        if(!stopLookup) do_inline_link_lookups();
     }, 1250);
 });
+
+chrome.runtime.connect().onDisconnect.addListener(function() {
+    stopLookup = true;
+})

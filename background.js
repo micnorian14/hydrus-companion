@@ -239,7 +239,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                             tabId: tabId
                         }, function() {
                             if (chrome.runtime.lastError) {
-                                console.error(chrome.runtime.lastError.message);
+                                console.log(chrome.runtime.lastError.message);
                             }
                         });
                         chrome.browserAction.setBadgeBackgroundColor({
@@ -247,7 +247,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                             tabId: tabId
                         }, function() {
                             if (chrome.runtime.lastError) {
-                                console.error(chrome.runtime.lastError.message);
+                                console.log(chrome.runtime.lastError.message);
                             }
                         });
                     } else if (inDB) {
@@ -256,7 +256,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                             tabId: tabId
                         }, function() {
                             if (chrome.runtime.lastError) {
-                                console.error(chrome.runtime.lastError.message);
+                                console.log(chrome.runtime.lastError.message);
                             }
                         });
                         chrome.browserAction.setBadgeBackgroundColor({
@@ -264,7 +264,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                             tabId: tabId
                         }, function() {
                             if (chrome.runtime.lastError) {
-                                console.error(chrome.runtime.lastError.message);
+                                console.log(chrome.runtime.lastError.message);
                             }
                         });
                     } else if (deleted) {
@@ -273,7 +273,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                             tabId: tabId
                         }, function() {
                             if (chrome.runtime.lastError) {
-                                console.error(chrome.runtime.lastError.message);
+                                console.log(chrome.runtime.lastError.message);
                             }
                         });
                         chrome.browserAction.setBadgeBackgroundColor({
@@ -281,7 +281,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                             tabId: tabId
                         }, function() {
                             if (chrome.runtime.lastError) {
-                                console.error(chrome.runtime.lastError.message);
+                                console.log(chrome.runtime.lastError.message);
                             }
                         });
                     }
@@ -305,7 +305,7 @@ function updateBadge(tabId, changeInfo, tab) {
             if (url_xhr.readyState == 4) {
                 if (url_xhr.status == 200) {
                     if (chrome.runtime.lastError) {
-                        console.error(chrome.runtime.lastError.message);
+                        console.log(chrome.runtime.lastError.message);
                     }
                     resp = JSON.parse(url_xhr.responseText);
                     var badgeText = "???";
@@ -331,7 +331,7 @@ function updateBadge(tabId, changeInfo, tab) {
                         tabId: tabId
                     }, function() {
                         if (chrome.runtime.lastError) {
-                            console.error(chrome.runtime.lastError.message);
+                            console.log(chrome.runtime.lastError.message);
                         }
                     });
                     chrome.storage.sync.get({
@@ -342,7 +342,7 @@ function updateBadge(tabId, changeInfo, tab) {
                             tabId: tabId
                         }, function() {
                             if (chrome.runtime.lastError) {
-                                console.error(chrome.runtime.lastError.message);
+                                console.log(chrome.runtime.lastError.message);
                             }
                         });
                     });
@@ -400,7 +400,7 @@ chrome.commands.onCommand.addListener(function(cmd) {
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
-        console.error(chrome.runtime.lastError.message);
+        console.log(chrome.runtime.lastError.message);
     }
     if (request.what == "popupButtonClicked") {
         execute_user_action(request.id, {
@@ -513,13 +513,13 @@ function get_selection_links(image_mode, callback) {
         currentWindow: true
     }, function(tabs) {
         if (chrome.runtime.lastError) {
-            console.error(chrome.runtime.lastError);
+            console.log(chrome.runtime.lastError);
         } //fuck you, firefox
         chrome.tabs.sendMessage(tabs[0].id, {
             what: "getSelection"
         }, function(response) {
             if (chrome.runtime.lastError) {
-                console.error(chrome.runtime.lastError.message);
+                console.log(chrome.runtime.lastError.message);
             }
             var url = response.url;
             var pathname = new URL(url).pathname;
@@ -658,7 +658,7 @@ function download_tabs_action(a, tabs, action_data) {
     });
 }
 
-function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator) {
+function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAddTags) {
     var res = {};
     var service_names_to_tags = {};
     if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
@@ -668,8 +668,7 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator) {
                 var msg = `Tags separated by '${TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;                    
                 var res_ = window.prompt(msg, "");
                 if (res_ !== null && res_ !== undefined) {
-                    var unescaped = unquote_comma(res_);
-                    var tags = unescaped.split(TagInputSeparator);
+                    var tags = res_.split(TagInputSeparator);
                     for (var j = 0; j < a['ask_tags'][i].length; j++) {
                         if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
                         for (var k = 0; k < tags.length; k++) {
@@ -680,6 +679,16 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator) {
                     return null;
                 };
             }
+    }
+    var always_add_tags = AlwaysAddTags.split(TagInputSeparator);
+    if(always_add_tags.length > 0 && always_add_tags.length % 2 == 0)
+    {
+    for(var i = 0; i < always_add_tags.length; i++)
+    {
+        if(!service_names_to_tags.hasOwnProperty(always_add_tags[i])) service_names_to_tags[always_add_tags[i]] = [];
+        service_names_to_tags[always_add_tags[i]].push(always_add_tags[i+1]);
+        i++;
+    }
     }
     res.service_names_to_tags = service_names_to_tags;
     if (a.hasOwnProperty('target_page')) {
@@ -704,32 +713,34 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator) {
 
 function get_tag_page_data_as_needed(a, callback) {
     chrome.storage.sync.get({
-            TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR
+            TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
+            AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS
         }, function(opts) {  
     if (get_extension_prefix().startsWith('moz')) {
         if (chrome.runtime.lastError) {
-            console.error(chrome.runtime.lastError);
+            console.log(chrome.runtime.lastError);
         } //fuck you, firefox
         chrome.tabs.query({
             active: true,
             currentWindow: true
         }, function(tabs) {
             if (chrome.runtime.lastError) {
-                console.error(chrome.runtime.lastError);
+                console.log(chrome.runtime.lastError);
             } //fuck you, firefox
             chrome.tabs.sendMessage(tabs[0].id, {
                 what: "getTagPageData",
                 TagInputSeparator: opts.TagInputSeparator,
+                AlwaysAddTags: opts.AlwaysAddTags,
                 action: a
             }, function(response) {
                 if (chrome.runtime.lastError) {
-                    console.error(chrome.runtime.lastError.message);
+                    console.log(chrome.runtime.lastError.message);
                 }
                 callback(response.res);
             });
         });
     } else {
-        callback(get_tag_page_data_as_needed_chrome_only(a, opts.TagInputSeparator));
+        callback(get_tag_page_data_as_needed_chrome_only(a, opts.TagInputSeparator, opts.AlwaysAddTags));
     }});
 }
 
@@ -781,13 +792,13 @@ function get_urls_from_data(action, source_data, callback) {
                 currentWindow: true
             }, function(tabs) {
                 if (chrome.runtime.lastError) {
-                    console.error(chrome.runtime.lastError);
+                    console.log(chrome.runtime.lastError);
                 } //fuck you, firefox
                 chrome.tabs.sendMessage(tabs[0].id, {
                     what: "getHoveredLink"
                 }, function(response) {
                     if (chrome.runtime.lastError) {
-                        console.error(chrome.runtime.lastError.message);
+                        console.log(chrome.runtime.lastError.message);
                     }
                     if (response !== undefined && response.hoveredLink && response.hoveredLink != '') {
                         callback([response.hoveredLink]);
@@ -804,13 +815,13 @@ function get_urls_from_data(action, source_data, callback) {
                 currentWindow: true
             }, function(tabs) {
                 if (chrome.runtime.lastError) {
-                    console.error(chrome.runtime.lastError);
+                    console.log(chrome.runtime.lastError);
                 } //fuck you, firefox
                 chrome.tabs.sendMessage(tabs[0].id, {
                     what: "getHoveredImage"
                 }, function(response) {
                     if (chrome.runtime.lastError) {
-                        console.error(chrome.runtime.lastError.message);
+                        console.log(chrome.runtime.lastError.message);
                     }
                     if (response !== undefined && response.hoveredImage && response.hoveredImage != '') {
                         callback([response.hoveredImage]);
