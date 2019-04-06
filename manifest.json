@@ -1,6 +1,6 @@
   {
       "name": "Hydrus Companion",
-      "version": "2.8",
+      "version": "2.10",
       "description": "The ride never ends.",
       "permissions": ["storage", "contextMenus", "http://*/*", "https://*/*", "tabs", "notifications"],
       "content_scripts": [{

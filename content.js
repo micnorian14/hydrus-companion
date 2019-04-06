@@ -324,6 +324,17 @@ function set_up_inline_links_4chan(id, title) {
             return false;
         });
     });
+    if($(".file-info").length == 0) {
+    $(".file").each(function() {
+        var u = $(this).children("a").first().attr('href');
+        if(u.startsWith("//")) u = "https:"+u;
+        $(this).append(" ");
+        $('<a href="#">['+title+']</a>').appendTo(this).click(function() {
+            inline_link_download(id, u);
+            return false;
+        });
+    });
+}
 }
 
 function set_up_inline_links_4plebs(id, title) {
@@ -333,7 +344,7 @@ function set_up_inline_links_4plebs(id, title) {
         $('<a href="#">['+title+']</a>').appendTo(this).click(function() {
             inline_link_download(id, u);
             return false;
-        }).css("font-size", "initial");
+        }).css("font-size", "13px");
     });
 }
 
