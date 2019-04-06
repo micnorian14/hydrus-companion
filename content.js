@@ -142,6 +142,9 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             } else if (a.target_page == "name") {
                 res.destination_page_name = a.target_page_name;
             }
+        } else if(request.DefaultPage != "")
+        {
+            res.destination_page_name = request.DefaultPage;
         }
         if (a.hasOwnProperty('show_destination_page')) res.show_destination_page = a.show_destination_page;
         sendResponse({
@@ -217,7 +220,7 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
                     element.css('border-color', "red" /*"#ff6961"*/ );
                 }
             }
-            //element.attr('data-hydrus', 'DONE');
+            element.attr('data-hydrus', 'DONE');
             currReqs--;
         }
     }
@@ -251,6 +254,9 @@ function process_lookup_queue(url, element) {
         }
     });
     }
+        if (chrome.runtime.lastError) {
+        console.log(chrome.runtime.lastError);
+    }
 }
 
 function do_inline_link_lookups() {
@@ -260,6 +266,7 @@ function do_inline_link_lookups() {
                             queue_for_lookup($(this).prop('src'), $(this));
                             //hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
                         }
+                        $(this).attr('data-hydrus', 'DONE');
                     }
                 });
                 $("a").each(function() {
@@ -285,6 +292,7 @@ function do_inline_link_lookups() {
                                     }
                                 }
                             } else children_found = true;
+                            $(this).attr('data-hydrus', 'DONE');
                         });
                         if (!children_found) {
                             //hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
@@ -294,6 +302,9 @@ function do_inline_link_lookups() {
                     }
                 });
                 process_lookup_queue();
+                    if (chrome.runtime.lastError) {
+        console.log(chrome.runtime.lastError);
+    }
 }
 
 $(document).ready(function() {
@@ -305,10 +316,10 @@ $(document).ready(function() {
     limit = items.InlineLookupLimit;
     do_inline_link_lookups();
     setInterval(function() {
-        if(typeof chrome.app.isInstalled!=='undefined') do_inline_link_lookups();
+        if(typeof chrome.app =='undefined' || typeof chrome.app.isInstalled!=='undefined') do_inline_link_lookups();
     }, 1250);
     setInterval(function() {
-        if(typeof chrome.app.isInstalled!=='undefined') process_lookup_queue();
+        if(typeof chrome.app =='undefined' || typeof chrome.app.isInstalled!=='undefined') process_lookup_queue();
     }, 100);
     }
 });

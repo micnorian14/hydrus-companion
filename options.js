@@ -348,7 +348,8 @@ function save_options() {
                 ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
                 TagInputSeparator: document.getElementById('TagInputSeparator').value,
                 AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
-                InlineLookupLimit: document.getElementById('InlineLookupLimit').value
+                InlineLookupLimit: document.getElementById('InlineLookupLimit').value,
+                DefaultPage: document.getElementById('DefaultPage').value
             }, function() {
                 recreate_menus();
                 status.textContent = 'Settings saved!';
@@ -382,6 +383,7 @@ function restore_options() {
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
+            DefaultPage: DEFAULT_DEFAULT_PAGE,
             InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT
         }, function(items) {
             document.getElementById('APIKey').value = items.APIKey;
@@ -404,6 +406,7 @@ function restore_options() {
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
             document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
+            document.getElementById('DefaultPage').value = items.DefaultPage;
             document.getElementById('InlineLookupLimit').value = items.InlineLookupLimit;
         });
     });

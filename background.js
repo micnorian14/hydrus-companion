@@ -685,7 +685,7 @@ function download_tabs_action(a, tabs, action_data) {
     });
 }
 
-function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAddTags) {
+function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAddTags, DefaultPage) {
     var res = {};
     var service_names_to_tags = {};
     if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
@@ -733,6 +733,9 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAdd
         } else if (a.target_page == "name") {
             res.destination_page_name = a.target_page_name;
         }
+    } else if(DefaultPage != "")
+    {
+        res.destination_page_name = DefaultPage;
     }
     if (a.hasOwnProperty('show_destination_page')) res.show_destination_page = a.show_destination_page;
     return res;
@@ -741,7 +744,8 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAdd
 function get_tag_page_data_as_needed(a, callback) {
     chrome.storage.sync.get({
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
-            AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS
+            AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
+            DefaultPage: DEFAULT_DEFAULT_PAGE
         }, function(opts) {  
     if (get_extension_prefix().startsWith('moz')) {
         if (chrome.runtime.lastError) {
@@ -758,6 +762,7 @@ function get_tag_page_data_as_needed(a, callback) {
                 what: "getTagPageData",
                 TagInputSeparator: opts.TagInputSeparator,
                 AlwaysAddTags: opts.AlwaysAddTags,
+                DefaultPage: opts.DefaultPage,
                 action: a
             }, function(response) {
                 if (chrome.runtime.lastError) {
@@ -767,7 +772,7 @@ function get_tag_page_data_as_needed(a, callback) {
             });
         });
     } else {
-        callback(get_tag_page_data_as_needed_chrome_only(a, opts.TagInputSeparator, opts.AlwaysAddTags));
+        callback(get_tag_page_data_as_needed_chrome_only(a, opts.TagInputSeparator, opts.AlwaysAddTags, opts.DefaultPage));
     }});
 }
 
