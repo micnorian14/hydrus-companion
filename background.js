@@ -474,6 +474,33 @@ function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, pre
 
 function download_url(url_to_dl, tag_page_data, action, prefix = '') {
     withCurrentClientCredentials(function(items) {
+        chrome.storage.sync.get({
+            GalleryWarning: DEFAULT_GALLERY_WARNING
+        }, function(opts) {
+        if(opts.GalleryWarning && url_to_dl.indexOf("pixiv.net") == -1) {
+        var gw_xhr = new XMLHttpRequest();
+        gw_xhr.open("GET", items.APIURL + '/add_urls/get_url_info' + format_params({
+            url: url_to_dl
+        }), true);
+        gw_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+        gw_xhr.onreadystatechange = function() {
+            if (gw_xhr.readyState == 4) {
+                if (gw_xhr.status == 200) {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
+                    resp = JSON.parse(gw_xhr.responseText);
+                    switch (resp['url_type']) {
+                        case 3:
+                            customAlert("The URL you are sending to Hydrus ("+url_to_dl+") is recognized by Hydrus as a gallery URL. Due to a limitation in the Hydrus API, it is possible that instead of the entire gallery, only one page will be downloaded. To get the entire gallery, open a gallery downloader page in Hydrus and add your query there manually. You can turn this warning off in the extension options.");
+                            break;
+                    }
+                }
+            }
+        };
+        gw_xhr.send();
+    }
+    });
         var url_xhr = new XMLHttpRequest();
         url_xhr.open("POST", items.APIURL + '/add_urls/add_url', true);
         url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);

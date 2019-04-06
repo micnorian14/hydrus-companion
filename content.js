@@ -181,8 +181,14 @@ document.addEventListener('mouseover', function(event) {
     }
 });
 
+var currReqs = 0;
+
 function hydrus_url_lookup(apiurl, apikey, url, element) {
-    if (url.startsWith('javascript:') || element.attr('data-hydrus') == 'DONE') return;
+    if (url.startsWith('javascript:') || url.startsWith('data:'))
+    {
+        currReqs--;
+        return;
+    }
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("GET", apiurl + '/add_urls/get_url_files' + format_params({
         url: url
@@ -211,7 +217,8 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
                     element.css('border-color', "red" /*"#ff6961"*/ );
                 }
             }
-            element.attr('data-hydrus', 'DONE');
+            //element.attr('data-hydrus', 'DONE');
+            currReqs--;
         }
     }
     url_xhr.send();
@@ -225,16 +232,33 @@ function get_div_bkg_image(div) {
     return bg_url;
 }
 
+var limit = 50;
+
+var lookupQueue = [];
+
+function queue_for_lookup(url, element) {
+    lookupQueue.push([url, element]);
+}
+
+function process_lookup_queue(url, element) {
+    if(lookupQueue.length > 0 && currReqs < limit) {
+    withCurrentClientCredentials(function(items) {
+        while(lookupQueue.length > 0 && currReqs < limit)
+        {
+            var currItem = lookupQueue.shift();
+            currReqs++;
+            hydrus_url_lookup(items.APIURL, items.APIKey, currItem[0], currItem[1]);
+        }
+    });
+    }
+}
+
 function do_inline_link_lookups() {
-    chrome.storage.sync.get({
-        InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP
-    }, function(opts) {
-        withCurrentClientCredentials(function(items) {
-            if (opts.InlineLinkLookup) {
                 $("img").each(function() {
                     if ($(this).attr('data-hydrus') != 'DONE') {
                         if ($(this).parent().prop("tagName") != "A") {
-                            hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
+                            queue_for_lookup($(this).prop('src'), $(this));
+                            //hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
                         }
                     }
                 });
@@ -246,41 +270,46 @@ function do_inline_link_lookups() {
                             if ($(this).attr('data-hydrus') != 'DONE') {
                                 if ($(this).prop("tagName") == "IMG") {
                                     children_found = true;
-                                    hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
-                                    hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                                    //hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
+                                    //hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                                    queue_for_lookup($(this).prop('src'), $(this));
+                                    queue_for_lookup(href, $(this));
                                 } else if ($(this).prop("tagName") == "DIV") {
                                     var bkgname = get_div_bkg_image($(this));
                                     if (bkgname != "") {
                                         children_found = true;
-                                        hydrus_url_lookup(items.APIURL, items.APIKey, bkgname, $(this));
-                                        hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                                        queue_for_lookup(bkgname, $(this));
+                                        queue_for_lookup(href, $(this));
+                                        //hydrus_url_lookup(items.APIURL, items.APIKey, bkgname, $(this));
+                                        //hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
                                     }
                                 }
                             } else children_found = true;
                         });
                         if (!children_found) {
-                            hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                            //hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
+                            queue_for_lookup(href, $(this));
                         }
+                        $(this).attr('data-hydrus', 'DONE');
                     }
                 });
-
-            }
-        })
-    });
-    if (chrome.runtime.lastError) {
-        console.log(chrome.runtime.lastError);
-    }
+                process_lookup_queue();
 }
 
-var stopLookup = false;
-
 $(document).ready(function() {
+    chrome.storage.sync.get({
+        InlineLookupLimit : DEFAULT_INLINE_LOOKUP_LIMIT,
+        InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP
+    }, function(items) {
+    if(items.InlineLinkLookup) {
+    limit = items.InlineLookupLimit;
     do_inline_link_lookups();
     setInterval(function() {
-        if(!stopLookup) do_inline_link_lookups();
+        if(typeof chrome.app.isInstalled!=='undefined') do_inline_link_lookups();
     }, 1250);
+    setInterval(function() {
+        if(typeof chrome.app.isInstalled!=='undefined') process_lookup_queue();
+    }, 100);
+    }
 });
-
-chrome.runtime.connect().onDisconnect.addListener(function() {
-    stopLookup = true;
-})
+});

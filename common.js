@@ -34,6 +34,8 @@ var DEFAULT_INLINE_LINK_LOOKUP = false;
 var DEFAULT_EXTENSION_BADGE_COLOR = "#242424";
 var DEFAULT_TAG_INPUT_SEPARATOR = ",";
 var DEFAULT_ALWAYS_ADD_TAGS = "";
+var DEFAULT_INLINE_LOOKUP_LIMIT = 50;
+var DEFAULT_GALLERY_WARNING = true;
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
             "id": "send_current_tab",

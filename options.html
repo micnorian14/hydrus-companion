@@ -411,7 +411,15 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
         <div class="smalltitle"><b>Miscellaneous</b></div><br>
         <label><input type="checkbox" id="CompactNotifications">Try to update existing visible notifications instead of creating multiple notifications of the same kind</label>
             <br>
+            <label><input type="checkbox" id="GalleryWarning">Warn about Hydrus API limitation when downloading gallery URLs</label>
+            <br>
             <label><input type="checkbox" id="InlineLinkLookup">Enable inline link lookup (EXPERIMENTAL)</label>
+            <br>
+            <label>Max number of parallel inline lookup requests per tab: <input id="InlineLookupLimit" type="number" min="1" max="50000" value="50"></input></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">You might want to lower this if you do things like (re)load/open a large amount of tabs at the same time and experience
+            browser resource consumption problems.
+            </div>
             <br>
             <label>Default extension badge color: <input type="text" id="ExtensionBadgeColor"></label>
             <br>

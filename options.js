@@ -344,9 +344,11 @@ function save_options() {
                 SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
                 CompactNotifications: document.getElementById('CompactNotifications').checked,
                 InlineLinkLookup: document.getElementById('InlineLinkLookup').checked,
+                GalleryWarning: document.getElementById('GalleryWarning').checked,
                 ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
                 TagInputSeparator: document.getElementById('TagInputSeparator').value,
-                AlwaysAddTags: document.getElementById('AlwaysAddTags').value
+                AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
+                InlineLookupLimit: document.getElementById('InlineLookupLimit').value
             }, function() {
                 recreate_menus();
                 status.textContent = 'Settings saved!';
@@ -376,9 +378,11 @@ function restore_options() {
             SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
             CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
             InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
+            GalleryWarning: DEFAULT_GALLERY_WARNING,
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
-            AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS
+            AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
+            InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT
         }, function(items) {
             document.getElementById('APIKey').value = items.APIKey;
             document.getElementById('APIURL').value = items.APIURL;
@@ -396,9 +400,11 @@ function restore_options() {
             document.getElementById('MenuConfig').value = MenuConfigRaw;
             document.getElementById('CompactNotifications').checked = items.CompactNotifications;
             document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
+            document.getElementById('GalleryWarning').checked = items.GalleryWarning;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
             document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
+            document.getElementById('InlineLookupLimit').value = items.InlineLookupLimit;
         });
     });
 }
