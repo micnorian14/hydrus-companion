@@ -177,7 +177,7 @@ document.addEventListener('mouseover', function(event) {
 
     hoveredEl = event.target;
     parentStepCount = 0;
-    while (hoveredEl.tagName !== 'IMG' && parentStepCount < 50) {
+    while (!(hoveredEl.tagName == 'IMG' || hoveredEl.tagName == 'VIDEO') && parentStepCount < 50) {
         if (hoveredEl != null) hoveredEl = hoveredEl.parentElement;
         parentStepCount++;
         if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName == 'BODY') {
