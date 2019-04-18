@@ -186,7 +186,7 @@ document.addEventListener('mouseover', function(event) {
         }
     }
 
-    if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'IMG') {} else {
+    if (hoveredEl == null || !('tagName' in hoveredEl) || !(hoveredEl.tagName == 'IMG' || hoveredEl.tagName == 'VIDEO')) {} else {
         currentHoveredImage = hoveredEl.src;
     }
 });
