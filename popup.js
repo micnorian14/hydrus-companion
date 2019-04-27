@@ -57,6 +57,7 @@ function generate_buttons() {
         var menuConfig = JSON.parse(MenuConfigRaw);
         var menuItems = 0;
         for (var i = 0; i < menuConfig.length; i++) {
+            if(isMenuDisabled(menuConfig[i])) continue;
             if (menuConfig[i]['contexts'].includes('popup')) {
                 function outer(j) {
                     $('#buttons').append('<button id="' + menuConfig[j]['id'] + '">' + menuConfig[j]['title'] + '</button><br>');

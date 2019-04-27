@@ -244,6 +244,8 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
                     All menu items must have the <b>id</b> (the unique identifier of the menu), <b>title</b> (this is the actual text which will appear in the UI), <b>action</b> (what kind of action this item does) and
                     <b>contexts</b> (where/when does this menu item appear) properties.</p>
                 <p>
+                    Items may have an <b>enabled</b> property. If this is set to false, the menu item will be ignored (but it will still be validated before saving the configuration).</p>
+                <p>
                     Optionally, items with shortcut-supporting contexts can have a <b>shortcuts</b> property, which is an array of integers between 1 and 16 (inclusive). Each number represents the generic shortcut with the same number, which you can set in your browser's extension shortcuts page. Note that the value of this property is always an array of numbers, not a single number (this way you can have multiple shortcuts for the same action). It has to work this way because browser developers won't allow to define entirely new shortcuts after the extension is installed, so you can't just write the key combination you want in the config here (fuck you google and fuck you mozilla!). See the default configuration for examples.</p>
                 <p>
                     Similarly to shortcuts, the value of the <b>contexts</b> key is also always an array, even if there is only one context listed.

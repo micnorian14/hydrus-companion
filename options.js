@@ -173,6 +173,10 @@ function validate_menu_config(raw_text) {
                 chrome.extension.getBackgroundPage().alert('Menu item has no action: ' + id);
                 return false;
             }
+            if (item.hasOwnProperty('enabled') && typeof item.enabled != 'boolean') {
+                chrome.extension.getBackgroundPage().alert('The value of the enabled property is invalid in ' + id);
+                return false;
+            }
             if (!item.hasOwnProperty('contexts') || !Array.isArray(item['contexts'])) {
                 chrome.extension.getBackgroundPage().alert('Menu item has no contexts: ' + id);
                 return false;

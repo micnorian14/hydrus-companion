@@ -487,6 +487,7 @@ $(document).ready(function() {
             getMenuConfig(function(MenuConfigRaw) {
                 var menuConfig = JSON.parse(MenuConfigRaw);
                 for (var i = 0; i < menuConfig.length; i++) {
+                    if(isMenuDisabled(menuConfig[i])) continue;
                     if (menuConfig[i]['contexts'].includes('inline_link')) {
                         if (menuConfig[i].hasOwnProperty('inline_title')) {
                             set_up_inline_links(menuConfig[i]['id'], menuConfig[i]['inline_title']);

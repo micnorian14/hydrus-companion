@@ -365,6 +365,7 @@ function recreate_menus() {
         getMenuConfig(function(MenuConfigRaw) {
             var menuConfig = JSON.parse(MenuConfigRaw);
             for (var i = 0; i < menuConfig.length; i++) {
+                if(isMenuDisabled(menuConfig[i])) continue;
                 var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
                 if (menuConfig[i]['contexts'].includes('tab') && chrome.extension.getURL("/").startsWith("moz")) { //Tab context is not supported on chrome
                     intersection.push("tab");
@@ -449,6 +450,11 @@ function customConfirm(text, callback) {
         })
     });
 };
+
+function isMenuDisabled(menuItem) {
+    if(menuItem.hasOwnProperty("enabled") && !menuItem.enabled) return true;
+    return false;
+}
 
 //To work around 8192 byte quote per storage item (fuck you google)
 function getMenuConfig(callback) {

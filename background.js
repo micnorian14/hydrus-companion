@@ -372,7 +372,7 @@ chrome.commands.onCommand.addListener(function(cmd) {
         getMenuConfig(function(MenuConfigRaw) {
             var menuConfig = JSON.parse(MenuConfigRaw);
             for (var i = 0; i < menuConfig.length; i++) {
-                if (menuConfig[i].hasOwnProperty('shortcuts')) {
+                if (!isMenuDisabled(menuConfig[i]) && menuConfig[i].hasOwnProperty('shortcuts')) {
                     if (menuConfig[i]['shortcuts'].includes(num)) {
                         execute_user_action(menuConfig[i]["id"], {
                             "source": "shortcut"
@@ -1122,6 +1122,7 @@ function execute_user_action(action_id, action_data) {
     getMenuConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);
         for (var i = 0; i < menuConfig.length; i++) {
+            if(isMenuDisabled(menuConfig[i])) continue;
             var a = menuConfig[i];
             if (action_data.hasOwnProperty('inline_tags')) a.inline_tags = action_data.inline_tags; //Hack to pass tags coming from content scripts
             if (a['id'] == action_id) {
