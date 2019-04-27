@@ -390,12 +390,12 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
                     <tr>
                         <td>inline_link</td>
                         <td>Adds inline download links on specific supported sites. Needs to be enabled before it has any effect. If an item with this context has the <b>inline_title</b> property, it will be used instead of the full title.
-                        <td>No</td>
+                            <td>No</td>
                     </tr>
                     <tr>
                         <td>inline_link_multiple</td>
                         <td>Adds inline download links on specific supported sites, for downloading multiple files at once. Needs to be enabled before it has any effect. If an item with this context has the <b>inline_title</b> property, it will be used instead of the full title.
-                        <td>No</td>
+                            <td>No</td>
                     </tr>
                 </table>
                 If when an action is activated and there are multiple valid contexts to get data from, the context used will be the first suitable which is listed in the <b>contexts</b> array. All actions which communicate with Hydrus can have an optional <b>client_id</b> property, which specifies which client the action will talk to regardless of the currently selected default client. This is only relevant if you use multiple clients, otherwise it has no effect even if set.
@@ -417,9 +417,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
                 <h3>The switch_client action</h3>
                 Valid contexts for this action are hidden and popup. If there are multiple clients specified in the options, this will switch the default to the one with the ID set in the (mandatory) <b>client_id</b> property. It may have shortcuts.
                 <h3>The get_all_cookies and get_current_cookies actions</h3>
-                Valid contexts for these actions are hidden and popup. They may have shortcuts. They may have an optional <b>display_only</b> property with values true or false (default is false). If it is set to true,
-                the generated txt won't be downloaded but instead it will be opened on a new tab. Middle clicking the pop-up button also achieves the same effect. However, this is only supported on Chrome-based browsers, since
-                Firefox doesn't allow extensions to create tabs with data URLs so on Firefox it always downloads the generated txt (retarded security theatre blocking useful functionality once again, who would have thought!?).
+                Valid contexts for these actions are hidden and popup. They may have shortcuts. They may have an optional <b>display_only</b> property with values true or false (default is false). If it is set to true, the generated txt won't be downloaded but instead it will be opened on a new tab. Middle clicking the pop-up button also achieves the same effect. However, this is only supported on Chrome-based browsers, since Firefox doesn't allow extensions to create tabs with data URLs so on Firefox it always downloads the generated txt (retarded security theatre blocking useful functionality once again, who would have thought!?).
                 <h3>Default menu config</h3>
                 <div id="menu-help-default"><a href="#menu-help-default">Click here to reset the menu config to the default (you will still have to save it)</a></div>
                 </pre>
@@ -432,8 +430,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <label>Max number of parallel inline lookup requests per tab: <input id="InlineLookupLimit" type="number" min="1" max="50000" value="50"></input></label>
             <br>
-            <div style="font-size:x-small; font-weight:bold;">You might want to lower this if you do things like (re)load/open a large amount of tabs at the same time and experience
-            browser resource consumption problems.
+            <div style="font-size:x-small; font-weight:bold;">You might want to lower this if you do things like (re)load/open a large amount of tabs at the same time and experience browser resource consumption problems.
             </div>
             <label><input type="checkbox" id="AllowBorders">Display borders around recognized content</label>
             <br>
@@ -447,9 +444,9 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <label>Opacity: <input id="InlineLinkOpacity" type="number" min="0" max="1.0" value="0.25" step=0.01></input></label>
             <br>
-        <br>
-        <div class="smalltitle"><b>Miscellaneous</b></div><br>
-        <label><input type="checkbox" id="CompactNotifications">Try to update existing visible notifications instead of creating multiple notifications of the same kind</label>
+            <br>
+            <div class="smalltitle"><b>Miscellaneous</b></div><br>
+            <label><input type="checkbox" id="CompactNotifications">Try to update existing visible notifications instead of creating multiple notifications of the same kind</label>
             <br>
             <label><input type="checkbox" id="GalleryWarning">Warn about Hydrus API limitation when downloading gallery URLs</label>
             <br>

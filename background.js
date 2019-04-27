@@ -218,66 +218,65 @@ chrome.contextMenus.onClicked.addListener(onClickHandler);
 function updateBadgeWithURLFileInfo(targetUrl, tabId) {
     withCurrentClientCredentials(function(items) {
         urlStatusLookup(targetUrl, items.APIURL, items.APIKey, function(response) {
-                    var inDB = false;
-                    var deleted = false;
-                    for (var i = 0; i < response.length; i++) {
-                        if (response[i]["status"] == 2) inDB = true;
-                        if (response[i]["status"] == 3) deleted = true;
+            var inDB = false;
+            var deleted = false;
+            for (var i = 0; i < response.length; i++) {
+                if (response[i]["status"] == 2) inDB = true;
+                if (response[i]["status"] == 3) deleted = true;
+            }
+            if (inDB && deleted) {
+                chrome.browserAction.setBadgeText({
+                    text: "✓|🗙",
+                    tabId: tabId
+                }, function() {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
                     }
-                    if (inDB && deleted) {
-                        chrome.browserAction.setBadgeText({
-                            text: "✓|🗙",
-                            tabId: tabId
-                        }, function() {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError.message);
-                            }
-                        });
-                        chrome.browserAction.setBadgeBackgroundColor({
-                            color: "#fdfd96",
-                            tabId: tabId
-                        }, function() {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError.message);
-                            }
-                        });
-                    } else if (inDB) {
-                        chrome.browserAction.setBadgeText({
-                            text: "✓",
-                            tabId: tabId
-                        }, function() {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError.message);
-                            }
-                        });
-                        chrome.browserAction.setBadgeBackgroundColor({
-                            color: "#77dd77",
-                            tabId: tabId
-                        }, function() {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError.message);
-                            }
-                        });
-                    } else if (deleted) {
-                        chrome.browserAction.setBadgeText({
-                            text: "🗙",
-                            tabId: tabId
-                        }, function() {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError.message);
-                            }
-                        });
-                        chrome.browserAction.setBadgeBackgroundColor({
-                            color: "#ff6961",
-                            tabId: tabId
-                        }, function() {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError.message);
-                            }
-                        });
+                });
+                chrome.browserAction.setBadgeBackgroundColor({
+                    color: "#fdfd96",
+                    tabId: tabId
+                }, function() {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
                     }
-        }, function(status) {
-        });
+                });
+            } else if (inDB) {
+                chrome.browserAction.setBadgeText({
+                    text: "✓",
+                    tabId: tabId
+                }, function() {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
+                });
+                chrome.browserAction.setBadgeBackgroundColor({
+                    color: "#77dd77",
+                    tabId: tabId
+                }, function() {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
+                });
+            } else if (deleted) {
+                chrome.browserAction.setBadgeText({
+                    text: "🗙",
+                    tabId: tabId
+                }, function() {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
+                });
+                chrome.browserAction.setBadgeBackgroundColor({
+                    color: "#ff6961",
+                    tabId: tabId
+                }, function() {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
+                });
+            }
+        }, function(status) {});
     });
 }
 
@@ -363,7 +362,7 @@ chrome.tabs.onRemoved.addListener(function(tabId, removeInfo) {
         active: true,
         currentWindow: true
     }, function(tabs) {
-        if(tabs[0] !== undefined) updateBadge(tabs[0].id, {}, tabs[0]);
+        if (tabs[0] !== undefined) updateBadge(tabs[0].id, {}, tabs[0]);
     });
 })
 
@@ -477,30 +476,30 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '') {
         chrome.storage.sync.get({
             GalleryWarning: DEFAULT_GALLERY_WARNING
         }, function(opts) {
-        if(opts.GalleryWarning && url_to_dl.indexOf("pixiv.net") == -1) {
-        var gw_xhr = new XMLHttpRequest();
-        gw_xhr.open("GET", items.APIURL + '/add_urls/get_url_info' + format_params({
-            url: url_to_dl
-        }), true);
-        gw_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
-        gw_xhr.onreadystatechange = function() {
-            if (gw_xhr.readyState == 4) {
-                if (gw_xhr.status == 200) {
-                    if (chrome.runtime.lastError) {
-                        console.log(chrome.runtime.lastError.message);
+            if (opts.GalleryWarning && url_to_dl.indexOf("pixiv.net") == -1) {
+                var gw_xhr = new XMLHttpRequest();
+                gw_xhr.open("GET", items.APIURL + '/add_urls/get_url_info' + format_params({
+                    url: url_to_dl
+                }), true);
+                gw_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+                gw_xhr.onreadystatechange = function() {
+                    if (gw_xhr.readyState == 4) {
+                        if (gw_xhr.status == 200) {
+                            if (chrome.runtime.lastError) {
+                                console.log(chrome.runtime.lastError.message);
+                            }
+                            resp = JSON.parse(gw_xhr.responseText);
+                            switch (resp['url_type']) {
+                                case 3:
+                                    customAlert("The URL you are sending to Hydrus (" + url_to_dl + ") is recognized by Hydrus as a gallery URL. Due to a limitation in the Hydrus API, it is possible that instead of the entire gallery, only one page will be downloaded. To get the entire gallery, open a gallery downloader page in Hydrus and add your query there manually. You can turn this warning off in the extension options.");
+                                    break;
+                            }
+                        }
                     }
-                    resp = JSON.parse(gw_xhr.responseText);
-                    switch (resp['url_type']) {
-                        case 3:
-                            customAlert("The URL you are sending to Hydrus ("+url_to_dl+") is recognized by Hydrus as a gallery URL. Due to a limitation in the Hydrus API, it is possible that instead of the entire gallery, only one page will be downloaded. To get the entire gallery, open a gallery downloader page in Hydrus and add your query there manually. You can turn this warning off in the extension options.");
-                            break;
-                    }
-                }
+                };
+                gw_xhr.send();
             }
-        };
-        gw_xhr.send();
-    }
-    });
+        });
         var url_xhr = new XMLHttpRequest();
         url_xhr.open("POST", items.APIURL + '/add_urls/add_url', true);
         url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
@@ -693,39 +692,37 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAdd
     var service_names_to_tags = {};
     if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
     if (a.hasOwnProperty('ask_tags')) {
-            for (var i = 0; i < a['ask_tags'].length; i++) {
-                var services = a['ask_tags'][i].join(", ");
-                var msg = `Tags separated by '${TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;
-                var res_ = window.prompt(msg, "");
-                if (res_ !== null && res_ !== undefined) {
-                    var tags = res_.split(TagInputSeparator);
-                    for (var j = 0; j < a['ask_tags'][i].length; j++) {
-                        if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
-                        for (var k = 0; k < tags.length; k++) {
-                            service_names_to_tags[a['ask_tags'][i][j]].push(tags[k].trim());
-                        }
+        for (var i = 0; i < a['ask_tags'].length; i++) {
+            var services = a['ask_tags'][i].join(", ");
+            var msg = `Tags separated by '${TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;
+            var res_ = window.prompt(msg, "");
+            if (res_ !== null && res_ !== undefined) {
+                var tags = res_.split(TagInputSeparator);
+                for (var j = 0; j < a['ask_tags'][i].length; j++) {
+                    if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
+                    for (var k = 0; k < tags.length; k++) {
+                        service_names_to_tags[a['ask_tags'][i][j]].push(tags[k].trim());
                     }
-                } else {
-                    return null;
-                };
-            }
-    }
-    var always_add_tags = AlwaysAddTags.split(TagInputSeparator);
-    if(always_add_tags.length > 0 && always_add_tags.length % 2 == 0)
-    {
-    for(var i = 0; i < always_add_tags.length; i++)
-    {
-        if(!service_names_to_tags.hasOwnProperty(always_add_tags[i])) service_names_to_tags[always_add_tags[i]] = [];
-        service_names_to_tags[always_add_tags[i]].push(always_add_tags[i+1]);
-        i++;
-    }
-    }
-    if(a.hasOwnProperty('inline_tags')) {
-        for (var tservice in service_names_to_tags) {
-            if (service_names_to_tags.hasOwnProperty(tservice) && Array.isArray(service_names_to_tags[tservice])) {
-                for(var j = 0; j < a['inline_tags'].length; j++) service_names_to_tags[tservice].push(a['inline_tags'][j]);
+                }
+            } else {
+                return null;
+            };
         }
     }
+    var always_add_tags = AlwaysAddTags.split(TagInputSeparator);
+    if (always_add_tags.length > 0 && always_add_tags.length % 2 == 0) {
+        for (var i = 0; i < always_add_tags.length; i++) {
+            if (!service_names_to_tags.hasOwnProperty(always_add_tags[i])) service_names_to_tags[always_add_tags[i]] = [];
+            service_names_to_tags[always_add_tags[i]].push(always_add_tags[i + 1]);
+            i++;
+        }
+    }
+    if (a.hasOwnProperty('inline_tags')) {
+        for (var tservice in service_names_to_tags) {
+            if (service_names_to_tags.hasOwnProperty(tservice) && Array.isArray(service_names_to_tags[tservice])) {
+                for (var j = 0; j < a['inline_tags'].length; j++) service_names_to_tags[tservice].push(a['inline_tags'][j]);
+            }
+        }
     }
     res.service_names_to_tags = service_names_to_tags;
     if (a.hasOwnProperty('target_page')) {
@@ -743,8 +740,7 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAdd
         } else if (a.target_page == "name") {
             res.destination_page_name = a.target_page_name;
         }
-    } else if(DefaultPage != "")
-    {
+    } else if (DefaultPage != "") {
         res.destination_page_name = DefaultPage;
     }
     if (a.hasOwnProperty('show_destination_page')) res.show_destination_page = a.show_destination_page;
@@ -754,39 +750,40 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAdd
 
 function get_tag_page_data_as_needed(a, callback) {
     chrome.storage.sync.get({
-            TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
-            AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
-            DefaultPage: DEFAULT_DEFAULT_PAGE,
-            AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS
-        }, function(opts) {
-    if(!opts.AllowInlineTags) a.inline_tags = [];
-    if (get_extension_prefix().startsWith('moz')) {
-        if (chrome.runtime.lastError) {
-            console.log(chrome.runtime.lastError);
-        } //fuck you, firefox
-        chrome.tabs.query({
-            active: true,
-            currentWindow: true
-        }, function(tabs) {
+        TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
+        AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
+        DefaultPage: DEFAULT_DEFAULT_PAGE,
+        AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS
+    }, function(opts) {
+        if (!opts.AllowInlineTags) a.inline_tags = [];
+        if (get_extension_prefix().startsWith('moz')) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
             } //fuck you, firefox
-            chrome.tabs.sendMessage(tabs[0].id, {
-                what: "getTagPageData",
-                TagInputSeparator: opts.TagInputSeparator,
-                AlwaysAddTags: opts.AlwaysAddTags,
-                DefaultPage: opts.DefaultPage,
-                action: a
-            }, function(response) {
+            chrome.tabs.query({
+                active: true,
+                currentWindow: true
+            }, function(tabs) {
                 if (chrome.runtime.lastError) {
-                    console.log(chrome.runtime.lastError.message);
-                }
-                callback(response.res);
+                    console.log(chrome.runtime.lastError);
+                } //fuck you, firefox
+                chrome.tabs.sendMessage(tabs[0].id, {
+                    what: "getTagPageData",
+                    TagInputSeparator: opts.TagInputSeparator,
+                    AlwaysAddTags: opts.AlwaysAddTags,
+                    DefaultPage: opts.DefaultPage,
+                    action: a
+                }, function(response) {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
+                    callback(response.res);
+                });
             });
-        });
-    } else {
-        callback(get_tag_page_data_as_needed_chrome_only(a, opts.TagInputSeparator, opts.AlwaysAddTags, opts.DefaultPage));
-    }});
+        } else {
+            callback(get_tag_page_data_as_needed_chrome_only(a, opts.TagInputSeparator, opts.AlwaysAddTags, opts.DefaultPage));
+        }
+    });
 }
 
 function get_urls_from_data(action, source_data, callback) {
@@ -794,7 +791,7 @@ function get_urls_from_data(action, source_data, callback) {
     var noCallbackAtEnd = false;
     for (var i = 0; i < action['contexts'].length; i++) {
         if (action['contexts'][i] == 'inline_link_multiple') {
-            if(source_data.hasOwnProperty('urls')) {
+            if (source_data.hasOwnProperty('urls')) {
                 noCallbackAtEnd = true;
                 callback(source_data.urls);
             }
@@ -1070,14 +1067,18 @@ function iqdb_saucenao_action(action, tag_page_data, lookup_config, url) {
 }
 
 function download_cookies(all, menuData, action_data) {
-    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
         var open_page = ((action_data.hasOwnProperty('middleClick') && action_data['middleClick']) || (menuData.hasOwnProperty('display_only') && menuData.display_only)) && !get_extension_prefix().startsWith("moz");
         var activeTab = tabs[0];
         var filter = {};
-        if(!all && !activeTab.hasOwnProperty('url'))
-        {
+        if (!all && !activeTab.hasOwnProperty('url')) {
             return;
-        } else if(!all) filter = {'url':activeTab.url};
+        } else if (!all) filter = {
+            'url': activeTab.url
+        };
 
         chrome.cookies.getAll(filter, function(cookies) {
 
@@ -1094,17 +1095,26 @@ function download_cookies(all, menuData, action_data) {
                 allcookies += text;
             }
 
-            if(open_page) {
-        chrome.tabs.create({url: "data:text/plain;base64,"+btoa(allcookies)}, function(tab) {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError.message);
-                            }
-        });
+            if (open_page) {
+                chrome.tabs.create({
+                    url: "data:text/plain;base64," + btoa(allcookies)
+                }, function(tab) {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
+                });
             } else {
-        var obj = URL.createObjectURL( new Blob([allcookies], {type: 'text/plain'}) );
-        chrome.downloads.download({ url: obj, filename: 'cookies.txt', conflictAction: 'prompt', saveAs: true });
+                var obj = URL.createObjectURL(new Blob([allcookies], {
+                    type: 'text/plain'
+                }));
+                chrome.downloads.download({
+                    url: obj,
+                    filename: 'cookies.txt',
+                    conflictAction: 'prompt',
+                    saveAs: true
+                });
             }
-    });
+        });
     });
 }
 
@@ -1113,7 +1123,7 @@ function execute_user_action(action_id, action_data) {
         var menuConfig = JSON.parse(MenuConfigRaw);
         for (var i = 0; i < menuConfig.length; i++) {
             var a = menuConfig[i];
-            if(action_data.hasOwnProperty('inline_tags')) a.inline_tags = action_data.inline_tags; //Hack to pass tags coming from content scripts
+            if (action_data.hasOwnProperty('inline_tags')) a.inline_tags = action_data.inline_tags; //Hack to pass tags coming from content scripts
             if (a['id'] == action_id) {
                 if (a['action'] == 'open_links') {
                     open_links_action(a);
