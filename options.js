@@ -371,6 +371,7 @@ function save_options() {
                 InlineLinkOpacity: document.getElementById('InlineLinkOpacity').value,
                 AllowOpacity: document.getElementById('AllowOpacity').checked,
                 AllowBorders: document.getElementById('AllowBorders').checked,
+                LimitedInlineLinkLookup: document.getElementById('LimitedInlineLinkLookup').checked,
                 AllowInlineTags: document.getElementById('AllowInlineTags').checked,
                 RedBorderColor: document.getElementById('RedBorderColor').value,
                 GreenBorderColor: document.getElementById('GreenBorderColor').value,
@@ -415,6 +416,7 @@ function restore_options() {
             AllowOpacity: DEFAULT_ALLOW_OPACITY,
             AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS,
             AllowBorders: DEFAULT_ALLOW_BORDERS,
+            LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP,
             RedBorderColor: DEFAULT_RED_BORDER_COLOR,
             GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
             YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR
@@ -445,6 +447,7 @@ function restore_options() {
             document.getElementById('InlineLinkOpacity').value = items.InlineLinkOpacity;
             document.getElementById('AllowOpacity').checked = items.AllowOpacity;
             document.getElementById('AllowBorders').checked = items.AllowBorders;
+            document.getElementById('LimitedInlineLinkLookup').checked = items.LimitedInlineLinkLookup;
             document.getElementById('AllowInlineTags').checked = items.AllowInlineTags;
             document.getElementById('RedBorderColor').value = items.RedBorderColor;
             document.getElementById('GreenBorderColor').value = items.GreenBorderColor;

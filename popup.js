@@ -96,21 +96,11 @@ function updateCurrTabInfo(tabs) {
     var tabtype = document.getElementById("tabtype");
     var match = document.getElementById("match");
     withCurrentClientCredentials(function(items) {
-        var url_xhr = new XMLHttpRequest();
-        url_xhr.open("GET", items.APIURL + '/add_urls/get_url_info' + format_params({
-            url: tab.url
-        }), true);
-        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
-        url_xhr.onreadystatechange = function() {
-            if (url_xhr.readyState == 4) {
-                if (url_xhr.status == 200) {
-                    resp = JSON.parse(url_xhr.responseText);
+                        urlInfoLookup(tab.url, items.APIURL, items.APIKey, function(resp) {
                     match.textContent = "Matches: " + resp["match_name"];
                     tabtype.textContent = "URL type: " + resp["url_type_string"];
-                }
-            }
-        };
-        url_xhr.send();
+                }, function(status) {
+                });
     });
 }
 

@@ -41,6 +41,7 @@ var DEFAULT_INLINE_LINK_CONTEXT = false;
 var DEFAULT_INLINE_LINK_OPACITY = 0.25;
 var DEFAULT_ALLOW_OPACITY = false;
 var DEFAULT_ALLOW_BORDERS = true;
+var DEFAULT_LIMITED_INLINE_LINK_LOOKUP = false;
 var DEFAULT_RED_BORDER_COLOR = "red";
 var DEFAULT_GREEN_BORDER_COLOR = "green";
 var DEFAULT_YELLOW_BORDER_COLOR = "yellow";
@@ -252,7 +253,7 @@ function is_valid_url_for_lookup(url) {
     return true;
 }
 
-function urlStatusLookup(url, apiurl, apikey, callback_succ, callback_always) {
+function fileStatusLookup(url, apiurl, apikey, callback_succ, callback_always) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("GET", apiurl + '/add_urls/get_url_files' + format_params({
         url: url
@@ -261,8 +262,33 @@ function urlStatusLookup(url, apiurl, apikey, callback_succ, callback_always) {
 
     url_xhr.onreadystatechange = function() {
         if (url_xhr.readyState == 4) {
+            if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
             if (url_xhr.status == 200) {
                 var response = JSON.parse(url_xhr.responseText)["url_file_statuses"];
+                callback_succ(response);
+            }
+            callback_always(url_xhr.status);
+        }
+    }
+    url_xhr.send();
+}
+
+function urlInfoLookup(url, apiurl, apikey, callback_succ, callback_always) {
+    var url_xhr = new XMLHttpRequest();
+    url_xhr.open("GET", apiurl + '/add_urls/get_url_info' + format_params({
+        url: url
+    }), true);
+    url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
+
+    url_xhr.onreadystatechange = function() {
+        if (url_xhr.readyState == 4) {
+            if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
+            if (url_xhr.status == 200) {
+                var response = JSON.parse(url_xhr.responseText);
                 callback_succ(response);
             }
             callback_always(url_xhr.status);

@@ -203,7 +203,7 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
         currReqs--;
         return;
     }
-    urlStatusLookup(url, apiurl, apikey, function(response) {
+    fileStatusLookup(url, apiurl, apikey, function(response) {
         var inDB = false;
         var deleted = false;
         for (var i = 0; i < response.length; i++) {
@@ -454,6 +454,13 @@ function set_up_inline_links_multiple(id, title) {
     }
 }
 
+function startInlineLookup() {
+            do_inline_link_lookups();
+            setInterval(function() {
+                if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') do_inline_link_lookups();
+            }, 1250);
+}
+
 $(document).ready(function() {
     chrome.storage.sync.get({
         InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT,
@@ -464,7 +471,8 @@ $(document).ready(function() {
         AllowBorders: DEFAULT_ALLOW_BORDERS,
         RedBorderColor: DEFAULT_RED_BORDER_COLOR,
         GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
-        YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR
+        YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR,
+        LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP
     }, function(items) {
         if (items.InlineLinkLookup) {
             limit = items.InlineLookupLimit;
@@ -474,10 +482,17 @@ $(document).ready(function() {
             redBorderColor = items.RedBorderColor;
             greenBorderColor = items.GreenBorderColor;
             yellowBorderColor = items.YellowBorderColor;
-            do_inline_link_lookups();
-            setInterval(function() {
-                if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') do_inline_link_lookups();
-            }, 1250);
+            if(!items.LimitedInlineLinkLookup) {
+                startInlineLookup();
+            } else {
+                if(is_valid_url_for_lookup(window.location.href)) {
+                    withCurrentClientCredentials(function(items) {
+                    urlInfoLookup(window.location.href, items.APIURL, items.APIKey, function(resp) {
+                        if(resp['url_type'] != 5) startInlineLookup();
+                    }, function(status) {});
+                });
+                }
+            }
             setInterval(function() {
                 if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') process_lookup_queue();
             }, 100);
