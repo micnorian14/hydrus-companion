@@ -217,16 +217,7 @@ chrome.contextMenus.onClicked.addListener(onClickHandler);
 
 function updateBadgeWithURLFileInfo(targetUrl, tabId) {
     withCurrentClientCredentials(function(items) {
-        var url_xhr = new XMLHttpRequest();
-        url_xhr.open("GET", items.APIURL + '/add_urls/get_url_files' + format_params({
-            url: targetUrl
-        }), true);
-        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
-
-        url_xhr.onreadystatechange = function() {
-            if (url_xhr.readyState == 4) {
-                if (url_xhr.status == 200) {
-                    var response = JSON.parse(url_xhr.responseText)["url_file_statuses"];
+        urlStatusLookup(targetUrl, items.APIURL, items.APIKey, function(response) {
                     var inDB = false;
                     var deleted = false;
                     for (var i = 0; i < response.length; i++) {
@@ -285,11 +276,8 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                             }
                         });
                     }
-                }
-            }
-        }
-
-        url_xhr.send();
+        }, function(status) {
+        });
     });
 }
 

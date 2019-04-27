@@ -243,6 +243,35 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
     ], null, 2);
 var MEME = "You guys know that there are people who actually use hydrus for searching their files instead of just downloading every trash they can find? So since people exist who want to actually use hydrus, it's way more useful to have or-search instead of a shitty API that only retards would benefit from (that's not true but or-search is easier to implement and IT IS USEFUL.. especially if you use your own tagging style instead of the bs ptr tagging system which is just stupid imo) - end of discussion.";
 
+function is_valid_url_for_lookup(url) {
+    if(url.trim().length == 0) return false;
+    var forbidden_prefixes = ['javascript:','data:','chrome-extension:','moz-extension:','about:','vivaldi:','chrome:'];
+    for (var i = 0; i < forbidden_prefixes.length; i++)
+    {
+    if (url.startsWith(forbidden_prefixes[i])) return false;
+    }
+    return true;
+}
+
+function urlStatusLookup(url, apiurl, apikey, callback_succ, callback_always) {
+    var url_xhr = new XMLHttpRequest();
+    url_xhr.open("GET", apiurl + '/add_urls/get_url_files' + format_params({
+        url: url
+    }), true);
+    url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
+
+    url_xhr.onreadystatechange = function() {
+        if (url_xhr.readyState == 4) {
+            if (url_xhr.status == 200) {
+                var response = JSON.parse(url_xhr.responseText)["url_file_statuses"];
+                callback_succ(response);
+            }
+            callback_always(url_xhr.status);
+        }
+    }
+    url_xhr.send();
+}
+
 function withCurrentClientCredentials(callback, action = {}) {
     chrome.storage.sync.get({
         APIURL: DEFAULT_API_URL,
@@ -451,7 +480,7 @@ function setMenuConfig(objectToStore) {
 
     var maxBytesPerItem = 8192-16;
     if(!get_extension_prefix().startsWith("moz")) maxBytesPerItem = chrome.storage.sync.QUOTA_BYTES_PER_ITEM - 16;
-        
+
     while (objectToStore.length > 0) {
         index = "MenuConfig" + i++;
         if (i > 9) return false;
