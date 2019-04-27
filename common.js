@@ -476,11 +476,30 @@ function getMenuConfig(callback) {
     });
 }
 
+function getMenuFreeSpace(callback) {
+    var all = 10*(8192-16);
+    chrome.storage.sync.get({
+        MenuConfig0: '*INVALID*',
+        MenuConfig1: '',
+        MenuConfig2: '',
+        MenuConfig3: '',
+        MenuConfig4: '',
+        MenuConfig5: '',
+        MenuConfig6: '',
+        MenuConfig7: '',
+        MenuConfig8: '',
+        MenuConfig9: ''
+    }, function(items) {
+        var used = 10*lengthInUtf8Bytes("MenuConfig0")+lengthInUtf8Bytes(items.MenuConfig0 + items.MenuConfig1 + items.MenuConfig2 + items.MenuConfig3 + items.MenuConfig4 + items.MenuConfig5 + items.MenuConfig6 + items.MenuConfig7 + items.MenuConfig8 + items.MenuConfig9);
+        callback(all, used);
+    });
+}
+
 function lengthInUtf8Bytes(str) {
     return (new TextEncoder('utf-8').encode(str)).length;
 }
 
-function setMenuConfig(objectToStore) {
+function setMenuConfig(objectToStore, callback) {
     var i = 0,
         storageObj = {},
         maxValueBytes, index, segment, counter;
@@ -521,6 +540,7 @@ function setMenuConfig(objectToStore) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
+            callback();
         });
     });
     return true;

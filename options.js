@@ -334,7 +334,7 @@ function save_options() {
             status.textContent = '';
         }, 2250);
     } else {
-        if (!setMenuConfig(MenuConfigRaw)) {
+        if (!setMenuConfig(MenuConfigRaw, updateFreeSpaceText)) {
             chrome.extension.getBackgroundPage().alert('The menu configuration text is too long and exceeds the extension API data quota, your settings couldn\'t be saved!');
             status.textContent = 'Failed to save settings!';
             setTimeout(function() {
@@ -464,6 +464,13 @@ function meme() {
     $('#left').html(text);
 }
 
+function updateFreeSpaceText() {
+    getMenuFreeSpace(function(all, used) {
+        var pct = Math.round(used/all * 100 * 100) / 100;
+        $('#menufreespace').html("The size of the menu configuration is limited by the browser's hardcoded configuration size limit. The saved menu configuration uses "+used.toString()+" bytes out of "+all.toString()+" ("+pct.toString()+"%) available.");
+    });
+}
+
 function test_access() {
     withCurrentClientCredentials(function(items) {
         var apiver = document.getElementById('apiver');
@@ -507,6 +514,7 @@ function test_access() {
 }
 
 meme();
+updateFreeSpaceText();
 document.addEventListener('DOMContentLoaded', restore_options);
 document.getElementById('save').addEventListener('click', save_options);
 document.getElementById('test').addEventListener('click', test_access);
