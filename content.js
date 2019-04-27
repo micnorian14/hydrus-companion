@@ -92,10 +92,10 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         var res = {};
         var service_names_to_tags = {};
         if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
-        if (a.hasOwnProperty('ask_tags')) {            
+        if (a.hasOwnProperty('ask_tags')) {
                 for (var i = 0; i < a['ask_tags'].length; i++) {
                     var services = a['ask_tags'][i].join(", ");
-                    var msg = `Tags separated by '${request.TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;                    
+                    var msg = `Tags separated by '${request.TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;
                     var res_ = window.prompt(msg, "");
                     if (res_ !== null && res_ !== undefined) {
                         var tags = res_.split(request.TagInputSeparator);
@@ -154,6 +154,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             res.destination_page_name = request.DefaultPage;
         }
         if (a.hasOwnProperty('show_destination_page')) res.show_destination_page = a.show_destination_page;
+        if (a.hasOwnProperty('add_siblings_and_parents')) res.add_siblings_and_parents = a.add_siblings_and_parents;
         sendResponse({
             res: res
         });
@@ -257,6 +258,7 @@ function get_div_bkg_image(div) {
 var lookupQueue = [];
 
 function queue_for_lookup(url, element) {
+    console.log("Queued for Hydrus lookup: "+url)
     lookupQueue.push([url, element]);
 }
 
@@ -505,7 +507,7 @@ $(document).ready(function() {
         if(typeof chrome.app =='undefined' || typeof chrome.app.isInstalled!=='undefined') process_lookup_queue();
     }, 100);
     }
-    
+
     if(items.InlineLinkContext) {
         getMenuConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);

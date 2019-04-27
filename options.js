@@ -85,6 +85,10 @@ function validate_menu_config(raw_text) {
             chrome.extension.getBackgroundPage().alert('The value of the show_destination_page property is invalid in ' + id);
             return false;
         }
+        if (item.hasOwnProperty('add_siblings_and_parents') && !(typeof item.add_siblings_and_parents === 'boolean')) {
+            chrome.extension.getBackgroundPage().alert('The value of the add_siblings_and_parents property is invalid in ' + id);
+            return false;
+        }
         return true;
     };
     var validate_reverse_lookup_options = function(id, item, prefix) {

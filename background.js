@@ -542,6 +542,9 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '') {
         if (tag_page_data.hasOwnProperty('show_destination_page')) {
             req_data.show_destination_page = tag_page_data.show_destination_page;
         }
+        if (tag_page_data.hasOwnProperty('add_siblings_and_parents')) {
+            req_data.add_siblings_and_parents = tag_page_data.add_siblings_and_parents;
+        }
         url_xhr.send(JSON.stringify(req_data));
     }, action);
 }
@@ -701,10 +704,10 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAdd
     var res = {};
     var service_names_to_tags = {};
     if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
-    if (a.hasOwnProperty('ask_tags')) {             
+    if (a.hasOwnProperty('ask_tags')) {
             for (var i = 0; i < a['ask_tags'].length; i++) {
                 var services = a['ask_tags'][i].join(", ");
-                var msg = `Tags separated by '${TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;                    
+                var msg = `Tags separated by '${TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;
                 var res_ = window.prompt(msg, "");
                 if (res_ !== null && res_ !== undefined) {
                     var tags = res_.split(TagInputSeparator);
@@ -757,6 +760,7 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAdd
         res.destination_page_name = DefaultPage;
     }
     if (a.hasOwnProperty('show_destination_page')) res.show_destination_page = a.show_destination_page;
+    if (a.hasOwnProperty('add_siblings_and_parents')) res.add_siblings_and_parents = a.add_siblings_and_parents;
     return res;
 }
 
@@ -766,7 +770,7 @@ function get_tag_page_data_as_needed(a, callback) {
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
             DefaultPage: DEFAULT_DEFAULT_PAGE,
             AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS
-        }, function(opts) {  
+        }, function(opts) {
     if(!opts.AllowInlineTags) a.inline_tags = [];
     if (get_extension_prefix().startsWith('moz')) {
         if (chrome.runtime.lastError) {
