@@ -292,6 +292,15 @@ function validate_menu_config(raw_text) {
                     chrome.extension.getBackgroundPage().alert('Missing or invalid client ID in ' + id);
                     return false;
                 }
+            } else if (item.action == 'get_all_cookies' || item.action == 'get_current_cookies') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
+                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (item.hasOwnProperty('display_only') && typeof item.display_only != 'boolean') {
+                    chrome.extension.getBackgroundPage().alert('The value of the display_only property is invalid in ' + id);
+                    return false;
+                }
             } else {
                 chrome.extension.getBackgroundPage().alert('Invalid menu item type: ' + item.type);
                 return false;

@@ -94,7 +94,7 @@ Various status messages may appear on the toolbar icon:
 
 ####  Needs extended API:
 * "Create subscription from this page" button
-* Generate/send cookies.txt to hydrus
+* Send cookies.txt to hydrus
 * Similarity based image lookup
 * Tag cloud (needs API to open search pages in Hydrus)
 

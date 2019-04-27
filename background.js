@@ -1069,6 +1069,45 @@ function iqdb_saucenao_action(action, tag_page_data, lookup_config, url) {
     }
 }
 
+function download_cookies(all, menuData, action_data) {
+    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
+        var open_page = ((action_data.hasOwnProperty('middleClick') && action_data['middleClick']) || (menuData.hasOwnProperty('display_only') && menuData.display_only)) && !get_extension_prefix().startsWith("moz");
+        var activeTab = tabs[0];
+        var filter = {};
+        if(!all && !activeTab.hasOwnProperty('url'))
+        {
+            return;
+        } else if(!all) filter = {'url':activeTab.url};
+
+        chrome.cookies.getAll(filter, function(cookies) {
+
+            var allcookies = '';
+            for (var idx in cookies) {
+                var cookie = cookies[idx];
+                var text = cookie.domain + "\t";
+                text += (!cookie.hostOnly).toString().toUpperCase() + "\t";
+                text += cookie.path + "\t";
+                text += cookie.secure.toString().toUpperCase() + "\t";
+                text += (cookie.expirationDate ? Math.round(cookie.expirationDate) : "0") + "\t";
+                text += cookie.name + "\t";
+                text += cookie.value + "\n";
+                allcookies += text;
+            }
+
+            if(open_page) {
+        chrome.tabs.create({url: "data:text/plain;base64,"+btoa(allcookies)}, function(tab) {
+                            if (chrome.runtime.lastError) {
+                                console.log(chrome.runtime.lastError.message);
+                            }
+        });
+            } else {
+        var obj = URL.createObjectURL( new Blob([allcookies], {type: 'text/plain'}) );
+        chrome.downloads.download({ url: obj, filename: 'cookies.txt', conflictAction: 'prompt', saveAs: true });
+            }
+    });
+    });
+}
+
 function execute_user_action(action_id, action_data) {
     getMenuConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);
@@ -1256,6 +1295,16 @@ function execute_user_action(action_id, action_data) {
                             });
                             notify_succ({}, 'client_changed', 'Default client changed', 'Default client changed to ' + menuData['client_id']);
                         });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'get_all_cookies') {
+                    function wrapper(menuData) {
+                        download_cookies(true, menuData, action_data);
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'get_current_cookies') {
+                    function wrapper(menuData) {
+                        download_cookies(false, menuData, action_data);
                     };
                     wrapper(a);
                 }

@@ -313,6 +313,14 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
                         <td>switch_client</td>
                         <td>Switch the default client</td>
                     </tr>
+                    <tr>
+                        <td>get_all_cookies</td>
+                        <td>Download a cookies.txt file with all browser cookies</td>
+                    </tr>
+                    <tr>
+                        <td>get_current_cookies</td>
+                        <td>Download a cookies.txt file with the cookies matching the current URL</td>
+                    </tr>
                 </table>
                 Scroll down for the detailed requirements of each action.
                 <br>
@@ -408,6 +416,10 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
                 Same as the other tab sending actions. Additionally, you must set the <b>filter_mode</b> property to one of ask_title, ask_url, predefined_title or predefined_url. If it is set to predefined, you must specify the <b>filter_regex</b> property. If it's set to ask, it will ask every time the action is activated.
                 <h3>The switch_client action</h3>
                 Valid contexts for this action are hidden and popup. If there are multiple clients specified in the options, this will switch the default to the one with the ID set in the (mandatory) <b>client_id</b> property. It may have shortcuts.
+                <h3>The get_all_cookies and get_current_cookies actions</h3>
+                Valid contexts for these actions are hidden and popup. They may have shortcuts. They may have an optional <b>display_only</b> property with values true or false (default is false). If it is set to true,
+                the generated txt won't be downloaded but instead it will be opened on a new tab. Middle clicking the pop-up button also achieves the same effect. However, this is only supported on Chrome-based browsers, since
+                Firefox doesn't allow extensions to create tabs with data URLs so on Firefox it always downloads the generated txt (retarded security theatre blocking useful functionality once again, who would have thought!?).
                 <h3>Default menu config</h3>
                 <div id="menu-help-default"><a href="#menu-help-default">Click here to reset the menu config to the default (you will still have to save it)</a></div>
                 </pre>

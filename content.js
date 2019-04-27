@@ -207,7 +207,6 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
         currReqs--;
         return;
     }
-    console.log("Inline link lookup: "+url)
     urlStatusLookup(url, apiurl, apikey, function(response) {
                 var inDB = false;
                 var deleted = false;
