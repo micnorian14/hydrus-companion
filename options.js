@@ -470,7 +470,7 @@ function meme() {
 function updateFreeSpaceText() {
     getMenuFreeSpace(function(all, used) {
         var pct = Math.round(used / all * 100 * 100) / 100;
-        $('#menufreespace').html("The size of the menu configuration is limited by the browser's hardcoded configuration size limit. The saved menu configuration uses " + used.toString() + " bytes out of " + all.toString() + " (" + pct.toString() + "%) available.");
+        $('#menufreespace').html("The size of the menu configuration is limited by the browser's hardcoded configuration size limit. The saved menu configuration uses " + used.toString() + " bytes (" + pct.toString() + "%) out of the " + all.toString() + " bytes available.");
     });
 }
 
