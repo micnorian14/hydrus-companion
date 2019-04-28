@@ -16,9 +16,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-var currentHoveredLink = '';
-var currentHoveredImage = '';
-
 /**
  * Gets the HTML of the user's selection
  * From: https://github.com/savdb/Get-selected-text
@@ -55,6 +52,9 @@ function getSelectionHTML() {
     }
 }
 
+var currentHoveredLink = '';
+var currentHoveredImage = '';
+
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
         console.log(chrome.runtime.lastError);
@@ -67,6 +67,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             subject: document.title
         });
     } else if (request.what == "getHoveredLink") {
+        //console.log("Responding with current hovered link:"+currentHoveredLink);
         sendResponse({
             hoveredLink: currentHoveredLink
         });
@@ -166,11 +167,13 @@ document.addEventListener('mouseover', function(event) {
         parentStepCount++;
         if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName == 'BODY') {
             currentHoveredLink = '';
+            //console.log('currentHoveredLink:'+currentHoveredLink);
             break;
         }
     }
     if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'A') {} else {
         currentHoveredLink = hoveredEl.href;
+        //console.log('currentHoveredLink:'+currentHoveredLink);
     }
 
     hoveredEl = event.target;
@@ -180,12 +183,14 @@ document.addEventListener('mouseover', function(event) {
         parentStepCount++;
         if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName == 'BODY') {
             currentHoveredImage = '';
+            //console.log('currentImage:'+currentHoveredImage);
             break;
         }
     }
 
     if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'IMG') {} else {
         currentHoveredImage = hoveredEl.src;
+        //console.log('currentImage:'+currentHoveredImage);
     }
 });
 
@@ -455,10 +460,10 @@ function set_up_inline_links_multiple(id, title) {
 }
 
 function startInlineLookup() {
-            do_inline_link_lookups();
-            setInterval(function() {
-                if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') do_inline_link_lookups();
-            }, 1250);
+    do_inline_link_lookups();
+    setInterval(function() {
+        if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') do_inline_link_lookups();
+    }, 1250);
 }
 
 $(document).ready(function() {
@@ -482,15 +487,15 @@ $(document).ready(function() {
             redBorderColor = items.RedBorderColor;
             greenBorderColor = items.GreenBorderColor;
             yellowBorderColor = items.YellowBorderColor;
-            if(!items.LimitedInlineLinkLookup) {
+            if (!items.LimitedInlineLinkLookup) {
                 startInlineLookup();
             } else {
-                if(is_valid_url_for_lookup(window.location.href)) {
+                if (is_valid_url_for_lookup(window.location.href)) {
                     withCurrentClientCredentials(function(items) {
-                    urlInfoLookup(window.location.href, items.APIURL, items.APIKey, function(resp) {
-                        if(resp['url_type'] != 5) startInlineLookup();
-                    }, function(status) {});
-                });
+                        urlInfoLookup(window.location.href, items.APIURL, items.APIKey, function(resp) {
+                            if (resp['url_type'] != 5) startInlineLookup();
+                        }, function(status) {});
+                    });
                 }
             }
             setInterval(function() {
@@ -502,7 +507,7 @@ $(document).ready(function() {
             getMenuConfig(function(MenuConfigRaw) {
                 var menuConfig = JSON.parse(MenuConfigRaw);
                 for (var i = 0; i < menuConfig.length; i++) {
-                    if(isMenuDisabled(menuConfig[i])) continue;
+                    if (isMenuDisabled(menuConfig[i])) continue;
                     if (menuConfig[i]['contexts'].includes('inline_link')) {
                         if (menuConfig[i].hasOwnProperty('inline_title')) {
                             set_up_inline_links(menuConfig[i]['id'], menuConfig[i]['inline_title']);

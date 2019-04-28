@@ -57,7 +57,7 @@ function generate_buttons() {
         var menuConfig = JSON.parse(MenuConfigRaw);
         var menuItems = 0;
         for (var i = 0; i < menuConfig.length; i++) {
-            if(isMenuDisabled(menuConfig[i])) continue;
+            if (isMenuDisabled(menuConfig[i])) continue;
             if (menuConfig[i]['contexts'].includes('popup')) {
                 function outer(j) {
                     $('#buttons').append('<button id="' + menuConfig[j]['id'] + '">' + menuConfig[j]['title'] + '</button><br>');
@@ -96,11 +96,10 @@ function updateCurrTabInfo(tabs) {
     var tabtype = document.getElementById("tabtype");
     var match = document.getElementById("match");
     withCurrentClientCredentials(function(items) {
-                        urlInfoLookup(tab.url, items.APIURL, items.APIKey, function(resp) {
-                    match.textContent = "Matches: " + resp["match_name"];
-                    tabtype.textContent = "URL type: " + resp["url_type_string"];
-                }, function(status) {
-                });
+        urlInfoLookup(tab.url, items.APIURL, items.APIKey, function(resp) {
+            match.textContent = "Matches: " + resp["match_name"];
+            tabtype.textContent = "URL type: " + resp["url_type_string"];
+        }, function(status) {});
     });
 }
 

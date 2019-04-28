@@ -1,11 +1,11 @@
   {
       "name": "Hydrus Companion",
-      "version": "2.11",
+      "version": "2.12",
       "description": "The ride never ends.",
       "permissions": ["storage", "contextMenus", "http://*/*", "https://*/*", "tabs", "notifications", "downloads", "cookies"],
       "content_scripts": [{
           "matches": ["http://*/*", "https://*/*"],
-          "all_frames": true,
+          "all_frames": false,
           "js": ["jquery.js", "common.js", "content.js"]
       }],
       "browser_specific_settings": {

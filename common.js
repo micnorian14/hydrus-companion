@@ -263,8 +263,8 @@ function fileStatusLookup(url, apiurl, apikey, callback_succ, callback_always) {
     url_xhr.onreadystatechange = function() {
         if (url_xhr.readyState == 4) {
             if (chrome.runtime.lastError) {
-                        console.log(chrome.runtime.lastError.message);
-                    }
+                console.log(chrome.runtime.lastError.message);
+            }
             if (url_xhr.status == 200) {
                 var response = JSON.parse(url_xhr.responseText)["url_file_statuses"];
                 callback_succ(response);
@@ -285,8 +285,8 @@ function urlInfoLookup(url, apiurl, apikey, callback_succ, callback_always) {
     url_xhr.onreadystatechange = function() {
         if (url_xhr.readyState == 4) {
             if (chrome.runtime.lastError) {
-                        console.log(chrome.runtime.lastError.message);
-                    }
+                console.log(chrome.runtime.lastError.message);
+            }
             if (url_xhr.status == 200) {
                 var response = JSON.parse(url_xhr.responseText);
                 callback_succ(response);
@@ -391,7 +391,7 @@ function recreate_menus() {
         getMenuConfig(function(MenuConfigRaw) {
             var menuConfig = JSON.parse(MenuConfigRaw);
             for (var i = 0; i < menuConfig.length; i++) {
-                if(isMenuDisabled(menuConfig[i])) continue;
+                if (isMenuDisabled(menuConfig[i])) continue;
                 var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
                 if (menuConfig[i]['contexts'].includes('tab') && chrome.extension.getURL("/").startsWith("moz")) { //Tab context is not supported on chrome
                     intersection.push("tab");
@@ -478,7 +478,7 @@ function customConfirm(text, callback) {
 };
 
 function isMenuDisabled(menuItem) {
-    if(menuItem.hasOwnProperty("enabled") && !menuItem.enabled) return true;
+    if (menuItem.hasOwnProperty("enabled") && !menuItem.enabled) return true;
     return false;
 }
 
@@ -503,7 +503,7 @@ function getMenuConfig(callback) {
 }
 
 function getMenuFreeSpace(callback) {
-    var all = 10*(8192-16);
+    var all = 10 * (8192 - 16);
     chrome.storage.sync.get({
         MenuConfig0: '*INVALID*',
         MenuConfig1: '',
@@ -516,7 +516,7 @@ function getMenuFreeSpace(callback) {
         MenuConfig8: '',
         MenuConfig9: ''
     }, function(items) {
-        var used = 10*lengthInUtf8Bytes("MenuConfig0")+lengthInUtf8Bytes(items.MenuConfig0 + items.MenuConfig1 + items.MenuConfig2 + items.MenuConfig3 + items.MenuConfig4 + items.MenuConfig5 + items.MenuConfig6 + items.MenuConfig7 + items.MenuConfig8 + items.MenuConfig9);
+        var used = 10 * lengthInUtf8Bytes("MenuConfig0") + lengthInUtf8Bytes(items.MenuConfig0 + items.MenuConfig1 + items.MenuConfig2 + items.MenuConfig3 + items.MenuConfig4 + items.MenuConfig5 + items.MenuConfig6 + items.MenuConfig7 + items.MenuConfig8 + items.MenuConfig9);
         callback(all, used);
     });
 }

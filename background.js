@@ -282,12 +282,12 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
 
 function updateBadge(tabId, changeInfo, tab) {
     chrome.storage.sync.get({
-                        ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR
-                    }, function(opts) {
-    if(is_valid_url_for_lookup(tab.url)) {
-    withCurrentClientCredentials(function(items) {
-        urlInfoLookup(tab.url, items.APIURL, items.APIKey, function(resp) {
-var badgeText = "???";
+        ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR
+    }, function(opts) {
+        if (is_valid_url_for_lookup(tab.url)) {
+            withCurrentClientCredentials(function(items) {
+                urlInfoLookup(tab.url, items.APIURL, items.APIKey, function(resp) {
+                    var badgeText = "???";
                     switch (resp['url_type']) {
                         case 0:
                             badgeText = "Post";
@@ -313,37 +313,36 @@ var badgeText = "???";
                             console.log(chrome.runtime.lastError.message);
                         }
                     });
-                        chrome.browserAction.setBadgeBackgroundColor({
-                            color: opts.ExtensionBadgeColor,
-                            tabId: tabId
-                        }, function() {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError.message);
-                            }
-                        });
-                    updateBadgeWithURLFileInfo(tab.url, tabId);
-        }, function(status) {
-        });
-    });
-    } else {
-                    chrome.browserAction.setBadgeText({
-                        text: "???",
+                    chrome.browserAction.setBadgeBackgroundColor({
+                        color: opts.ExtensionBadgeColor,
                         tabId: tabId
                     }, function() {
                         if (chrome.runtime.lastError) {
                             console.log(chrome.runtime.lastError.message);
                         }
                     });
-                                           chrome.browserAction.setBadgeBackgroundColor({
-                            color: opts.ExtensionBadgeColor,
-                            tabId: tabId
-                        }, function() {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError.message);
-                            }
-                        });
-    }
-                    });
+                    updateBadgeWithURLFileInfo(tab.url, tabId);
+                }, function(status) {});
+            });
+        } else {
+            chrome.browserAction.setBadgeText({
+                text: "???",
+                tabId: tabId
+            }, function() {
+                if (chrome.runtime.lastError) {
+                    console.log(chrome.runtime.lastError.message);
+                }
+            });
+            chrome.browserAction.setBadgeBackgroundColor({
+                color: opts.ExtensionBadgeColor,
+                tabId: tabId
+            }, function() {
+                if (chrome.runtime.lastError) {
+                    console.log(chrome.runtime.lastError.message);
+                }
+            });
+        }
+    });
 }
 
 chrome.tabs.onActivated.addListener(function(activeInfo) {
@@ -483,13 +482,12 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '') {
         }, function(opts) {
             if (opts.GalleryWarning && url_to_dl.indexOf("pixiv.net") == -1) {
                 urlInfoLookup(url_to_dl, items.APIURL, items.APIKey, function(resp) {
-                            switch (resp['url_type']) {
-                                case 3:
-                                    customAlert("The URL you are sending to Hydrus (" + url_to_dl + ") is recognized by Hydrus as a gallery URL. Due to a limitation in the Hydrus API, it is possible that instead of the entire gallery, only one page will be downloaded. To get the entire gallery, open a gallery downloader page in Hydrus and add your query there manually. You can turn this warning off in the extension options.");
-                                    break;
-                            }
-                }, function(status) {
-                });
+                    switch (resp['url_type']) {
+                        case 3:
+                            customAlert("The URL you are sending to Hydrus (" + url_to_dl + ") is recognized by Hydrus as a gallery URL. Due to a limitation in the Hydrus API, it is possible that instead of the entire gallery, only one page will be downloaded. To get the entire gallery, open a gallery downloader page in Hydrus and add your query there manually. You can turn this warning off in the extension options.");
+                            break;
+                    }
+                }, function(status) {});
             }
         });
         var url_xhr = new XMLHttpRequest();
@@ -1114,7 +1112,7 @@ function execute_user_action(action_id, action_data) {
     getMenuConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);
         for (var i = 0; i < menuConfig.length; i++) {
-            if(isMenuDisabled(menuConfig[i])) continue;
+            if (isMenuDisabled(menuConfig[i])) continue;
             var a = menuConfig[i];
             if (action_data.hasOwnProperty('inline_tags')) a.inline_tags = action_data.inline_tags; //Hack to pass tags coming from content scripts
             if (a['id'] == action_id) {
