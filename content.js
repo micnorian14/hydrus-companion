@@ -290,6 +290,10 @@ function do_inline_link_lookups() {
                         queue_for_lookup(href, $(this));
                         $(this).attr('data-hydrus', 'DONE');
                     } else if ($(this).prop("tagName") == "DIV") {
+                        /*if ($(this).attr('data-hydrus') != 'DONE') {
+                            queue_for_lookup(href, $(this));
+                            $(this).attr('data-hydrus', 'DONE');
+                        }*/
                         var bkgname = get_div_bkg_image($(this));
                         if (bkgname != "") {
                             children_found = true;
