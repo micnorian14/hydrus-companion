@@ -1072,7 +1072,7 @@ function download_cookies(all, menuData, action_data) {
 
         chrome.cookies.getAll(filter, function(cookies) {
 
-            var allcookies = '';
+            var allcookies = '# Netscape HTTP Cookie File\n\n';
             for (var idx in cookies) {
                 var cookie = cookies[idx];
                 var text = cookie.domain + "\t";
