@@ -246,7 +246,6 @@ var MEME = "You guys know that there are people who actually use hydrus for sear
 
 function is_valid_url_for_lookup(url) {
     if (url.trim().length == 0) return false;
-    if (url.trim().endsWith('#')) return false;
     var forbidden_prefixes = ['javascript:', 'data:', 'chrome-extension:', 'moz-extension:', 'about:', 'vivaldi:', 'chrome:', 'mailto:'];
     for (var i = 0; i < forbidden_prefixes.length; i++) {
         if (url.startsWith(forbidden_prefixes[i])) return false;
