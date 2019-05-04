@@ -284,7 +284,7 @@ function updateBadge(tabId, changeInfo, tab) {
     chrome.storage.sync.get({
         ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR
     }, function(opts) {
-        if (is_valid_url_for_lookup(tab.url)) {
+        if (is_valid_url_for_lookup(tab.url, false)) {
             withCurrentClientCredentials(function(items) {
                 urlInfoLookup(tab.url, items.APIURL, items.APIKey, function(resp) {
                     var badgeText = "???";

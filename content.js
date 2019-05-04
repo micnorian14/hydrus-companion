@@ -198,13 +198,14 @@ var currReqs = 0;
 var limit = 50;
 var allowOpacity = false;
 var allowBorders = false;
+var inlineLookupStrict = false;
 var redBorderColor;
 var greenBorderColor;
 var yellowBorderColor;
 var opacity;
 
 function hydrus_url_lookup(apiurl, apikey, url, element) {
-    if (!is_valid_url_for_lookup(url)) {
+    if (!is_valid_url_for_lookup(url, inlineLookupStrict)) {
         currReqs--;
         return;
     }
@@ -481,7 +482,8 @@ $(document).ready(function() {
         RedBorderColor: DEFAULT_RED_BORDER_COLOR,
         GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
         YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR,
-        LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP
+        LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP,
+        InlineLookupURLStrictMode: DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE
     }, function(items) {
         if (items.InlineLinkLookup) {
             limit = items.InlineLookupLimit;
@@ -491,10 +493,11 @@ $(document).ready(function() {
             redBorderColor = items.RedBorderColor;
             greenBorderColor = items.GreenBorderColor;
             yellowBorderColor = items.YellowBorderColor;
+            inlineLookupStrict = items.InlineLookupURLStrictMode;
             if (!items.LimitedInlineLinkLookup) {
                 startInlineLookup();
             } else {
-                if (is_valid_url_for_lookup(window.location.href)) {
+                if (is_valid_url_for_lookup(window.location.href, false)) {
                     withCurrentClientCredentials(function(items) {
                         urlInfoLookup(window.location.href, items.APIURL, items.APIKey, function(resp) {
                             if (resp['url_type'] != 5) startInlineLookup();

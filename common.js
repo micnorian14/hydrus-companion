@@ -46,6 +46,7 @@ var DEFAULT_RED_BORDER_COLOR = "red";
 var DEFAULT_GREEN_BORDER_COLOR = "green";
 var DEFAULT_YELLOW_BORDER_COLOR = "yellow";
 var DEFAULT_ALLOW_INLINE_TAGS = true;
+var DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE = false;
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
             "id": "send_current_tab",
@@ -244,8 +245,9 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
     ], null, 2);
 var MEME = "You guys know that there are people who actually use hydrus for searching their files instead of just downloading every trash they can find? So since people exist who want to actually use hydrus, it's way more useful to have or-search instead of a shitty API that only retards would benefit from (that's not true but or-search is easier to implement and IT IS USEFUL.. especially if you use your own tagging style instead of the bs ptr tagging system which is just stupid imo) - end of discussion.";
 
-function is_valid_url_for_lookup(url) {
+function is_valid_url_for_lookup(url, strict) {
     if (url.trim().length == 0) return false;
+    if (strict && url.trim().endsWith('#')) return false;
     var forbidden_prefixes = ['javascript:', 'data:', 'chrome-extension:', 'moz-extension:', 'about:', 'vivaldi:', 'chrome:', 'mailto:'];
     for (var i = 0; i < forbidden_prefixes.length; i++) {
         if (url.startsWith(forbidden_prefixes[i])) return false;
