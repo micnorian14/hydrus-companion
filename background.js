@@ -425,6 +425,16 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             });
         });
         return true;
+    } else if (request.what == "fileStatusLookup") {
+        fileStatusLookup(request.url, request.apiurl, request.apikey, function(response) {
+            sendResponse(response);
+        }, function() {});
+        return true;
+    } else if (request.what == "urlInfoLookup") {
+        urlInfoLookup(request.url, request.apiurl, request.apikey, function(response) {
+            sendResponse(response);
+        }, function(status) {});
+        return true;
     }
 });
 

@@ -209,7 +209,8 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
         currReqs--;
         return;
     }
-    fileStatusLookup(url, apiurl, apikey, function(response) {
+    chrome.runtime.sendMessage({what: "fileStatusLookup", url: url, apiurl: apiurl, apikey: apikey},
+    function(response) {
         var inDB = false;
         var deleted = false;
         for (var i = 0; i < response.length; i++) {
@@ -232,10 +233,9 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
                 element.css('border-color', redBorderColor /*"#ff6961"*/ );
             }
         }
-    }, function(status) {
-        element.attr('data-hydrus', 'DONE');
-        currReqs--;
     });
+    element.attr('data-hydrus', 'DONE');
+    currReqs--;
 }
 
 function get_div_bkg_image(div) {
@@ -499,9 +499,10 @@ $(document).ready(function() {
             } else {
                 if (is_valid_url_for_lookup(window.location.href, false)) {
                     withCurrentClientCredentials(function(items) {
-                        urlInfoLookup(window.location.href, items.APIURL, items.APIKey, function(resp) {
+                        chrome.runtime.sendMessage({what: "urlInfoLookup", url: window.location.href, apiurl: items.APIURL, apikey: items.APIKey},
+                        function(resp) {
                             if (resp['url_type'] != 5) startInlineLookup();
-                        }, function(status) {});
+                        });
                     });
                 }
             }
