@@ -268,6 +268,7 @@ function process_lookup_queue(url, element) {
 }
 
 function do_inline_link_lookups() {
+    var pixiv = window.location.href.indexOf('pixiv.net') != -1;
     $("img").each(function() {
         if ($(this).attr('data-hydrus') != 'DONE') {
             if ($(this).parent().prop("tagName") != "A") {
@@ -291,10 +292,13 @@ function do_inline_link_lookups() {
                         queue_for_lookup(href, $(this));
                         $(this).attr('data-hydrus', 'DONE');
                     } else if ($(this).prop("tagName") == "DIV") {
-                        /*if ($(this).attr('data-hydrus') != 'DONE') {
+                        if(pixiv) {
+                        if ($(this).attr('data-hydrus') != 'DONE' && !$(this).is(':first-child')) {
+                            children_found = true;
                             queue_for_lookup(href, $(this));
                             $(this).attr('data-hydrus', 'DONE');
-                        }*/
+                        }
+                        }
                         var bkgname = get_div_bkg_image($(this));
                         if (bkgname != "") {
                             children_found = true;
