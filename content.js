@@ -432,13 +432,18 @@ function set_up_inline_links_8ch(id, title) {
 }
 
 function set_up_inline_links_kohl(id, title) {
-    $(".fileinfo").each(function() {
+    $(".uploadDetails").each(function() {
         var u = $(this).children("a").first().attr('href');
         if (!u.startsWith("http")) u = "https://kohlchan.net/" + u;
         $('<a href="#">[' + title + ']</a>').click(function() {
             inline_link_download(id, u, []);
             return false;
-        }).insertBefore($(this).children(".unimportant").first());
+        }).insertBefore($(this).children(".nameLink").first());
+        if($(this).attr('data-hydrus-kohl') != 'DONE')
+        {
+            $('<br>').insertBefore($(this).children(".hideFileButton").first());
+            $(this).attr('data-hydrus-kohl', 'DONE');
+        }
     });
 }
 
