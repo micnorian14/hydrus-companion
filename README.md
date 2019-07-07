@@ -1,5 +1,5 @@
 # Hydrus Companion
-Browser extension for Hydrus.
+Browser extension for Hydrus
 
 ## Main features
 
@@ -15,69 +15,74 @@ Browser extension for Hydrus.
 * Look up images on various reverse image search sites
 * Supports using multiple Hydrus clients and switching between them
 
-## Make API Key and Turn it on
+## Installation on Chrome and derivatives (tested on Chrome, Chromium and Vivaldi)
 
-1.  Navigate to your Client API under Services>Review Services
-2.  Click Add>manually on the Client API
-3.  Tick the box for `add urls for processing` or all the boxes.
-4.  Name the API rule and copy the access key (API KEY)
-5.  Make sure your API is turned on under Services>Manage Services>client api. The `do not run client api service` needs to be UNTICKED.
-
-## Installation on Chrome and derivatives
-
-1. Clone this repo.
-2. Open the [Extensions page](chrome://extensions/) in your browser, enable developer mode.
-3. Click on the button for loading unpacked extensions (top left), select the hydrus-companion directory to install it.
-4. Open the options page of the extension and set your API KEY and API URL.
+1. Clone or download this repo
+2. Open the [Extensions page](chrome://extensions/) in your browser, enable developer mode
+3. Click on the button for loading unpacked extensions (top left), select the hydrus-companion directory to install it
+4. Do the basic setup procedure to connect the extension to Hydrus (see below)
 
 Note: developer mode can be turned off after step 3.
 
-To update, just do git pull then go to your browser's Extensions and reload the extension. You will need to reload your tabs opened before the update to get the extension working correctly on those pages.
+To update, just do git pull (or redownload the repo), then go to your browser's Extensions page and reload the extension. You will need to reload any tabs opened before the update to get the extension working correctly on those pages.
+
+If you use Chrome, it will probably nag you about using an unpacked extension not from the Chrome Store. The extension is not on the store because the only
+way to get on the store involves having a Google account and sharing your personal data (payment details) with Google, which I refuse to do.
+I recommend that you use Vivaldi, ungoogled-chromium or another Chrome-based browser which is less of a locked down spyware than Chrome itself.
 
 ## Installation on Firefox (signed xpi)
 
-0. Open the extensions page in Firefox, then use the 'install add-ons from file' menu.
+0. Open the extensions page in Firefox, then use the 'Install Add-on From File...' item from the gear menu
+1. Do the basic setup procedure to connect the extension to Hydrus (see below)
 
 ## Installation on Firefox (running from git source)
 
-0. The addon should work on Firefox, but it isn't really tested. The Chrome version is recommended. A nightly/developer or unbranded edition of Firefox is required, since otherwise
-there is no way to install unsigned addons (fuck you, Mozilla!). Unbranded builds are the same as regular Firefox except for the lack of branding and that you can disable the
-extension signing requirement, see [here](https://wiki.mozilla.org/Add-ons/Extension_Signing#Unbranded_Builds).
-1. Clone this repo.
-2. Delete manifest.json, then rename firefox-manifest.json to manifest.json
-3. Zip the contents of the hydrus-companion directory (but not the directory itself!) and change the extension of the zip file to xpi.
+0. A nightly/developer or unbranded edition of Firefox is required, since otherwise there is no way to install unsigned addons (fuck you, Mozilla!). Unbranded builds are the same as regular Firefox except for the lack of branding and that you can disable the
+extension signing requirement, see [here](https://wiki.mozilla.org/Add-ons/Extension_Signing#Unbranded_Builds)
+1. Clone this repo
+2. Delete manifest.json (it's for Chrome), then rename firefox-manifest.json to manifest.json
+3. Zip the contents of the hydrus-companion directory (but not the directory itself!) and change the extension of the zip file to xpi
 4. Set xpinstall.signatures.required to false in Firefox about:config
-5. Go to the extensions page and use the load extension from file option to load the xpi.
+5. Go to the extensions page and use the 'load extension from file' option to load the xpi
+6. Do the basic setup procedure to connect the extension to Hydrus (see below)
+
+## Basic setup - connecting the extension to Hydrus
+
+1. Enable the client API in Hydrus under services > manage services > client api: the 'do not run client api service' needs to be UNTICKED
+2. Navigate to your Client API under services > review Services
+2. Click add > manually on the Client API
+3. Tick all the boxes (or at least the 'add urls for processing' permission for basic functionality)
+4. Copy the access key (API key) into the extension options page 
 
 ## Browser-specific limitations
 
 #### Firefox
 
-0. There seems to be no UI in Firefox currently to configure extension shortcuts. You either have to manually edit manifest.json in the extension source, or
-wait for the next Firefox release (66) which should have this feature.
-1. You won't get specific error messages about problems in the menu configuration (it will still show a message below the save button if it could save the config or not).
-2. Many features (especially those that send files/URLs to Hydrus) will not work on empty or special browser pages (like the about:* pages) or if the current active page
-is such a page.
+0. You have to use at least version 66 of Firefox to be able to configure shortcuts, older versions simply don't have this feature exposed on the UI
+1. You won't get specific error messages about problems in the menu configuration (it will still show a message below the save button telling you whether it could save the config or not)
+2. Many features (especially those that send files/URLs to Hydrus) will not work on empty or special browser pages (like the about:* pages) or if the current active page is such a page
 
 #### Chrome and derivatives
 
-0. The 'tab' context is not supported by the Chrome engine, so you can't add menu items to the context menu you get when you right click on tabs.
-1. The 'send selected tabs to Hydrus' action might not work, proper support for tab selection seems to be missing/buggy in the extension API.
+0. The 'tab' context is not supported by the Chrome engine, so you can't add menu items to the context menu you get when you right click on tabs
+1. The 'send selected tabs to Hydrus' action might not work, proper support for tab selection seems to be missing/buggy in the Chromium extension API
 
 ## Note on menu configuration
 
 The default menu configuration mainly serves as an example. It is not intended to be used as is. You should review and customize it as you see fit.
+See the documentation included with the extension for details.
 
 ## Shortcuts
 
 Shortcuts are not configured in Hydrus Companion's options page, but in the browser-wide extension shortcut page.
 On Chrome based browsers, open the Extensions page and use the top left menu button (next to the "Extensions" text) to switch to the shortcuts page.
+On Firefox, use the gear menu on the Extensions page and select the 'Manage Extension Shortcuts' item.
 
 ## Page status info
 
 Various status messages may appear on the toolbar icon:
 
-* no status text: no connection to Hydrus or the current tab has invalid URL
+* No status text: no connection to Hydrus or the current tab has invalid URL
 * ???: Hydrus does not recognize this URL
 * Post: Hydrus recognizes this URL as a post page
 * File: Hydrus recognizes this URL as a file URL
@@ -85,12 +90,11 @@ Various status messages may appear on the toolbar icon:
 * Watch: Hydrus recognizes this URL as a watcher page
 * Checkmark with green background: there are one or more files in your Hydrus with this URL ("you already have this")
 * X with red background: there are one or more deleted files in your Hydrus with this URL ("you deleted this")
-* Checkmark and X with yellow background: there are both deleted and non-deleted files with this URL in your Hydrus
+* Checkmark and X with yellow background: there are both deleted and non-deleted files with this URL in your Hydrus (can happen with e.g. pixiv posts with multiple images, where you keep some but also delete some images from the same post)
 
 ## TODO
 
 #### Can be done with current API:
-* Graphical menu editor instead of JSON
 
 ####  Needs extended API:
 * "Create subscription from this page" button
