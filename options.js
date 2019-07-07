@@ -317,29 +317,97 @@ function validate_menu_config(raw_text) {
     return true;
 }
 
+function json_to_simplified_config(json) {
+    var menuConfig = JSON.parse(json);
+    var result = "";
+    for (var i = 0; i < menuConfig.length; i++) {
+        result += "["+menuConfig[i]['id']+"]\n";
+        for (var key in menuConfig[i]) {
+            if(menuConfig[i].hasOwnProperty(key) && key != "id") {
+                result += key + " = " + JSON.stringify(menuConfig[i][key], null, 0).replace("\n","")+"\n";
+            }
+        }
+        result += "\n";
+    }
+    return result;
+}
+
+function simplified_config_to_json(str) {
+    var lines = str.split('\n');
+    var id_found = false;
+    var current_id = "";
+    var current_item_json_str = "";
+    var result = "";
+    for(var i = 0; i < lines.length; ++i) {
+        var line = lines[i].trim();
+        if(line.length > 0) {
+                if(line.startsWith('[') && line.endsWith(']')) {
+                    if(id_found) {
+                        current_item_json_str = '"id":"'+current_id+'",\n'+current_item_json_str;
+                        if(current_item_json_str.endsWith(',\n')) {
+                            current_item_json_str = current_item_json_str.substring(0, current_item_json_str.length - 2);
+                        }
+                        result += "{\n"+current_item_json_str+"\n},\n";
+                        current_item_json_str = "";
+                    }
+                    id_found = true;
+                    current_id = line.substring(1, line.length-1);
+                    if(current_id.length == 0) {
+                        chrome.extension.getBackgroundPage().alert('Invalid menu configuration: item ID can\'t be empty');
+                        return "INVALID";
+                    }
+                } else if(id_found && line.indexOf("=") != -1) {
+                    var key = line.substring(0, line.indexOf('=')).trim();
+                    var value = line.substring(line.indexOf('=')+1).trim();
+                    if(key.length == 0) {
+                        chrome.extension.getBackgroundPage().alert('Invalid menu configuration: key can\'t be empty');
+                        return "INVALID";
+                    } else if(value.length == 0) {
+                        chrome.extension.getBackgroundPage().alert('Invalid menu configuration: value can\'t be empty');
+                        return "INVALID";
+                    }
+                    current_item_json_str += '"'+key+'":'+value+',\n';
+                } else {
+                    chrome.extension.getBackgroundPage().alert('Invalid menu configuration: expected a [menu_item_id], got something else');
+                    return "INVALID";
+                }
+        }
+    }
+    if(result.endsWith(',\n')) {
+        result = result.substring(0, result.length - 2);
+    }
+    result = "[\n"+result+"\n]";
+    return result;
+}
+
+function show_save_error(msg) {
+    var status = document.getElementById('status');
+    chrome.extension.getBackgroundPage().alert(msg);
+    status.textContent = 'Failed to save settings!';
+    setTimeout(function() {
+        status.textContent = '';
+    }, 2250);
+}
+
 function save_options() {
+    chrome.storage.sync.get({RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG}, function(current_config) {
     var MenuConfigRaw = document.getElementById('MenuConfig').value;
     var status = document.getElementById('status');
+    if(!current_config.RawJSONMenuConfig) {
+        MenuConfigRaw = simplified_config_to_json(MenuConfigRaw);
+        if(MenuConfigRaw == "INVALID") {
+            show_save_error('The menu configuration is invalid, your settings were not saved!');
+            return;
+        }
+    }
     if (!validate_menu_config(MenuConfigRaw)) {
-        chrome.extension.getBackgroundPage().alert('The menu configuration is invalid, your settings were not saved!');
-        status.textContent = 'Failed to save settings!';
-        setTimeout(function() {
-            status.textContent = '';
-        }, 2250);
+        show_menu_save_error('The menu configuration is invalid, your settings were not saved!');
     } else if (document.getElementById('APIKey').value.split(",").length != document.getElementById('APIURL').value.split(",").length ||
         document.getElementById('APIURL').value.split(",").length != document.getElementById('ClientIDs').value.split(",").length) {
-        chrome.extension.getBackgroundPage().alert('You must have the same number of entries in each of the API URL, API key and client IDs fields if you want to use multiple clients!');
-        status.textContent = 'Failed to save settings: invalid multiple client configuration!';
-        setTimeout(function() {
-            status.textContent = '';
-        }, 2250);
+        show_save_error('You must have the same number of entries in each of the API URL, API key and client IDs fields if you want to use multiple clients!');
     } else {
         if (!setMenuConfig(MenuConfigRaw, updateFreeSpaceText)) {
-            chrome.extension.getBackgroundPage().alert('The menu configuration text is too long and exceeds the extension API data quota, your settings couldn\'t be saved!');
-            status.textContent = 'Failed to save settings!';
-            setTimeout(function() {
-                status.textContent = '';
-            }, 2250);
+            show_save_error('The menu configuration text is too long and exceeds the extension API data quota, your settings couldn\'t be saved!');
         } else {
             var currClient = $('#CurrentClient').val();
             if (document.getElementById('ClientIDs').value.split(",").length > 0 && currClient == '') {
@@ -363,6 +431,7 @@ function save_options() {
                 InlineLinkLookup: document.getElementById('InlineLinkLookup').checked,
                 InlineLinkContext: document.getElementById('InlineLinkContext').checked,
                 GalleryWarning: document.getElementById('GalleryWarning').checked,
+                RawJSONMenuConfig: document.getElementById('RawJSONMenuConfig').checked,
                 ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
                 TagInputSeparator: document.getElementById('TagInputSeparator').value,
                 AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
@@ -386,6 +455,7 @@ function save_options() {
             });
         }
     }
+    });
 }
 
 function restore_options() {
@@ -408,6 +478,7 @@ function restore_options() {
             InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
             InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT,
             GalleryWarning: DEFAULT_GALLERY_WARNING,
+            RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG,
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
@@ -436,11 +507,16 @@ function restore_options() {
             document.getElementById('SauceNaoSendOriginalAlways').checked = items.SauceNaoSendOriginalAlways;
             document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
             document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
-            document.getElementById('MenuConfig').value = MenuConfigRaw;
+            if(items.RawJSONMenuConfig) {
+                document.getElementById('MenuConfig').value = MenuConfigRaw;
+            } else {
+                document.getElementById('MenuConfig').value = json_to_simplified_config(MenuConfigRaw);
+            }
             document.getElementById('CompactNotifications').checked = items.CompactNotifications;
             document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
             document.getElementById('InlineLinkContext').checked = items.InlineLinkContext;
             document.getElementById('GalleryWarning').checked = items.GalleryWarning;
+            document.getElementById('RawJSONMenuConfig').checked = items.RawJSONMenuConfig;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
             document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
