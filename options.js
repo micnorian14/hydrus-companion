@@ -317,6 +317,10 @@ function validate_menu_config(raw_text) {
                     menu_error('The value of the display_only property is invalid in ' + id);
                     return false;
                 }
+                if (item.hasOwnProperty('keep_session_cookies') && typeof item.keep_session_cookies != 'boolean') {
+                    menu_error('The value of the keep_session_cookies property is invalid in ' + id);
+                    return false;
+                }
             } else {
                 menu_error('Invalid menu item type: ' + item.type);
                 return false;

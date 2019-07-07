@@ -1089,7 +1089,14 @@ function download_cookies(all, menuData, action_data) {
                 text += (!cookie.hostOnly).toString().toUpperCase() + "\t";
                 text += cookie.path + "\t";
                 text += cookie.secure.toString().toUpperCase() + "\t";
-                text += (cookie.expirationDate ? Math.round(cookie.expirationDate) : "0") + "\t";
+                expiration_date = cookie.expirationDate ? Math.round(cookie.expirationDate) : "0";
+                if(!menuData.hasOwnProperty('keep_session_cookies') || menuData['keep_session_cookies'] == true) {
+                    if(expiration_date == "0" || expiration_date == "-1" || expiration_date == "") {
+                        //set expiration of session cookies one year in the future
+                        expiration_date = Math.round(new Date().getTime() / 1000)+365*24*60*60;
+                    }
+                }
+                text += expiration_date + "\t";
                 text += cookie.name + "\t";
                 text += cookie.value + "\n";
                 allcookies += text;
