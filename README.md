@@ -59,8 +59,7 @@ extension signing requirement, see [here](https://wiki.mozilla.org/Add-ons/Exten
 #### Firefox
 
 0. You have to use at least version 66 of Firefox to be able to configure shortcuts, older versions simply don't have this feature exposed on the UI
-1. You won't get specific error messages about problems in the menu configuration (it will still show a message below the save button telling you whether it could save the config or not)
-2. Many features (especially those that send files/URLs to Hydrus) will not work on empty or special browser pages (like the about:* pages) or if the current active page is such a page
+1. Many features (especially those that send files/URLs to Hydrus) will not work on empty or special browser pages (like the about:* pages) or if the current active page is such a page
 
 #### Chrome and derivatives
 

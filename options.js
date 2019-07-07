@@ -16,6 +16,19 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+var last_menu_error = "";
+
+function menu_error(msg) {
+    if(msg == "") {
+        last_menu_error = "";
+    } else  {
+    last_menu_error += msg+"<br>";
+    if(!get_extension_prefix().startsWith("moz")) { //alert from background page only works on chrome
+        chrome.extension.getBackgroundPage().alert(msg);
+    }
+    }
+}
+
 function validate_menu_config(raw_text) {
     var validate_shortcuts = function(id, item) {
         ok = true;
@@ -25,10 +38,10 @@ function validate_menu_config(raw_text) {
                     if (!Number.isInteger(item.shortcuts[i]) || item.shortcuts[i] < 1 || item.shortcuts[i] > 16) ok = false;
                 }
             } else ok = false;
-            if (!ok) chrome.extension.getBackgroundPage().alert('Invalid shortcuts in ' + id);
+            if (!ok) menu_error('Invalid shortcuts in ' + id);
             if (arr_intersection(["hidden", "popup", "selection", "page", "hoverlink", "hoverimage"], item['contexts']).length == 0) {
                 ok = false;
-                chrome.extension.getBackgroundPage().alert('Shortcuts set, but no shortcut-supporting contexts in ' + id);
+                menu_error('Shortcuts set, but no shortcut-supporting contexts in ' + id);
             }
         }
         return ok;
@@ -36,7 +49,7 @@ function validate_menu_config(raw_text) {
     var validate_notify = function(id, item, prefix) {
         if (item.hasOwnProperty(prefix + 'notify')) {
             if (!['always', 'on_fail', 'never'].includes(item[prefix + 'notify'])) {
-                chrome.extension.getBackgroundPage().alert('Invalid notification settings in ' + id);
+                menu_error('Invalid notification settings in ' + id);
                 return false;
             }
         }
@@ -47,24 +60,23 @@ function validate_menu_config(raw_text) {
             for (var tagservice in item['tags']) {
                 if (typeof tagservice === 'string') {
                     if (!isStringArray(item['tags'][tagservice])) {
-                        chrome.extension.getBackgroundPage().alert(tagservice);
-                        chrome.extension.getBackgroundPage().alert('Tags must be given as arrays of strings in: ' + id);
+                        menu_error('Tags must be given as arrays of strings in: ' + id);
                         return false;
                     }
                 } else {
-                    chrome.extension.getBackgroundPage().alert('Tag service names must be strings in: ' + id);
+                    menu_error('Tag service names must be strings in: ' + id);
                     return false;
                 }
             }
         }
         if (item.hasOwnProperty("ask_tags")) {
             if (!Array.isArray(item['ask_tags'])) {
-                chrome.extension.getBackgroundPage().alert('The value of ask_tags should be an array of arrays of strings in ' + id);
+                menu_error('The value of ask_tags should be an array of arrays of strings in ' + id);
                 return false;
             } else {
                 for (var k = 0; k < item['ask_tags'].length; k++) {
                     if (!isStringArray(item['ask_tags'][k])) {
-                        chrome.extension.getBackgroundPage().alert('The value of ask_tags should be an array of arrays of strings in ' + id);
+                        menu_error('The value of ask_tags should be an array of arrays of strings in ' + id);
                         return false;
                     }
                 }
@@ -73,62 +85,62 @@ function validate_menu_config(raw_text) {
         if (item.hasOwnProperty("target_page")) {
             if (["new", "name", "ask", "default"].includes(item["target_page"])) {
                 if (item["target_page"] == "name" && (!item.hasOwnProperty("target_page_name") || typeof item["target_page_name"] !== 'string')) {
-                    chrome.extension.getBackgroundPage().alert('Invalid or missing target_page_name in ' + id);
+                    menu_error('Invalid or missing target_page_name in ' + id);
                     return false;
                 }
             } else {
-                chrome.extension.getBackgroundPage().alert('Value of target_page property is invalid in ' + id);
+                menu_error('Value of target_page property is invalid in ' + id);
                 return false;
             }
         }
         if (item.hasOwnProperty('show_destination_page') && !(typeof item.show_destination_page === 'boolean')) {
-            chrome.extension.getBackgroundPage().alert('The value of the show_destination_page property is invalid in ' + id);
+            menu_error('The value of the show_destination_page property is invalid in ' + id);
             return false;
         }
         if (item.hasOwnProperty('add_siblings_and_parents') && !(typeof item.add_siblings_and_parents === 'boolean')) {
-            chrome.extension.getBackgroundPage().alert('The value of the add_siblings_and_parents property is invalid in ' + id);
+            menu_error('The value of the add_siblings_and_parents property is invalid in ' + id);
             return false;
         }
         return true;
     };
     var validate_reverse_lookup_options = function(id, item, prefix) {
         if (prefix != '' && item.hasOwnProperty("regex_filters")) {
-            chrome.extension.getBackgroundPage().alert("You can't have a regex_filters property in " + id + ", it needs to be prefixed with the site name");
+            menu_error("You can't have a regex_filters property in " + id + ", it needs to be prefixed with the site name");
             return false;
         }
         if (prefix != '' && item.hasOwnProperty("similarity")) {
-            chrome.extension.getBackgroundPage().alert("You can't have a similarity property in " + id + ", it needs to be prefixed with the site name");
+            menu_error("You can't have a similarity property in " + id + ", it needs to be prefixed with the site name");
             return false;
         }
         if (prefix != '' && item.hasOwnProperty("notify")) {
-            chrome.extension.getBackgroundPage().alert("You can't have a notify property in " + id + ", it needs to be prefixed with the site name");
+            menu_error("You can't have a notify property in " + id + ", it needs to be prefixed with the site name");
             return false;
         }
         if (prefix != '' && item.hasOwnProperty(prefix + "send_original")) {
-            chrome.extension.getBackgroundPage().alert("The send_original property can't have a prefix in: " + id);
+            menu_error("The send_original property can't have a prefix in: " + id);
             return false;
         }
         if (prefix != '' && !item.hasOwnProperty("send_original")) {
-            chrome.extension.getBackgroundPage().alert("You must set the send_original property in " + id);
+            menu_error("You must set the send_original property in " + id);
             return false;
         }
         if (item.hasOwnProperty(prefix + "similarity") && (!Number.isInteger(item[prefix + "similarity"]) || item[prefix + "similarity"] < 0 || item[prefix + "similarity"] > 100)) {
-            chrome.extension.getBackgroundPage().alert("The value of the " + prefix + "similarity property is invalid in " + id);
+            menu_error("The value of the " + prefix + "similarity property is invalid in " + id);
             return false;
         }
         if (item.hasOwnProperty(prefix + "regex_filters") && !isStringArray(item[prefix + "regex_filters"])) {
-            chrome.extension.getBackgroundPage().alert("The value of the " + prefix + "regex_filters property is invalid in " + id);
+            menu_error("The value of the " + prefix + "regex_filters property is invalid in " + id);
             return false;
         }
         if (item.hasOwnProperty("send_original") && !["always", "never", "on_fail"].includes(item["send_original"])) {
-            chrome.extension.getBackgroundPage().alert("The value of the send_originals property is invalid in " + id);
+            menu_error("The value of the send_originals property is invalid in " + id);
             return false;
         }
         return true;
     };
     var validate_send_tabs = function(id, item) {
         if (!arr1_subset_of_arr2(item['contexts'], ["tab", "hidden", "page", "popup"])) {
-            chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+            menu_error('Invalid or unsupported contexts in ' + id);
             return false;
         }
         if (!validate_notify(id, item, '')) {
@@ -139,7 +151,7 @@ function validate_menu_config(raw_text) {
         }
         if (item.hasOwnProperty("close_tabs")) {
             if (!["always", "never", "auto"].includes(item['close_tabs'])) {
-                chrome.extension.getBackgroundPage().alert('The value of the close_tabs property is invalid in ' + id);
+                menu_error('The value of the close_tabs property is invalid in ' + id);
                 return false;
             }
         }
@@ -149,89 +161,89 @@ function validate_menu_config(raw_text) {
     try {
         menuConfig = JSON.parse(raw_text);
         if (!Array.isArray(menuConfig)) {
-            chrome.extension.getBackgroundPage().alert('Menu config must be a JSON array!');
+            menu_error('Menu config must be a JSON array!');
             return false;
         }
         var ids = [];
         for (var i = 0; i < menuConfig.length; i++) {
             var item = menuConfig[i];
             if (!item.hasOwnProperty('id')) {
-                chrome.extension.getBackgroundPage().alert('Menu item has no ID!');
+                menu_error('Menu item has no ID!');
                 return false;
             }
             var id = item['id'];
             if (ids.includes(id)) {
-                chrome.extension.getBackgroundPage().alert('Multiple menu items with same ID: ' + id);
+                menu_error('Multiple menu items with same ID: ' + id);
                 return false;
             }
             ids.push(id);
             if (!item.hasOwnProperty('title')) {
-                chrome.extension.getBackgroundPage().alert('Menu item has no title: ' + id);
+                menu_error('Menu item has no title: ' + id);
                 return false;
             }
             if (!item.hasOwnProperty('action')) {
-                chrome.extension.getBackgroundPage().alert('Menu item has no action: ' + id);
+                menu_error('Menu item has no action: ' + id);
                 return false;
             }
             if (item.hasOwnProperty('enabled') && typeof item.enabled != 'boolean') {
-                chrome.extension.getBackgroundPage().alert('The value of the enabled property is invalid in ' + id);
+                menu_error('The value of the enabled property is invalid in ' + id);
                 return false;
             }
             if (!item.hasOwnProperty('contexts') || !Array.isArray(item['contexts'])) {
-                chrome.extension.getBackgroundPage().alert('Menu item has no contexts: ' + id);
+                menu_error('Menu item has no contexts: ' + id);
                 return false;
             }
             if ([...new Set(item['contexts'])].length != item['contexts'].length) {
-                chrome.extension.getBackgroundPage().alert('Menu item has repeated contexts: ' + id);
+                menu_error('Menu item has repeated contexts: ' + id);
                 return false;
             }
             if (item.hasOwnProperty('client_id') && typeof item.client_id != 'string') {
-                chrome.extension.getBackgroundPage().alert('Invalid client ID in ' + id);
+                menu_error('Invalid client ID in ' + id);
                 return false;
             }
             if (!validate_shortcuts(id, item)) return false;
             if (item.action == 'open_links') {
                 if (item.hasOwnProperty('delay')) {
                     if (!Number.isInteger(item.delay) || item.delay < 0) {
-                        chrome.extension.getBackgroundPage().alert('Invalid delay in ' + id);
+                        menu_error('Invalid delay in ' + id);
                         return false;
                     }
                 }
                 if (!arr1_subset_of_arr2(item['contexts'], ["selection", "hidden", "popup", "inline_link_multiple"])) {
-                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
             } else if (item.action == 'send_to_hydrus') {
                 if (!arr1_subset_of_arr2(item['contexts'], ['link', 'image', 'video', 'audio', 'selection', 'page', 'hoverlink', 'hoverimage', "inline_link", "inline_link_multiple"])) {
-                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
                 if (item.hasOwnProperty('force_media_src') && !(typeof item.force_media_src === 'boolean')) {
-                    chrome.extension.getBackgroundPage().alert('The value of the force_media_src property is invalid in ' + id);
+                    menu_error('The value of the force_media_src property is invalid in ' + id);
                     return false;
                 }
                 if (!validate_tags_and_pages(id, item)) return false;
                 if (!validate_notify(id, item, '')) return false;
             } else if (item.action == 'simple_lookup') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "video", "audio", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
-                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
                 if (!item.hasOwnProperty('sites') || !isStringArray(item['sites']) || !arr1_subset_of_arr2(item['sites'], ["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "tracedotmoe", "custom", "ascii2d"])) {
-                    chrome.extension.getBackgroundPage().alert('Missing sites property in ' + id);
+                    menu_error('Missing sites property in ' + id);
                     return false;
                 }
                 if (item['sites'].includes('custom') && (!item.hasOwnProperty('urls') || !isStringArray(item['urls']))) {
-                    chrome.extension.getBackgroundPage().alert('Missing urls property in ' + id);
+                    menu_error('Missing urls property in ' + id);
                     return false;
                 }
                 if (item.hasOwnProperty('target') && !["new_tab", "current_tab", "background_tab"].includes(item['target'])) {
-                    chrome.extension.getBackgroundPage().alert('Invalid target property in ' + id);
+                    menu_error('Invalid target property in ' + id);
                     return false;
                 }
             } else if (item.action == 'iqdb') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
-                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
                 if (!validate_tags_and_pages(id, item)) return false;
@@ -239,7 +251,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'iqdb3d') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
-                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
                 if (!validate_tags_and_pages(id, item)) return false;
@@ -247,7 +259,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'saucenao') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
-                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
                 if (!validate_tags_and_pages(id, item)) return false;
@@ -255,7 +267,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'iqdb_saucenao') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
-                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
                 if (!validate_tags_and_pages(id, item)) return false;
@@ -264,7 +276,7 @@ function validate_menu_config(raw_text) {
                 if (!validate_notify(id, item, 'saucenao_')) return false;
                 if (!validate_reverse_lookup_options(id, item, 'saucenao_')) return false;
                 if (!item.hasOwnProperty('lookup_mode') || !['iqdb_saucenao', 'saucenao_iqdb', 'both'].includes(item['lookup_mode'])) {
-                    chrome.extension.getBackgroundPage().alert('Missing or invalid lookup_mode property in ' + id);
+                    menu_error('Missing or invalid lookup_mode property in ' + id);
                     return false;
                 }
             } else if (item.action == 'send_current_tab') {
@@ -280,38 +292,38 @@ function validate_menu_config(raw_text) {
             } else if (item.action == 'send_tabs_url_filter') {
                 if (!validate_send_tabs(id, item)) return false;
                 if (!item.hasOwnProperty('filter_mode') || !["ask_title", "ask_url", "predefined_title", "predefined_url"].includes(item['filter_mode'])) {
-                    chrome.extension.getBackgroundPage().alert('Missing or invalid filter_mode property in ' + id);
+                    menu_error('Missing or invalid filter_mode property in ' + id);
                     return false;
                 }
                 if (item['filter_mode'].startsWith('predefined_') && (!item.hasOwnProperty("filter_regex") || typeof item["filter_regex"] !== 'string')) {
-                    chrome.extension.getBackgroundPage().alert('Missing or invalid filter_regex property in ' + id);
+                    menu_error('Missing or invalid filter_regex property in ' + id);
                     return false;
                 }
             } else if (item.action == 'switch_client') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
-                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
                 if (!item.hasOwnProperty('client_id') || typeof item.client_id != 'string') {
-                    chrome.extension.getBackgroundPage().alert('Missing or invalid client ID in ' + id);
+                    menu_error('Missing or invalid client ID in ' + id);
                     return false;
                 }
             } else if (item.action == 'get_all_cookies' || item.action == 'get_current_cookies') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
-                    chrome.extension.getBackgroundPage().alert('Invalid or unsupported contexts in ' + id);
+                    menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
                 if (item.hasOwnProperty('display_only') && typeof item.display_only != 'boolean') {
-                    chrome.extension.getBackgroundPage().alert('The value of the display_only property is invalid in ' + id);
+                    menu_error('The value of the display_only property is invalid in ' + id);
                     return false;
                 }
             } else {
-                chrome.extension.getBackgroundPage().alert('Invalid menu item type: ' + item.type);
+                menu_error('Invalid menu item type: ' + item.type);
                 return false;
             }
         }
     } catch (err) {
-        chrome.extension.getBackgroundPage().alert(err.message);
+        menu_error(err.message);
         return false;
     }
     return true;
@@ -353,22 +365,26 @@ function simplified_config_to_json(str) {
                     id_found = true;
                     current_id = line.substring(1, line.length-1);
                     if(current_id.length == 0) {
-                        chrome.extension.getBackgroundPage().alert('Invalid menu configuration: item ID can\'t be empty');
+                        menu_error('Invalid menu configuration: item ID can\'t be empty');
                         return "INVALID";
                     }
                 } else if(id_found && line.indexOf("=") != -1) {
                     var key = line.substring(0, line.indexOf('=')).trim();
                     var value = line.substring(line.indexOf('=')+1).trim();
                     if(key.length == 0) {
-                        chrome.extension.getBackgroundPage().alert('Invalid menu configuration: key can\'t be empty');
+                        menu_error('Invalid menu configuration: key can\'t be empty');
                         return "INVALID";
                     } else if(value.length == 0) {
-                        chrome.extension.getBackgroundPage().alert('Invalid menu configuration: value can\'t be empty');
+                        menu_error('Invalid menu configuration: value can\'t be empty');
                         return "INVALID";
                     }
                     current_item_json_str += '"'+key+'":'+value+',\n';
                 } else {
-                    chrome.extension.getBackgroundPage().alert('Invalid menu configuration: expected a [menu_item_id], got something else');
+                    if(!id_found) {
+                    menu_error('Invalid menu configuration: expected a [menu_item_id], got something else');
+                    } else {
+                    menu_error('Invalid menu configuration: expected a [menu_item_id] or a key-value pair, got something else');
+                    }
                     return "INVALID";
                 }
         }
@@ -382,11 +398,14 @@ function simplified_config_to_json(str) {
 
 function show_save_error(msg) {
     var status = document.getElementById('status');
-    chrome.extension.getBackgroundPage().alert(msg);
-    status.textContent = 'Failed to save settings!';
+    menu_error(msg);
+    status.innerHTML = last_menu_error + 'Failed to save settings, try fixing the error(s) above then saving again!';
+    menu_error("");
+    /*
     setTimeout(function() {
         status.textContent = '';
     }, 2250);
+    */
 }
 
 function save_options() {
@@ -401,7 +420,7 @@ function save_options() {
         }
     }
     if (!validate_menu_config(MenuConfigRaw)) {
-        show_menu_save_error('The menu configuration is invalid, your settings were not saved!');
+        show_save_error('The menu configuration is invalid, your settings were not saved!');
     } else if (document.getElementById('APIKey').value.split(",").length != document.getElementById('APIURL').value.split(",").length ||
         document.getElementById('APIURL').value.split(",").length != document.getElementById('ClientIDs').value.split(",").length) {
         show_save_error('You must have the same number of entries in each of the API URL, API key and client IDs fields if you want to use multiple clients!');
@@ -447,8 +466,9 @@ function save_options() {
                 GreenBorderColor: document.getElementById('GreenBorderColor').value,
                 YellowBorderColor: document.getElementById('YellowBorderColor').value
             }, function() {
+                menu_error("");
                 recreate_menus();
-                status.textContent = 'Settings saved!';
+                status.textContent = 'Settings saved successfully!';
                 setTimeout(function() {
                     status.textContent = '';
                 }, 2250);
