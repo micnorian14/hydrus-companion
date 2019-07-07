@@ -117,77 +117,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
     <title>Hydrus Companion Options</title>
     <meta charset="utf-8">
     <script src="jquery.js"></script>
-    <style>
-        #menu-help-content {
-            max-height: 400px;
-            overflow-y: scroll;
-        }
-
-        body {
-            background-color: #d3d3d3;
-        }
-
-        #container {
-            display: flex;
-        }
-
-        #left,
-        #right {
-            flex-grow: 100;
-            overflow-y: hidden;
-            height: 100vh;
-            overflow-x: hidden;
-            max-width: calc(50% - 400px);
-            display: inline-block;
-            cursor: default;
-            color: #d3d3d3;
-        }
-
-        #main {
-            color: #303030;
-            background-color: #f5f5f5;
-            flex-grow: 0;
-            display: inline-block;
-            margin: auto;
-            padding: 8px;
-            width: 800px;
-            background-color: #ffffff;
-            border-radius: 10px;
-        }
-
-        #consolewarning {
-            background: red;
-            color: white;
-            padding: 8px;
-            border-width: 2px;
-            border-color: black;
-            border-style: solid;
-            font-weight: bold;
-        }
-
-        #title {
-            text-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: x-large;
-        }
-
-        table {
-            border-collapse: collapse;
-        }
-
-        td,
-        th {
-            border: 1px solid #ddd;
-            padding: 8px;
-        }
-
-        .smalltitle {
-            font-size: large;
-        }
-    </style>
+    <link rel="stylesheet" type="text/css" href="options_and_help_page.css" />
 </head>
 
 <body>
@@ -197,6 +127,14 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
         <div id="main">
             <script src="common.js"></script>
             <div id="title"><img src="icon200.png" width=60 style="margin:4px;">Hydrus Companion Options</div><br>
+            <table style="width:100%;border-style:none;">
+                <tr>
+                <td align="center" style="border-style:none"><a href="help_basic.html" style="color:red;"><b>Tutorial &amp; basic help</b><div style="font-size:x-small; font-weight:bold;">READ THIS IF YOU ARE A NEW USER</div></a></td>
+                <td align="center" style="border-style:none"><a href="help_advanced.html">Advanced features<div style="font-size:x-small;">Read this if you already know the basics and want more</div></a></td>
+                <td align="center" style="border-style:none"><a href="help_reference.html">Menu configuration reference<div style="font-size:x-small;">Complete reference of all menu configuration options</div></a></td>
+                <td align="center" style="border-style:none"><a href="help_advanced.html">License &amp; privacy notice<div style="font-size:x-small;">TL;DR: license is GPLv3+ and there is no spyware or telemetry</div></a></td>
+                </tr>
+            </table>
             <div class="smalltitle"><b>API access options</b></div><br>
             <label>API key: <input type="text" id="APIKey"></label>
             <br>
