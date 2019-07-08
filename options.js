@@ -468,6 +468,7 @@ function save_options() {
                 InlineLinkContext: document.getElementById('InlineLinkContext').checked,
                 GalleryWarning: document.getElementById('GalleryWarning').checked,
                 RawJSONMenuConfig: document.getElementById('RawJSONMenuConfig').checked,
+                SmolPopup: document.getElementById('SmolPopup').checked,
                 ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
                 TagInputSeparator: document.getElementById('TagInputSeparator').value,
                 AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
@@ -516,6 +517,7 @@ function restore_options() {
             InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT,
             GalleryWarning: DEFAULT_GALLERY_WARNING,
             RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG,
+            SmolPopup: DEFAULT_SMOL_POPUP,
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
@@ -554,6 +556,7 @@ function restore_options() {
             document.getElementById('InlineLinkContext').checked = items.InlineLinkContext;
             document.getElementById('GalleryWarning').checked = items.GalleryWarning;
             document.getElementById('RawJSONMenuConfig').checked = items.RawJSONMenuConfig;
+            document.getElementById('SmolPopup').checked = items.SmolPopup;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
             document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
