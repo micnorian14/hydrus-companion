@@ -353,11 +353,17 @@ chrome.tabs.onActivated.addListener(function(activeInfo) {
 
 chrome.tabs.onCreated.addListener(function(tab) {
     updateBadge(tab.id, {}, tab);
+    if(tab.hasOwnProperty('url')) {
+        updateURLFilters(tab.url, tab.title);
+    }
 })
 
 chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
     if (tab.active) {
         updateBadge(tabId, changeInfo, tab);
+    }
+    if (tab.hasOwnProperty('url')) {
+        updateURLFilters(tab.url, tab.title);
     }
 })
 
@@ -633,6 +639,10 @@ function open_links_action(a) {
             });
         }
     });
+}
+
+function updateURLFilters(tab_url, tab_title) {
+    //TODO
 }
 
 function download_tabs_filter_action(a, tabs, filterText, action_data) {
