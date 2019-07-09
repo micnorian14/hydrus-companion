@@ -616,6 +616,35 @@ function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, pre
     req.send();
 }
 
+function try_match_tab_url_title(pattern, tab_url_title) {
+    var result = pattern[3];
+    if(pattern[0] != '') {
+        var match = RegExp(pattern[0]).exec(tab_url_title.url);
+        if(match == null) return '';
+        for(var i = 0; i < match.length; i++) {
+            result = replaceAll(result, "\\url{"+i.toString()+"}", match[i]);
+        }
+    }
+
+    if(pattern[1] != '') {
+        var match = RegExp(pattern[1]).exec(tab_url_title.tabUrl);
+        if(match == null) return '';
+        for(var i = 0; i < match.length; i++) {
+            result = replaceAll(result, "\\tabUrl{"+i.toString()+"}", match[i]);
+        }
+    }
+    
+    if(pattern[2] != '') {
+        var match = RegExp(pattern[2]).exec(tab_url_title.tabTitle);
+        if(match == null) return '';
+        for(var i = 0; i < match.length; i++) {
+            result = replaceAll(result, "\\tabTitle{"+i.toString()+"}", match[i]);
+        }
+    }
+    
+    return result;
+}
+
 function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_title = {}) {
     withCurrentClientCredentials(function(items) {
         chrome.storage.sync.get({
@@ -656,6 +685,24 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
         }
         if (tag_page_data.hasOwnProperty('service_names_to_tags')) {
             req_data.service_names_to_tags = tag_page_data.service_names_to_tags;
+        }
+        if (action.hasOwnProperty('tags_from_url')) {
+            tab_url_title.url = url_to_dl;
+            if(!tab_url_title.hasOwnProperty("tabUrl")) tab_url_title.tabUrl = '';
+            if(!tab_url_title.hasOwnProperty("tabTitle")) tab_url_title.tabTitle = '';
+            for(var tag_service in action.tags_from_url) {
+                var items = action.tags_from_url[tag_service];
+                for(var i = 0; i < items.length; i++) {
+                    var res = try_match_tab_url_title(items[i], tab_url_title);
+                    if(res != '') {
+                        if(service_names_to_tags.hasOwnProperty(tag_service)) {
+                            req_data.service_names_to_tags[tag_service].push(res);
+                        } else {
+                            req_data.service_names_to_tags[tag_service] = [res];
+                        }
+                    }
+                }
+            }
         }
         if (tag_page_data.hasOwnProperty('show_destination_page')) {
             req_data.show_destination_page = tag_page_data.show_destination_page;
@@ -1048,8 +1095,12 @@ function get_urls_from_data(action, source_data, callback) {
             break;
         }
     }
-    var urls_titles = repeat_item(tab_url_and_title, res.length);
-    if (!noCallbackAtEnd) callback(res, urls_titles);
+    
+    if (!noCallbackAtEnd)
+    {
+        var urls_titles = repeat_item(tab_url_and_title, res.length);
+        callback(res, urls_titles);
+    }
 }
 
 var lookup_site_to_url_map = {
@@ -1064,7 +1115,7 @@ var lookup_site_to_url_map = {
 }
 
 function simple_lookup_single_url(url_template, url, target) {
-    var final_url = url_template.replace('%TARGET_URL%', encodeURIComponent(url));
+    var final_url = replaceAll(url_template, '%TARGET_URL%', encodeURIComponent(url));
     if (target == "current_tab") {
         chrome.tabs.query({
             currentWindow: true,

@@ -55,6 +55,29 @@ function validate_menu_config(raw_text) {
         }
         return true;
     };
+    var validate_tags_from_url = function(id, item) {
+        if (item.hasOwnProperty("tags_from_url")) {
+            for (var tagservice in item['tags_from_url']) {
+                if (typeof tagservice === 'string') {
+                    if (!Array.isArray(item['tags_from_url'][tagservice])) {
+                        menu_error('Expected an array of length 4 string arrays in tags_from_url, got something else in' + id);
+                        return false;
+                    } else {
+                        for(var l = 0; l < item['tags_from_url'][tagservice].length; l++) {
+                            if(!isStringArray(item['tags_from_url'][tagservice][l]) || item['tags_from_url'][tagservice][l].length != 4) {
+                                menu_error('Expected an array of length 4 string arrays in tags_from_url, got something else in' + id);
+                                return false;
+                            }
+                        }
+                    }
+                } else {
+                    menu_error('Tag service names must be strings (in tags_from_url), in: ' + id);
+                    return false;
+                }
+            }
+        }
+        return true;
+    };
     var validate_tags_and_pages = function(id, item) {
         if (item.hasOwnProperty("tags")) {
             for (var tagservice in item['tags']) {
@@ -167,6 +190,7 @@ function validate_menu_config(raw_text) {
         if (!validate_delay(id, item)) {
             return false;
         }
+        if (!validate_tags_from_url(id, item)) return false;
         return true;
     }
     var menuConfig = null;
@@ -233,6 +257,7 @@ function validate_menu_config(raw_text) {
                 }
                 if (!validate_tags_and_pages(id, item)) return false;
                 if (!validate_notify(id, item, '')) return false;
+                if (!validate_tags_from_url(id, item)) return false;
                 if (!validate_delay(id, item)) {
                     return false;
                 }
@@ -352,7 +377,7 @@ function json_to_simplified_config(json) {
         result += "[" + menuConfig[i]['id'] + "]\n";
         for (var key in menuConfig[i]) {
             if (menuConfig[i].hasOwnProperty(key) && key != "id") {
-                result += key + " = " + JSON.stringify(menuConfig[i][key], null, 0).replace("\n", "") + "\n";
+                result += key + " = " + replaceAll(JSON.stringify(menuConfig[i][key], null, 0), "\n", "") + "\n";
             }
         }
         result += "\n";
