@@ -129,7 +129,10 @@ chrome.runtime.sendMessage({
     }*/
 );
 
-chrome.storage.sync.get({SmolPopup: DEFAULT_SMOL_POPUP}, function(items) {
-    if(items.SmolPopup) {
-$("<style>body { width: 250px; } button { height: 40px; } @supports not ( -moz-appearance:none) { button { font-size: 1.0em; } } @supports ( -moz-appearance:none) { button { font-size: 0.8em; } }</style>").appendTo("head") }
+chrome.storage.sync.get({
+    SmolPopup: DEFAULT_SMOL_POPUP
+}, function(items) {
+    if (items.SmolPopup) {
+        $("<style>body { width: 250px; } button { height: 40px; } @supports not ( -moz-appearance:none) { button { font-size: 1.0em; } } @supports ( -moz-appearance:none) { button { font-size: 0.8em; } }</style>").appendTo("head")
+    }
 });

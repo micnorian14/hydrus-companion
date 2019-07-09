@@ -38,7 +38,7 @@ function decreaseQueueJobCount(n) {
 function fileMetadataLookup(hash, apiurl, apikey, callback_succ, callback_always) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("GET", apiurl + '/get_files/file_metadata' + format_params({
-        hashes: '["'+hash+'"]'
+        hashes: '["' + hash + '"]'
     }), true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
     url_xhr.onreadystatechange = function() {
@@ -48,7 +48,7 @@ function fileMetadataLookup(hash, apiurl, apikey, callback_succ, callback_always
             }
             if (url_xhr.status == 200) {
                 var response = JSON.parse(url_xhr.responseText)["metadata"][0];
-                if(response) callback_succ(response);
+                if (response) callback_succ(response);
             }
             callback_always(url_xhr.status);
         }
@@ -58,56 +58,61 @@ function fileMetadataLookup(hash, apiurl, apikey, callback_succ, callback_always
 
 function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apikey) {
     var url_xhr = new XMLHttpRequest();
-     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
-        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
-        url_xhr.setRequestHeader("Content-Type", "application/json");
-        /*url_xhr.onreadystatechange = function() {
-            if (url_xhr.readyState == 4) {
-                if (url_xhr.status == 500) {
-                } else if (url_xhr.status == 401) {
-                } else if (url_xhr.status == 403) {
-                } else if (url_xhr.status != 200) {
-                }
+    url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
+    url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
+    url_xhr.setRequestHeader("Content-Type", "application/json");
+    /*url_xhr.onreadystatechange = function() {
+        if (url_xhr.readyState == 4) {
+            if (url_xhr.status == 500) {
+            } else if (url_xhr.status == 401) {
+            } else if (url_xhr.status == 403) {
+            } else if (url_xhr.status != 200) {
             }
-        }*/
-        var req_data = {
-            hash: hash,
-            service_names_to_tags: { }
-        };
-        req_data.service_names_to_tags[tag_service] = [tag]
-        url_xhr.send(JSON.stringify(req_data));
+        }
+    }*/
+    var req_data = {
+        hash: hash,
+        service_names_to_tags: {}
+    };
+    req_data.service_names_to_tags[tag_service] = [tag]
+    url_xhr.send(JSON.stringify(req_data));
 }
 
 function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl, apikey) {
     var url_xhr = new XMLHttpRequest();
-     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
-        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
-        url_xhr.setRequestHeader("Content-Type", "application/json");
-        /*url_xhr.onreadystatechange = function() {
-            if (url_xhr.readyState == 4) {
-                if (url_xhr.status == 500) {
-                } else if (url_xhr.status == 401) {
-                } else if (url_xhr.status == 403) {
-                } else if (url_xhr.status != 200) {
-                }
+    url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
+    url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
+    url_xhr.setRequestHeader("Content-Type", "application/json");
+    /*url_xhr.onreadystatechange = function() {
+        if (url_xhr.readyState == 4) {
+            if (url_xhr.status == 500) {
+            } else if (url_xhr.status == 401) {
+            } else if (url_xhr.status == 403) {
+            } else if (url_xhr.status != 200) {
             }
-        }*/
-        var req_data = {};
-        if(is_remote_service) {
-        req_data = {
-            hash: hash,
-            service_names_to_actions_to_tags: { }
-        };
-        req_data.service_names_to_actions_to_tags[tag_service] = { "4": [[tag, "Hydrus Companion sequential image tagger (via API)"]] }
-        } else
-        {
-        req_data = {
-            hash: hash,
-            service_names_to_actions_to_tags: { }
-        };
-        req_data.service_names_to_actions_to_tags[tag_service] = { "1": [tag] }
         }
-        url_xhr.send(JSON.stringify(req_data));
+    }*/
+    var req_data = {};
+    if (is_remote_service) {
+        req_data = {
+            hash: hash,
+            service_names_to_actions_to_tags: {}
+        };
+        req_data.service_names_to_actions_to_tags[tag_service] = {
+            "4": [
+                [tag, "Hydrus Companion sequential image tagger (via API)"]
+            ]
+        }
+    } else {
+        req_data = {
+            hash: hash,
+            service_names_to_actions_to_tags: {}
+        };
+        req_data.service_names_to_actions_to_tags[tag_service] = {
+            "1": [tag]
+        }
+    }
+    url_xhr.send(JSON.stringify(req_data));
 }
 
 function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable_send_original, continue_callback) {
@@ -450,27 +455,27 @@ chrome.commands.onCommand.addListener(function(cmd) {
     if (cmd.startsWith("action-")) {
         var num = parseInt(cmd.substr(7));
         getMenuConfig(function(MenuConfigRaw) {
-                    chrome.tabs.query({
-            active: true,
-            currentWindow: true
-        }, function(tabs) {
-            if (chrome.runtime.lastError) {
-                console.log(chrome.runtime.lastError);
-            } //fuck you, firefox
-            var menuConfig = JSON.parse(MenuConfigRaw);
-            for (var i = 0; i < menuConfig.length; i++) {
-                if (!isMenuDisabled(menuConfig[i]) && menuConfig[i].hasOwnProperty('shortcuts')) {
-                    if (menuConfig[i]['shortcuts'].includes(num)) {
-                        execute_user_action(menuConfig[i]["id"], {
-                            "source": "shortcut",
-            tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
-            tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
-                        });
+            chrome.tabs.query({
+                active: true,
+                currentWindow: true
+            }, function(tabs) {
+                if (chrome.runtime.lastError) {
+                    console.log(chrome.runtime.lastError);
+                } //fuck you, firefox
+                var menuConfig = JSON.parse(MenuConfigRaw);
+                for (var i = 0; i < menuConfig.length; i++) {
+                    if (!isMenuDisabled(menuConfig[i]) && menuConfig[i].hasOwnProperty('shortcuts')) {
+                        if (menuConfig[i]['shortcuts'].includes(num)) {
+                            execute_user_action(menuConfig[i]["id"], {
+                                "source": "shortcut",
+                                tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
+                                tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
+                            });
+                        }
                     }
                 }
-            }
+            });
         });
-    });
     }
 });
 
@@ -486,12 +491,12 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
             } //fuck you, firefox
-        execute_user_action(request.id, {
-            source: 'popupButton',
-            'middleClick': request.middleClick,
-            tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
-            tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
-        });
+            execute_user_action(request.id, {
+                source: 'popupButton',
+                'middleClick': request.middleClick,
+                tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
+                tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
+            });
         });
     } else if (request.what == "needQueueUpdate") {
         chrome.runtime.sendMessage({
@@ -506,13 +511,13 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
             } //fuck you, firefox
-        execute_user_action(request.id, {
-            source: 'inline_link',
-            linkUrl: request.url,
-            inline_tags: request.tags,
-            tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
-            tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
-        });
+            execute_user_action(request.id, {
+                source: 'inline_link',
+                linkUrl: request.url,
+                inline_tags: request.tags,
+                tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
+                tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
+            });
         });
     } else if (request.what == "inlineLinkDownloadMultiple") {
         chrome.tabs.query({
@@ -522,13 +527,13 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
             } //fuck you, firefox
-        execute_user_action(request.id, {
-            source: 'inline_link_multiple',
-            urls: request.urls,
-            inline_tags: request.tags,
-            tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
-            tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
-        });
+            execute_user_action(request.id, {
+                source: 'inline_link_multiple',
+                urls: request.urls,
+                inline_tags: request.tags,
+                tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
+                tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
+            });
         });
     } else if (request.what == "openURLsWithDelay") {
         open_links_with_delay(request.urls, request.delay);
@@ -789,29 +794,35 @@ function download_tabs_action(a, tabs, action_data) {
             titles.push(tabs[i].title);
         }
         var delay = 0;
-        if(a.hasOwnProperty('delay')) delay = Number(a['delay'])*1000;
+        if (a.hasOwnProperty('delay')) delay = Number(a['delay']) * 1000;
         if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
         for (var j = 0; j < urls.length; j++) {
             if (delay > 0 && j > 0) {
                 function outer(k, url, tag_page_data, a, title) {
                     setTimeout(function() {
-                        download_url(url, tag_page_data, a, '', {tabTitle: title, tabUrl: url});
+                        download_url(url, tag_page_data, a, '', {
+                            tabTitle: title,
+                            tabUrl: url
+                        });
                         decreaseQueueJobCount(1);
                     }, delay * k);
                 }
                 outer(j, urls[j], tag_page_data, a, titles[j]);
             } else {
-                download_url(urls[j], tag_page_data, a, '', {tabTitle: titles[j], tabUrl: urls[j]});
+                download_url(urls[j], tag_page_data, a, '', {
+                    tabTitle: titles[j],
+                    tabUrl: urls[j]
+                });
             }
             if (close_tabs) chrome.tabs.remove(tabs[j].id, function() {});
         }
         if (tabs.length == 1) {
             notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", "1 tab was sent to Hydrus!", '');
         } else {
-            if(delay == 0) {
-            notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", tabs.length.toString() + " tabs were sent to Hydrus!", '');
+            if (delay == 0) {
+                notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", tabs.length.toString() + " tabs were sent to Hydrus!", '');
             } else {
-            notify_succ(a, "tabsdownloaded", "Tabs being sent to Hydrus (with delay)", tabs.length.toString() + " tabs are being sent to Hydrus (with delay)!", '');
+                notify_succ(a, "tabsdownloaded", "Tabs being sent to Hydrus (with delay)", tabs.length.toString() + " tabs are being sent to Hydrus (with delay)!", '');
             }
         }
     });
@@ -918,22 +929,22 @@ function get_tag_page_data_as_needed(a, callback) {
 
 function repeat_item(item, n) {
     var res = [];
-    for(var i = 0; i < n; i++) res.push(item);
+    for (var i = 0; i < n; i++) res.push(item);
     return res;
 }
 
 function get_urls_from_data(action, source_data, callback) {
     var res = [];
     var noCallbackAtEnd = false;
-    
+
     var tab_url_and_title = {};
-    if(source_data.hasOwnProperty('tabUrl')) {
+    if (source_data.hasOwnProperty('tabUrl')) {
         tab_url_and_title['tabUrl'] = source_data.tabUrl;
     }
-    if(source_data.hasOwnProperty('tabTitle')) {
+    if (source_data.hasOwnProperty('tabTitle')) {
         tab_url_and_title['tabTitle'] = source_data.tabTitle;
     }
-    
+
     for (var i = 0; i < action['contexts'].length; i++) {
         if (action['contexts'][i] == 'inline_link_multiple') {
             if (source_data.hasOwnProperty('urls')) {
@@ -989,10 +1000,10 @@ function get_urls_from_data(action, source_data, callback) {
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
                 } //fuck you, firefox
-                
-                if(tabs[0].hasOwnProperty("url")) tab_url_and_title.tabUrl = tabs[0].url;
-                if(tabs[0].hasOwnProperty("title")) tab_url_and_title.tabTitle = tabs[0].title;
-                              
+
+                if (tabs[0].hasOwnProperty("url")) tab_url_and_title.tabUrl = tabs[0].url;
+                if (tabs[0].hasOwnProperty("title")) tab_url_and_title.tabTitle = tabs[0].title;
+
                 chrome.tabs.sendMessage(tabs[0].id, {
                     what: "getHoveredLink"
                 }, function(response) {
@@ -1016,9 +1027,9 @@ function get_urls_from_data(action, source_data, callback) {
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
                 } //fuck you, firefox
-                
-                if(tabs[0].hasOwnProperty("url")) tab_url_and_title.tabUrl = tabs[0].url;
-                if(tabs[0].hasOwnProperty("title")) tab_url_and_title.tabTitle = tabs[0].title;
+
+                if (tabs[0].hasOwnProperty("url")) tab_url_and_title.tabUrl = tabs[0].url;
+                if (tabs[0].hasOwnProperty("title")) tab_url_and_title.tabTitle = tabs[0].title;
 
                 chrome.tabs.sendMessage(tabs[0].id, {
                     what: "getHoveredImage"
@@ -1106,7 +1117,7 @@ function send_to_hydrus_action(action, urls, tab_urls_and_titles) {
             customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'), function(result) {
                 if (result) {
                     var delay = 0;
-                    if(action.hasOwnProperty('delay')) delay = Number(action['delay'])*1000;
+                    if (action.hasOwnProperty('delay')) delay = Number(action['delay']) * 1000;
                     if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
                     for (var j = 0; j < urls.length; j++) {
                         if (delay > 0 && j > 0) {
@@ -1116,15 +1127,15 @@ function send_to_hydrus_action(action, urls, tab_urls_and_titles) {
                                     decreaseQueueJobCount(1);
                                 }, delay * k);
                             }
-                        outer(j, urls[j], tag_page_data, action, tab_urls_and_titles.length < j+1 ? {} : tab_urls_and_titles[j]);
+                            outer(j, urls[j], tag_page_data, action, tab_urls_and_titles.length < j + 1 ? {} : tab_urls_and_titles[j]);
                         } else {
-                            download_url(urls[j], tag_page_data, action, '', tab_urls_and_titles.length < j+1 ? {} : tab_urls_and_titles[j]);
+                            download_url(urls[j], tag_page_data, action, '', tab_urls_and_titles.length < j + 1 ? {} : tab_urls_and_titles[j]);
                         }
                     }
-                    if(delay == 0) {
-                    notify_succ(action, 'urls_sent', 'URLs sent to Hydrus', urls.length.toString() + ' URLs were sent to Hydrus');
+                    if (delay == 0) {
+                        notify_succ(action, 'urls_sent', 'URLs sent to Hydrus', urls.length.toString() + ' URLs were sent to Hydrus');
                     } else {
-                    notify_succ(action, 'urls_sent', 'URLs being sent to Hydrus (with delay)', urls.length.toString() + ' URLs are being sent to Hydrus (with delay)');
+                        notify_succ(action, 'urls_sent', 'URLs being sent to Hydrus (with delay)', urls.length.toString() + ' URLs are being sent to Hydrus (with delay)');
                     }
                 }
             });
@@ -1185,26 +1196,26 @@ function create_reverse_lookup_config(action, iqdb3d, callback) {
 }
 
 function open_links_with_delay(urls, delay) {
-                    if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
-                    for (var j = 0; j < urls.length; j++) {
-                        if (delay > 0 && j > 0) {
-                            function outer(k, url) {
-                                setTimeout(function() {
-                                    chrome.tabs.create({
-                                        url: url,
-                                        active: false
-                                    });
-                                    decreaseQueueJobCount(1);
-                                }, delay * k);
-                            }
-                            outer(j, urls[j]);
-                        } else {
-                            chrome.tabs.create({
-                                url: urls[j],
-                                active: false
-                            });
-                        }
-                    }    
+    if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
+    for (var j = 0; j < urls.length; j++) {
+        if (delay > 0 && j > 0) {
+            function outer(k, url) {
+                setTimeout(function() {
+                    chrome.tabs.create({
+                        url: url,
+                        active: false
+                    });
+                    decreaseQueueJobCount(1);
+                }, delay * k);
+            }
+            outer(j, urls[j]);
+        } else {
+            chrome.tabs.create({
+                url: urls[j],
+                active: false
+            });
+        }
+    }
 }
 
 function exec_lookup_action_with_url_timeouts(action, urls, callback) {
@@ -1221,7 +1232,7 @@ function exec_lookup_action_with_url_timeouts(action, urls, callback) {
                 customConfirm('Are you sure you want to look up the following ' + urls.length.toString() + ' URLs?\n' + urls.join('\n'), function(result) {
                     if (result) {
                         var delay = 8000;
-                        if(action.hasOwnProperty('delay')) delay = Number(action['delay'])*1000;
+                        if (action.hasOwnProperty('delay')) delay = Number(action['delay']) * 1000;
                         increaseQueueJobCount(urls.length);
                         for (var i = 0; i < urls.length; i++) {
                             var wrapper = function(action, tag_page_data, lookup_config, url) {
@@ -1287,10 +1298,10 @@ function download_cookies(all, menuData, action_data) {
                 text += cookie.path + "\t";
                 text += cookie.secure.toString().toUpperCase() + "\t";
                 expiration_date = cookie.expirationDate ? Math.round(cookie.expirationDate) : "0";
-                if(!menuData.hasOwnProperty('keep_session_cookies') || menuData['keep_session_cookies'] == true) {
-                    if(expiration_date == "0" || expiration_date == "-1" || expiration_date == "") {
+                if (!menuData.hasOwnProperty('keep_session_cookies') || menuData['keep_session_cookies'] == true) {
+                    if (expiration_date == "0" || expiration_date == "-1" || expiration_date == "") {
                         //set expiration of session cookies one year in the future
-                        expiration_date = Math.round(new Date().getTime() / 1000)+365*24*60*60;
+                        expiration_date = Math.round(new Date().getTime() / 1000) + 365 * 24 * 60 * 60;
                     }
                 }
                 text += expiration_date + "\t";

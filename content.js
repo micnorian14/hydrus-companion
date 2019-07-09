@@ -209,31 +209,36 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
         currReqs--;
         return;
     }
-    chrome.runtime.sendMessage({what: "fileStatusLookup", url: url, apiurl: apiurl, apikey: apikey},
-    function(response) {
-        var inDB = false;
-        var deleted = false;
-        for (var i = 0; i < response.length; i++) {
-            if (response[i]["status"] == 2) inDB = true;
-            if (response[i]["status"] == 3) deleted = true;
-        }
-        if (inDB || deleted) {
-            if (allowOpacity) element.css('opacity', opacity);
+    chrome.runtime.sendMessage({
+            what: "fileStatusLookup",
+            url: url,
+            apiurl: apiurl,
+            apikey: apikey
+        },
+        function(response) {
+            var inDB = false;
+            var deleted = false;
+            for (var i = 0; i < response.length; i++) {
+                if (response[i]["status"] == 2) inDB = true;
+                if (response[i]["status"] == 3) deleted = true;
+            }
+            if (inDB || deleted) {
+                if (allowOpacity) element.css('opacity', opacity);
+                if (allowBorders) {
+                    element.css('border-style', 'dashed');
+                    element.css('border-width', '3px');
+                }
+            }
             if (allowBorders) {
-                element.css('border-style', 'dashed');
-                element.css('border-width', '3px');
+                if (inDB && deleted) {
+                    element.css('border-color', yellowBorderColor /*"#fdfd96"*/ );
+                } else if (inDB) {
+                    element.css('border-color', greenBorderColor /*"#77dd77"*/ );
+                } else if (deleted) {
+                    element.css('border-color', redBorderColor /*"#ff6961"*/ );
+                }
             }
-        }
-        if (allowBorders) {
-            if (inDB && deleted) {
-                element.css('border-color', yellowBorderColor /*"#fdfd96"*/ );
-            } else if (inDB) {
-                element.css('border-color', greenBorderColor /*"#77dd77"*/ );
-            } else if (deleted) {
-                element.css('border-color', redBorderColor /*"#ff6961"*/ );
-            }
-        }
-    });
+        });
     element.attr('data-hydrus', 'DONE');
     currReqs--;
 }
@@ -292,12 +297,12 @@ function do_inline_link_lookups() {
                         queue_for_lookup(href, $(this));
                         $(this).attr('data-hydrus', 'DONE');
                     } else if ($(this).prop("tagName") == "DIV") {
-                        if(pixiv) {
-                        if ($(this).attr('data-hydrus') != 'DONE' && !$(this).is(':first-child')) {
-                            children_found = true;
-                            queue_for_lookup(href, $(this));
-                            $(this).attr('data-hydrus', 'DONE');
-                        }
+                        if (pixiv) {
+                            if ($(this).attr('data-hydrus') != 'DONE' && !$(this).is(':first-child')) {
+                                children_found = true;
+                                queue_for_lookup(href, $(this));
+                                $(this).attr('data-hydrus', 'DONE');
+                            }
                         }
                         var bkgname = get_div_bkg_image($(this));
                         if (bkgname != "") {
@@ -439,8 +444,7 @@ function set_up_inline_links_kohl(id, title) {
             inline_link_download(id, u, []);
             return false;
         }).insertBefore($(this).children(".nameLink").first());
-        if($(this).attr('data-hydrus-kohl') != 'DONE')
-        {
+        if ($(this).attr('data-hydrus-kohl') != 'DONE') {
             $('<br>').insertBefore($(this).children(".hideFileButton").first());
             $(this).attr('data-hydrus-kohl', 'DONE');
         }
@@ -508,10 +512,15 @@ $(document).ready(function() {
             } else {
                 if (is_valid_url_for_lookup(window.location.href, false)) {
                     withCurrentClientCredentials(function(items) {
-                        chrome.runtime.sendMessage({what: "urlInfoLookup", url: window.location.href, apiurl: items.APIURL, apikey: items.APIKey},
-                        function(resp) {
-                            if (resp['url_type'] != 5) startInlineLookup();
-                        });
+                        chrome.runtime.sendMessage({
+                                what: "urlInfoLookup",
+                                url: window.location.href,
+                                apiurl: items.APIURL,
+                                apikey: items.APIKey
+                            },
+                            function(resp) {
+                                if (resp['url_type'] != 5) startInlineLookup();
+                            });
                     });
                 }
             }

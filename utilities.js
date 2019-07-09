@@ -17,7 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 $('.expander').click(function() {
-    $('#'+$(this).attr('data-expand-id')).slideToggle();
+    $('#' + $(this).attr('data-expand-id')).slideToggle();
 });
 
 function refresh_current_urls() {
@@ -25,7 +25,7 @@ function refresh_current_urls() {
     chrome.tabs.query({
         currentWindow: true
     }, function(tabs) {
-        for(var i = 0; i < tabs.length; ++i) {
+        for (var i = 0; i < tabs.length; ++i) {
             result += tabs[i].url + "\n";
         }
         document.getElementById('CurrentURLs').value = result;
@@ -33,14 +33,14 @@ function refresh_current_urls() {
 }
 
 function open_urls() {
-  var urls_raw = document.getElementById("OpenURLs").value.split("\n");
-  var urls = [];
-  var delay = Number(document.getElementById("OpenURLDelay").value)*1000;
-  for(var i = 0; i < urls_raw.length; ++i) {
-      if(urls_raw[i].trim().length > 0) {
-          urls.push(urls_raw[i].trim());
-      }
-  }
+    var urls_raw = document.getElementById("OpenURLs").value.split("\n");
+    var urls = [];
+    var delay = Number(document.getElementById("OpenURLDelay").value) * 1000;
+    for (var i = 0; i < urls_raw.length; ++i) {
+        if (urls_raw[i].trim().length > 0) {
+            urls.push(urls_raw[i].trim());
+        }
+    }
     chrome.runtime.sendMessage({
         what: "openURLsWithDelay",
         urls: urls,
@@ -49,65 +49,95 @@ function open_urls() {
 }
 
 function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, apiurl, apikey, new_tag) {
-                        if(file_metadata.hasOwnProperty("service_names_to_statuses_to_tags") &&
-                           file_metadata.service_names_to_statuses_to_tags.hasOwnProperty(tag_service) &&
-                           file_metadata.service_names_to_statuses_to_tags[tag_service].hasOwnProperty("0")) {
-                            var tags = file_metadata.service_names_to_statuses_to_tags[tag_service]["0"];
-                            for(var i = 0; i < tags.length; ++i) {
-                                if(tags[i] != new_tag) {
-                                if((namespace == "" && RegExp("^[0-9]+$").test(tags[i])) ||
-                                    (namespace != "" && RegExp("^"+escapeRegExp(namespace)+":[0-9]+$").test(tags[i]))) {
-                                                    chrome.runtime.sendMessage({what: "removeTagFromService", hash: hash, tag_service: tag_service, remote_service: is_remote_service, tag: tags[i], apiurl: apiurl, apikey: apikey});
-                                }
-                                }
-                            }
-                        }
+    if (file_metadata.hasOwnProperty("service_names_to_statuses_to_tags") &&
+        file_metadata.service_names_to_statuses_to_tags.hasOwnProperty(tag_service) &&
+        file_metadata.service_names_to_statuses_to_tags[tag_service].hasOwnProperty("0")) {
+        var tags = file_metadata.service_names_to_statuses_to_tags[tag_service]["0"];
+        for (var i = 0; i < tags.length; ++i) {
+            if (tags[i] != new_tag) {
+                if ((namespace == "" && RegExp("^[0-9]+$").test(tags[i])) ||
+                    (namespace != "" && RegExp("^" + escapeRegExp(namespace) + ":[0-9]+$").test(tags[i]))) {
+                    chrome.runtime.sendMessage({
+                        what: "removeTagFromService",
+                        hash: hash,
+                        tag_service: tag_service,
+                        remote_service: is_remote_service,
+                        tag: tags[i],
+                        apiurl: apiurl,
+                        apikey: apikey
+                    });
+                }
+            }
+        }
+    }
 }
 
 //Loosely based on a Python script by Koto, thanks!
 function do_seq_tagging() {
     withCurrentClientCredentials(function(items) {
-    var replace_existing = document.getElementById("HashReplaceExisting").checked;
-    var local_tag_services = document.getElementById("HashLocalTagservices").value.split(",");
-    var remote_tag_services = document.getElementById("HashRemoteTagservices").value.split(",");
-    var start = document.getElementById("HashStart").value;
-    var hashes = document.getElementById("Hashes").value.split("\n");
-    var namespace = document.getElementById("HashNamespace").value.trim();
-    for(var i = 0; i < hashes.length; ++i) {
-        var hash = hashes[i].trim();
-        if(hash == "") continue;
-        var new_tag = start.toString();
-        if(namespace != "") new_tag = namespace+":"+new_tag;
-        if(replace_existing) {
-            var wrapper = function(hash, new_tag) {
-            chrome.runtime.sendMessage({what: "fileMetadataLookup", hash: hash, apiurl: items.APIURL, apikey: items.APIKey},
-                function(file_metadata) {
-                    for(var j = 0; j < local_tag_services.length; ++j) {
-                        var tag_service = local_tag_services[j].trim();
-                        if(tag_service == "") continue;
-                        remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, items.APIURL, items.APIKey, new_tag);
-                    }
-                    for(var j = 0; j < remote_tag_services.length; ++j) {
-                        var tag_service = remote_tag_services[j].trim();
-                        if(tag_service == "") continue;
-                        remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, items.APIURL, items.APIKey, new_tag);
-                    }
-            });}
-            wrapper(hash, new_tag);
+        var replace_existing = document.getElementById("HashReplaceExisting").checked;
+        var local_tag_services = document.getElementById("HashLocalTagservices").value.split(",");
+        var remote_tag_services = document.getElementById("HashRemoteTagservices").value.split(",");
+        var start = document.getElementById("HashStart").value;
+        var hashes = document.getElementById("Hashes").value.split("\n");
+        var namespace = document.getElementById("HashNamespace").value.trim();
+        for (var i = 0; i < hashes.length; ++i) {
+            var hash = hashes[i].trim();
+            if (hash == "") continue;
+            var new_tag = start.toString();
+            if (namespace != "") new_tag = namespace + ":" + new_tag;
+            if (replace_existing) {
+                var wrapper = function(hash, new_tag) {
+                    chrome.runtime.sendMessage({
+                            what: "fileMetadataLookup",
+                            hash: hash,
+                            apiurl: items.APIURL,
+                            apikey: items.APIKey
+                        },
+                        function(file_metadata) {
+                            for (var j = 0; j < local_tag_services.length; ++j) {
+                                var tag_service = local_tag_services[j].trim();
+                                if (tag_service == "") continue;
+                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, items.APIURL, items.APIKey, new_tag);
+                            }
+                            for (var j = 0; j < remote_tag_services.length; ++j) {
+                                var tag_service = remote_tag_services[j].trim();
+                                if (tag_service == "") continue;
+                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, items.APIURL, items.APIKey, new_tag);
+                            }
+                        });
+                }
+                wrapper(hash, new_tag);
+            }
+            for (var j = 0; j < local_tag_services.length; ++j) {
+                var tag_service = local_tag_services[j].trim();
+                if (tag_service == "") continue;
+                chrome.runtime.sendMessage({
+                    what: "addTagToService",
+                    tag: new_tag,
+                    remote_service: false,
+                    hash: hash,
+                    apiurl: items.APIURL,
+                    apikey: items.APIKey,
+                    tag_service: tag_service
+                });
+            }
+            for (var j = 0; j < remote_tag_services.length; ++j) {
+                var tag_service = remote_tag_services[j].trim();
+                if (tag_service == "") continue;
+                chrome.runtime.sendMessage({
+                    what: "addTagToService",
+                    tag: new_tag,
+                    remote_service: true,
+                    hash: hash,
+                    apiurl: items.APIURL,
+                    apikey: items.APIKey,
+                    tag_service: tag_service
+                });
+
+            }
+            start++;
         }
-                    for(var j = 0; j < local_tag_services.length; ++j) {
-                        var tag_service = local_tag_services[j].trim();
-                        if(tag_service == "") continue;
-                        chrome.runtime.sendMessage({what: "addTagToService", tag: new_tag, remote_service: false, hash: hash, apiurl: items.APIURL, apikey: items.APIKey, tag_service: tag_service});
-                    }
-                    for(var j = 0; j < remote_tag_services.length; ++j) {
-                        var tag_service = remote_tag_services[j].trim();
-                        if(tag_service == "") continue;
-                        chrome.runtime.sendMessage({what: "addTagToService", tag: new_tag, remote_service: true, hash: hash, apiurl: items.APIURL, apikey: items.APIKey, tag_service: tag_service});
-                        
-                    }
-        start++;
-    }
     });
 }
 
