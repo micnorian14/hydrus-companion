@@ -285,6 +285,7 @@ function onClickHandler(info, tab) {
     if (info.hasOwnProperty('pageUrl')) data.pageUrl = info.pageUrl;
     if (tab && tab.hasOwnProperty('url')) data.tabUrl = tab.url;
     if (tab && tab.hasOwnProperty('id')) data.tabId = tab.id;
+    if (tab && tab.hasOwnProperty('title')) data.tabTitle = tab.title;
     execute_user_action(info.menuItemId, data);
 };
 
@@ -449,18 +450,27 @@ chrome.commands.onCommand.addListener(function(cmd) {
     if (cmd.startsWith("action-")) {
         var num = parseInt(cmd.substr(7));
         getMenuConfig(function(MenuConfigRaw) {
+                    chrome.tabs.query({
+            active: true,
+            currentWindow: true
+        }, function(tabs) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError);
+            } //fuck you, firefox
             var menuConfig = JSON.parse(MenuConfigRaw);
             for (var i = 0; i < menuConfig.length; i++) {
                 if (!isMenuDisabled(menuConfig[i]) && menuConfig[i].hasOwnProperty('shortcuts')) {
                     if (menuConfig[i]['shortcuts'].includes(num)) {
                         execute_user_action(menuConfig[i]["id"], {
-                            "source": "shortcut"
+                            "source": "shortcut",
+            tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
+            tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
                         });
                     }
                 }
             }
         });
-
+    });
     }
 });
 
@@ -469,9 +479,19 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         console.log(chrome.runtime.lastError.message);
     }
     if (request.what == "popupButtonClicked") {
+        chrome.tabs.query({
+            active: true,
+            currentWindow: true
+        }, function(tabs) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError);
+            } //fuck you, firefox
         execute_user_action(request.id, {
             source: 'popupButton',
-            'middleClick': request.middleClick
+            'middleClick': request.middleClick,
+            tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
+            tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
+        });
         });
     } else if (request.what == "needQueueUpdate") {
         chrome.runtime.sendMessage({
@@ -479,16 +499,36 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             'jobCount': queueJobCount
         });
     } else if (request.what == "inlineLinkDownload") {
+        chrome.tabs.query({
+            active: true,
+            currentWindow: true
+        }, function(tabs) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError);
+            } //fuck you, firefox
         execute_user_action(request.id, {
             source: 'inline_link',
             linkUrl: request.url,
-            inline_tags: request.tags
+            inline_tags: request.tags,
+            tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
+            tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
+        });
         });
     } else if (request.what == "inlineLinkDownloadMultiple") {
+        chrome.tabs.query({
+            active: true,
+            currentWindow: true
+        }, function(tabs) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError);
+            } //fuck you, firefox
         execute_user_action(request.id, {
             source: 'inline_link_multiple',
             urls: request.urls,
-            inline_tags: request.tags
+            inline_tags: request.tags,
+            tabUrl: tabs.length > 0 && tabs[0].hasOwnProperty('url') ? tabs[0].url : '',
+            tabTitle: tabs.length > 0 && tabs[0].hasOwnProperty('title') ? tabs[0].title : ''
+        });
         });
     } else if (request.what == "openURLsWithDelay") {
         open_links_with_delay(request.urls, request.delay);
@@ -571,7 +611,7 @@ function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, pre
     req.send();
 }
 
-function download_url(url_to_dl, tag_page_data, action, prefix = '') {
+function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_title = {}) {
     withCurrentClientCredentials(function(items) {
         chrome.storage.sync.get({
             GalleryWarning: DEFAULT_GALLERY_WARNING
@@ -743,21 +783,25 @@ function download_tabs_action(a, tabs, action_data) {
         if (tag_page_data === null) return null;
         var close_tabs = (a.hasOwnProperty('close_tabs') && (a['close_tabs'] == 'always' || (a['close_tabs'] == 'auto' && middleClick))) || (!a.hasOwnProperty('close_tabs') && middleClick);
         var urls = [];
-        for (var i = 0; i < tabs.length; i++) urls.push(tabs[i].url);
+        var titles = [];
+        for (var i = 0; i < tabs.length; i++) {
+            urls.push(tabs[i].url);
+            titles.push(tabs[i].title);
+        }
         var delay = 0;
         if(a.hasOwnProperty('delay')) delay = Number(a['delay'])*1000;
         if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
         for (var j = 0; j < urls.length; j++) {
             if (delay > 0 && j > 0) {
-                function outer(k, url, tag_page_data, a) {
+                function outer(k, url, tag_page_data, a, title) {
                     setTimeout(function() {
-                        download_url(url, tag_page_data, a);
+                        download_url(url, tag_page_data, a, '', {tabTitle: title, tabUrl: url});
                         decreaseQueueJobCount(1);
                     }, delay * k);
                 }
-                outer(j, urls[j], tag_page_data, a);
+                outer(j, urls[j], tag_page_data, a, titles[j]);
             } else {
-                download_url(urls[j], tag_page_data, a);
+                download_url(urls[j], tag_page_data, a, '', {tabTitle: titles[j], tabUrl: urls[j]});
             }
             if (close_tabs) chrome.tabs.remove(tabs[j].id, function() {});
         }
@@ -872,21 +916,38 @@ function get_tag_page_data_as_needed(a, callback) {
     });
 }
 
+function repeat_item(item, n) {
+    var res = [];
+    for(var i = 0; i < n; i++) res.push(item);
+    return res;
+}
+
 function get_urls_from_data(action, source_data, callback) {
     var res = [];
     var noCallbackAtEnd = false;
+    
+    var tab_url_and_title = {};
+    if(source_data.hasOwnProperty('tabUrl')) {
+        tab_url_and_title['tabUrl'] = source_data.tabUrl;
+    }
+    if(source_data.hasOwnProperty('tabTitle')) {
+        tab_url_and_title['tabTitle'] = source_data.tabTitle;
+    }
+    
     for (var i = 0; i < action['contexts'].length; i++) {
         if (action['contexts'][i] == 'inline_link_multiple') {
             if (source_data.hasOwnProperty('urls')) {
                 noCallbackAtEnd = true;
-                callback(source_data.urls);
+                var urls_titles = repeat_item(tab_url_and_title, source_data.urls.length);
+                callback(source_data.urls, urls_titles);
             }
             break;
         } else if (action['contexts'][i] == 'selection') {
             noCallbackAtEnd = true;
             //first arg: if we're sending to hydrus we prefer links in the selection, while for reverse lookup we prefer images
             get_selection_links(action['action'] != 'send_to_hydrus', function(links) {
-                callback(links);
+                var urls_titles = repeat_item(tab_url_and_title, links.length);
+                callback(links, urls_titles);
             });
             break;
         } else if (['image', 'audio', 'video'].includes(action['contexts'][i])) {
@@ -928,6 +989,10 @@ function get_urls_from_data(action, source_data, callback) {
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
                 } //fuck you, firefox
+                
+                if(tabs[0].hasOwnProperty("url")) tab_url_and_title.tabUrl = tabs[0].url;
+                if(tabs[0].hasOwnProperty("title")) tab_url_and_title.tabTitle = tabs[0].title;
+                              
                 chrome.tabs.sendMessage(tabs[0].id, {
                     what: "getHoveredLink"
                 }, function(response) {
@@ -935,9 +1000,9 @@ function get_urls_from_data(action, source_data, callback) {
                         console.log(chrome.runtime.lastError.message);
                     }
                     if (response !== undefined && response.hoveredLink && response.hoveredLink != '') {
-                        callback([response.hoveredLink]);
+                        callback([response.hoveredLink], [tab_url_and_title]);
                     } else {
-                        callback([]);
+                        callback([], []);
                     }
                 });
             });
@@ -951,6 +1016,10 @@ function get_urls_from_data(action, source_data, callback) {
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
                 } //fuck you, firefox
+                
+                if(tabs[0].hasOwnProperty("url")) tab_url_and_title.tabUrl = tabs[0].url;
+                if(tabs[0].hasOwnProperty("title")) tab_url_and_title.tabTitle = tabs[0].title;
+
                 chrome.tabs.sendMessage(tabs[0].id, {
                     what: "getHoveredImage"
                 }, function(response) {
@@ -958,9 +1027,9 @@ function get_urls_from_data(action, source_data, callback) {
                         console.log(chrome.runtime.lastError.message);
                     }
                     if (response !== undefined && response.hoveredImage && response.hoveredImage != '') {
-                        callback([response.hoveredImage]);
+                        callback([response.hoveredImage], [tab_url_and_title]);
                     } else {
-                        callback([]);
+                        callback([], []);
                     }
                 });
             });
@@ -968,7 +1037,8 @@ function get_urls_from_data(action, source_data, callback) {
             break;
         }
     }
-    if (!noCallbackAtEnd) callback(res);
+    var urls_titles = repeat_item(tab_url_and_title, res.length);
+    if (!noCallbackAtEnd) callback(res, urls_titles);
 }
 
 var lookup_site_to_url_map = {
@@ -1022,7 +1092,7 @@ function simple_lookup_action(action, urls) {
     }
 }
 
-function send_to_hydrus_action(action, urls) {
+function send_to_hydrus_action(action, urls, tab_urls_and_titles) {
     if (urls.length == 0) {
         notify_error(action, 'no_urls_to_send', 'No URLs to send', 'There were no URLs found to send to Hydrus!');
         return;
@@ -1030,7 +1100,7 @@ function send_to_hydrus_action(action, urls) {
     get_tag_page_data_as_needed(action, function(tag_page_data) {
         if (tag_page_data === null) return null;
         if (urls.length == 1) {
-            download_url(urls[0], tag_page_data, action);
+            download_url(urls[0], tag_page_data, action, '', tab_urls_and_titles.length == 0 ? {} : tab_urls_and_titles[0]);
             notify_succ(action, 'url_sent', 'URL sent to Hydrus', urls[0]);
         } else {
             customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'), function(result) {
@@ -1040,15 +1110,15 @@ function send_to_hydrus_action(action, urls) {
                     if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
                     for (var j = 0; j < urls.length; j++) {
                         if (delay > 0 && j > 0) {
-                            function outer(k, url, tag_page_data, action) {
+                            function outer(k, url, tag_page_data, action, tab_url_and_title) {
                                 setTimeout(function() {
-                                    download_url(url, tag_page_data, action);
+                                    download_url(url, tag_page_data, action, '', tab_url_and_title);
                                     decreaseQueueJobCount(1);
                                 }, delay * k);
                             }
-                        outer(j, urls[j], tag_page_data, action);
+                        outer(j, urls[j], tag_page_data, action, tab_urls_and_titles.length < j+1 ? {} : tab_urls_and_titles[j]);
                         } else {
-                            download_url(urls[j], tag_page_data, action);
+                            download_url(urls[j], tag_page_data, action, '', tab_urls_and_titles.length < j+1 ? {} : tab_urls_and_titles[j]);
                         }
                     }
                     if(delay == 0) {
@@ -1264,8 +1334,8 @@ function execute_user_action(action_id, action_data) {
                     open_links_action(a);
                 } else if (a['action'] == 'send_to_hydrus') {
                     function wrapper(a_) {
-                        get_urls_from_data(a_, action_data, function(urls) {
-                            send_to_hydrus_action(a_, urls);
+                        get_urls_from_data(a_, action_data, function(urls, tab_urls_titles) {
+                            send_to_hydrus_action(a_, urls, tab_urls_titles);
                         });
                     };
                     wrapper(a);
