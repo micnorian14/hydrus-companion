@@ -63,8 +63,8 @@ function validate_menu_config(raw_text) {
                         menu_error('Expected an array of length 4 string arrays in tags_from_url, got something else in' + id);
                         return false;
                     } else {
-                        for(var l = 0; l < item['tags_from_url'][tagservice].length; l++) {
-                            if(!isStringArray(item['tags_from_url'][tagservice][l]) || item['tags_from_url'][tagservice][l].length != 4) {
+                        for (var l = 0; l < item['tags_from_url'][tagservice].length; l++) {
+                            if (!isStringArray(item['tags_from_url'][tagservice][l]) || item['tags_from_url'][tagservice][l].length != 4) {
                                 menu_error('Expected an array of length 4 string arrays in tags_from_url, got something else in' + id);
                                 return false;
                             }

@@ -618,30 +618,30 @@ function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, pre
 
 function try_match_tab_url_title(pattern, tab_url_title) {
     var result = pattern[3];
-    if(pattern[0] != '') {
+    if (pattern[0] != '') {
         var match = RegExp(pattern[0]).exec(tab_url_title.url);
-        if(match == null) return '';
-        for(var i = 0; i < match.length; i++) {
-            result = replaceAll(result, "\\url{"+i.toString()+"}", match[i]);
+        if (match == null) return '';
+        for (var i = 0; i < match.length; i++) {
+            result = replaceAll(result, "\\url{" + i.toString() + "}", match[i]);
         }
     }
 
-    if(pattern[1] != '') {
+    if (pattern[1] != '') {
         var match = RegExp(pattern[1]).exec(tab_url_title.tabUrl);
-        if(match == null) return '';
-        for(var i = 0; i < match.length; i++) {
-            result = replaceAll(result, "\\tabUrl{"+i.toString()+"}", match[i]);
+        if (match == null) return '';
+        for (var i = 0; i < match.length; i++) {
+            result = replaceAll(result, "\\tabUrl{" + i.toString() + "}", match[i]);
         }
     }
-    
-    if(pattern[2] != '') {
+
+    if (pattern[2] != '') {
         var match = RegExp(pattern[2]).exec(tab_url_title.tabTitle);
-        if(match == null) return '';
-        for(var i = 0; i < match.length; i++) {
-            result = replaceAll(result, "\\tabTitle{"+i.toString()+"}", match[i]);
+        if (match == null) return '';
+        for (var i = 0; i < match.length; i++) {
+            result = replaceAll(result, "\\tabTitle{" + i.toString() + "}", match[i]);
         }
     }
-    
+
     return result;
 }
 
@@ -688,14 +688,14 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
         }
         if (action.hasOwnProperty('tags_from_url')) {
             tab_url_title.url = url_to_dl;
-            if(!tab_url_title.hasOwnProperty("tabUrl")) tab_url_title.tabUrl = '';
-            if(!tab_url_title.hasOwnProperty("tabTitle")) tab_url_title.tabTitle = '';
-            for(var tag_service in action.tags_from_url) {
+            if (!tab_url_title.hasOwnProperty("tabUrl")) tab_url_title.tabUrl = '';
+            if (!tab_url_title.hasOwnProperty("tabTitle")) tab_url_title.tabTitle = '';
+            for (var tag_service in action.tags_from_url) {
                 var items = action.tags_from_url[tag_service];
-                for(var i = 0; i < items.length; i++) {
+                for (var i = 0; i < items.length; i++) {
                     var res = try_match_tab_url_title(items[i], tab_url_title);
-                    if(res != '') {
-                        if(service_names_to_tags.hasOwnProperty(tag_service)) {
+                    if (res != '') {
+                        if (service_names_to_tags.hasOwnProperty(tag_service)) {
                             req_data.service_names_to_tags[tag_service].push(res);
                         } else {
                             req_data.service_names_to_tags[tag_service] = [res];
@@ -1095,9 +1095,8 @@ function get_urls_from_data(action, source_data, callback) {
             break;
         }
     }
-    
-    if (!noCallbackAtEnd)
-    {
+
+    if (!noCallbackAtEnd) {
         var urls_titles = repeat_item(tab_url_and_title, res.length);
         callback(res, urls_titles);
     }
