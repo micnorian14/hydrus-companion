@@ -35,6 +35,81 @@ function decreaseQueueJobCount(n) {
     });
 }
 
+function fileMetadataLookup(hash, apiurl, apikey, callback_succ, callback_always) {
+    var url_xhr = new XMLHttpRequest();
+    url_xhr.open("GET", apiurl + '/get_files/file_metadata' + format_params({
+        hashes: '["'+hash+'"]'
+    }), true);
+    url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
+    url_xhr.onreadystatechange = function() {
+        if (url_xhr.readyState == 4) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
+            if (url_xhr.status == 200) {
+                var response = JSON.parse(url_xhr.responseText)["metadata"][0];
+                if(response) callback_succ(response);
+            }
+            callback_always(url_xhr.status);
+        }
+    }
+    url_xhr.send();
+}
+
+function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apikey) {
+    var url_xhr = new XMLHttpRequest();
+     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
+        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
+        url_xhr.setRequestHeader("Content-Type", "application/json");
+        /*url_xhr.onreadystatechange = function() {
+            if (url_xhr.readyState == 4) {
+                if (url_xhr.status == 500) {
+                } else if (url_xhr.status == 401) {
+                } else if (url_xhr.status == 403) {
+                } else if (url_xhr.status != 200) {
+                }
+            }
+        }*/
+        var req_data = {
+            hash: hash,
+            service_names_to_tags: { }
+        };
+        req_data.service_names_to_tags[tag_service] = [tag]
+        url_xhr.send(JSON.stringify(req_data));
+}
+
+function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl, apikey) {
+    var url_xhr = new XMLHttpRequest();
+     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
+        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
+        url_xhr.setRequestHeader("Content-Type", "application/json");
+        /*url_xhr.onreadystatechange = function() {
+            if (url_xhr.readyState == 4) {
+                if (url_xhr.status == 500) {
+                } else if (url_xhr.status == 401) {
+                } else if (url_xhr.status == 403) {
+                } else if (url_xhr.status != 200) {
+                }
+            }
+        }*/
+        var req_data = {};
+        if(is_remote_service) {
+        req_data = {
+            hash: hash,
+            service_names_to_actions_to_tags: { }
+        };
+        req_data.service_names_to_actions_to_tags[tag_service] = { "4": [[tag, "Hydrus Companion sequential image tagger (via API)"]] }
+        } else
+        {
+        req_data = {
+            hash: hash,
+            service_names_to_actions_to_tags: { }
+        };
+        req_data.service_names_to_actions_to_tags[tag_service] = { "1": [tag] }
+        }
+        url_xhr.send(JSON.stringify(req_data));
+}
+
 function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable_send_original, continue_callback) {
     var url_xhr = new XMLHttpRequest();
     var baseUrl = 'https://iqdb.org/';
@@ -353,17 +428,11 @@ chrome.tabs.onActivated.addListener(function(activeInfo) {
 
 chrome.tabs.onCreated.addListener(function(tab) {
     updateBadge(tab.id, {}, tab);
-    if(tab.hasOwnProperty('url')) {
-        updateURLFilters(tab.url, tab.title);
-    }
 })
 
 chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
     if (tab.active) {
         updateBadge(tabId, changeInfo, tab);
-    }
-    if (tab.hasOwnProperty('url')) {
-        updateURLFilters(tab.url, tab.title);
     }
 })
 
@@ -443,6 +512,15 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             sendResponse(response);
         }, function(status) {});
         return true;
+    } else if (request.what == "fileMetadataLookup") {
+        fileMetadataLookup(request.hash, request.apiurl, request.apikey, function(response) {
+            sendResponse(response);
+        }, function(status) {});
+        return true;
+    } else if (request.what == "addTagToService") {
+        addTagToService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey);
+    } else if (request.what == "removeTagFromService") {
+        removeTagFromService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey);
     }
 });
 
@@ -624,10 +702,6 @@ function open_links_action(a) {
     });
 }
 
-function updateURLFilters(tab_url, tab_title) {
-    //TODO
-}
-
 function download_tabs_filter_action(a, tabs, filterText, action_data) {
     var filter = new RegExp(filterText);
     var filtered_tabs = [];
@@ -675,13 +749,13 @@ function download_tabs_action(a, tabs, action_data) {
         if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
         for (var j = 0; j < urls.length; j++) {
             if (delay > 0 && j > 0) {
-                function outer(k, tag_page_data, a) {
+                function outer(k, url, tag_page_data, a) {
                     setTimeout(function() {
-                        download_url(urls[j], tag_page_data, a);
+                        download_url(url, tag_page_data, a);
                         decreaseQueueJobCount(1);
                     }, delay * k);
                 }
-                outer(j, tag_page_data, a);
+                outer(j, urls[j], tag_page_data, a);
             } else {
                 download_url(urls[j], tag_page_data, a);
             }
@@ -966,13 +1040,13 @@ function send_to_hydrus_action(action, urls) {
                     if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
                     for (var j = 0; j < urls.length; j++) {
                         if (delay > 0 && j > 0) {
-                            function outer(k, tag_page_data, action) {
+                            function outer(k, url, tag_page_data, action) {
                                 setTimeout(function() {
-                                    download_url(urls[j], tag_page_data, action);
+                                    download_url(url, tag_page_data, action);
                                     decreaseQueueJobCount(1);
                                 }, delay * k);
                             }
-                        outer(j, tag_page_data, action);
+                        outer(j, urls[j], tag_page_data, action);
                         } else {
                             download_url(urls[j], tag_page_data, action);
                         }
@@ -1044,16 +1118,16 @@ function open_links_with_delay(urls, delay) {
                     if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
                     for (var j = 0; j < urls.length; j++) {
                         if (delay > 0 && j > 0) {
-                            function outer(k) {
+                            function outer(k, url) {
                                 setTimeout(function() {
                                     chrome.tabs.create({
-                                        url: urls[k],
+                                        url: url,
                                         active: false
                                     });
                                     decreaseQueueJobCount(1);
                                 }, delay * k);
                             }
-                            outer(j);
+                            outer(j, urls[j]);
                         } else {
                             chrome.tabs.create({
                                 url: urls[j],
@@ -1080,13 +1154,13 @@ function exec_lookup_action_with_url_timeouts(action, urls, callback) {
                         if(action.hasOwnProperty('delay')) delay = Number(action['delay'])*1000;
                         increaseQueueJobCount(urls.length);
                         for (var i = 0; i < urls.length; i++) {
-                            var wrapper = function(url) {
+                            var wrapper = function(action, tag_page_data, lookup_config, url) {
                                 setTimeout(function() {
                                     callback(action, tag_page_data, lookup_config, url);
                                     decreaseQueueJobCount(1);
                                 }, delay * i);
                             }
-                            wrapper(urls[i]);
+                            wrapper(action, tag_page_data, lookup_config, urls[i]);
                         }
                     }
                 });
