@@ -668,10 +668,6 @@ document.addEventListener('DOMContentLoaded', restore_options);
 document.getElementById('save').addEventListener('click', save_options);
 document.getElementById('test').addEventListener('click', test_access);
 
-$('#menu-help-expander').click(function() {
-    $('#menu-help-content').slideToggle();
-});
-
 $('#menu-help-default').click(function() {
     $('#MenuConfig').val(DEFAULT_MENU_CONFIG);
 });
