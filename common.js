@@ -178,7 +178,7 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
         },
         {
             "id": "open_links",
-            "title": "Open links in selection on new tabs",
+            "title": "Open links in selection in new tabs",
             "action": "open_links",
             "contexts": ["selection"]
         },
