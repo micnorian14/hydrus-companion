@@ -669,7 +669,15 @@ document.getElementById('save').addEventListener('click', save_options);
 document.getElementById('test').addEventListener('click', test_access);
 
 $('#menu-help-default').click(function() {
-    $('#MenuConfig').val(DEFAULT_MENU_CONFIG);
+    chrome.storage.sync.get({
+        RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG
+    }, function(conf) {
+        if(conf.RawJSONMenuConfig) {
+            $('#MenuConfig').val(DEFAULT_MENU_CONFIG);
+        } else {
+            $('#MenuConfig').val(json_to_simplified_config(DEFAULT_MENU_CONFIG));
+        }
+    });
 });
 
 test_access();

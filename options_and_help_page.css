@@ -6,7 +6,9 @@
         body {
             background-color: #d3d3d3;
         }
-
+        a {
+            color:#303030;
+        }
         #container {
             display: flex;
         }
