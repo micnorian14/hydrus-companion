@@ -158,16 +158,16 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div class="smalltitle"><b>Menus</b> <a href="help_basic.html#menuconfig">[Help]</a></div><br>
             <b>The default menu configuration does not utilize most of the advanced features. You should review and customize it as you see fit after reading the documentation.</b><br><br>
             <b>
-            <div id="menufreespace"></div>
+                <div id="menufreespace"></div>
             </b>
             <br>
             <div id="menu-help-default"><a href="#menu-help-default">Click here to load the default menu configuration (you will still have to save it before it takes effect)</a></div>
             <br><b>
-            There is some validation before saving, but pay attention and don't rely on it to catch all errors.</b>
+                There is some validation before saving, but pay attention and don't rely on it to catch all errors.</b>
             <br>
             <textarea id="MenuConfig" rows="30" cols="80"></textarea>
-                <br><br>
-<div class="smalltitle"><b>Default IQDB lookup options</b> <a href="help_basic.html#reverselookup">[Help]</a></div><br>
+            <br><br>
+            <div class="smalltitle"><b>Default IQDB lookup options</b> <a href="help_basic.html#reverselookup">[Help]</a></div><br>
             <label>Require at least <input id="IQDBSimilarity" type="number" min="1" max="100" value="70"></input>% similarity for an URL to be accepted.</label>
             <br><br>
             <label><input type="checkbox" id="IQDBSendOriginalNoResult">Send the original URL to Hydrus if there are no results on IQDB</label>
@@ -188,75 +188,75 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <label><input type="checkbox" id="SauceNaoSendOriginalAlways">Always send the original URL to Hydrus when doing SauceNao lookups</label>
             <br><br>
-                <div class="smalltitle"><b>Inline link lookup</b> <a href="help_basic.html#inlinelinklookup">[Help]</a></div><br>
-                <label><input type="checkbox" id="InlineLinkLookup">Enable inline link lookup</label>
-                <br>
-                <label><input type="checkbox" id="LimitedInlineLinkLookup">Limit inline link lookup to pages that Hydrus recognizes</label>
-                <br><br>
-                <label>Max number of parallel inline lookup requests per tab: <input id="InlineLookupLimit" type="number" min="1" max="50000" value="50"></input></label>
-                <br>
-                <div style="font-size:x-small; font-weight:bold;">You might want to lower this if you do things like (re)load/open a large amount of tabs at the same time and experience browser resource consumption problems. If you have no such problems, leave it on the default value.
-                </div>
-                <br>
-                <label><input type="checkbox" id="InlineLookupURLStrictMode">Strict URL filter (ignore some probably superfluous URLs)</label>
-                <br>
-                <label><input type="checkbox" id="AllowBorders">Display borders around recognized content</label>
-                <br><br>
-                <label>Border color (in CSS-compatible format) for content already in Hydrus: <input type="text" id="GreenBorderColor"></label>
-                <br>
-                <label>Border color (in CSS-compatible format) for content deleted from Hydrus: <input type="text" id="RedBorderColor"></label>
-                <br>
-                <label>Border color (in CSS-compatible format) for content with both deleted and non-deleted files: <input type="text" id="YellowBorderColor"></label>
-                <br><br>
-                <label><input type="checkbox" id="AllowOpacity">Decrease opacity of recognized content</label>
-                <br><br>
-                <label>Opacity of recognized content: <input id="InlineLinkOpacity" type="number" min="0" max="1.0" value="0.25" step=0.01></input></label>
-                <br>
-                <div style="font-size:x-small; font-weight:bold;">A value of 1.0 means no decrease in opacity at all, while 0.0 means complete transparency.</div>
-                <br>
-                <div class="smalltitle"><b>Site-specific integrations</b> <a href="help_advanced.html#sitespecificintegrations">[Help]</a></div><br>
-<label><input type="checkbox" id="InlineLinkContext">Enable the inline_link and inline_link_multiple contexts (EXPERIMENTAL)</label>
-                <br>
-                <div style="font-size:x-small; font-weight:bold;">Supported sites: 8chan, 4chan, kohlchan.
-                </div><br>
-                <label><input type="checkbox" id="AllowInlineTags">Allow extracting tags from the site when using then inline_link and inline_link_multiple contexts (EXPERIMENTAL)</label>
-                <br>
-                <div style="font-size:x-small; font-weight:bold;">Currently this only adds thread title tags on 4chan.
-                </div>
-                <br>
-                <div class="smalltitle"><b>Miscellaneous</b></div><br>
-                <label><input type="checkbox" id="SmolPopup">Compact popup panel appearance (smaller buttons)</label>
-                <br>
-                <label><input type="checkbox" id="CompactNotifications">Try to update existing visible notifications instead of creating multiple notifications of the same kind</label>
-                <br>
-                <label><input type="checkbox" id="GalleryWarning">Warn about Hydrus API limitation when downloading gallery URLs</label>
-                <br>
-                <br>
-                <label><input type="checkbox" id="RawJSONMenuConfig">Edit the menu configuration as raw JSON</label>
-                <br>
-                <div style="font-size:x-small; font-weight:bold;">If enabled, the old (before version 2.16) configuration format is used for editing the menus. If you change this option, you need to save settings then refresh this page for the change to take effect. You can switch back to the simplified format anytime.
-                </div>
-                <br>
-                <label>Default extension badge (icon) background color: <input type="text" id="ExtensionBadgeColor"></label>
-                <br><br>
-                <label>Tag input separator: <input type="text" id="TagInputSeparator"></label>
-                <br>
-                <div style="font-size:x-small; font-weight:bold;">This is the character that will be used to separate tags in text inputs where multiple tags can be written in a single line. The default separator is ',' (comma).
-                </div><br>
-                <label>Add these tags to all content sent to Hydrus: <input type="text" id="AlwaysAddTags"></label>
-                <br>
-                <div style="font-size:x-small; font-weight:bold;">Format: tag service - tag pairs, separated by the tag input separator (set above). Example: local tags,my tag,local tags,another tag,custom tag service,tag
-                </div><br>
-                <label>Default Hydrus page name to send content to: <input type="text" id="DefaultPage"></label>
-                <br><br>
-                <button id="save">Save settings</button>
-                <button id="test">Test API access</button>
-                <br>
-                <div id="status"></div>
-                <br>
-                <div><b>API access test results</b></div>
-                <div id="apiver"></div>
-                <div id="apistatus"></div>
+            <div class="smalltitle"><b>Inline link lookup</b> <a href="help_basic.html#inlinelinklookup">[Help]</a></div><br>
+            <label><input type="checkbox" id="InlineLinkLookup">Enable inline link lookup</label>
+            <br>
+            <label><input type="checkbox" id="LimitedInlineLinkLookup">Limit inline link lookup to pages that Hydrus recognizes</label>
+            <br><br>
+            <label>Max number of parallel inline lookup requests per tab: <input id="InlineLookupLimit" type="number" min="1" max="50000" value="50"></input></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">You might want to lower this if you do things like (re)load/open a large amount of tabs at the same time and experience browser resource consumption problems. If you have no such problems, leave it on the default value.
+            </div>
+            <br>
+            <label><input type="checkbox" id="InlineLookupURLStrictMode">Strict URL filter (ignore some probably superfluous URLs)</label>
+            <br>
+            <label><input type="checkbox" id="AllowBorders">Display borders around recognized content</label>
+            <br><br>
+            <label>Border color (in CSS-compatible format) for content already in Hydrus: <input type="text" id="GreenBorderColor"></label>
+            <br>
+            <label>Border color (in CSS-compatible format) for content deleted from Hydrus: <input type="text" id="RedBorderColor"></label>
+            <br>
+            <label>Border color (in CSS-compatible format) for content with both deleted and non-deleted files: <input type="text" id="YellowBorderColor"></label>
+            <br><br>
+            <label><input type="checkbox" id="AllowOpacity">Decrease opacity of recognized content</label>
+            <br><br>
+            <label>Opacity of recognized content: <input id="InlineLinkOpacity" type="number" min="0" max="1.0" value="0.25" step=0.01></input></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">A value of 1.0 means no decrease in opacity at all, while 0.0 means complete transparency.</div>
+            <br>
+            <div class="smalltitle"><b>Site-specific integrations</b> <a href="help_advanced.html#sitespecificintegrations">[Help]</a></div><br>
+            <label><input type="checkbox" id="InlineLinkContext">Enable the inline_link and inline_link_multiple contexts (EXPERIMENTAL)</label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">Supported sites: 8chan, 4chan, kohlchan.
+            </div><br>
+            <label><input type="checkbox" id="AllowInlineTags">Allow extracting tags from the site when using then inline_link and inline_link_multiple contexts (EXPERIMENTAL)</label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">Currently this only adds thread title tags on 4chan.
+            </div>
+            <br>
+            <div class="smalltitle"><b>Miscellaneous</b></div><br>
+            <label><input type="checkbox" id="SmolPopup">Compact popup panel appearance (smaller buttons)</label>
+            <br>
+            <label><input type="checkbox" id="CompactNotifications">Try to update existing visible notifications instead of creating multiple notifications of the same kind</label>
+            <br>
+            <label><input type="checkbox" id="GalleryWarning">Warn about Hydrus API limitation when downloading gallery URLs</label>
+            <br>
+            <br>
+            <label><input type="checkbox" id="RawJSONMenuConfig">Edit the menu configuration as raw JSON</label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">If enabled, the old (before version 2.16) configuration format is used for editing the menus. If you change this option, you need to save settings then refresh this page for the change to take effect. You can switch back to the simplified format anytime.
+            </div>
+            <br>
+            <label>Default extension badge (icon) background color: <input type="text" id="ExtensionBadgeColor"></label>
+            <br><br>
+            <label>Tag input separator: <input type="text" id="TagInputSeparator"></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">This is the character that will be used to separate tags in text inputs where multiple tags can be written in a single line. The default separator is ',' (comma).
+            </div><br>
+            <label>Add these tags to all content sent to Hydrus: <input type="text" id="AlwaysAddTags"></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">Format: tag service - tag pairs, separated by the tag input separator (set above). Example: local tags,my tag,local tags,another tag,custom tag service,tag
+            </div><br>
+            <label>Default Hydrus page name to send content to: <input type="text" id="DefaultPage"></label>
+            <br><br>
+            <button id="save">Save settings</button>
+            <button id="test">Test API access</button>
+            <br>
+            <div id="status"></div>
+            <br>
+            <div><b>API access test results</b></div>
+            <div id="apiver"></div>
+            <div id="apistatus"></div>
         </div>
         <div id="right">
         </div>

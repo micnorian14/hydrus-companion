@@ -63,8 +63,8 @@ function hashOperationDone() {
 
 function updateHashProgress() {
     var progress = document.getElementById('HashProgress');
-    if(hashProgressAll > 0) {
-        progress.textContent = 'Progress: '+(Math.round((hashProgressDone/hashProgressAll)*100*100)/100).toString()+'%'
+    if (hashProgressAll > 0) {
+        progress.textContent = 'Progress: ' + (Math.round((hashProgressDone / hashProgressAll) * 100 * 100) / 100).toString() + '%'
     } else {
         progress.textContent = '';
     }
@@ -152,8 +152,7 @@ function do_seq_tagging() {
                     tag_service: tag_service
                 }, function(res) {
                     hashOperationDone();
-                }
-                );
+                });
             }
             for (var j = 0; j < remote_tag_services.length; ++j) {
                 var tag_service = remote_tag_services[j].trim();
@@ -169,8 +168,7 @@ function do_seq_tagging() {
                     tag_service: tag_service
                 }, function(res) {
                     hashOperationDone();
-                }
-                );
+                });
 
             }
             start++;

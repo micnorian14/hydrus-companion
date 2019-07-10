@@ -555,10 +555,14 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         }, function(status) {});
         return true;
     } else if (request.what == "addTagToService") {
-        addTagToService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, function(response) { sendResponse(response); });
+        addTagToService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, function(response) {
+            sendResponse(response);
+        });
         return true;
     } else if (request.what == "removeTagFromService") {
-        removeTagFromService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, function(response) { sendResponse(response); });
+        removeTagFromService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, function(response) {
+            sendResponse(response);
+        });
         return true;
     }
 });
@@ -611,8 +615,8 @@ function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, pre
 }
 
 function try_match_tab_url_title(pattern, tab_url_title) {
-    chrome.extension.getBackgroundPage().alert('pattern:'+JSON.stringify(pattern));
-    chrome.extension.getBackgroundPage().alert('tab url title:'+JSON.stringify(tab_url_title));
+    chrome.extension.getBackgroundPage().alert('pattern:' + JSON.stringify(pattern));
+    chrome.extension.getBackgroundPage().alert('tab url title:' + JSON.stringify(tab_url_title));
     var result = pattern[3];
     if (pattern[0] != '') {
         var match = RegExp(pattern[0]).exec(tab_url_title.url);

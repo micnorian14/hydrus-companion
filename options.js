@@ -681,7 +681,7 @@ $('#menu-help-default').click(function() {
     chrome.storage.sync.get({
         RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG
     }, function(conf) {
-        if(conf.RawJSONMenuConfig) {
+        if (conf.RawJSONMenuConfig) {
             $('#MenuConfig').val(DEFAULT_MENU_CONFIG);
         } else {
             $('#MenuConfig').val(json_to_simplified_config(DEFAULT_MENU_CONFIG));
