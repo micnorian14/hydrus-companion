@@ -1,8 +1,8 @@
-#!/bin/bash 
+#!/bin/bash
 #Command line arguments in order: version number, api key, api secret
 rm -rf ./hydrus_companion_firefox_build
 mkdir ./hydrus_companion_firefox_build
-cp *.js *.json *.png *.html ./hydrus_companion_firefox_build/
+cp *.js *.json *.png *.html *.css ./hydrus_companion_firefox_build/
 cd ./hydrus_companion_firefox_build
 rm manifest.json
 mv firefox-manifest.json manifest.json
