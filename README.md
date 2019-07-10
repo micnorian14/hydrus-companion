@@ -49,10 +49,10 @@ extension signing requirement, see [here](https://wiki.mozilla.org/Add-ons/Exten
 ## Basic setup - connecting the extension to Hydrus
 
 1. Enable the client API in Hydrus under services > manage services > client api: the 'do not run client api service' needs to be UNTICKED
-2. Navigate to your Client API under services > review Services
-2. Click add > manually on the Client API
+2. Navigate to your client API under services > review services
+2. Click add > manually on the client API
 3. Tick all the boxes (or at least the 'add urls for processing' permission for basic functionality)
-4. Copy the access key (API key) into the extension options page 
+4. Copy the API access key into Hydrus Companion's options page and save it
 
 ## Browser-specific limitations
 

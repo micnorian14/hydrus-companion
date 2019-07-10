@@ -23,16 +23,46 @@
                 </tr>
             </table>
             <h3><a href="#overview">Overview</a></h3>
-            basic hydrus knowledge needed
+            <p>Hydrus Companion is an (unofficial) Hydrus browser extension which makes it easy to send URLs and files to Hydrus and also integrates Hydrus into your browser in various other ways. It is extremely configurable and has a large amount of features, however this means that it requires you to actually read the documentation before you can effectively use it. Knowledge of Hydrus itself is also required.</p>
+            <p>At the core of Hydrus Companion is the menu system. Most features are accessed through menus displayed in various places (right-click menus, buttons on the extension pop-up, menu items activated by shortcuts, etc.). The entire system is 100% user-configurable, there are no hardcoded menu items at all. To access most of the features, you will define your own menu items configured to your exact needs.</p>
+            <p>If after reading the documentation something is still not clear or you run into any problems, you can get help on the <a href="https://discord.gg/3H8UTpb">Hydrus discord</a>. You can also report bugs there, or on the <a href="https://gitgud.io/prkc/hydrus-companion/issues">git repository issue tracker</a>.</p>
+            </p>
             <h3><a href="#connectingtohydrus">Connecting the extension to Hydrus</a></h3>
+            <p>Hydrus Companion needs to talk to Hydrus for most features to work. Follow these steps to connect Hydrus Companion to Hydrus:
+                <ol>
+                    <li>Enable the client API in Hydrus under services > manage services > client api: the 'do not run client api service' needs to be UNTICKED</li>
+                    <li>Navigate to your client API under services > review services</li>
+                    <li>Click add > manually on the client API</li>
+                    <li>Tick all the boxes (or at least the 'add urls for processing' permission for basic functionality)</li>
+                    <li>Copy the API access key into Hydrus Companion's options page and save it</li>
+                </ol>
+            </p>
             <h3><a href="#popupicon">The extension icon and popup panel</a></h3>
+            <p>After installing Hydrus Companion, an extension icon ("badge") will appear on your browser's toolbar. This icon is used to display the status of the current page or file in Hydrus with a short message and/or colors. This tells you at a glance what Hydrus knows about the page you are currently on. Clicking on this badge opens the popup menu, which is one of the main interfaces to access Hydrus Companion features. You can choose between the default and a smaller, "compact" style for this popup in the options.</p>
+            <p>
+                The meaning of the status messages that can appear on the toolbar icon:
+                <ul>
+                    <li>No status text: no connection to Hydrus or the current tab has invalid URL</li>
+                    <li>???: Hydrus does not recognize this URL</li>
+                    <li>Post: Hydrus recognizes this URL as a post page</li>
+                    <li>File: Hydrus recognizes this URL as a file URL</li>
+                    <li>Gall: Hydrus recognizes this URL as a gallery page</li>
+                    <li>Watch: Hydrus recognizes this URL as a watcher page</li>
+                    <li>Checkmark with green background: there are one or more files in your Hydrus with this URL ("you already have this")</li>
+                    <li>X with red background: there are one or more deleted files in your Hydrus with this URL ("you deleted this")</li>
+                    <li>Checkmark and X with yellow background: there are both deleted and non-deleted files with this URL in your Hydrus (can happen with e.g. pixiv posts with multiple images, where you keep some but also delete some images from the same post)</li>
+                </ul>
+            </p>
             <h3><a href="#menuconfig">Menu configuration</a></h3>
-            editing the menu configuration
+            TODO
             <h3><a href="#sendingfilestabs">Sending files &amp; tabs to Hydrus</a></h3>
-            force_media_src
+            TODO: force_media_src
             <h3><a href="#reverselookup">Reverse image search integration</a></h3>
-            !!delay,limits
+            TODO: delay,limits
             <h3><a href="#inlinelinklookup">Inline link lookup</a></h3>
+            <p>Inline link lookup checks links on the websites you visit against your Hydrus instance and if you already have (or deleted) a file with that URL in Hydrus it applies CSS styling to the link or thumbnail to notify you. It is disabled by default, you can enable it in the extension settings.</p>
+            <p>This is a generic system that works on any site and in practice it produces surprisingly good results. It is very useful if you browse Pixiv, use boorus or other gallery based sites, since you will get a colored border on thumbnails that tells you whether you already have or deleted that image in Hydrus.</p>
+            <p>By default, inline link lookup uses a similar color scheme to the extension badge colors (green meaning you already have this in your Hydrus, red that you deleted it, etc.). You can configure the colors and can also make recognized elements partially transparent in the settings.</p>
         </div>
     </div>
 </body>
