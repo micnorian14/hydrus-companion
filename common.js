@@ -76,26 +76,6 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
             "contexts": ["tab", "popup"]
         },
         {
-            "id": "send_tabs_left",
-            "title": "Send tabs to the left to Hydrus",
-            "action": "send_tabs_left",
-            "contexts": ["tab", "popup"]
-        },
-        {
-            "id": "filter_by_url",
-            "title": "Filter tabs by URL then send to Hydrus",
-            "action": "send_tabs_url_filter",
-            "contexts": ["popup"],
-            "filter_mode": "ask_url"
-        },
-        {
-            "id": "filter_by_title",
-            "title": "Filter tabs by title then send to Hydrus",
-            "action": "send_tabs_url_filter",
-            "contexts": ["popup"],
-            "filter_mode": "ask_title"
-        },
-        {
             "id": "send_to_hydrus_generic",
             "title": "Send to Hydrus",
             "action": "send_to_hydrus",
@@ -146,19 +126,6 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
             "shortcuts": [3]
         },
         {
-            "id": "saucenao_iqdb_selection",
-            "title": "SauceNao && IQDB lookup images in selection, then send to Hydrus page 'HC'",
-            "action": "iqdb_saucenao",
-            "contexts": ["selection"],
-            "lookup_mode": "saucenao_iqdb",
-            "send_original": "on_fail",
-            "saucenao_regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
-            "iqdb_regex_filters": [".*gelbooru.*", ".*"],
-            "target_page": "name",
-            "target_page_name": "HC",
-            "shortcuts": [4]
-        },
-        {
             "id": "send_to_hydrus_tags",
             "title": "Ask for tags then send to Hydrus page 'HC'",
             "action": "send_to_hydrus",
@@ -179,35 +146,6 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
             "tags": {
                 "local tags": ["meme"]
             }
-        },
-        {
-            "id": "saucenao",
-            "title": "SauceNao lookup, then send to Hydrus page 'HC'",
-            "action": "saucenao",
-            "contexts": ["image"],
-            "send_original": "on_fail",
-            "regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
-            "target_page": "name",
-            "target_page_name": "HC"
-        },
-        {
-            "id": "iqdb",
-            "title": "IQDB lookup, then send to Hydrus page 'HC'",
-            "action": "iqdb",
-            "contexts": ["image"],
-            "send_original": "on_fail",
-            "regex_filters": [".*gelbooru.*", ".*"],
-            "target_page": "name",
-            "target_page_name": "HC"
-        },
-        {
-            "id": "iqdb3d",
-            "title": "IQDB 3D lookup, then send to Hydrus page 'HC'",
-            "action": "iqdb3d",
-            "contexts": ["image"],
-            "send_original": "on_fail",
-            "target_page": "name",
-            "target_page_name": "HC"
         },
         {
             "id": "saucenao_simple",
@@ -243,6 +181,13 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
             "title": "Open links in selection on new tabs",
             "action": "open_links",
             "contexts": ["selection"]
+        },
+        {
+            "id": "current_site_cookies",
+            "title": "Download cookies for this site",
+            "action": "get_current_cookies",
+            "contexts": ["popup"],
+            "display_only": true
         }
     ], null, 2);
 var MEME = "You guys know that there are people who actually use hydrus for searching their files instead of just downloading every trash they can find? So since people exist who want to actually use hydrus, it's way more useful to have or-search instead of a shitty API that only retards would benefit from (that's not true but or-search is easier to implement and IT IS USEFUL.. especially if you use your own tagging style instead of the bs ptr tagging system which is just stupid imo) - end of discussion.";

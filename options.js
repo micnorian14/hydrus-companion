@@ -386,6 +386,7 @@ function json_to_simplified_config(json) {
 }
 
 function simplified_config_to_json(str) {
+    console.log(str);
     var lines = str.split('\n');
     var id_found = false;
     var current_id = "";
@@ -431,10 +432,18 @@ function simplified_config_to_json(str) {
             }
         }
     }
+    if (id_found) {
+        current_item_json_str = '"id":"' + current_id + '",\n' + current_item_json_str;
+        if (current_item_json_str.endsWith(',\n')) {
+            current_item_json_str = current_item_json_str.substring(0, current_item_json_str.length - 2);
+        }
+        result += "{\n" + current_item_json_str + "\n},\n";
+    }
     if (result.endsWith(',\n')) {
         result = result.substring(0, result.length - 2);
     }
     result = "[\n" + result + "\n]";
+    console.log(result);
     return result;
 }
 
