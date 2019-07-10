@@ -48,6 +48,28 @@ function open_urls() {
     });
 }
 
+var hashProgressAll = 0;
+var hashProgressDone = 0;
+
+function hashOperationStarted() {
+    hashProgressAll++;
+    updateHashProgress();
+}
+
+function hashOperationDone() {
+    hashProgressDone++;
+    updateHashProgress();
+}
+
+function updateHashProgress() {
+    var progress = document.getElementById('HashProgress');
+    if(hashProgressAll > 0) {
+        progress.textContent = 'Progress: '+(Math.round((hashProgressDone/hashProgressAll)*100*100)/100).toString()+'%'
+    } else {
+        progress.textContent = '';
+    }
+}
+
 function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, apiurl, apikey, new_tag) {
     if (file_metadata.hasOwnProperty("service_names_to_statuses_to_tags") &&
         file_metadata.service_names_to_statuses_to_tags.hasOwnProperty(tag_service) &&
@@ -57,6 +79,7 @@ function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_servic
             if (tags[i] != new_tag) {
                 if ((namespace == "" && RegExp("^[0-9]+$").test(tags[i])) ||
                     (namespace != "" && RegExp("^" + escapeRegExp(namespace) + ":[0-9]+$").test(tags[i]))) {
+                    hashOperationStarted();
                     chrome.runtime.sendMessage({
                         what: "removeTagFromService",
                         hash: hash,
@@ -65,6 +88,8 @@ function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_servic
                         tag: tags[i],
                         apiurl: apiurl,
                         apikey: apikey
+                    }, function(res) {
+                        hashOperationDone();
                     });
                 }
             }
@@ -74,6 +99,8 @@ function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_servic
 
 //Loosely based on a Python script by Koto, thanks!
 function do_seq_tagging() {
+    hashProgressAll = 0;
+    hashProgressDone = 0;
     withCurrentClientCredentials(function(items) {
         var replace_existing = document.getElementById("HashReplaceExisting").checked;
         var local_tag_services = document.getElementById("HashLocalTagservices").value.split(",");
@@ -88,6 +115,7 @@ function do_seq_tagging() {
             if (namespace != "") new_tag = namespace + ":" + new_tag;
             if (replace_existing) {
                 var wrapper = function(hash, new_tag) {
+                    hashOperationStarted();
                     chrome.runtime.sendMessage({
                             what: "fileMetadataLookup",
                             hash: hash,
@@ -95,6 +123,7 @@ function do_seq_tagging() {
                             apikey: items.APIKey
                         },
                         function(file_metadata) {
+                            hashOperationDone();
                             for (var j = 0; j < local_tag_services.length; ++j) {
                                 var tag_service = local_tag_services[j].trim();
                                 if (tag_service == "") continue;
@@ -112,6 +141,7 @@ function do_seq_tagging() {
             for (var j = 0; j < local_tag_services.length; ++j) {
                 var tag_service = local_tag_services[j].trim();
                 if (tag_service == "") continue;
+                hashOperationStarted();
                 chrome.runtime.sendMessage({
                     what: "addTagToService",
                     tag: new_tag,
@@ -120,11 +150,15 @@ function do_seq_tagging() {
                     apiurl: items.APIURL,
                     apikey: items.APIKey,
                     tag_service: tag_service
-                });
+                }, function(res) {
+                    hashOperationDone();
+                }
+                );
             }
             for (var j = 0; j < remote_tag_services.length; ++j) {
                 var tag_service = remote_tag_services[j].trim();
                 if (tag_service == "") continue;
+                hashOperationStarted();
                 chrome.runtime.sendMessage({
                     what: "addTagToService",
                     tag: new_tag,
@@ -133,7 +167,10 @@ function do_seq_tagging() {
                     apiurl: items.APIURL,
                     apikey: items.APIKey,
                     tag_service: tag_service
-                });
+                }, function(res) {
+                    hashOperationDone();
+                }
+                );
 
             }
             start++;

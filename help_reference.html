@@ -198,7 +198,7 @@
             <p>If the <b>force_media_src</b> property is present and set to true, it will prefer to send the source URLs of media files instead of the link destination on media files that are also links.</p>
             <p>This action may have an optional <b>delay</b> property, which is the number of seconds to wait between sending URLs to Hydrus (if there are multiple URLs).</p>
             <p>This action may have the <b>tags_from_url</b> property, which can be used to extract tags from the URL being downloaded, the tab url and the tab title.
-                Its value is a JSON object with Hydrus service name &harr; array of tag filter pairs. A tag filter is an array of exactly 4 strings, where the first is a regular expression which will be matched against the currently downloaded URL, the second is a regular expression matched against the tab URL, the third is a regular expression matched against the tab title and the last is the tag template where the groups resulting from the regex matches will be substituted. Use the \url{n}, \tabUrl{n} and \tabTitle{n} placeholders for the nth match group of the respective regular expression.
+                Its value is a JSON object with Hydrus service name &harr; array of tag filter pairs. A tag filter is an array of exactly 4 strings, where the first is a regular expression which will be matched against the currently downloaded URL, the second is a regular expression matched against the tab URL, the third is a regular expression matched against the tab title and the last is the tag template where the groups resulting from the regex matches will be substituted. Use the !fileUrl{n}, !tabUrl{n} and !tabTitle{n} placeholders for the nth match group of the respective regular expression.
                 If one of the regexes doesn't match, no tag will be produced. If one of the regexes is set to the empty string,
                 that regex won't participate in the matching.</p>
             <h3>The simple_lookup action</h3>
@@ -224,13 +224,13 @@
             <p>Optionally, they may have a <b>close_tabs</b> property with the values always, never or auto. If this is set to auto, then the sent tabs will be closed only if the action was activated by middle clicking on a popup menu item.</p>
             <p>These actions may have an optional <b>delay</b> property, which is the number of seconds to wait between sending URLs to Hydrus (if there are multiple URLs).</p>
             <p>
-                The same <b>tags_from_url</b> property can be used as in the send_to_hydrus action, but in this case the url and tabUrl
+                The same <b>tags_from_url</b> property can be used as in the send_to_hydrus action, but in this case the fileUrl and tabUrl
                 values are the same.</p>
             <h3>The send_tabs_url_filter action</h3>
             <p>Same as the other tab sending actions. Additionally, you must set the <b>filter_mode</b> property to one of ask_title, ask_url, predefined_title or predefined_url. If it is set to predefined, you must specify the <b>filter_regex</b> property. If it's set to ask, it will ask every time the action is activated.</p>
             <p>This action may have an optional <b>delay</b> property, which is the number of seconds to wait between sending URLs to Hydrus (if there are multiple URLs).
             </p>
-            <p>The same <b>tags_from_url</b> property can be used as in the send_to_hydrus action, but in this case the url and tabUrl values are the same.</p>
+            <p>The same <b>tags_from_url</b> property can be used as in the send_to_hydrus action, but in this case the fileUrl and tabUrl values are the same.</p>
             <h3>The switch_client action</h3>
             <p>Valid contexts for this action are hidden and popup. If there are multiple clients specified in the options, this will switch the default to the one with the ID set in the (mandatory) <b>client_id</b> property. It may have shortcuts.</p>
             <h3>The get_all_cookies and get_current_cookies actions</h3>
