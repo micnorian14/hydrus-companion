@@ -1360,6 +1360,9 @@ function download_cookies(all, menuData, action_data) {
                 allcookies += text;
             }
 
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
             if (open_page) {
                 chrome.tabs.create({
                     url: "data:text/plain;base64," + btoa(allcookies)
@@ -1372,11 +1375,19 @@ function download_cookies(all, menuData, action_data) {
                 var obj = URL.createObjectURL(new Blob([allcookies], {
                     type: 'text/plain'
                 }));
+                var conflictAction = 'prompt';
+                if (get_extension_prefix().startsWith('moz')) {
+                    conflictAction = 'uniquify';
+                }
                 chrome.downloads.download({
                     url: obj,
                     filename: 'cookies.txt',
-                    conflictAction: 'prompt',
+                    conflictAction: conflictAction,
                     saveAs: true
+                }, function(dlid) {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
                 });
             }
         });

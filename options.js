@@ -386,7 +386,6 @@ function json_to_simplified_config(json) {
 }
 
 function simplified_config_to_json(str) {
-    console.log(str);
     var lines = str.split('\n');
     var id_found = false;
     var current_id = "";
@@ -443,7 +442,6 @@ function simplified_config_to_json(str) {
         result = result.substring(0, result.length - 2);
     }
     result = "[\n" + result + "\n]";
-    console.log(result);
     return result;
 }
 
