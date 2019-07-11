@@ -24,7 +24,11 @@
             </table>
             <h3>Overview</h3>
             <p>
-                The menu configuration is stored in JSON. The basic structure is a JSON array containing JSON objects where each objects is a menu item. The default configuration editor "hides" this outer JSON array syntax and exposes it as an INI-style key-value configuration for ease of editing. The config is converted back to JSON as soon as it is saved and this simplified edit format can also be turned off in the settings. The format you use to edit the menu configuration doesn't make any difference to the below reference, however. There is some validation before saving, but pay attention and don't rely on it to catch all errors.</p>
+                The menu configuration is stored in JSON. The basic structure is a JSON array containing JSON objects where each objects is a menu item.</p>
+            <p>The default configuration editor "hides" this outer JSON array syntax and exposes it as an INI-style key-value configuration for ease of editing. In this simplified format, each line is either a menu item ID in brackets which begins
+                the description of the item, or a key-value pair setting some property of the item. A key-value pair is a key (property name), followed by "=", followed by a JSON value. Values can't contain line breaks, each key-value pair must fit in a single line.</p>
+            <p>
+                The config is converted back to JSON as soon as it is saved and the simplified edit format can also be turned off in the settings. The format you use to edit the menu configuration doesn't make any difference to the below reference, however. There is some validation before saving, but pay attention and don't rely on it to catch all errors.</p>
             <p>
                 All menu items must have the <b>id</b> (the unique identifier of the menu), <b>title</b> (this is the actual text which will appear in the UI), <b>action</b> (what kind of action this item does) and
                 <b>contexts</b> (where/when does this menu item appear) properties.</p>

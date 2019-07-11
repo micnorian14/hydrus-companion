@@ -22,38 +22,84 @@
                     <td align="center" style="border-style:none"><a href="help_license.html">License &amp; privacy notice<div style="font-size:x-small;">TL;DR: it's free software (GPLv3+) and there isn't any spyware or telemetry</div></a></td>
                 </tr>
             </table>
-            <h3><a href="#reference">Advanced menu configuration</a></h3>
-            reference
-            enabled
-            json
-            hidden
-            TODO
-            <h3><a href="#targetpage">Sending URLs to specific Hydrus pages</a></h3>
-            TODO
-            <h3><a href="#additionaltags">Adding tags to files sent to Hydrus</a></h3>
-            (tags, tags_from_url)
-            TODO
-            <h3><a href="#notifications">Notifications</a></h3>
-            TODO
-            <h3><a href="#shortcuts">Shortcuts, sending files to Hydrus with hover + shortcut</a></h3>
-            TODO
-            <h3><a href="#sitespecificintegrations">Site-specific integrations</a></h3>
-            TODO
-            <h3><a href="#multiplelinks">Executing actions on multiple links/images</a></h3>
-            (selection context)
-            TODO
-            <h3><a href="#delay">Delaying actions</a></h3>
-            TODO
-            <h3><a href="#tabsfilter">Filtering tabs by title or URL before sending to Hydrus</a></h3>
-            TODO
-            <h3><a href="#multipleclients">Using the extension with multiple Hydrus clients</a></h3>
-            TODO
-            <h3><a href="#cookies">Downloading cookies</a></h3>
-            TODO
-            <h3><a href="#sequentialimagetagger">The sequential image tagger</a></h3>
-            TODO
-            <h3><a href="#openlinks">Bulk opening links, other utilities</a></h3>
-            TODO
+            <h3><a id="reference">Advanced menu configuration</a></h3>
+            <p>This page highlights some of the more advanced features of Hydrus Companion. For a complete and detailed description of all mentioned menu configuration properties and more, refer to the <a href="help_reference.html">menu configuration reference</a>.</p>
+            <p>When editing the menu configuration, it can be useful to temporarily disable menu items without removing their code. This can be done by setting the "enabled" property to false. Menu items disabled in this way will still be validated when saving the configuration, but otherwise Hydrus Companion will ignore them.</p>
+            <p>If you want to see and edit the raw JSON version of the menu configuration, there is a toggle to switch to this format in the options. Note that you will have to save the settings first then refresh the page for this change to take effect.</p>
+            <h3><a id="targetpage">Sending URLs to specific Hydrus pages</a></h3>
+            <p>You can use the target_page property with values "name", "ask" or "new" to send downloaded files to specific Hydrus pages. If it is set to "name", you must also provide a target_page_name property with the name of the page you want to send the files to.
+                If it is set to "ask", it will ask the user for a page name. "new" generates a randomly named new page. If there is no target_page property or it is set to "default", it will use the default Hydrus behavior, which is to find an already open suitable downloader page and use that, or open one if there isn't any.<p>
+                    <h3><a id="additionaltags">Adding tags to files sent to Hydrus</a></h3>
+                    <p>For actions that send files/URLs to Hydrus, there are different ways to apply additional tags to the resulting files.
+                        You can use the "ask_tags" property to be asked for tags each time you use the action. You can use the "tags" property to apply predefined tags, the "tags_from_url" property to extract tags from tab URLs and titles, and finally there is also a global setting on the options page to apply predefined tags to all files sent to Hydrus by the extension.</p>
+                    <p>It is important that in Hydrus, tags are always added to some tag service (e.g. your local tags, the public tag repository, etc.). This means that in the extension too, when you apply tags, you always have to specify the tag service you want the tags added to. For most users this will be "local tags" and possibly the public tag repository service.</p>
+                    <p>
+                        If you add tags to remote tag services through Hydrus Companion, they will be "pending" in Hydrus (so they won't be automatically uploaded to the remote tag service). This is the same behavior as when you add tags directly in Hydrus to these tag services.
+                        <p>The ask_tags property takes an array of arrays of tag service names, and for each such group, it will ask for the tags you want added. Example: use ask_tags = [["local tags"],["other tags"]] to be asked for tags for the "local tags" service and separately for the "other tags" service.</p>
+                        <p>The "tags" property works similarly but for predefined tags. Instead of an array, it takes a JSON object where the keys are tag service names and the values are arrays of tags. Example: tags = {"local tags": ["this is a tag", "another local tag"], "some other tag service": ["tag"]}</p>
+                        <p>When writing tag service names, be especially careful that you use the exact same name that is used in Hydrus, otherwise it won't work.</p>
+                        <p>Use the "tags_from_url" property to extract tags from URLs being downloaded, page URLs and page titles. Knowledge of regular expressions is required. The "tags_from_url" property takes a JSON object where the keys are tag service names and the values are arrays of "tag filters". A "tag filter" is also an array of exactly 4 strings, where the first 3 are regular expressions to match against the URL being downloaded, the page URL and the page title, and the 4th is the template for the tag. Each such filter can only add at most one tag, but you can have as many filters as you want.</p>
+                        <p>Match groups from the 3 regular expressions can be substitued into the tag template. Use !fileUrl{n}, !tabUrl{n} and !tabTitle{n} as placeholders of the nth match group of the respective regular expressions. The 0th match group is the entire match. If one of the regular expressions does not match, no tag will be generated from that filter, except if the regular expression is left as the empty string, in which case it will be ignored both for matching and substitution. This behavior is useful for e.g. only extracting tags from specific sites, even if you don't use the site URL itself for the tag content.</p>
+                        <p>Here is an example to extract the file URL, page URL and page title and add them as tags in the "local tags" service:
+                            tags_from_url = {"local tags": [[".*","","","file url:!fileUrl{0}"],["",".*","","page url:!tabUrl{0}"],["","",".*","page title:!tabTitle{0}"]]}. Of course, in real usage you would probably want to apply more complex regular expressions than just matching the entire string. It is recommended to use some regex tester site first to write your regexes.</p>
+                        <p>Finally, note that when sending tabs to Hydrus instead of links/files embedded into the page, the file URL and the tab URL will be the same (the URL sent to Hydrus).</p>
+                        <h3><a id="notifications">Notifications</a></h3>
+                        <p>
+                            Most actions that show notifications may have an optional "notify" property with values "always" (default), "on_fail" and "never", to show all notifications, show notifications only on errors or to never show notifications. There is also a toggle on the options page whether Hydrus Companion should try to collapse repeated notifications with the same content into one, however the exact behavior is largely dependent on your platform's notification system.</p>
+                        <h3><a id="shortcuts">Shortcuts, sending files to Hydrus with hover + shortcut</a></h3>
+                        <p>For contexts that support it (most contexts that are not adding items to right-click menus, for example "popup"), you can set shortcuts. Because of how extension shortcut management is implemented by browsers, you can't directly set a key combination but have to use one of the predefined slots (there are 16 of them in Hydrus Companion).</p>To add a shortcut, go to your browser's extension management page, and find the shortcut configuration (this is not in the Hydrus Companion settings). You will see 16 actions for Hydrus Companion. Choose one that is not used and set the shortcut you want and note the number of the action. Then in the menu configuration editor, add a "shortcuts = [your_action_number]" line. Example: if you chose the 2nd shortcut action slot, then write "shortcuts = [2]". Since the shortcuts property takes an array of numbers, you can also have multiple shortcuts for the same action, like this: "shortcuts = [2,3,5]".
+                    </p>
+                    <p>If you want an action that can only be activated by shortcuts and does not appear on the UI, you can use the "hidden" context.</p>
+                    <p>You can add actions that can send the image/link your mouse pointer is hovering over to Hydrus when you press a shortcut. This is a very fast way to send stuff to Hydrus or do reverse image lookups from thumbnails. To make this work, use the "hoverlink" or "hoverimage" contexts with the "send_to_hydrus" or the reverse lookup actions and set a shortcut as described above. See the default menu configuration for some examples and the reference for more info.</p>
+                    <h3><a id="sitespecificintegrations">Site-specific integrations</a></h3>
+                    <p>Hydrus Companion can integrate itself directly into some sites (currently 4chan, 8chan and kohlchan) by adding links to each file to activate actions on that file, or to activate actions on entire threads. It can also extract and add thread title as a tag on 4chan.</p>
+                    <p>This feature is disabled by default, you need to activate the "inline_link" and "inline_link_multiple" contexts in the extension options.</p>
+                    <p>When activated, you can add these contexts to the usual "send_to_hydrus" and file lookup actions and links to these actions should appear inline on the mentioned sites.</p>
+                    <p>The "inline_link" context is for individual files, the "inline_link_multiple" context is for entire threads.</p>
+                    <p>Since long menu item titles can disrupt the site layout, you can use the "inline_title" property to set a different text for the inline links.</p><b>
+                        <p>The site-specific integrations are experimental. Since they depend on the site layout, they can break with any change to the target site. Please do report any bugs or problems you encounter.</p>
+                    </b>
+                    <p>It is not hard to add support for more sites (check context.js for how the current sites are done), so feel free to send patches to add more site-specific integrations.</p>
+                    <h3><a id="multiplelinks">Executing actions on multiple links/images</a></h3>
+                    <p>The most basic way to send multiple URLs at once to Hydrus is to use the various tab sending actions which operate on multiple tabs.</p>
+                    <p>Another way to send multiple files or even do reverse image lookups on many images/links at once is to use the "selection" context. This will add the menu item to the right-click context menu of selections on web pages. The action will apply to all links/media files in the selection. An example use of this is to select several thumbnails at once and do reverse image lookup on them or send their target pages to Hydrus with a single action. Be careful when doing mass reverse lookup since it is easy to hit the limits of the reverse lookup sites. Read the following section on delays for more information.</p>
+                    <p>Check the menu configuration reference to find out which actions support the "selection" context.</p>
+                    <p>When using the "selection" context, it is recommended that you do not mix other link/media file contexts in the same action, since if you also use a link or media file context, and right click on a link/media file while a selection is also active, it is ambigious whether you mean the file you right clicked or the selection contents (though Hydrus Companion will try to prefer the single link/file, this does not always work as expected).</p>
+                    <p>When multiple lookups are being executed with delay between URLs, you can open the popup panel to view the size of the queue.</p>
+                    <h3><a id="delay">Delaying actions</a></h3>
+                    <p>
+                        Most actions that can be used for processing multiple URLs can have a "delay" property with a non-negative integer value which is the number of seconds to wait between processing URLs. This is especially important for mass reverse lookups to avoid overloading the reverse lookup sites or going over your use quota. For this reason, the reverse lookups, when looking up multiple URLs, have a default delay of 8 seconds between URLs.</p>
+                    <p>When there are delayed actions queued, you can open the extension popup to view the status of the queue (how many actions remain to execute). Think carefully and inform yourself about site limits before starting mass lookups, since there is no way to cancel queued actions except restarting your browser.</p>
+                    <h3><a id="tabsfilter">Filtering tabs by title or URL before sending to Hydrus</a></h3>
+                    <p>
+                        The "send_tabs_url_filter" action can be used to do additional filtering of tabs based on title or URL before sending them to Hydrus. It can use all the properties the other tab sending actions accept.</p>
+                    <p>This action must also have a "filter_mode" property, which is one of "ask_title", "ask_url", "predefined_title" or "predefined_url". If it is "predefined_title" or "predefined_url", the menu item must also have a "filter_regex" property, which is a regular expression used to filter based on URL/title. Only tabs matching this regex will be sent to Hydrus. The "ask_title" and "ask_url" values work the same way, but instead of a predefined regex, they ask the user for one each time the menu item is activated.</p>
+                    <h3><a id="multipleclients">Using the extension with multiple Hydrus clients</a></h3>
+                    <p>
+                        You can use Hydrus Companion with multiple Hydrus clients at the same time. To set this up, write all the API access keys and API URLs into the corresponding input field in the options, separated by commas. If you want to use 3 clients, then both the API access key and API URL field should contain three entries instead of the usual one, separated by commas. You must also add a client ID for each client to the "Client IDs" input field, also separated by commas. So to continue the example, you need to have 3 IDs separated by commas in there. Client IDs are arbitrary names for the clients, they are internal to Hydrus Companion and are used to tell which client is currently active. Choose something that describes what you use that client for.</p>
+                    <p>There is always an active client that will be used for all actions and also for things like the extension icon status display and for inline link lookup.</p>
+                    <p>You can switch the active client either by going into the options and changing the current client ID setting, or by having a "switch_client" action (recommended to use with a shortcut).</p>
+                    <p>
+                        Example of a "switch_client" action that switches the active client to the one with the ID "firstclient" and is activated by the 3rd shortcut slot:
+                        <pre>[switch_client_example]
+title = "Switch to first client"
+action = "switch_client"
+contexts = ["popup"]
+client_id= "firstclient"
+shortcuts = [3]
+</pre>
+                    </p>
+                    <p>If you want to always execute specific actions with specific clients, then most actions can take a "client_id" property. If this is set, the client with that ID will be used for the action instead of the active client.</p>
+                    <p>When Hydrus Companion is configured to use multiple clients, the active client will also be displayed on the popup panel you get when clicking on the extension icon.</p>
+                    <h3><a id="cookies">Downloading cookies</a></h3>
+                    <p>You can use Hydrus Companion to download cookies in the cookies.txt format Hydrus can import. You can do this either for the cookies of the current site only, or for all cookies with the get_current_cookies and get_all_cookies actions, respectively.</p>
+                    <p>The display_only property, if set to true, will cause Hydrus Companion to just open a new page with the contents of the cookies.txt file instead of actually downloading the file. This does not work on Firefox because of retarded Mozilla security theatre, however.</p>
+                    <p>If the keep_session_cookies property is set to true (this is the default), the expiration date of session cookies (which are set to expire at the end of the browser session and thus are not imported by Hydrus) is overridden to be one year into the future instead of at the end of session, so Hydrus is tricked into importing them. This may help with some sites which require the presence of such cookies to work correctly.</p>
+                    <h3><a id="sequentialimagetagger">The sequential image tagger</a></h3>
+                    <p>The sequential image tagger can add sequential number tags (e.g. page numbers) to images in Hydrus. The tags can be either in a namespace or unnamespaced (leave the namespace field empty for unnamespaced numbers). It takes a list of sha256 hashes, which can be copied from the Hydrus right-click context menu if advanced mode is enabled. Make sure that you paste the hashes in the order you want the images numbered (Hydrus copies them to the clipboard in the order the thumbnails appear in the Hydrus page) and that you copied the sha256 hashes and not some other hash format. If the checkbox to clear existing tags is checked, old tags of the same format (meaning tags consisting only of numbers, and in the specified namespace) will be removed. Hydrus doesn't like tags beginning with "-", so starting from a negative number does not work.</p>
+                    <h3><a id="openlinks">Bulk opening links, other utilities</a></h3>
+                    <p>If you have a list of URLs you want opened in separate tabs, then you can use the bulk URL opener in the utilities page. Every URL should be in a new line. To bulk open links from a selection in a webpage, you can add a menu item with the open_links action and the "selection" context. This item will appear in the right-click context menu of the selection. Both of these features support setting a delay between URLs (in seconds).</p>
+                    <p>The utilities page also contains an easily copyable list of the URLs of your open tabs.</p>
         </div>
     </div>
 </body>

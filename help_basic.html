@@ -22,12 +22,14 @@
                     <td align="center" style="border-style:none"><a href="help_license.html">License &amp; privacy notice<div style="font-size:x-small;">TL;DR: it's free software (GPLv3+) and there isn't any spyware or telemetry</div></a></td>
                 </tr>
             </table>
-            <h3><a href="#overview">Overview</a></h3>
-            <p>Hydrus Companion is an (unofficial) Hydrus browser extension which makes it easy to send URLs and files to Hydrus and also integrates Hydrus into your browser in various other ways. It is extremely configurable and has a large amount of features, however this means that it requires you to actually read the documentation before you can effectively use it. Knowledge of Hydrus itself is also required.</p>
+            <h3><a id="overview">Overview</a></h3>
+            <p>Hydrus Companion is an (unofficial) Hydrus browser extension which makes it easy to send URLs and files to Hydrus and also integrates Hydrus into your browser in various other ways. It is extremely configurable and has a large amount of features, however this means that it requires you to actually read the documentation before you can effectively use it. Knowledge of Hydrus itself is also required. For some of the more advanced features, a knowledge of regular expressions is also necessary.</p>
             <p>At the core of Hydrus Companion is the menu system. Most features are accessed through menus displayed in various places (right-click menus, buttons on the extension pop-up, menu items activated by shortcuts, etc.). The entire system is 100% user-configurable, there are no hardcoded menu items at all. To access most of the features, you will define your own menu items configured to your exact needs.</p>
+            <p>Different people have different workflows. The aim of Hydrus Companion is to support
+                the workflows of most Hydrus users, even if this requires extremely specific or niche configuration options. The primary target audience are power users.</p>
             <p>If after reading the documentation something is still not clear or you run into any problems, you can get help on the <a href="https://discord.gg/3H8UTpb">Hydrus discord</a>. You can also report bugs there, or on the <a href="https://gitgud.io/prkc/hydrus-companion/issues">git repository issue tracker</a>.</p>
             </p>
-            <h3><a href="#connectingtohydrus">Connecting the extension to Hydrus</a></h3>
+            <h3><a id="connectingtohydrus">Connecting the extension to Hydrus</a></h3>
             <p>Hydrus Companion needs to talk to Hydrus for most features to work. Follow these steps to connect Hydrus Companion to Hydrus:
                 <ol>
                     <li>Enable the client API in Hydrus under services > manage services > client api: the 'do not run client api service' needs to be UNTICKED</li>
@@ -37,7 +39,7 @@
                     <li>Copy the API access key into Hydrus Companion's options page and save it</li>
                 </ol>
             </p>
-            <h3><a href="#popupicon">The extension icon and popup panel</a></h3>
+            <h3><a id="popupicon">The extension icon and popup panel</a></h3>
             <p>After installing Hydrus Companion, an extension icon ("badge") will appear on your browser's toolbar. This icon is used to display the status of the current page or file in Hydrus with a short message and/or colors. This tells you at a glance what Hydrus knows about the page you are currently on. Clicking on this badge opens the popup menu, which is one of the main interfaces to access Hydrus Companion features. You can choose between the default and a smaller, "compact" style for this popup in the options.</p>
             <p>
                 The meaning of the status messages that can appear on the toolbar icon:
@@ -53,13 +55,83 @@
                     <li>Checkmark and X with yellow background: there are both deleted and non-deleted files with this URL in your Hydrus (can happen with e.g. pixiv posts with multiple images, where you keep some but also delete some images from the same post)</li>
                 </ul>
             </p>
-            <h3><a href="#menuconfig">Menu configuration</a></h3>
-            TODO
-            <h3><a href="#sendingfilestabs">Sending files &amp; tabs to Hydrus</a></h3>
-            TODO: force_media_src
-            <h3><a href="#reverselookup">Reverse image search integration</a></h3>
-            TODO: delay,limits
-            <h3><a href="#inlinelinklookup">Inline link lookup</a></h3>
+            <h3><a id="menuconfig">Menu configuration</a></h3>
+            <p>The main way of using Hydrus Companion is through user-defined menu items. A menu item in Hydrus Companion represents an action (like sending a file to Hydrus or looking up an image on IQDB, etc.). Menu items can appear in several places: various right-click context menus, on the popup panel that appears when you click on the extension icon or they can not appear on the UI at all (in this case you activate them by shortcuts).</p>
+            <p>Every menu item must have a unique ID. This is used by Hydrus Companion to tell items apart. The ID is set by the user, there is no predefined format, you can use whatever you want. It's best to use something that describes what the item does.</p>
+            <p>Each item must also have the "title", "action" and "contexts" properties. The title is the text that will actually appear on the user interface. The action is what the menu item does (e.g. send_to_hydrus, send_current_tab, iqdb, etc.). The contexts is the list of places the item will appear in the UI. Not all actions can appear in all places (it makes no sense to have a "Send all tabs to Hydrus" item in the right-click context menu of a video). You can find a full list of actions, contexts and what can be used where in the menu configuration reference.</p>
+            <p>You can also set shortcuts for activating items (if the item is present in a shortcut-supporting context).</p>
+            <p>The menu configuration is edited as text in the options page. The format is quite simple: for each menu item, you first write the ID in brackets, then in the following lines you write the property names and their values, each such pair in a single line. The values must be valid JSON. You need to put strings in double quotes, but do not quote numbers or boolean values. Brackets are used for lists. List items are separated by commas. The menu configuration is validated when you save and Hydrus Companion will catch most problems and won't let you save an invalid configuration. This is not 100% bulletproof however, so be careful and double check what you write.</p>
+            <p>Here is a minimal menu item example:</p>
+            <pre>
+[send_to_hydrus_example]
+title = "Send to Hydrus"
+action = "send_to_hydrus"
+contexts = ["image","video","audio","link"]
+</pre>
+            <p>This will add an item titled "Send to Hydrus" (with the ID send_to_hydrus_example) to the right-click context menus of images, videos, audio files and links, which, when activated, will send the file or link to Hydrus for downloading.</p>
+            <p>The default configuration has several examples of commonly used menu items. You can use the default as a starting place to define your own menus.</p>
+            <h3><a id="sendingfilestabs">Overview of available contexts</a></h3>
+            <p>
+                As described in the previous section, menu items can appear in many different places. Some places also support shortcuts.
+                A complete list is found in the menu configuration reference, but here is a summary:
+                <ol>
+                    <li>The link, image, audio, video, page, selection contexts add menu items to right-click context menus in browser pages. These do not support shortcuts.</li>
+                    <li>The popup context adds an item to the popup panel which appears when you click on the extension icon ("badge"). It can have shortcuts.</li>
+                    <li>The hoverlink and hoverimage contexts do not add visible UI elements, these are designed to be activated by shortcuts and execute actions on the image/link the mouse is hovering over. Useful for quickly sending stuff to Hydrus.</li>
+                    <li>The hidden context does not add any visible UI element. It is designed to be activated by shortcuts.</li>
+                    <li>The inline_link and inline_link_multiple contexts add links embedded into supported websites (some image boards, for now). These need to be enabled in the options. See <a href="help_advanced.html#sitespecificintegrations">site specific integrations</a>.
+                </ol>
+            </p>
+            <p>Not all actions can be used with all contexts. Usually if it makes sense to execute an action in a given context then it is supported, but see the reference for the exact details.</p>
+            <h3><a id="sendingfilestabs">Sending files, pages &amp; tabs to Hydrus</a></h3>
+            <p>
+                One of the main features of Hydrus Companion is easily sending files, pages and tabs to Hydrus for downloading.</p>
+            <p>To send files, links or a single page to Hydrus, use the send_to_hydrus action. To send multiple tabs at once, use one of the send_current_tab, send_all_tabs, send_tabs_right, send_tabs_left, send_selected_tabs or send_tabs_url_filter actions. The default configuration contains simple examples for both send_to_hydrus and some of the tab sending actions. You can find a detailed description of these in the menu configuration reference.</p>
+            <p>You can configure when these actions show notifications and to which Hydrus page do they send URLs. You can also add tags to files resulting from these actions: either predefined tags, asked every time before the URLs are sent to Hydrus or extracted from the URL or page title.</p>
+            <p>There is an edge case in the send_to_hydrus action, which happens when you right-click on a media file which is also a link (e.g. thumbnails). By default, the link will be sent to Hydrus instead of the media file itself (so that when right-clicking on thumbnails, the full image is sent instead of the thumbnail). You can make the media file itself the preferred choice by setting the force_media_src property to true.</p>
+            <p>When using the various tab sending actions, you can use the "close_tabs" property to manage whether tabs are closed after being sent to Hydrus. By default, this is set to "auto", which means that tabs are only closed when you activate the tab sending action from the popup panel with the middle mouse button. You can use values of "always" or "never" to always or never close tabs.</p>
+            <p>Here is a more involved example of the send_to_hydrus action, showing most of the above mentioned features:</p>
+            <pre>
+[send_to_hydrus_example_2]
+title = "Send to Hydrus"
+action = "send_to_hydrus"
+contexts = ["image","video","audio","link", "page"]
+notify = "on_fail"
+force_media_src = true
+add_siblings_and_parents = false
+target_page = "name"
+target_page_name = "HC"
+show_destination_page = true
+tags = {"local tags":["some tag","some other tag","tag3"]}
+ask_tags = [["local tags"]]
+tags_from_url = {"local tags":[["","",".*","page title:!tabTitle{0}"]]}
+</pre>
+            <p>This will add a right-click menu item to images, videos, audio files, links and pages with the title "Send to Hydrus". It will only show notifications if the action fails (e.g. Hydrus is not running). Hydrus will not automatically apply parent and siblings tags to files resulting from this action. All resulting files will appear on a Hydrus downloader page named "HC", and Hydrus will switch to this page when files are sent to it. It adds some predefined tags but also asks the user for additional tags each time it is used. The title of the current tab is also added as a tag. All tags are added to the Hydrus tag service "local tags". Most of these properties can also be applied to actions that send multiple tabs to Hydrus.</p>
+            <h3><a id="reverselookup">Reverse image search integration</a></h3>
+            <p>The simple_lookup action can be used to start a reverse image search on various supported sites (and even custom user-defined ones). It does not send files or URLs to Hydrus by itself.</p>
+            <p>The iqdb, saucenao, iqdb3d and iqdb_saucenao actions can be used to search images on these sites and automatically send the results to Hydrus (if the similarity is high enough).</p>
+            <p>Since these are 3rd party sites with their own usage limits, please
+                be careful on how much you use these and especially how many parallel requests you start. For example, SauceNao has quite strict limits with something like one lookup every 5 seconds and 200 lookups a day. If you use these actions to look up multiple images at once (e.g. from a selection), there is also an 8 second delay by default between lookups. You can modify this with the "delay" property.</p>
+            <p>You can control the accepted similarity, whether the original image is also sent to Hydrus. All the previously described tag, target page and notification related properties can be used too.</p>
+            <p>The iqdb_saucenao action differs from the others in that it does the lookup on both sites (it can do it always on both, or only do both if one of them has no results - in whichever order). The properties you can use for this action are also slightly different from the others, see the reference for a complete description.</p>
+            <p>These reverse lookup sites sometimes return results from many different sites (e.g. it finds an image on Pixiv but also on several boorus). You can filter which of these results are sent to Hydrus with the regex_filters property. It is a list of regular expressions. Hydrus Companion will go through this list, and will try to match each regular expression to all the URLs found by the reverse lookup site. If there is a regular expression which matches some of the URLs, then Hydrus Companion will stop there and send only those URLs to Hydrus. This makes it possible to express something like "if there are Pixiv results then just get those, but if there aren't any then get Gelbooru results, but if there aren't any of those either then get all results". The previous example can be achieved by setting regex_filters to [".*pixiv.*",".*gelbooru.*",".*"].</p>
+            <p>Check out the default configuration for some simple examples of these lookup actions. Here is an example of a combined SauceNao &amp; IQDB lookup with SauceNao preferred and IQDB as fallback:</p>
+            <pre>
+[saucenao_iqdb]
+title = "SauceNao && IQDB lookup, then send to Hydrus page 'HC'"
+action = "iqdb_saucenao"
+contexts = ["image"]
+lookup_mode = "saucenao_iqdb"
+send_original = "on_fail"
+saucenao_regex_filters = [".*pixiv.*",".*gelbooru.*",".*"]
+iqdb_regex_filters = [".*gelbooru.*",".*"]
+target_page = "name"
+target_page_name = "HC"
+iqdb_similarity = 80
+saucenao_similarity = 70</pre>
+            <p>In this example, Pixiv is preferred over Gelbooru on SauceNao, but if there aren't results on either, then all links are sent to Hydrus. If there are no results on SauceNao, IQDB will be searched, where results from Gelbooru are preferred.
+                SauceNao results will be accepted if similarity is at least 70%, while this threshold is 80% for IQDB. The original image will only be sent to Hydrus if there are no results on either site. All images will be sent to the Hydrus page titled "HC".</p>
+            <h3><a id="inlinelinklookup">Inline link lookup</a></h3>
             <p>Inline link lookup checks links on the websites you visit against your Hydrus instance and if you already have (or deleted) a file with that URL in Hydrus it applies CSS styling to the link or thumbnail to notify you. It is disabled by default, you can enable it in the extension settings.</p>
             <p>This is a generic system that works on any site and in practice it produces surprisingly good results. It is very useful if you browse Pixiv, use boorus or other gallery based sites, since you will get a colored border on thumbnails that tells you whether you already have or deleted that image in Hydrus.</p>
             <p>By default, inline link lookup uses a similar color scheme to the extension badge colors (green meaning you already have this in your Hydrus, red that you deleted it, etc.). You can configure the colors and can also make recognized elements partially transparent in the settings.</p>
