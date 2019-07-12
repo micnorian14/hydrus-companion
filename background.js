@@ -573,9 +573,14 @@ chrome.contextMenus.removeAll(function() {
 
 function notify_internal(a, id, title, text, prefix, error) {
     chrome.storage.sync.get({
-        CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS
+        CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
+        RandomizeNotificationTitles: DEFAULT_RANDOMIZE_NOTIFICATION_TITLES
     }, function(items) {
         var randomID = get_random_id(items.CompactNotifications);
+        var randomIDTitle = get_random_id(!items.RandomizeNotificationTitles);
+        if(items.RandomizeNotificationTitles) {
+            randomIDTitle = ' ['+randomIDTitle.substring(0,7)+']';
+        }
         var do_notify = true;
         if (a.hasOwnProperty(prefix + 'notify')) {
             if (a[prefix + 'notify'] == 'never') {
@@ -588,7 +593,7 @@ function notify_internal(a, id, title, text, prefix, error) {
             chrome.notifications.create(id + randomID, {
                 type: 'basic',
                 iconUrl: 'icon200.png',
-                title: title,
+                title: title + randomIDTitle,
                 message: text
             });
         }

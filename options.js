@@ -501,6 +501,7 @@ function save_options() {
                     InlineLinkLookup: document.getElementById('InlineLinkLookup').checked,
                     InlineLinkContext: document.getElementById('InlineLinkContext').checked,
                     GalleryWarning: document.getElementById('GalleryWarning').checked,
+                    RandomizeNotificationTitles: document.getElementById('RandomizeNotificationTitles').checked,
                     RawJSONMenuConfig: document.getElementById('RawJSONMenuConfig').checked,
                     SmolPopup: document.getElementById('SmolPopup').checked,
                     ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
@@ -550,6 +551,7 @@ function restore_options() {
             InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
             InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT,
             GalleryWarning: DEFAULT_GALLERY_WARNING,
+            RandomizeNotificationTitles: DEFAULT_RANDOMIZE_NOTIFICATION_TITLES,
             RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG,
             SmolPopup: DEFAULT_SMOL_POPUP,
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
@@ -589,6 +591,7 @@ function restore_options() {
             document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
             document.getElementById('InlineLinkContext').checked = items.InlineLinkContext;
             document.getElementById('GalleryWarning').checked = items.GalleryWarning;
+            document.getElementById('RandomizeNotificationTitles').checked = items.RandomizeNotificationTitles;
             document.getElementById('RawJSONMenuConfig').checked = items.RawJSONMenuConfig;
             document.getElementById('SmolPopup').checked = items.SmolPopup;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
