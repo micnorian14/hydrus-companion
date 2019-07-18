@@ -30,6 +30,11 @@ If you use Chrome, it will probably nag you about using an unpacked extension no
 way to get on the store involves having a Google account and sharing your personal data (payment details) with Google, which I refuse to do.
 I recommend that you use Vivaldi, ungoogled-chromium or another Chrome-based browser which is less of a locked down spyware than Chrome itself.
 
+## Installation on Chrome and derivatives (unofficial version from the Google Web Store)
+
+There is an unofficial (but approved) version on the Google Web Store [available here](https://chrome.google.com/webstore/detail/hydrus-companion-unoffici/mbikncjoldmmpfjlmpnjcpfchdmdconj).
+I don't control this version and don't review the code, however the uploader did ask me before publishing and it is being published with my approval. The only change from the original version found in this repo should be the removal of some offensive language to avoid being banned by oversensitive Google reviewers. The version number might also be slightly different due to technical reasons.
+
 ## Installation on Firefox (signed xpi)
 
 0. Open the extensions page in Firefox, then use the 'Install Add-on From File...' item from the gear menu
