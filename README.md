@@ -34,6 +34,7 @@ I recommend that you use Vivaldi, ungoogled-chromium or another Chrome-based bro
 
 There is an unofficial (but approved) version on the Google Web Store [available here](https://chrome.google.com/webstore/detail/hydrus-companion-unoffici/mbikncjoldmmpfjlmpnjcpfchdmdconj).
 I don't control this version and don't review the code, however the uploader did ask me before publishing and it is being published with my approval. The only change from the original version found in this repo should be the removal of some offensive language to avoid being banned by oversensitive Google reviewers. The version number might also be slightly different due to technical reasons.
+The source code for this unofficial version is [here](https://github.com/mserajnik/hydrus-companion-unofficial).
 
 ## Installation on Firefox (signed xpi)
 
