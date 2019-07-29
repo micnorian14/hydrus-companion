@@ -1,0 +1,30 @@
+//Apply theming
+$(document).ready(function() {
+chrome.storage.sync.get({
+    ColorScheme: DEFAULT_COLOR_SCHEME
+}, function(items) {
+    if(items.ColorScheme == 'night') {
+        $("body").attr("style", "background-color:#343434; color:#c9c5bd;");
+        $("#main").attr("style", "background-color:#2b2b2b; color:#c9c5bd;");
+        $("a").attr("style", "color:#c9c5bd;");
+        $("textarea").attr("style", "background-color:#343434; color:#c9c5bd;");
+        $("select").attr("style", "background-color:#343434; color:#c9c5bd;");
+        $("input").attr("style", "background-color:#343434; color:#c9c5bd;");
+    } else if(items.ColorScheme == 'haxor') {
+        $("body").attr("style", "background-color:black; color:#39FF14; font-family:monospace !important;");
+        $("#main").attr("style", "background-color:black; color:#39FF14;");
+        $("a").attr("style", "color:#39FF14 !important; animation: blinker 1s step-start infinite; @keyframes blinker { 50% { opacity: 0; } }");
+        $("textarea").attr("style", "background-color:#191919; color:#39FF14; animation: blinker 1s step-start infinite; @keyframes blinker { 50% { opacity: 0; } }");
+        $("select").attr("style", "background-color:#191919; color:#39FF14; animation: blinker 1s step-start infinite; @keyframes blinker { 50% { opacity: 0; } }");
+        $("input").attr("style", "background-color:#191919; color:#39FF14; animation: blinker 1s step-start infinite; @keyframes blinker { 50% { opacity: 0; } }");
+        $("button").attr("style", "background-color:#191919; color:#39FF14; font-family:monospace;");
+
+        (function blink() {
+            $('a').fadeOut(500).fadeIn(500, blink);
+            $('textarea').fadeOut(500).fadeIn(500, blink);
+            $('select').fadeOut(500).fadeIn(500, blink);
+            $('input').fadeOut(500).fadeIn(500, blink);
+        })();
+    }
+});
+});

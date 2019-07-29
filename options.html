@@ -126,6 +126,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
         </div>
         <div id="main">
             <script src="common.js"></script>
+            <script src="theming.js"></script>
             <div id="title"><img src="icon200.png" width=60 style="margin:4px;">Hydrus Companion Options</div><br>
             <table style="width:100%;border-style:none;">
                 <tr>
@@ -225,6 +226,25 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             </div>
             <br>
             <div class="smalltitle"><b>Miscellaneous</b></div><br>
+            <label>Color scheme:
+            <select id="ColorScheme">
+                <option value="default">default</option>
+                <option value="night">night</option>
+                <option value="haxor">l337 h4x0r</option>
+            </select></label><br>
+            <div style="font-size:x-small; font-weight:bold;">Save then refresh to see your choice applied.
+            </div><br>
+            <label><input type="checkbox" id="AutoCookies">Automatically send cookies to Hydrus every <input id="AutoCookiesDays" type="number" min="1" max="99999" value="7" step=1></input> days from the following domains:</label>
+            <br>
+            <textarea id="AutoCookiesDomains" rows="10" cols="40"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">List each domain in a new line, <b>without</b> the https:// and www parts and without trailing slashes (example: gelbooru.com).
+            </div>
+            <label><input type="checkbox" id="AutoCookiesKeepSessionCookies">Keep session cookies when automatically sending cookies to Hydrus</label>
+            <br>
+            <label><input type="checkbox" id="AutoCookiesNotify">Notify when cookies were successfully sent to Hydrus</label>
+            <div style="font-size:x-small; font-weight:bold;">Errors will always be reported.
+            </div>
+            <br>
             <label><input type="checkbox" id="SmolPopup">Compact popup panel appearance (smaller buttons)</label>
             <br>
             <label><input type="checkbox" id="CompactNotifications">Try to update existing visible notifications instead of creating multiple notifications of the same kind</label>

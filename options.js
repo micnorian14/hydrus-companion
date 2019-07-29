@@ -358,6 +358,16 @@ function validate_menu_config(raw_text) {
                     menu_error('The value of the keep_session_cookies property is invalid in ' + id);
                     return false;
                 }
+            } else if (item.action == 'send_current_cookies') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
+                    menu_error('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (item.hasOwnProperty('keep_session_cookies') && typeof item.keep_session_cookies != 'boolean') {
+                    menu_error('The value of the keep_session_cookies property is invalid in ' + id);
+                    return false;
+                }
+                if (!validate_notify(id, item, '')) return false;
             } else {
                 menu_error('Invalid menu item type: ' + item.type);
                 return false;
@@ -505,6 +515,12 @@ function save_options() {
                     RawJSONMenuConfig: document.getElementById('RawJSONMenuConfig').checked,
                     SmolPopup: document.getElementById('SmolPopup').checked,
                     ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
+                    ColorScheme: $("#ColorScheme").val(),
+                    AutoCookies: document.getElementById('AutoCookies').checked,
+                    AutoCookiesDays: document.getElementById('AutoCookiesDays').value,
+                    AutoCookiesDomains: document.getElementById('AutoCookiesDomains').value,
+                    AutoCookiesKeepSessionCookies: document.getElementById('AutoCookiesKeepSessionCookies').checked,
+                    AutoCookiesNotify: document.getElementById('AutoCookiesNotify').checked,
                     TagInputSeparator: document.getElementById('TagInputSeparator').value,
                     AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
                     InlineLookupLimit: document.getElementById('InlineLookupLimit').value,
@@ -555,6 +571,12 @@ function restore_options() {
             RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG,
             SmolPopup: DEFAULT_SMOL_POPUP,
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
+            ColorScheme: DEFAULT_COLOR_SCHEME,
+            AutoCookies: DEFAULT_AUTOCOOKIES,
+            AutoCookiesDays: DEFAULT_AUTOCOOKIES_DAYS,
+            AutoCookiesDomains: DEFAULT_AUTOCOOKIES_DOMAINS,
+            AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
+            AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
             DefaultPage: DEFAULT_DEFAULT_PAGE,
@@ -595,6 +617,12 @@ function restore_options() {
             document.getElementById('RawJSONMenuConfig').checked = items.RawJSONMenuConfig;
             document.getElementById('SmolPopup').checked = items.SmolPopup;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
+            $("#ColorScheme").val(items.ColorScheme);
+            document.getElementById('AutoCookies').checked = items.AutoCookies;
+            document.getElementById('AutoCookiesDays').value = items.AutoCookiesDays;
+            document.getElementById('AutoCookiesDomains').value = items.AutoCookiesDomains;
+            document.getElementById('AutoCookiesKeepSessionCookies').checked = items.AutoCookiesKeepSessionCookies;
+            document.getElementById('AutoCookiesNotify').checked = items.AutoCookiesNotify;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
             document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
             document.getElementById('DefaultPage').value = items.DefaultPage;
@@ -613,6 +641,8 @@ function restore_options() {
 }
 
 function meme() {
+    return;
+
     var text = '';
     for (var i = 0; i < 50; i++) {
         text += MEME;
