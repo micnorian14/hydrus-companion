@@ -682,7 +682,7 @@ function send_cookies(action, cookies, callback) {
     });
 }
 
-function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_title = {}) {
+function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_title = {}, highlight_src_on_page) {
     withCurrentClientCredentials(function(items) {
         chrome.storage.sync.get({
             GalleryWarning: DEFAULT_GALLERY_WARNING
@@ -711,6 +711,10 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
                     notify_error(action, 'urlerror', 'Error while adding URL', 'Missing or insufficient access (403), URL was: ' + url_to_dl, prefix);
                 } else if (url_xhr.status != 200) {
                     notify_error(action, 'urlerror', 'Error while adding URL', 'Unknown error (maybe Hydrus is not running?), URL was: ' + url_to_dl, prefix);
+                } else if (url_xhr.status == 200) {
+                    if(highlight_src_on_page) {
+                        highlight_url_on_page(url_to_dl);
+                    }
                 }
             }
         }
@@ -1240,8 +1244,7 @@ function send_to_hydrus_action(action, urls, tab_urls_and_titles, highlight_src_
     get_tag_page_data_as_needed(action, function(tag_page_data) {
         if (tag_page_data === null) return null;
         if (urls.length == 1) {
-            if(highlight_src_on_page) highlight_url_on_page(urls[0]);
-            download_url(urls[0], tag_page_data, action, '', tab_urls_and_titles.length == 0 ? {} : tab_urls_and_titles[0]);
+            download_url(urls[0], tag_page_data, action, '', tab_urls_and_titles.length == 0 ? {} : tab_urls_and_titles[0], highlight_src_on_page);
             notify_succ(action, 'url_sent', 'URL sent to Hydrus', urls[0]);
         } else {
             customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'), function(result) {
@@ -1253,15 +1256,13 @@ function send_to_hydrus_action(action, urls, tab_urls_and_titles, highlight_src_
                         if (delay > 0 && j > 0) {
                             function outer(k, url, tag_page_data, action, tab_url_and_title) {
                                 setTimeout(function() {
-                                    if(highlight_src_on_page) highlight_url_on_page(url);
-                                    download_url(url, tag_page_data, action, '', tab_url_and_title);
+                                    download_url(url, tag_page_data, action, '', tab_url_and_title, highlight_src_on_page);
                                     decreaseQueueJobCount(1);
                                 }, delay * k);
                             }
                             outer(j, urls[j], tag_page_data, action, tab_urls_and_titles.length < j + 1 ? {} : tab_urls_and_titles[j]);
                         } else {
-                            if(highlight_src_on_page) highlight_url_on_page(urls[j]);
-                            download_url(urls[j], tag_page_data, action, '', tab_urls_and_titles.length < j + 1 ? {} : tab_urls_and_titles[j]);
+                            download_url(urls[j], tag_page_data, action, '', tab_urls_and_titles.length < j + 1 ? {} : tab_urls_and_titles[j], highlight_src_on_page);
                         }
                     }
                     if (delay == 0) {
