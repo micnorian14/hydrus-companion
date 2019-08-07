@@ -55,6 +55,15 @@ function getSelectionHTML() {
 var currentHoveredLink = '';
 var currentHoveredImage = '';
 var sentURLFeedback = false;
+var currReqs = 0;
+var limit = 50;
+var allowOpacity = false;
+var allowBorders = false;
+var inlineLookupStrict = false;
+var redBorderColor;
+var greenBorderColor;
+var yellowBorderColor;
+var opacity;
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
@@ -199,16 +208,6 @@ document.addEventListener('mouseover', function(event) {
     }
 });
 
-var currReqs = 0;
-var limit = 50;
-var allowOpacity = false;
-var allowBorders = false;
-var inlineLookupStrict = false;
-var redBorderColor;
-var greenBorderColor;
-var yellowBorderColor;
-var opacity;
-
 function hydrus_url_lookup(apiurl, apikey, url, element) {
     if (!is_valid_url_for_lookup(url, inlineLookupStrict)) {
         currReqs--;
@@ -297,6 +296,7 @@ function highlight_if_match(element_url, element, target_url) {
                             element.css('border-color', 'black');
                             setTimeout(function() {
                                 element.css('border-color', 'orange');
+                                if (allowOpacity) element.css('opacity', opacity);
                             }, 250);
                         }, 250);
                     }, 250);
