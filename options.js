@@ -126,6 +126,25 @@ function validate_menu_config(raw_text) {
         }
         return true;
     };
+    var validate_url_regex_filter = function(id, item) {
+        if (item.hasOwnProperty('ask_selection_url_filter') && item.hasOwnProperty('selection_url_filter')) {
+            menu_error('Can\'t use both ask_selection_url_filter and selection_url_filter at the same time in ' + id);
+            return false;
+        }
+        if (item.hasOwnProperty("selection_url_filter")) {
+            if (typeof item['selection_url_filter'] !== 'string') {
+                menu_error('The value of selection_url_filter is invalid in ' + id);
+                return false;
+            }
+        }
+        if (item.hasOwnProperty("ask_selection_url_filter")) {
+            if (typeof item['ask_selection_url_filter'] !== 'boolean') {
+                menu_error('The value of ask_selection_url_filter is invalid in ' + id);
+                return false;
+            }
+        }
+        return true;
+    }
     var validate_reverse_lookup_options = function(id, item, prefix) {
         if (prefix != '' && item.hasOwnProperty("regex_filters")) {
             menu_error("You can't have a regex_filters property in " + id + ", it needs to be prefixed with the site name");
@@ -238,6 +257,9 @@ function validate_menu_config(raw_text) {
                 return false;
             }
             if (!validate_shortcuts(id, item)) return false;
+            if (item['contexts'].indexOf("selection") != -1) {
+                if(!validate_url_regex_filter(id, item)) return false;
+            }
             if (item.action == 'open_links') {
                 if (!validate_delay(id, item)) {
                     return false;
@@ -521,12 +543,14 @@ function save_options() {
                     AutoCookiesDomains: document.getElementById('AutoCookiesDomains').value,
                     AutoCookiesKeepSessionCookies: document.getElementById('AutoCookiesKeepSessionCookies').checked,
                     AutoCookiesNotify: document.getElementById('AutoCookiesNotify').checked,
+                    Snow: document.getElementById('Snow').checked,
                     TagInputSeparator: document.getElementById('TagInputSeparator').value,
                     AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
                     InlineLookupLimit: document.getElementById('InlineLookupLimit').value,
                     DefaultPage: document.getElementById('DefaultPage').value,
                     InlineLinkOpacity: document.getElementById('InlineLinkOpacity').value,
                     AllowOpacity: document.getElementById('AllowOpacity').checked,
+                    SentURLFeedback: document.getElementById('SentURLFeedback').checked,
                     AllowBorders: document.getElementById('AllowBorders').checked,
                     LimitedInlineLinkLookup: document.getElementById('LimitedInlineLinkLookup').checked,
                     InlineLookupURLStrictMode: document.getElementById('InlineLookupURLStrictMode').checked,
@@ -577,12 +601,14 @@ function restore_options() {
             AutoCookiesDomains: DEFAULT_AUTOCOOKIES_DOMAINS,
             AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
             AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
+            Snow: DEFAULT_SNOW,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
             DefaultPage: DEFAULT_DEFAULT_PAGE,
             InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT,
             InlineLinkOpacity: DEFAULT_INLINE_LINK_OPACITY,
             AllowOpacity: DEFAULT_ALLOW_OPACITY,
+            SentURLFeedback: DEFAULT_SENT_URL_FEEDBACK,
             AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS,
             AllowBorders: DEFAULT_ALLOW_BORDERS,
             InlineLookupURLStrictMode: DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE,
@@ -623,12 +649,14 @@ function restore_options() {
             document.getElementById('AutoCookiesDomains').value = items.AutoCookiesDomains;
             document.getElementById('AutoCookiesKeepSessionCookies').checked = items.AutoCookiesKeepSessionCookies;
             document.getElementById('AutoCookiesNotify').checked = items.AutoCookiesNotify;
+            document.getElementById('Snow').checked = items.Snow;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
             document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
             document.getElementById('DefaultPage').value = items.DefaultPage;
             document.getElementById('InlineLookupLimit').value = items.InlineLookupLimit;
             document.getElementById('InlineLinkOpacity').value = items.InlineLinkOpacity;
             document.getElementById('AllowOpacity').checked = items.AllowOpacity;
+            document.getElementById('SentURLFeedback').checked = items.SentURLFeedback;
             document.getElementById('AllowBorders').checked = items.AllowBorders;
             document.getElementById('InlineLookupURLStrictMode').checked = items.InlineLookupURLStrictMode;
             document.getElementById('LimitedInlineLinkLookup').checked = items.LimitedInlineLinkLookup;

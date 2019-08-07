@@ -56,6 +56,8 @@ var DEFAULT_YELLOW_BORDER_COLOR = "yellow";
 var DEFAULT_ALLOW_INLINE_TAGS = true;
 var DEFAULT_RANDOMIZE_NOTIFICATION_TITLES = false;
 var DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE = false;
+var DEFAULT_SNOW = false;
+var DEFAULT_SENT_URL_FEEDBACK = false;
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
             "id": "send_current_tab",
@@ -194,7 +196,13 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
             "title": "Download cookies for this site",
             "action": "get_current_cookies",
             "contexts": ["popup"],
-            "display_only": true
+            "display_only": false
+        },
+        {
+            "id": "current_site_cookies_send",
+            "title": "Send cookies from this site to Hydrus",
+            "action": "send_current_cookies",
+            "contexts": ["popup"]
         }
     ], null, 2);
 var MEME = "You guys know that there are people who actually use hydrus for searching their files instead of just downloading every trash they can find? So since people exist who want to actually use hydrus, it's way more useful to have or-search instead of a shitty API that only retards would benefit from (that's not true but or-search is easier to implement and IT IS USEFUL.. especially if you use your own tagging style instead of the bs ptr tagging system which is just stupid imo) - end of discussion.";

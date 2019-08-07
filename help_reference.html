@@ -10,6 +10,7 @@
 
 <body>
     <script src="common.js"></script>
+    <script src='snowstorm.js'></script>
     <script src="theming.js"></script>
     <div id="container">
         <div id="main">
@@ -140,7 +141,9 @@
                 </tr>
                 <tr>
                     <td>selection</td>
-                    <td>Adds a context menu item which appears if you right click on a selection.</td>
+                    <td>Adds a context menu item which appears if you right click on a selection. All actions that support this context can have the optional <b>selection_url_filter</b> or <b>ask_selection_url_filter</b> properties (but not both at the same time).
+                    <b>selection_url_filter</b> is a regex (string), which is used to filter URLs in the selection so that only matching URLs are used. <b>ask_selection_url_filter</b> is a boolean, which, if set to true, will ask the user for a URL filter regex.
+                    </td>
                     <td>Yes</td>
                 </tr>
                 <tr>

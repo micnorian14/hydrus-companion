@@ -126,6 +126,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
         </div>
         <div id="main">
             <script src="common.js"></script>
+            <script src='snowstorm.js'></script>
             <script src="theming.js"></script>
             <div id="title"><img src="icon200.png" width=60 style="margin:4px;">Hydrus Companion Options</div><br>
             <table style="width:100%;border-style:none;">
@@ -215,6 +216,8 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <div style="font-size:x-small; font-weight:bold;">A value of 1.0 means no decrease in opacity at all, while 0.0 means complete transparency.</div>
             <br>
+            <label><input type="checkbox" id="SentURLFeedback">Highlight links and images sent to Hydrus (on the active page)</label>
+            <br><br>
             <div class="smalltitle"><b>Site-specific integrations</b> <a href="help_advanced.html#sitespecificintegrations">[Help]</a></div><br>
             <label><input type="checkbox" id="InlineLinkContext">Enable the inline_link and inline_link_multiple contexts (EXPERIMENTAL)</label>
             <br>
@@ -231,7 +234,11 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
                 <option value="default">default</option>
                 <option value="night">night</option>
                 <option value="haxor">l337 h4x0r</option>
+                <option value="geocities">geocities</option>
             </select></label><br>
+            <div style="font-size:x-small; font-weight:bold;">Save then refresh to see your choice applied.
+            </div><br>
+            <label><input type="checkbox" id="Snow">Snow</label>
             <div style="font-size:x-small; font-weight:bold;">Save then refresh to see your choice applied.
             </div><br>
             <label><input type="checkbox" id="AutoCookies">Automatically send cookies to Hydrus every <input id="AutoCookiesDays" type="number" min="1" max="99999" value="7" step=1></input> days from the following domains:</label>

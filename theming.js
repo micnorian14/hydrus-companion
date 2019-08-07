@@ -1,7 +1,8 @@
 //Apply theming
 $(document).ready(function() {
 chrome.storage.sync.get({
-    ColorScheme: DEFAULT_COLOR_SCHEME
+    ColorScheme: DEFAULT_COLOR_SCHEME,
+    Snow: DEFAULT_SNOW
 }, function(items) {
     if(items.ColorScheme == 'night') {
         $("body").attr("style", "background-color:#343434; color:#c9c5bd;");
@@ -10,6 +11,7 @@ chrome.storage.sync.get({
         $("textarea").attr("style", "background-color:#343434; color:#c9c5bd;");
         $("select").attr("style", "background-color:#343434; color:#c9c5bd;");
         $("input").attr("style", "background-color:#343434; color:#c9c5bd;");
+        $("select").attr("style", "background-color:#343434; color:#c9c5bd;");
     } else if(items.ColorScheme == 'haxor') {
         $("body").attr("style", "background-color:black; color:#39FF14; font-family:monospace !important;");
         $("#main").attr("style", "background-color:black; color:#39FF14;");
@@ -18,6 +20,7 @@ chrome.storage.sync.get({
         $("select").attr("style", "background-color:#191919; color:#39FF14; animation: blinker 1s step-start infinite; @keyframes blinker { 50% { opacity: 0; } }");
         $("input").attr("style", "background-color:#191919; color:#39FF14; animation: blinker 1s step-start infinite; @keyframes blinker { 50% { opacity: 0; } }");
         $("button").attr("style", "background-color:#191919; color:#39FF14; font-family:monospace;");
+        $("select").attr("style", "background-color:#191919; color:#39FF14; font-family:monospace;");
 
         (function blink() {
             $('a').fadeOut(500).fadeIn(500, blink);
@@ -25,6 +28,14 @@ chrome.storage.sync.get({
             $('select').fadeOut(500).fadeIn(500, blink);
             $('input').fadeOut(500).fadeIn(500, blink);
         })();
+    } else if(items.ColorScheme == 'geocities') {
+      $("head").append($("<link rel='stylesheet' href='geocities-theme/geocities.css' type='text/css' media='screen' />"));
+    }
+    
+    if(items.Snow) {
+        snowStorm.flakesMaxActive = 128;  // show more snow on screen at once
+        snowStorm.useTwinkleEffect = true; // let the snow flicker in and out of view
+        snowStorm.start();
     }
 });
 });

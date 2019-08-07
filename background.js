@@ -17,6 +17,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 var queueJobCount = 0;
+var autoCookieCounter = 0;
+var autoCookieOK = true;
 
 function increaseQueueJobCount(n) {
     queueJobCount += n;
@@ -650,6 +652,36 @@ function try_match_tab_url_title(pattern, tab_url_title) {
     return result;
 }
 
+function send_cookies(action, cookies, callback) {
+    withCurrentClientCredentials(function(items) {
+        var ck_xhr = new XMLHttpRequest();
+        ck_xhr.open("POST", items.APIURL + '/manage_cookies/set_cookies', true);
+        ck_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+        ck_xhr.setRequestHeader("Content-Type", "application/json");
+        ck_xhr.onreadystatechange = function() {
+            if (ck_xhr.readyState == 4) {
+                if (ck_xhr.status == 200) {
+                    if(callback === undefined) {
+                        notify_succ(action, 'cookiesend_succ', 'Cookies sent to Hydrus', 'Cookies were successfully sent to Hydrus.', '');
+                    } else {
+                        callback(true);
+                    }
+                } else {
+                    if(callback === undefined) {
+                        notify_error(action, 'cookiesend_fail', 'Failed to send cookies to Hydrus', 'Failed to send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?', '');
+                    } else {
+                        callback(false);
+                    }
+                }
+            }
+        }
+        var req_data = {
+            cookies: cookies
+        };
+        ck_xhr.send(JSON.stringify(req_data));
+    });
+}
+
 function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_title = {}) {
     withCurrentClientCredentials(function(items) {
         chrome.storage.sync.get({
@@ -719,7 +751,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
     }, action);
 }
 
-function get_selection_links(image_mode, callback) {
+function get_selection_links_internal(image_mode, callback, filter) {
     chrome.tabs.query({
         active: true,
         currentWindow: true
@@ -777,16 +809,35 @@ function get_selection_links(image_mode, callback) {
             }
 
             urls = remove_arr_dupes(urls);
+            
+            if(filter !== undefined) {
+                var filtered_urls = [];
+                var re = RegExp(filter);
+                for(var i = 0; i < urls.length; i++) {
+                    if(re.test(urls[i])) filtered_urls.push(urls[i]);
+                }
+                urls = filtered_urls;
+            }
 
             callback(urls);
         })
     })
 }
 
+function get_selection_links(action, image_mode, callback) {
+    if(action.hasOwnProperty('ask_selection_url_filter') && action['ask_selection_url_filter']) {
+        customPrompt('URL filter regex:', '', function(result) {
+            get_selection_links_internal(image_mode, callback, result);
+        });
+    } else if(action.hasOwnProperty('selection_url_filter')) {
+        get_selection_links_internal(image_mode, callback, action['selection_url_filter']);
+    } else get_selection_links_internal(image_mode, callback);
+}
+
 function open_links_action(a) {
     var delay = 0;
     if (a.hasOwnProperty('delay')) delay = a['delay'] * 1000;
-    get_selection_links(false, function(urls) {
+    get_selection_links(a, false, function(urls) {
         if (urls.length == 0) {
             notify_error(a, 'open_links_fail', 'Open links: no links found', "There were no links found in the selection!");
         } else {
@@ -988,6 +1039,7 @@ function repeat_item(item, n) {
 function get_urls_from_data(action, source_data, callback) {
     var res = [];
     var noCallbackAtEnd = false;
+    var highlight_src_on_page = false;
 
     var tab_url_and_title = {};
     if (source_data.hasOwnProperty('tabUrl')) {
@@ -1007,13 +1059,15 @@ function get_urls_from_data(action, source_data, callback) {
             break;
         } else if (action['contexts'][i] == 'selection') {
             noCallbackAtEnd = true;
+            highlight_src_on_page = true;
             //first arg: if we're sending to hydrus we prefer links in the selection, while for reverse lookup we prefer images
-            get_selection_links(action['action'] != 'send_to_hydrus', function(links) {
+            get_selection_links(action, action['action'] != 'send_to_hydrus', function(links) {
                 var urls_titles = repeat_item(tab_url_and_title, links.length);
-                callback(links, urls_titles);
+                callback(links, urls_titles, highlight_src_on_page);
             });
             break;
         } else if (['image', 'audio', 'video'].includes(action['contexts'][i])) {
+            highlight_src_on_page = true;
             if (action['action'] == 'send_to_hydrus' && (!action.hasOwnProperty('force_media_src') || !action.force_media_src)) {
                 if (source_data.hasOwnProperty('linkUrl')) {
                     res.push(source_data.linkUrl);
@@ -1049,6 +1103,8 @@ function get_urls_from_data(action, source_data, callback) {
                 active: true,
                 currentWindow: true
             }, function(tabs) {
+                highlight_src_on_page = true;
+                
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
                 } //fuck you, firefox
@@ -1063,9 +1119,9 @@ function get_urls_from_data(action, source_data, callback) {
                         console.log(chrome.runtime.lastError.message);
                     }
                     if (response !== undefined && response.hoveredLink && response.hoveredLink != '') {
-                        callback([response.hoveredLink], [tab_url_and_title]);
+                        callback([response.hoveredLink], [tab_url_and_title], highlight_src_on_page);
                     } else {
-                        callback([], []);
+                        callback([], [], highlight_src_on_page);
                     }
                 });
             });
@@ -1076,6 +1132,8 @@ function get_urls_from_data(action, source_data, callback) {
                 active: true,
                 currentWindow: true
             }, function(tabs) {
+                highlight_src_on_page = true;
+                
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
                 } //fuck you, firefox
@@ -1090,9 +1148,9 @@ function get_urls_from_data(action, source_data, callback) {
                         console.log(chrome.runtime.lastError.message);
                     }
                     if (response !== undefined && response.hoveredImage && response.hoveredImage != '') {
-                        callback([response.hoveredImage], [tab_url_and_title]);
+                        callback([response.hoveredImage], [tab_url_and_title], highlight_src_on_page);
                     } else {
-                        callback([], []);
+                        callback([], [], highlight_src_on_page);
                     }
                 });
             });
@@ -1103,7 +1161,7 @@ function get_urls_from_data(action, source_data, callback) {
 
     if (!noCallbackAtEnd) {
         var urls_titles = repeat_item(tab_url_and_title, res.length);
-        callback(res, urls_titles);
+        callback(res, urls_titles, highlight_src_on_page);
     }
 }
 
@@ -1158,7 +1216,23 @@ function simple_lookup_action(action, urls) {
     }
 }
 
-function send_to_hydrus_action(action, urls, tab_urls_and_titles) {
+function highlight_url_on_page(url) {
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        if (chrome.runtime.lastError) {
+            console.log(chrome.runtime.lastError);
+        } //fuck you, firefox
+        chrome.tabs.sendMessage(tabs[0].id, {
+            what: "highlightURL",
+            url: url
+        });
+    });
+}
+
+function send_to_hydrus_action(action, urls, tab_urls_and_titles, highlight_src_on_page) {
+    var highlight_src_on_page = highlight_src_on_page || false;
     if (urls.length == 0) {
         notify_error(action, 'no_urls_to_send', 'No URLs to send', 'There were no URLs found to send to Hydrus!');
         return;
@@ -1166,6 +1240,7 @@ function send_to_hydrus_action(action, urls, tab_urls_and_titles) {
     get_tag_page_data_as_needed(action, function(tag_page_data) {
         if (tag_page_data === null) return null;
         if (urls.length == 1) {
+            if(highlight_src_on_page) highlight_url_on_page(urls[0]);
             download_url(urls[0], tag_page_data, action, '', tab_urls_and_titles.length == 0 ? {} : tab_urls_and_titles[0]);
             notify_succ(action, 'url_sent', 'URL sent to Hydrus', urls[0]);
         } else {
@@ -1178,12 +1253,14 @@ function send_to_hydrus_action(action, urls, tab_urls_and_titles) {
                         if (delay > 0 && j > 0) {
                             function outer(k, url, tag_page_data, action, tab_url_and_title) {
                                 setTimeout(function() {
+                                    if(highlight_src_on_page) highlight_url_on_page(url);
                                     download_url(url, tag_page_data, action, '', tab_url_and_title);
                                     decreaseQueueJobCount(1);
                                 }, delay * k);
                             }
                             outer(j, urls[j], tag_page_data, action, tab_urls_and_titles.length < j + 1 ? {} : tab_urls_and_titles[j]);
                         } else {
+                            if(highlight_src_on_page) highlight_url_on_page(urls[j]);
                             download_url(urls[j], tag_page_data, action, '', tab_urls_and_titles.length < j + 1 ? {} : tab_urls_and_titles[j]);
                         }
                     }
@@ -1329,7 +1406,7 @@ function iqdb_saucenao_action(action, tag_page_data, lookup_config, url) {
     }
 }
 
-function download_or_send_cookies(mode, menuData, action_data, autosend_url) {
+function download_or_send_cookies(mode, menuData, action_data, autosend_url, autosend_callback) {
     chrome.storage.sync.get({
         AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
         AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY
@@ -1356,6 +1433,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url) {
         chrome.cookies.getAll(filter, function(cookies) {
 
             var allcookies = '# Netscape HTTP Cookie File\n\n';
+            var allcookies_array = [];
             for (var idx in cookies) {
                 var cookie = cookies[idx];
                 var text = cookie.domain + "\t";
@@ -1373,6 +1451,9 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url) {
                 text += cookie.name + "\t";
                 text += cookie.value + "\n";
                 allcookies += text;
+                if(mode == 'send' || mode == 'autocookies') {
+                    allcookies_array.push([cookie.name, cookie.value, cookie.domain, cookie.path, Number(expiration_date)]);
+                }
             }
 
             if (chrome.runtime.lastError) {
@@ -1380,9 +1461,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url) {
             }
 
             if (mode == 'send' || mode == 'autocookies') {
-                //TODO: send 'allcookies' via Hydrus API here
-                //TODO: also support for notifications: autocookies fails are always displayed, success depending on the settings
-                //     'send' notifications are basedo on the notify property
+                send_cookies(action_data, allcookies_array, autosend_callback);
             } else if (open_page) {
                 chrome.tabs.create({
                     url: "data:text/plain;base64," + btoa(allcookies)
@@ -1427,8 +1506,8 @@ function execute_user_action(action_id, action_data) {
                     open_links_action(a);
                 } else if (a['action'] == 'send_to_hydrus') {
                     function wrapper(a_) {
-                        get_urls_from_data(a_, action_data, function(urls, tab_urls_titles) {
-                            send_to_hydrus_action(a_, urls, tab_urls_titles);
+                        get_urls_from_data(a_, action_data, function(urls, tab_urls_titles, highlight_src_on_page) {
+                            send_to_hydrus_action(a_, urls, tab_urls_titles, highlight_src_on_page);
                         });
                     };
                     wrapper(a);
@@ -1638,19 +1717,32 @@ var check_autosend_cookies = function() {
             var currTime = (+new Date());
             if(currTime-items.AutoCookiesLastTime >= items.AutoCookiesDays * 86400) {
                 var urls = items.AutoCookiesDomains.split("\n");
+                autoCookieCounter = urls.length;
+                autoCookieOK = true;
                 for(var i = 0; i < urls.length; i++) {
                     if(urls[i].trim().length > 0) {
-                        download_or_send_cookies('autocookies', {}, {}, urls[i].trim());
+                        download_or_send_cookies('autocookies', {}, {}, urls[i].trim(), function(succ) {
+                            autoCookieCounter = autoCookieCounter - 1;
+                            autoCookieOK = autoCookieOK && succ;
+                            if(autoCookieCounter == 0) {
+                                if(autoCookieOK) {
+                                    chrome.storage.sync.set({
+                                        AutoCookiesLastTime: currTime
+                                    });
+                                    if(items.AutoCookiesNotify) {
+                                        notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were automatically sent to Hydrus according to schedule.', '');
+                                    }
+                                } else {
+                                    notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies to Hydrus', 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?', '');
+                                }
+                            }
+                        });
                     }
                 }
-                chrome.storage.sync.set({
-                    AutoCookiesLastTime: currTime
-                });
-                //TODO: notify
             }
         }
     });
 }
 
 check_autosend_cookies();
-setInterval(check_autosend_cookies, 1000 * 3600);
+setInterval(check_autosend_cookies, 1000 * 5 * 60);

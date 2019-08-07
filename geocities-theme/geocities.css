@@ -1,0 +1,92 @@
+body, #main {
+    background: black url('chrome-extension://__MSG_@@extension_id__/geocities-theme/color_dark_grey_67.gif') repeat;
+    cursor: url(chrome-extension://__MSG_@@extension_id__/geocities-theme/ani717.ani), url(chrome-extension://__MSG_@@extension_id__/geocities-theme/ani717.png), default !important;
+}
+
+#title {
+    background: yellow;
+    background: -webkit-linear-gradient(right, red, orange, yellow, green, blue, indigo, violet);
+    background: -o-linear-gradient(right, red, orange, yellow, green, blue, indigo, violet);
+    background: -moz-linear-gradient(right, red, orange, yellow, green, blue, indigo, violet);
+    background: linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+input,
+textarea,
+select,
+button {
+    background: red;
+    color: blue;
+    cursor: url(chrome-extension://__MSG_@@extension_id__/geocities-theme/ani717.ani), url(chrome-extension://__MSG_@@extension_id__/geocities-theme/ani717.png), default !important;
+    border: 10px ridge;
+    font-family: Comic Sans;
+    text-shadow: -1px 0 white, 0 1px white, 1px 0 white, 0 -1px white;
+}
+
+body:after {
+    display: block;
+    content: "";
+    width: 100%;
+    height: 2em;
+    background: url('chrome-extension://__MSG_@@extension_id__/geocities-theme/fire.gif');
+    background-size: contain;
+}
+
+#title:after,
+#title:before {
+    display: inline-block;
+    content: "";
+    width: 3em;
+    height: 2em;
+    background: url('chrome-extension://__MSG_@@extension_id__/geocities-theme/title.gif');
+    background-size: contain;
+    -moz-animation: 3s ease 0s normal none infinite swing;
+    -moz-transform-origin: center top;
+    -webkit-animation: swing 3s infinite ease-in-out;
+    -webkit-transform-origin: top;
+    transition: transform 3s;
+    transform-style: preserve-3d;
+}
+
+@-moz-keyframes swing {
+    0% {
+        -moz-transform: rotateY(55deg)
+    }
+
+    50% {
+        -moz-transform: rotateY(0deg)
+    }
+
+    100% {
+        -moz-transform: rotateY(-55deg)
+    }
+}
+
+@-webkit-keyframes swing {
+    0% {
+        -webkit-transform: rotateY(55deg)
+    }
+
+    50% {
+        -moz-transform: rotateY(0deg)
+    }
+
+    100% {
+        -webkit-transform: rotateY(-55deg)
+    }
+}
+
+table tr td,
+#title,
+#queueTitle,
+#clientTitle,
+#currTabTitle,
+#tabinfo,
+#queue,
+#main,
+a,
+#currentClient {
+    color: yellow !important;
+}

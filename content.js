@@ -54,6 +54,7 @@ function getSelectionHTML() {
 
 var currentHoveredLink = '';
 var currentHoveredImage = '';
+var sentURLFeedback = false;
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
@@ -80,6 +81,10 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             result: true
         });
+    } else if (request.what == "highlightURL") {
+        if(sentURLFeedback) {
+            highlight_url(request.url);
+        }
     } else if (request.what == "confirm") {
         sendResponse({
             result: window.confirm(request.text)
@@ -267,6 +272,74 @@ function process_lookup_queue(url, element) {
             }
         });
     }
+    if (chrome.runtime.lastError) {
+        console.log(chrome.runtime.lastError);
+    }
+}
+
+function highlight_if_match(element_url, element, target_url) {
+    if(target_url == element_url) {
+        //var orig_border_style = element.css('border-style');
+        //var orig_border_color = element.css('border-color');
+        //var orig_border_width = element.css('border-width');
+        element.css('border-style', 'dashed');
+        element.css('border-width', '3px');
+        element.css('border-color', 'orange');
+        setTimeout(function() {
+            element.css('border-color', 'black');
+            setTimeout(function() {
+                element.css('border-color', 'orange');
+                setTimeout(function() {
+                    element.css('border-color', 'black');
+                    setTimeout(function() {
+                        element.css('border-color', 'orange');
+                        setTimeout(function() {
+                            element.css('border-color', 'black');
+                            setTimeout(function() {
+                                element.css('border-color', 'orange');
+                            }, 250);
+                        }, 250);
+                    }, 250);
+                }, 250);
+            }, 250);
+        }, 250);
+    }
+}
+
+function highlight_url(url) {
+    var pixiv = window.location.href.indexOf('pixiv.net') != -1;
+    $("img").each(function() {
+            if ($(this).parent().prop("tagName") != "A") {
+                highlight_if_match($(this).prop('src'), $(this), url);
+        }
+    });
+    $("a").each(function() {
+            var children_found = false;
+            var href = this.href;
+            $(this).children().each(function() {
+                    if ($(this).prop("tagName") == "IMG") {
+                        children_found = true;
+                        highlight_if_match($(this).prop('src'), $(this), url);
+                        highlight_if_match(href, $(this), url);
+                    } else if ($(this).prop("tagName") == "DIV") {
+                        if (pixiv) {
+                            if (!$(this).is(':first-child')) {
+                                children_found = true;
+                                highlight_if_match(href, $(this), url);
+                            }
+                        }
+                        var bkgname = get_div_bkg_image($(this));
+                        if (bkgname != "") {
+                            children_found = true;
+                            highlight_if_match(bkgname, $(this), url);
+                            highlight_if_match(href, $(this), url);
+                        }
+                    }
+            });
+            if (!children_found) {
+                highlight_if_match(href, $(this), url);
+            }
+    });
     if (chrome.runtime.lastError) {
         console.log(chrome.runtime.lastError);
     }
@@ -490,6 +563,7 @@ $(document).ready(function() {
         InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
         InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT,
         InlineLinkOpacity: DEFAULT_INLINE_LINK_OPACITY,
+        SentURLFeedback: DEFAULT_SENT_URL_FEEDBACK,
         AllowOpacity: DEFAULT_ALLOW_OPACITY,
         AllowBorders: DEFAULT_ALLOW_BORDERS,
         RedBorderColor: DEFAULT_RED_BORDER_COLOR,
@@ -503,6 +577,7 @@ $(document).ready(function() {
             opacity = items.InlineLinkOpacity;
             allowOpacity = items.AllowOpacity;
             allowBorders = items.AllowBorders;
+            sentURLFeedback = items.SentURLFeedback;
             redBorderColor = items.RedBorderColor;
             greenBorderColor = items.GreenBorderColor;
             yellowBorderColor = items.YellowBorderColor;
