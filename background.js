@@ -1716,7 +1716,7 @@ var check_autosend_cookies = function() {
     }, function(items) {
         if(items.AutoCookies) {
             var currTime = (+new Date());
-            if(currTime-items.AutoCookiesLastTime >= items.AutoCookiesDays * 86400) {
+            if(currTime-items.AutoCookiesLastTime >= items.AutoCookiesDays * 86400 * 1000) {
                 var urls = items.AutoCookiesDomains.split("\n");
                 autoCookieCounter = urls.length;
                 autoCookieOK = true;
