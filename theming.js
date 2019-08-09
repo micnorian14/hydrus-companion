@@ -29,7 +29,9 @@ chrome.storage.sync.get({
             $('input').fadeOut(500).fadeIn(500, blink);
         })();
     } else if(items.ColorScheme == 'geocities') {
-      $("head").append($("<link rel='stylesheet' href='geocities-theme/geocities.css' type='text/css' media='screen' />"));
+      $("head").append($("<link rel='stylesheet' href='themes/geocities/geocities.css' type='text/css' media='screen' />"));
+    } else if(items.ColorScheme == 'senko') {
+      $("head").append($("<link rel='stylesheet' href='themes/senko/theme.css' type='text/css' media='screen' />"))
     }
     
     if(items.Snow) {
