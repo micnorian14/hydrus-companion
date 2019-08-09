@@ -1,0 +1,159 @@
+/* Popup */
+
+.popup {
+  background-attachment: fixed;
+  background-color: #fff;
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/senko/bg.jpg'),
+    url('moz-extension://__MSG_@@extension_id__/themes/senko/bg.jpg');
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  box-sizing: border-box;
+  margin: 0;
+  width: 600px;
+}
+
+.popup #title {
+  color: #af4631;
+  padding-top: 6px;
+  margin: 0 0 150px 300px;
+}
+
+.popup #title::before {
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/senko/icon.png'),
+    url('moz-extension://__MSG_@@extension_id__/themes/senko/icon.png');
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border: 1px solid #af4631;
+  content: '';
+  height: 30px;
+  margin-right: 5px;
+  width: 30px;
+}
+
+.popup #title img {
+  display: none;
+}
+
+.popup #currentClient,
+.popup #queue {
+  color: #af4631;
+  margin: 0 10px 6px 300px;
+}
+
+.popup #currTabTitle {
+  color: #af4631;
+  margin: 0 10px 0 300px;
+}
+
+.popup #tabinfo {
+  color: #af4631;
+  margin: 0 10px 6px 300px;
+}
+
+.popup #currentClient a,
+.popup #queue a,
+.popup #tabinfo a {
+  color: inherit;
+}
+
+.popup #buttons {
+  padding: 0 10px 0 300px;
+}
+
+.popup #buttons button {
+  background-color: rgba(175, 70, 49, 0.75);
+  border-radius: 6px;
+  font-size: 14px;
+  height: auto;
+  margin-bottom: 2px;
+  padding: 8px 10px;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.popup #buttons button::before,
+.popup #buttons button::after {
+  content: none;
+}
+
+.popup #buttons button:last-of-type {
+  margin-bottom: 0;
+}
+
+.popup #buttons button:hover {
+  background-color: #af4631;
+  color: #fff;
+}
+
+.popup #buttons + table {
+  background-color: #fff;
+  border-collapse: collapse;
+}
+
+.popup #buttons + table tr td {
+  padding: 6px 10px;
+}
+
+.popup #buttons + table tr td a {
+  color: #af4631 !important;
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+}
+
+.popup #buttons + table tr td a::after {
+  background-color: #af4631;
+  bottom: 0;
+  content: '';
+  height: 1px;
+  left: 50%;
+  position: absolute;
+  transition:
+    left 200ms ease,
+    width 200ms ease;
+  width: 0;
+}
+
+.popup #buttons + table tr td a:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+/* Options and manual */
+
+.page {
+  background-color: #fff;
+}
+
+.page #title::before {
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/senko/icon.png'),
+    url('moz-extension://__MSG_@@extension_id__/themes/senko/icon.png');
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border: 1px solid #af4631;
+  content: '';
+  height: 60px;
+  margin-right: 10px;
+  width: 60px;
+}
+
+.page #title img {
+  display: none;
+}
+
+.page #main {
+  background-color: rgba(175, 70, 49, 0.75);
+  border-radius: 6px;
+  color: #fff;
+}
+
+.page #main a {
+  color: inherit;
+}
