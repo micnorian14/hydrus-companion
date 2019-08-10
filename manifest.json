@@ -24,7 +24,8 @@
       },
       "manifest_version": 2,
       "web_accessible_resources": [
-           "geocities-theme/*"
+           "themes/geocities/*",
+           "themes/senko/*"
       ],
       "commands": {
           "action-1": {
