@@ -1,0 +1,163 @@
+/* Popup */
+
+.popup {
+  background-attachment: fixed;
+  background-color: #f9f7f7;
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/mouse/bg.png'),
+    url('moz-extension://__MSG_@@extension_id__/themes/mouse/bg.png');
+  background-position: left top;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 500px;
+  width: 800px;
+}
+
+.popup #title {
+  color: black;
+  padding: 6px 0 10px;
+  margin: 0 0 auto 450px;
+}
+
+.popup #title::before {
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/mouse/icon.jpg'),
+    url('moz-extension://__MSG_@@extension_id__/themes/mouse/icon.jpg');
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border: 1px solid black;
+  content: '';
+  height: 30px;
+  margin-right: 5px;
+  width: 30px;
+}
+
+.popup #title img {
+  display: none;
+}
+
+.popup #currentClient,
+.popup #queue {
+  color: black;
+  margin: 0 10px 6px 450px;
+}
+
+.popup #currTabTitle {
+  color: black;
+  margin: 0 10px 0 4500px;
+}
+
+.popup #tabinfo {
+  color: black;
+  margin: 0 10px 6px 450px;
+}
+
+.popup #currentClient a,
+.popup #queue a,
+.popup #tabinfo a {
+  color: inherit;
+}
+
+.popup #buttons {
+  padding: 0 10px 0 450px;
+}
+
+.popup #buttons button {
+  background-color: rgba(33, 33, 33, 0.75);
+  border-radius: 6px;
+  font-size: 14px;
+  height: auto;
+  margin-bottom: 2px;
+  padding: 8px 10px;
+  color: white;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.popup #buttons button::before,
+.popup #buttons button::after {
+  content: none;
+}
+
+.popup #buttons button:last-of-type {
+  margin-bottom: 0;
+}
+
+.popup #buttons button:hover {
+  background-color: #d84221;
+  color: white;
+}
+
+.popup #buttons + table {
+  background-color: #f9f7f7;
+  border-collapse: collapse;
+}
+
+.popup #buttons + table tr td {
+  padding: 6px 10px;
+}
+
+.popup #buttons + table tr td a {
+  color: black !important;
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+}
+
+.popup #buttons + table tr td a::after {
+  background-color: #d84221;
+  bottom: 0;
+  content: '';
+  height: 1px;
+  left: 50%;
+  position: absolute;
+  transition:
+    left 200ms ease,
+    width 200ms ease;
+  width: 0;
+}
+
+.popup #buttons + table tr td a:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+/* Options and manual */
+
+.page {
+  background-color: #f9f7f7;
+}
+
+.page #title::before {
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/mouse/icon.jpg'),
+    url('moz-extension://__MSG_@@extension_id__/themes/mouse/icon.jpg');
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border: 1px solid black;
+  content: '';
+  height: 60px;
+  margin-right: 10px;
+  width: 60px;
+}
+
+.page #title img {
+  display: none;
+}
+
+.page #main {
+  background-color: rgba(33, 33, 33, 0.75);
+  border-radius: 6px;
+  color: white;
+}
+
+.page #main a {
+  color: inherit;
+}

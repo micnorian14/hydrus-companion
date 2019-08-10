@@ -33,6 +33,10 @@ chrome.storage.sync.get({
       $("head").append($("<link rel='stylesheet' href='themes/geocities/geocities.css' type='text/css' media='screen' />"));
     } else if(items.ColorScheme == 'senko') {
       $("head").append($("<link rel='stylesheet' href='themes/senko/theme.css' type='text/css' media='screen' />"))
+    } else if(items.ColorScheme == 'facebook') {
+      $("head").append($("<link rel='stylesheet' href='themes/facebook/theme.css' type='text/css' media='screen' />"))
+    } else if(items.ColorScheme == 'mouse') {
+      $("head").append($("<link rel='stylesheet' href='themes/mouse/theme.css' type='text/css' media='screen' />"))
     }
 
     if(items.Snow) {
