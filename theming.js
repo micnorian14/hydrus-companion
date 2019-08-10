@@ -2,7 +2,8 @@
 $(document).ready(function() {
 chrome.storage.sync.get({
     ColorScheme: DEFAULT_COLOR_SCHEME,
-    Snow: DEFAULT_SNOW
+    Snow: DEFAULT_SNOW,
+    Sakura: DEFAULT_SAKURA
 }, function(items) {
     if(items.ColorScheme == 'night') {
         $("body").attr("style", "background-color:#343434; color:#c9c5bd;");
@@ -33,11 +34,16 @@ chrome.storage.sync.get({
     } else if(items.ColorScheme == 'senko') {
       $("head").append($("<link rel='stylesheet' href='themes/senko/theme.css' type='text/css' media='screen' />"))
     }
-    
+
     if(items.Snow) {
         snowStorm.flakesMaxActive = 128;  // show more snow on screen at once
         snowStorm.useTwinkleEffect = true; // let the snow flicker in and out of view
         snowStorm.start();
+    }
+
+    if(items.Sakura) {
+        $("head").append($("<link rel='stylesheet' href='sakura.css' type='text/css' media='screen' />"))
+        var sakura = new Sakura('body');
     }
 });
 });

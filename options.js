@@ -544,6 +544,7 @@ function save_options() {
                     AutoCookiesKeepSessionCookies: document.getElementById('AutoCookiesKeepSessionCookies').checked,
                     AutoCookiesNotify: document.getElementById('AutoCookiesNotify').checked,
                     Snow: document.getElementById('Snow').checked,
+                    Sakura: document.getElementById('Sakura').checked,
                     TagInputSeparator: document.getElementById('TagInputSeparator').value,
                     AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
                     InlineLookupLimit: document.getElementById('InlineLookupLimit').value,
@@ -602,6 +603,7 @@ function restore_options() {
             AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
             AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
             Snow: DEFAULT_SNOW,
+            Sakura: DEFAULT_SAKURA,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
             DefaultPage: DEFAULT_DEFAULT_PAGE,
@@ -650,6 +652,7 @@ function restore_options() {
             document.getElementById('AutoCookiesKeepSessionCookies').checked = items.AutoCookiesKeepSessionCookies;
             document.getElementById('AutoCookiesNotify').checked = items.AutoCookiesNotify;
             document.getElementById('Snow').checked = items.Snow;
+            document.getElementById('Sakura').checked = items.Sakura;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
             document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
             document.getElementById('DefaultPage').value = items.DefaultPage;
