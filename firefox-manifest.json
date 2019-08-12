@@ -36,7 +36,8 @@
            "themes/geocities/*",
            "themes/senko/*",
            "themes/mouse/*",
-           "themes/facebook/*"
+           "themes/facebook/*",
+           "themes/captain-shinobu/*"
       ],
       "commands": {
           "action-1": {

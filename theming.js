@@ -5,6 +5,8 @@ chrome.storage.sync.get({
     Snow: DEFAULT_SNOW,
     Sakura: DEFAULT_SAKURA
 }, function(items) {
+    $('.popup #buttons + table tr td[class*="source-"]').remove()
+
     if(items.ColorScheme == 'night') {
         $("body").attr("style", "background-color:#343434; color:#c9c5bd;");
         $("#main").attr("style", "background-color:#2b2b2b; color:#c9c5bd;");
@@ -37,6 +39,18 @@ chrome.storage.sync.get({
       $("head").append($("<link rel='stylesheet' href='themes/facebook/theme.css' type='text/css' media='screen' />"))
     } else if(items.ColorScheme == 'mouse') {
       $("head").append($("<link rel='stylesheet' href='themes/mouse/theme.css' type='text/css' media='screen' />"))
+    } else if(items.ColorScheme == 'captain-shinobu') {
+      $('.popup #buttons + table tr').append(
+        `<td class="source-captain-shinobu" align="center">
+          <a
+            href="https://www.pixiv.net/member_illust.php?mode=medium&illust_id=39590259"
+            target="_blank"
+            rel="noopener">
+            Image Source
+          </a>
+        </td>`
+      )
+      $("head").append($("<link rel='stylesheet' href='themes/captain-shinobu/theme.css' type='text/css' media='screen' />"))
     }
 
     if(items.Snow) {
