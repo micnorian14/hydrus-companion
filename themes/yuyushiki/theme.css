@@ -92,6 +92,7 @@
   bottom: 0;
   width: 100%;
   height: 25px;
+  white-space: nowrap;
 }
 
 .popup #buttons + table tr td {
