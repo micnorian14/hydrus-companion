@@ -52,7 +52,17 @@ chrome.storage.sync.get({
       )
       $("head").append($("<link rel='stylesheet' href='themes/captain-shinobu/theme.css' type='text/css' media='screen' />"))
     } else if(items.ColorScheme == 'yuyushiki') {
-        $("head").append($("<link rel='stylesheet' href='themes/yuyushiki/theme.css' type='text/css' media='screen' />"))
+      $('.popup #buttons + table tr').append(
+        `<td class="source-yuyushiki" align="center">
+          <a
+            href="https://yuyushiki.net"
+            target="_blank"
+            rel="noopener">
+            Image Source
+          </a>
+        </td>`
+      )
+      $("head").append($("<link rel='stylesheet' href='themes/yuyushiki/theme.css' type='text/css' media='screen' />"))
     }
 
     if(items.Snow) {
