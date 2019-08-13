@@ -34,16 +34,6 @@ chrome.storage.sync.get({
     } else if(items.ColorScheme == 'geocities') {
       $("head").append($("<link rel='stylesheet' href='themes/geocities/geocities.css' type='text/css' media='screen' />"));
     } else if(items.ColorScheme == 'senko') {
-      $('.popup #buttons + table tr').append(
-        `<td class="source-senko" align="center">
-          <a
-            href="https://www.pixiv.net/member_illust.php?mode=medium&illust_id=74662033"
-            target="_blank"
-            rel="noopener">
-            Image Source
-          </a>
-        </td>`
-      )
       $("head").append($("<link rel='stylesheet' href='themes/senko/theme.css' type='text/css' media='screen' />"))
     } else if(items.ColorScheme == 'facebook') {
       $("head").append($("<link rel='stylesheet' href='themes/facebook/theme.css' type='text/css' media='screen' />"))
@@ -61,6 +51,8 @@ chrome.storage.sync.get({
         </td>`
       )
       $("head").append($("<link rel='stylesheet' href='themes/captain-shinobu/theme.css' type='text/css' media='screen' />"))
+    } else if(items.ColorScheme == 'yuyushiki') {
+        $("head").append($("<link rel='stylesheet' href='themes/yuyushiki/theme.css' type='text/css' media='screen' />"))
     }
 
     if(items.Snow) {
