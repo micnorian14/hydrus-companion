@@ -28,7 +28,8 @@
            "themes/senko/*",
            "themes/mouse/*",
            "themes/facebook/*",
-           "themes/captain-shinobu/*"
+           "themes/captain-shinobu/*",
+           "themes/yuyushiki/*"
       ],
       "commands": {
           "action-1": {
