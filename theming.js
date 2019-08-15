@@ -3,11 +3,23 @@ $(document).ready(function() {
 chrome.storage.sync.get({
     ColorScheme: DEFAULT_COLOR_SCHEME,
     Snow: DEFAULT_SNOW,
-    Sakura: DEFAULT_SAKURA
+    Sakura: DEFAULT_SAKURA,
+    RandomTheme: DEFAULT_RANDOM_THEME
 }, function(items) {
+    var theme = items.ColorScheme;
+    var rndThemes = items.RandomTheme.split(",");
+    var rndThemesClean = [];
+    var acceptedThemes = ['default', 'night', 'l337 h4x0r', 'geocities', 'senko', 'facebook', 'mouse', 'captain shinobu', 'crow', 'stars', 'poi', 'pout', 'laffey', 'unicorn'];                
+    for(var i = 0; i < rndThemes.length; i++) {
+        if(acceptedThemes.indexOf(rndThemes[i].trim()) > -1) rndThemesClean.push(rndThemes[i].trim());
+    }
+    if(rndThemesClean.length > 0) {
+        theme = rndThemesClean[Math.floor(Math.random()*rndThemesClean.length)];
+    }
+
     $('.popup #buttons + table tr td[class*="source-"]').remove()
 
-    if(items.ColorScheme == 'night') {
+    if(theme == 'night') {
         $("body").attr("style", "background-color:#343434; color:#c9c5bd;");
         $("#main").attr("style", "background-color:#2b2b2b; color:#c9c5bd;");
         $("a").attr("style", "color:#c9c5bd;");
@@ -15,7 +27,7 @@ chrome.storage.sync.get({
         $("select").attr("style", "background-color:#343434; color:#c9c5bd;");
         $("input").attr("style", "background-color:#343434; color:#c9c5bd;");
         $("select").attr("style", "background-color:#343434; color:#c9c5bd;");
-    } else if(items.ColorScheme == 'haxor') {
+    } else if(theme == 'l337 h4x0r') {
         $("body").attr("style", "background-color:black; color:#39FF14; font-family:monospace !important;");
         $("#main").attr("style", "background-color:black; color:#39FF14;");
         $("a").attr("style", "color:#39FF14 !important; animation: blinker 1s step-start infinite; @keyframes blinker { 50% { opacity: 0; } }");
@@ -31,15 +43,27 @@ chrome.storage.sync.get({
             $('select').fadeOut(500).fadeIn(500, blink);
             $('input').fadeOut(500).fadeIn(500, blink);
         })();
-    } else if(items.ColorScheme == 'geocities') {
+    } else if(theme == 'geocities') {
       $("head").append($("<link rel='stylesheet' href='themes/geocities/geocities.css' type='text/css' media='screen' />"));
-    } else if(items.ColorScheme == 'senko') {
+    } else if(theme == 'senko') {
       $("head").append($("<link rel='stylesheet' href='themes/senko/theme.css' type='text/css' media='screen' />"))
-    } else if(items.ColorScheme == 'facebook') {
+    } else if(theme == 'facebook') {
       $("head").append($("<link rel='stylesheet' href='themes/facebook/theme.css' type='text/css' media='screen' />"))
-    } else if(items.ColorScheme == 'mouse') {
+    } else if(theme == 'mouse') {
       $("head").append($("<link rel='stylesheet' href='themes/mouse/theme.css' type='text/css' media='screen' />"))
-    } else if(items.ColorScheme == 'captain-shinobu') {
+    } else if(theme == 'crow') {
+      $("head").append($("<link rel='stylesheet' href='themes/crow/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'stars') {
+      $("head").append($("<link rel='stylesheet' href='themes/stars/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'poi') {
+      $("head").append($("<link rel='stylesheet' href='themes/poi/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'pout') {
+      $("head").append($("<link rel='stylesheet' href='themes/pout/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'laffey') {
+      $("head").append($("<link rel='stylesheet' href='themes/laffey/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'unicorn') {
+      $("head").append($("<link rel='stylesheet' href='themes/unicorn/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'captain shinobu') {
       $('.popup #buttons + table tr').append(
         `<td class="source-captain-shinobu" align="center">
           <a

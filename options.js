@@ -519,6 +519,7 @@ function save_options() {
                     APIKey: document.getElementById('APIKey').value,
                     APIURL: document.getElementById('APIURL').value,
                     ClientIDs: document.getElementById('ClientIDs').value,
+                    RandomTheme: document.getElementById('RandomTheme').value,
                     CurrentClient: currClient,
                     IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
                     IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
@@ -578,6 +579,7 @@ function restore_options() {
             APIKey: DEFAULT_API_KEY,
             APIURL: DEFAULT_API_URL,
             ClientIDs: DEFAULT_CLIENT_IDS,
+            RandomTheme: DEFAULT_RANDOM_THEME,
             CurrentClient: DEFAULT_CURRENT_CLIENT,
             IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
             IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
@@ -622,6 +624,7 @@ function restore_options() {
             document.getElementById('APIKey').value = items.APIKey;
             document.getElementById('APIURL').value = items.APIURL;
             document.getElementById('ClientIDs').value = items.ClientIDs;
+            document.getElementById('RandomTheme').value = items.RandomTheme;
             document.getElementById('CurrentClient').value = items.CurrentClient;
             document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
             document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;
