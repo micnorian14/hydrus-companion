@@ -1,0 +1,188 @@
+/* Popup */
+
+.popup {
+  background-attachment: fixed;
+  background-color: #fff;
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/yuyushiki/bg.jpg'),
+    url('moz-extension://__MSG_@@extension_id__/themes/yuyushiki/bg.jpg');
+  background-position: left top;
+  background-repeat: repeat;
+  background-size: 50%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 350px;
+  width: 600px;
+}
+
+.popup #title img {
+  display: none;
+}
+
+.popup #title,
+.popup #currentClient,
+.popup #queue,
+.popup #currTabTitle,
+.popup #tabinfo {
+  color: #8972B3;
+  margin-left: 300px;
+}
+
+.popup #currentClient a,
+.popup #queue a,
+.popup #tabinfo a {
+  color: inherit;
+}
+
+.popup #buttons {
+  padding: 0 10px 0 300px;
+}
+
+.popup #buttons button {
+  color: #272728;
+  border-radius: 6px;
+  font-size: 14px;
+  height: auto;
+  margin-bottom: 2px;
+  padding: 8px 10px;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.popup #buttons button:nth-of-type(6n+1) {
+  background-color: rgba(255, 125, 133, .75);
+}
+
+.popup #buttons button:nth-of-type(6n+2) {
+  background-color: rgba(255, 182, 62, .75);
+}
+
+.popup #buttons button:nth-of-type(6n+3) {
+  background-color: rgba(255, 78, 145, .75);
+}
+.popup #buttons button:nth-of-type(6n+4) {
+  background-color: rgba(144, 213, 24, .75);
+}
+
+.popup #buttons button:nth-of-type(6n+5) {
+  background-color: rgba(78, 194, 255, .75);
+}
+
+.popup #buttons button:nth-of-type(6n+6) {
+  background-color: rgba(233, 215, 123, .75);
+}
+
+.popup #buttons button::before,
+.popup #buttons button::after {
+  content: none;
+}
+
+.popup #buttons button:hover {
+  filter: brightness(85%);
+}
+
+.popup #buttons + table {
+  background-color: rgba(255, 255, 255, .75);
+  border-collapse: collapse;
+  clear: both;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 25px;
+  white-space: nowrap;
+}
+
+.popup #buttons + table tr td {
+  padding: 6px 10px;
+}
+
+.popup #buttons + table tr td a {
+  color: #8972B3 !important;
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+}
+
+.popup #buttons + table tr td a::after {
+  background-color: #8972B3;
+  bottom: 0;
+  content: '';
+  height: 1px;
+  left: 50%;
+  position: absolute;
+  transition:
+    left 200ms ease,
+    width 200ms ease;
+  width: 0;
+}
+
+.popup #buttons + table tr td a:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+.popup::before {
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/yuyushiki/chara.png'),
+    url('moz-extension://__MSG_@@extension_id__/themes/yuyushiki/chara.png');
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  content: '';
+  height: 318px;
+  width: 300px;
+  position: fixed;
+  left: 5px;
+  bottom: 20px;
+}
+
+.popup::after {
+  content: '';
+  display: block;
+  height: 25px;
+}
+
+/* Options and manual */
+
+.page {
+  background-attachment: fixed;
+  background-color: #fff;
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/yuyushiki/bg.jpg'),
+    url('moz-extension://__MSG_@@extension_id__/themes/yuyushiki/bg.jpg');
+  background-position: left top;
+  background-repeat: repeat;
+  background-size: auto;
+}
+
+.page #title img {
+  display: none;
+}
+
+.page #main {
+  background-color: rgba(137, 114, 179, .75);
+  border-radius: 6px;
+  color: #fff;
+}
+
+.page #main a {
+  color: inherit;
+}
+
+.page::after {
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/yuyushiki/chara.png'),
+    url('moz-extension://__MSG_@@extension_id__/themes/yuyushiki/chara.png');
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  content: '';
+  height: 819px;
+  width: 775px;
+  position: fixed;
+  right: 10px;
+  bottom: 0;
+}

@@ -100,6 +100,7 @@
 
 .popup #buttons + table tr td {
   padding: 6px 10px;
+  width: 25% !important;
 }
 
 .popup #buttons + table tr td a {

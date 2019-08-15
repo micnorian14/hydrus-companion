@@ -34,7 +34,8 @@
            "themes/laffey/*",
            "themes/poi/*",
            "themes/pout/*",
-           "themes/crow/*"
+           "themes/crow/*",
+           "themes/yuyushiki/*"
       ],
       "commands": {
           "action-1": {
