@@ -229,7 +229,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div style="font-size:x-small; font-weight:bold;">Currently this only adds thread title tags on 4chan.
             </div>
             <br>
-            <div class="smalltitle"><b>Miscellaneous</b></div><br>
+            <div class="smalltitle"><b>Appearance</b></div><br>
             <label>Theme:
             <select id="ColorScheme">
                 <option value="default">default</option>
@@ -259,6 +259,11 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <label><input type="checkbox" id="Snow">Snow</label>
             <div style="font-size:x-small; font-weight:bold;">Save then refresh to see your choice applied.
             </div><br>
+            <label><input type="checkbox" id="SmolPopup">Compact popup panel (smaller buttons)</label>
+            <br><br>
+            <label>Default extension badge (icon) background color: <input type="text" id="ExtensionBadgeColor"></label>
+            <br><br>
+            <div class="smalltitle"><b>Miscellaneous</b></div><br>
             <label><input type="checkbox" id="AutoCookies">[EXPERIMENTAL] Automatically send cookies to Hydrus every <input style="width: 60px" id="AutoCookiesDays" type="number" min="0.001" max="99999" value="7" step=0.001></input> days from the following domains:</label>
             <br>
             <textarea id="AutoCookiesDomains" rows="10" cols="40"></textarea>
@@ -269,8 +274,6 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <label><input type="checkbox" id="AutoCookiesNotify">Notify when cookies were successfully sent to Hydrus</label>
             <div style="font-size:x-small; font-weight:bold;">Errors will always be reported.
             </div>
-            <br>
-            <label><input type="checkbox" id="SmolPopup">Compact popup panel appearance (smaller buttons)</label>
             <br>
             <label><input type="checkbox" id="CompactNotifications">Try to update existing visible notifications instead of creating multiple notifications of the same kind</label>
             <br>
@@ -286,8 +289,6 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div style="font-size:x-small; font-weight:bold;">If enabled, the old (before version 2.16) configuration format is used for editing the menus. If you change this option, you need to save settings then refresh this page for the change to take effect. You can switch back to the simplified format anytime.
             </div>
             <br>
-            <label>Default extension badge (icon) background color: <input type="text" id="ExtensionBadgeColor"></label>
-            <br><br>
             <label>Tag input separator: <input type="text" id="TagInputSeparator"></label>
             <br>
             <div style="font-size:x-small; font-weight:bold;">This is the character that will be used to separate tags in text inputs where multiple tags can be written in a single line. The default separator is ',' (comma).
@@ -300,6 +301,9 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br><br>
             <button id="save">Save settings</button>
             <button id="test">Test API access</button>
+            <button id="export">Export as JSON</button>
+            <button id="import" onclick="document.getElementById('file').click();">Import from JSON</button>
+            <input type="file" style="display:none;" id="file" name="file"/>
             <br>
             <div id="status"></div>
             <br>

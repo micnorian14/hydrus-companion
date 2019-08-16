@@ -573,7 +573,7 @@ function save_options() {
     });
 }
 
-function restore_options() {
+function get_all_options(callback) {
     getMenuConfig(function(MenuConfigRaw) {
         chrome.storage.sync.get({
             APIKey: DEFAULT_API_KEY,
@@ -621,6 +621,13 @@ function restore_options() {
             GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
             YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR
         }, function(items) {
+            items['MenuConfigRaw'] = MenuConfigRaw;
+            callback(items);
+        });
+    });
+}
+
+function restore_options(items) {
             document.getElementById('APIKey').value = items.APIKey;
             document.getElementById('APIURL').value = items.APIURL;
             document.getElementById('ClientIDs').value = items.ClientIDs;
@@ -636,9 +643,9 @@ function restore_options() {
             document.getElementById('SauceNaoSendOriginalNoResult').checked = items.SauceNaoSendOriginalNoResult;
             document.getElementById('SauceNaoSimilarity').value = items.SauceNaoSimilarity;
             if (items.RawJSONMenuConfig) {
-                document.getElementById('MenuConfig').value = MenuConfigRaw;
+                document.getElementById('MenuConfig').value = items.MenuConfigRaw;
             } else {
-                document.getElementById('MenuConfig').value = json_to_simplified_config(MenuConfigRaw);
+                document.getElementById('MenuConfig').value = json_to_simplified_config(items.MenuConfigRaw);
             }
             document.getElementById('CompactNotifications').checked = items.CompactNotifications;
             document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
@@ -670,7 +677,55 @@ function restore_options() {
             document.getElementById('RedBorderColor').value = items.RedBorderColor;
             document.getElementById('GreenBorderColor').value = items.GreenBorderColor;
             document.getElementById('YellowBorderColor').value = items.YellowBorderColor;
+}
+
+function restore_options_from_config() {
+    get_all_options(restore_options);
+}
+
+function export_options() {
+    get_all_options(function(items) {
+        var obj = URL.createObjectURL(new Blob([JSON.stringify(items)], {
+            type: 'text/json'
+        }));
+        var conflictAction = 'prompt';
+        if (get_extension_prefix().startsWith('moz')) {
+            conflictAction = 'uniquify';
+        }
+        chrome.downloads.download({
+            url: obj,
+            filename: 'hydrus-companion-settings.json',
+            conflictAction: conflictAction,
+            saveAs: true
+        }, function(dlid) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
         });
+    });
+}
+
+function import_options(evt) {
+    get_all_options(function(settings) {
+        var files = document.getElementById("file").files;
+        var status = document.getElementById("status");
+
+        if(files.length == 1) {
+            try {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var loaded_settings = JSON.parse(reader.result);
+                    for (var key in loaded_settings) {
+                        settings[key] = loaded_settings[key];
+                    }
+                    restore_options(settings);
+                    status.innerHTML = "Settings imported from JSON file. You still need to save them before they will take effect.";
+                }
+                reader.readAsText(files[0]);
+            } catch (error) {
+                status.innerHTML = "Error while importing settings: "+error;
+            }
+    }
     });
 }
 
@@ -738,9 +793,12 @@ function test_access() {
 
 meme();
 updateFreeSpaceText();
-document.addEventListener('DOMContentLoaded', restore_options);
+document.addEventListener('DOMContentLoaded', restore_options_from_config);
 document.getElementById('save').addEventListener('click', save_options);
 document.getElementById('test').addEventListener('click', test_access);
+document.getElementById('export').addEventListener('click', export_options);
+document.getElementById('file').addEventListener('change', import_options);
+
 
 $('#menu-help-default').click(function() {
     chrome.storage.sync.get({
