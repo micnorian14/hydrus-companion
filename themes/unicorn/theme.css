@@ -5,7 +5,7 @@
   background-color: #dfe1e0;
   background-image:
     url('chrome-extension://__MSG_@@extension_id__/themes/unicorn/UnicornEvent.png'), url('chrome-extension://__MSG_@@extension_id__/themes/unicorn/unicorn_bkg.png'),
-    url('moz-extension://__MSG_@@extension_id__/themes/pout/UnicornEvent.png'), url('chrome-extension://__MSG_@@extension_id__/themes/unicorn/unicorn_bkg.png');
+    url('moz-extension://__MSG_@@extension_id__/themes/unicorn/UnicornEvent.png'), url('moz-extension://__MSG_@@extension_id__/themes/unicorn/unicorn_bkg.png');
   background-position: left top;
   background-repeat: no-repeat, repeat;
   background-size: auto 100%;
