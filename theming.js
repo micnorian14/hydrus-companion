@@ -63,6 +63,19 @@ chrome.storage.sync.get({
       $("head").append($("<link rel='stylesheet' href='themes/mouse/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'crow') {
       $("head").append($("<link rel='stylesheet' href='themes/crow/theme.css' type='text/css' media='screen' />"))
+
+      var crow_noises = ['crowA.wav','crowB.wav','crowC.wav','crowD.wav','crowE.wav','crowF.wav','crowG.wav','crowH.wav'] 
+      const popup = document.querySelector('.popup');
+      if (popup) {
+        document.querySelector('.popup').addEventListener('click', function (event) {
+            if (event.target !== document.querySelector('#buttons') && event.target !== this) {
+                return;
+            }
+            var noise = crow_noises[Math.floor(Math.random()*crow_noises.length)];
+            (new Audio('themes/crow/'+noise)).play()
+      })
+      }
+
     } else if(theme == 'stars') {
       $("head").append($("<link rel='stylesheet' href='themes/stars/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'poi') {
@@ -85,7 +98,7 @@ chrome.storage.sync.get({
         </td>`
       )
       $("head").append($("<link rel='stylesheet' href='themes/captain-shinobu/theme.css' type='text/css' media='screen' />"))
-    } else if(items.ColorScheme == 'yuyushiki') {
+    } else if(theme == 'yuyushiki') {
       $('.popup #buttons + table tr').append(
         `<td class="source-yuyushiki" align="center">
           <a
