@@ -622,8 +622,6 @@ function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, pre
 }
 
 function try_match_tab_url_title(pattern, tab_url_title) {
-    chrome.extension.getBackgroundPage().alert('pattern:' + JSON.stringify(pattern));
-    chrome.extension.getBackgroundPage().alert('tab url title:' + JSON.stringify(tab_url_title));
     var result = pattern[3];
     if (pattern[0] != '') {
         var match = RegExp(pattern[0]).exec(tab_url_title.url);
