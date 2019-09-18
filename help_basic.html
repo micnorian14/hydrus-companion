@@ -107,11 +107,11 @@ add_siblings_and_parents = false
 target_page = "name"
 target_page_name = "HC"
 show_destination_page = true
-tags = {"local tags":["some tag","some other tag","tag3"]}
-ask_tags = [["local tags"]]
-tags_from_url = {"local tags":[["","",".*","page title:!tabTitle{0}"]]}
+tags = {"my tags":["some tag","some other tag","tag3"]}
+ask_tags = [["my tags"]]
+tags_from_url = {"my tags":[["","",".*","page title:!tabTitle{0}"]]}
 </pre>
-            <p>This will add a right-click menu item to images, videos, audio files, links and pages with the title "Send to Hydrus". It will only show notifications if the action fails (e.g. Hydrus is not running). Hydrus will not automatically apply parent and siblings tags to files resulting from this action. All resulting files will appear on a Hydrus downloader page named "HC", and Hydrus will switch to this page when files are sent to it. It adds some predefined tags but also asks the user for additional tags each time it is used. The title of the current tab is also added as a tag. All tags are added to the Hydrus tag service "local tags". Most of these properties can also be applied to actions that send multiple tabs to Hydrus.</p>
+            <p>This will add a right-click menu item to images, videos, audio files, links and pages with the title "Send to Hydrus". It will only show notifications if the action fails (e.g. Hydrus is not running). Hydrus will not automatically apply parent and siblings tags to files resulting from this action. All resulting files will appear on a Hydrus downloader page named "HC", and Hydrus will switch to this page when files are sent to it. It adds some predefined tags but also asks the user for additional tags each time it is used. The title of the current tab is also added as a tag. All tags are added to the Hydrus tag service "my tags". Most of these properties can also be applied to actions that send multiple tabs to Hydrus.</p>
             <h3><a id="reverselookup">Reverse image search integration</a></h3>
             <p>The simple_lookup action can be used to start a reverse image search on various supported sites (and even custom user-defined ones). It does not send files or URLs to Hydrus by itself.</p>
             <p>The iqdb, saucenao, iqdb3d and iqdb_saucenao actions can be used to search images on these sites and automatically send the results to Hydrus (if the similarity is high enough).</p>

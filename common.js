@@ -144,7 +144,7 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
             "target_page": "name",
             "target_page_name": "HC",
             "ask_tags": [
-                ["local tags"]
+                ["my tags"]
             ]
         },
         {
@@ -155,7 +155,7 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
             "target_page": "name",
             "target_page_name": "HC",
             "tags": {
-                "local tags": ["meme"]
+                "my tags": ["meme"]
             }
         },
         {
