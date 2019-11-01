@@ -288,7 +288,7 @@ function validate_menu_config(raw_text) {
                     menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
-                if (!item.hasOwnProperty('sites') || !isStringArray(item['sites']) || !arr1_subset_of_arr2(item['sites'], ["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "tracedotmoe", "custom", "ascii2d"])) {
+                if (!item.hasOwnProperty('sites') || !isStringArray(item['sites']) || !arr1_subset_of_arr2(item['sites'], ["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "tracedotmoe", "custom", "ascii2d", "derpi"])) {
                     menu_error('Missing sites property in ' + id);
                     return false;
                 }

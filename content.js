@@ -90,6 +90,8 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             result: true
         });
+    } else if (request.what == "doDerpiSearch") {
+        do_derpibooru_search(request.url);
     } else if (request.what == "highlightURL") {
         if(sentURLFeedback) {
             highlight_url(request.url);
@@ -638,3 +640,8 @@ $(document).ready(function() {
         }
     });
 });
+
+function do_derpibooru_search(url) {
+    $("input[name=scraper_url]").val(url);
+    $("input[name=commit]").click();
+}
