@@ -1,0 +1,137 @@
+/* Popup */
+
+.popup {
+  background-attachment: fixed;
+  background-color: #fecccb;
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/poi/poi.png'),
+    url('moz-extension://__MSG_@@extension_id__/themes/poi/poi.png');
+  background-position: left top;
+  background-repeat: no-repeat, no-repeat;
+  background-size: auto 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 500px;
+  width: 650px;
+}
+
+.popup #title {
+  color: #312727;
+  padding: 6px 0 10px;
+  margin-left: 350px;
+}
+
+.popup #title img {
+  display: none;
+}
+
+.popup #currentClient,
+.popup #queue {
+  color: #312727;
+  margin: 0 10px 6px 350px;
+}
+
+.popup #currTabTitle {
+  color: #312727;
+  margin: 0 10px 0 350px;
+}
+
+.popup #tabinfo {
+  color: #312727;
+  margin: 0 10px 6px 350px;
+}
+
+.popup #currentClient a,
+.popup #queue a,
+.popup #tabinfo a {
+  color: inherit;
+}
+
+.popup #buttons {
+  padding: 0 10px 0 350px;
+  margin-bottom: auto;
+}
+
+.popup #buttons button {
+  color:white;
+  background-color: rgba(221, 108, 121, 0.75);
+  border-radius: 6px;
+  font-size: 14px;
+  height: auto;
+  margin-bottom: 2px;
+  padding: 8px 10px;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.popup #buttons button::before,
+.popup #buttons button::after {
+  content: none;
+}
+
+.popup #buttons button:last-of-type {
+  margin-bottom: 0;
+}
+
+.popup #buttons button:hover {
+  background-color: #fcc9c8;
+  color: #312727;
+}
+
+.popup #buttons + table {
+  opacity: 0.9;
+  margin-top: 2px;
+  background-color: #fecccb;
+  border-collapse: collapse;
+}
+
+.popup #buttons + table tr td {
+  padding: 6px 10px;
+}
+
+.popup #buttons + table tr td a {
+  color: #312727 !important;
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+}
+
+.popup #buttons + table tr td a::after {
+  background-color: #312727;
+  bottom: 0;
+  content: '';
+  height: 1px;
+  left: 50%;
+  position: absolute;
+  transition:
+    left 200ms ease,
+    width 200ms ease;
+  width: 0;
+}
+
+.popup #buttons + table tr td a:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+/* Options and manual */
+
+.page {
+  background-color: #fcc9c8;
+}
+
+.page #title img {
+  display: none;
+}
+
+.page #main {
+  color: #312727;
+  background-color: #fcc9c8;
+}
+
+.page #main a {
+  color: inherit;
+}

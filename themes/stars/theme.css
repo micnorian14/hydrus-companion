@@ -18,9 +18,9 @@
 }
 
 .popup #title {
-  color: #af4631;
+  color: #d6d6d6;
   padding: 6px 0 10px;
-  margin: 0 0 auto 300px;
+  margin-left: 300px;
 }
 
 .popup #title img {
@@ -29,17 +29,17 @@
 
 .popup #currentClient,
 .popup #queue {
-  color: #af4631;
+  color: #d6d6d6;
   margin: 0 10px 6px 300px;
 }
 
 .popup #currTabTitle {
-  color: #af4631;
+  color: #d6d6d6;
   margin: 0 10px 0 300px;
 }
 
 .popup #tabinfo {
-  color: #af4631;
+  color: #d6d6d6;
   margin: 0 10px 6px 300px;
 }
 
@@ -51,10 +51,11 @@
 
 .popup #buttons {
   padding: 0 10px 0 300px;
+  margin-bottom: auto;
 }
 
 .popup #buttons button {
-  background-color: rgba(175, 70, 49, 0.75);
+  background-color: rgba(20, 32, 44, 0.75);
   border-radius: 6px;
   font-size: 14px;
   height: auto;
@@ -75,12 +76,15 @@
 }
 
 .popup #buttons button:hover {
-  background-color: #af4631;
-  color: #fff;
+  background-color: #d6d6d6;
+  color: #283e54;
 }
 
 .popup #buttons + table {
-  background-color: #fff;
+  opacity: 0.9;
+  border-top: 1px solid black;
+  margin-top: 2px;
+  background-color: #283e54;
   border-collapse: collapse;
 }
 
@@ -89,14 +93,14 @@
 }
 
 .popup #buttons + table tr td a {
-  color: #af4631 !important;
+  color: #d6d6d6 !important;
   display: inline-block;
   position: relative;
   text-decoration: none;
 }
 
 .popup #buttons + table tr td a::after {
-  background-color: #af4631;
+  background-color: #d6d6d6;
   bottom: 0;
   content: '';
   height: 1px;

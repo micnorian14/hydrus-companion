@@ -213,6 +213,16 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
         currReqs--;
         return;
     }
+
+    //Temporary hack for new pixiv url format
+    var match = RegExp('.*pixiv.net(/en)?/artworks/([0-9]+).*').exec(url);
+    if (match != null) {
+        illust_id = match[2];
+        var old_style_url = "https://www.pixiv.net/member_illust.php?mode=medium&illust_id="+illust_id;
+        currReqs++;
+        hydrus_url_lookup(apiurl, apikey, old_style_url, element);
+    }
+
     chrome.runtime.sendMessage({
             what: "fileStatusLookup",
             url: url,

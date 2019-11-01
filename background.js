@@ -622,8 +622,6 @@ function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, pre
 }
 
 function try_match_tab_url_title(pattern, tab_url_title) {
-    chrome.extension.getBackgroundPage().alert('pattern:' + JSON.stringify(pattern));
-    chrome.extension.getBackgroundPage().alert('tab url title:' + JSON.stringify(tab_url_title));
     var result = pattern[3];
     if (pattern[0] != '') {
         var match = RegExp(pattern[0]).exec(tab_url_title.url);
@@ -725,7 +723,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
             req_data.destination_page_name = tag_page_data.destination_page_name;
         }
         if (tag_page_data.hasOwnProperty('service_names_to_tags')) {
-            req_data.service_names_to_tags = tag_page_data.service_names_to_tags;
+            req_data.service_names_to_tags = JSON.parse(JSON.stringify(tag_page_data.service_names_to_tags));
         }
         if (action.hasOwnProperty('tags_from_url')) {
             tab_url_title.url = url_to_dl;

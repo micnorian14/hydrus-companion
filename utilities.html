@@ -6,6 +6,7 @@
     <meta charset="utf-8">
     <script src="jquery.js"></script>
     <script src="sakura.js"></script>
+    <link rel="stylesheet" type="text/css" href="global.css" />
     <link rel="stylesheet" type="text/css" href="options_and_help_page.css" />
 </head>
 
@@ -32,7 +33,7 @@
                 <span>Use this to add or update sequential tags (e.g. page numbers) to files in Hydrus. Paste a list of sha256 hashes into the text area below, <b>each hash in a new line, in the order you want the files numbered</b>. You can copy a list of hashes in the right format from the Hydrus right-click menu (needs advanced mode enabled, the hashes will be copied in the order the thumbnails appear in Hydrus).</span><br>List of sha256 hashes:<br>
                 <textarea id="Hashes" rows="30" cols="80"></textarea><br>
                 <label>Namespace: <input type="text" id="HashNamespace" value="page"></label><br>
-                <label>Local tag services (comma separated): <input type="text" id="HashLocalTagservices" value="local tags"></label><br>
+                <label>Local tag services (comma separated): <input type="text" id="HashLocalTagservices" value="my tags"></label><br>
                 <label>Remote tag services (comma separated): <input type="text" id="HashRemoteTagservices" value=""></label><br>
                 <label><input type="checkbox" id="HashReplaceExisting" checked=true>Remove existing tags of the same (namespace:number) format</label><br>
                 <label>Starting number: <input id="HashStart" type="number" min="-999999" max="999999" value="1"></input></label><br>
