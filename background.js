@@ -422,16 +422,16 @@ function updateBadge(tabId, changeInfo, tab) {
 
 chrome.tabs.onActivated.addListener(function(activeInfo) {
     chrome.tabs.get(activeInfo.tabId, function(tab) {
-        updateBadge(tab.id, {}, tab);
+        if(tab) updateBadge(tab.id, {}, tab);
     });
 })
 
 chrome.tabs.onCreated.addListener(function(tab) {
-    updateBadge(tab.id, {}, tab);
+    if(tab) updateBadge(tab.id, {}, tab);
 })
 
 chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
-    if (tab.active) {
+    if (tab && tab.active) {
         updateBadge(tabId, changeInfo, tab);
     }
 })
@@ -813,7 +813,7 @@ function get_selection_links_internal(image_mode, callback, filter) {
             }
 
             urls = remove_arr_dupes(urls);
-            
+
             if(filter !== undefined) {
                 var filtered_urls = [];
                 var re = RegExp(filter);
@@ -1108,7 +1108,7 @@ function get_urls_from_data(action, source_data, callback) {
                 currentWindow: true
             }, function(tabs) {
                 highlight_src_on_page = true;
-                
+
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
                 } //fuck you, firefox
@@ -1137,7 +1137,7 @@ function get_urls_from_data(action, source_data, callback) {
                 currentWindow: true
             }, function(tabs) {
                 highlight_src_on_page = true;
-                
+
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
                 } //fuck you, firefox
