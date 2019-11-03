@@ -1197,25 +1197,26 @@ function simple_lookup_single_url(url_template, url, target) {
     } else {
         var final_url = "https://derpibooru.org/search/reverse";
     }
-    if (target == "current_tab") {
-        chrome.tabs.query({
-            currentWindow: true,
-            active: true
-        }, function(tabs) {
+    chrome.tabs.query({
+        currentWindow: true,
+        active: true
+    }, function(tabs) {
+        if (target == "current_tab") {
             chrome.tabs.update(tabs[0].id, {
                 url: final_url
             }, function(tab) {
                 if(derpi) start_derpi_search(tab.id, url);
             });
-        });
-    } else {
-        chrome.tabs.create({
-            url: final_url,
-            active: target != "background_tab"
-        }, function(tab) {
-            if(derpi) start_derpi_search(tab.id, url);
-        });
-    }
+        } else {
+            chrome.tabs.create({
+                url: final_url,
+                active: target != "background_tab",
+                openerTabId: tabs[0].id
+            }, function(tab) {
+                if(derpi) start_derpi_search(tab.id, url);
+            });
+        }
+    });
 }
 
 function simple_lookup_action(action, urls) {
