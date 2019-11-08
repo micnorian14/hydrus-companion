@@ -520,7 +520,6 @@ function save_options() {
                     APIURL: document.getElementById('APIURL').value,
                     ClientIDs: document.getElementById('ClientIDs').value,
                     RandomTheme: document.getElementById('RandomTheme').value,
-                    CurrentClient: currClient,
                     IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
                     IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
                     IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
@@ -561,12 +560,27 @@ function save_options() {
                     GreenBorderColor: document.getElementById('GreenBorderColor').value,
                     YellowBorderColor: document.getElementById('YellowBorderColor').value
                 }, function() {
-                    menu_error("");
-                    recreate_menus();
-                    status.textContent = 'Settings saved successfully!';
-                    setTimeout(function() {
-                        status.textContent = '';
-                    }, 2250);
+                    chrome.storage.local.set({
+                        DoNotSyncCurrentClient: document.getElementById('DoNotSyncCurrentClient').checked,
+                        CurrentClient: currClient
+                    }, function() {
+                        var final_callback = function() {
+                            menu_error("");
+                            recreate_menus();
+                            status.textContent = 'Settings saved successfully!';
+                            setTimeout(function() {
+                                status.textContent = '';
+                            }, 2250);
+                        };
+
+                        if(document.getElementById('DoNotSyncCurrentClient').checked) {
+                            final_callback();
+                        } else {
+                            chrome.storage.sync.set({
+                                CurrentClient: currClient
+                            }, final_callback);
+                        }
+                    });
                 });
             }
         }
@@ -621,8 +635,17 @@ function get_all_options(callback) {
             GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
             YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR
         }, function(items) {
-            items['MenuConfigRaw'] = MenuConfigRaw;
-            callback(items);
+            chrome.storage.local.get({
+                DoNotSyncCurrentClient: DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT,
+                CurrentClient: DEFAULT_CURRENT_CLIENT
+            }, function(local_items) {
+                items['MenuConfigRaw'] = MenuConfigRaw;
+                items.DoNotSyncCurrentClient = local_items.DoNotSyncCurrentClient;
+                if(local_items.DoNotSyncCurrentClient) {
+                    items.CurrentClient = local_items.CurrentClient;
+                }
+                callback(items);
+            });
         });
     });
 }
@@ -654,6 +677,7 @@ function restore_options(items) {
             document.getElementById('RandomizeNotificationTitles').checked = items.RandomizeNotificationTitles;
             document.getElementById('RawJSONMenuConfig').checked = items.RawJSONMenuConfig;
             document.getElementById('SmolPopup').checked = items.SmolPopup;
+            document.getElementById('DoNotSyncCurrentClient').checked = items.DoNotSyncCurrentClient;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
             $("#ColorScheme").val(items.ColorScheme);
             document.getElementById('AutoCookies').checked = items.AutoCookies;

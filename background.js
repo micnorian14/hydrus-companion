@@ -532,9 +532,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     } else if (request.what == "openURLsWithDelay") {
         open_links_with_delay(request.urls, request.delay);
     } else if (request.what == "needClientUpdate") {
-        chrome.storage.sync.get({
-            CurrentClient: DEFAULT_CURRENT_CLIENT
-        }, function(items) {
+        withCurrentClientCredentials(function(items) {
             chrome.runtime.sendMessage({
                 'what': 'updateClient',
                 'clientID': items.CurrentClient
@@ -1185,7 +1183,7 @@ function start_derpi_search(tabid, url) {
                 what: "doDerpiSearch",
                 url: url
             });
-            chrome.tabs.onUpdated.removeListener(arguments.callee); 
+            chrome.tabs.onUpdated.removeListener(arguments.callee);
         }
     });
 }
@@ -1697,9 +1695,7 @@ function execute_user_action(action_id, action_data) {
                     wrapper(menuConfig[i]);
                 } else if (a['action'] == 'switch_client') {
                     function wrapper(menuData) {
-                        chrome.storage.sync.set({
-                            CurrentClient: menuData['client_id']
-                        }, function() {
+                        setCurrentClient(menuData['client_id'], function() {
                             chrome.runtime.sendMessage({
                                 'what': 'updateClient',
                                 'clientID': menuData['client_id']

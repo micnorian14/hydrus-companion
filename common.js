@@ -37,7 +37,7 @@ var DEFAULT_SAUCENAO_SIMILARITY = "70";
 var DEFAULT_IQDB3_SIMILARITY = "70";
 var DEFAULT_IQDB_SIMILARITY = "70";
 var DEFAULT_COMPACT_NOTIFICATIONS = false;
-var DEFAULT_INLINE_LINK_LOOKUP = false;
+var DEFAULT_INLINE_LINK_LOOKUP = true;
 var DEFAULT_EXTENSION_BADGE_COLOR = "#242424";
 var DEFAULT_TAG_INPUT_SEPARATOR = ",";
 var DEFAULT_ALWAYS_ADD_TAGS = "";
@@ -60,6 +60,7 @@ var DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE = false;
 var DEFAULT_SNOW = false;
 var DEFAULT_SAKURA = false;
 var DEFAULT_SENT_URL_FEEDBACK = false;
+var DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT = false;
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
             "id": "send_current_tab",
@@ -271,35 +272,61 @@ function urlInfoLookup(url, apiurl, apikey, callback_succ, callback_always) {
     url_xhr.send();
 }
 
-function withCurrentClientCredentials(callback, action = {}) {
-    chrome.storage.sync.get({
-        APIURL: DEFAULT_API_URL,
-        APIKey: DEFAULT_API_KEY,
-        ClientIDs: DEFAULT_CLIENT_IDS,
-        CurrentClient: DEFAULT_CURRENT_CLIENT
-    }, function(items) {
-        var curr_client = items.CurrentClient;
-        if (action.hasOwnProperty('client_id')) curr_client = action.client_id;
-        var api_urls = items.APIURL.split(',');
-        var api_keys = items.APIKey.split(',');
-        var client_ids = items.ClientIDs.split(',');
-        for (var i = 0; i < api_urls.length; i++) {
-            api_urls[i] = api_urls[i].trim();
-            while (api_urls[i].slice(-1) === "/") api_urls[i] = api_urls[i].slice(0, -1);
-            api_keys[i] = api_keys[i].trim();
-        }
-        var res = {
-            CurrentClient: curr_client
-        };
-        res.APIURL = api_urls[0];
-        res.APIKey = api_keys[0];
-        for (var i = 0; i < client_ids.length; i++) {
-            if (client_ids[i] == curr_client) {
-                res.APIURL = api_urls[i];
-                res.APIKey = api_keys[i];
+function setCurrentClient(curr_id, callback) {
+    chrome.storage.local.get({
+        DoNotSyncCurrentClient: DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT,
+    }, function(local_items) {
+        chrome.storage.local.set({
+            CurrentClient: curr_id
+        }, function() {
+            if(local_items.DoNotSyncCurrentClient) {
+                callback();
+            } else {
+                chrome.storage.sync.set({
+                    CurrentClient: curr_id
+                }, callback);
             }
-        }
-        callback(res);
+        });
+    });
+}
+
+function withCurrentClientCredentials(callback, action = {}) {
+    chrome.storage.local.get({
+        DoNotSyncCurrentClient: DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT,
+        CurrentClient: DEFAULT_CURRENT_CLIENT
+    }, function(local_items) {
+        chrome.storage.sync.get({
+            APIURL: DEFAULT_API_URL,
+            APIKey: DEFAULT_API_KEY,
+            ClientIDs: DEFAULT_CLIENT_IDS,
+            CurrentClient: DEFAULT_CURRENT_CLIENT
+        }, function(items) {
+            var curr_client = items.CurrentClient;
+            if(local_items.DoNotSyncCurrentClient) {
+                curr_client = local_items.CurrentClient;
+            }
+            if (action.hasOwnProperty('client_id')) curr_client = action.client_id;
+            var api_urls = items.APIURL.split(',');
+            var api_keys = items.APIKey.split(',');
+            var client_ids = items.ClientIDs.split(',');
+            for (var i = 0; i < api_urls.length; i++) {
+                api_urls[i] = api_urls[i].trim();
+                while (api_urls[i].slice(-1) === "/") api_urls[i] = api_urls[i].slice(0, -1);
+                api_keys[i] = api_keys[i].trim();
+            }
+            var res = {
+                CurrentClient: curr_client
+            };
+            res.APIURL = api_urls[0];
+            res.APIKey = api_keys[0];
+            for (var i = 0; i < client_ids.length; i++) {
+                if (client_ids[i] == curr_client) {
+                    res.APIURL = api_urls[i];
+                    res.APIKey = api_keys[i];
+                }
+            }
+            callback(res);
+        });
     });
 }
 
