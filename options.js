@@ -707,6 +707,10 @@ function restore_options_from_config() {
     get_all_options(restore_options);
 }
 
+function open_file_input() {
+    document.getElementById('file').click();
+}
+
 function export_options() {
     get_all_options(function(items) {
         var obj = URL.createObjectURL(new Blob([JSON.stringify(items)], {
@@ -820,6 +824,7 @@ updateFreeSpaceText();
 document.addEventListener('DOMContentLoaded', restore_options_from_config);
 document.getElementById('save').addEventListener('click', save_options);
 document.getElementById('test').addEventListener('click', test_access);
+document.getElementById('import').addEventListener('click', open_file_input);
 document.getElementById('export').addEventListener('click', export_options);
 document.getElementById('file').addEventListener('change', import_options);
 
