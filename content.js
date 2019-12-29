@@ -320,11 +320,13 @@ function highlight_if_match(element_url, element, target_url) {
 
 function highlight_url(url) {
     var pixiv = window.location.href.indexOf('pixiv.net') != -1;
-    $("img").each(function() {
-            if ($(this).parent().prop("tagName") != "A") {
-                highlight_if_match($(this).prop('src'), $(this), url);
-        }
-    });
+    if(!pixiv) {
+        $("img").each(function() {
+                if ($(this).parent().prop("tagName") != "A") {
+                    highlight_if_match($(this).prop('src'), $(this), url);
+            }
+        });
+    }
     $("a").each(function() {
             var children_found = false;
             var href = this.href;
@@ -335,7 +337,7 @@ function highlight_url(url) {
                         highlight_if_match(href, $(this), url);
                     } else if ($(this).prop("tagName") == "DIV") {
                         if (pixiv) {
-                            if (!$(this).is(':first-child')) {
+                            if (!$(this).is(':first-child') && !$(this).hasClass('page-count')) {
                                 children_found = true;
                                 highlight_if_match(href, $(this), url);
                             }
@@ -359,15 +361,17 @@ function highlight_url(url) {
 
 function do_inline_link_lookups() {
     var pixiv = window.location.href.indexOf('pixiv.net') != -1;
-    $("img").each(function() {
-        if ($(this).attr('data-hydrus') != 'DONE') {
-            if ($(this).parent().prop("tagName") != "A") {
-                queue_for_lookup($(this).prop('src'), $(this));
-                $(this).attr('data-hydrus', 'DONE');
-                //hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
+    if(!pixiv) {
+        $("img").each(function() {
+            if ($(this).attr('data-hydrus') != 'DONE') {
+                if ($(this).parent().prop("tagName") != "A") {
+                    queue_for_lookup($(this).prop('src'), $(this));
+                    $(this).attr('data-hydrus', 'DONE');
+                    //hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
+                }
             }
-        }
-    });
+        });
+    }
     $("a").each(function() {
         if ($(this).attr('data-hydrus') != 'DONE') {
             var children_found = false;
@@ -383,7 +387,7 @@ function do_inline_link_lookups() {
                         $(this).attr('data-hydrus', 'DONE');
                     } else if ($(this).prop("tagName") == "DIV") {
                         if (pixiv) {
-                            if ($(this).attr('data-hydrus') != 'DONE' && !$(this).is(':first-child')) {
+                            if ($(this).attr('data-hydrus') != 'DONE' && !$(this).is(':first-child') && !$(this).hasClass('page-count')) {
                                 children_found = true;
                                 queue_for_lookup(href, $(this));
                                 $(this).attr('data-hydrus', 'DONE');
