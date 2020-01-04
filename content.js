@@ -645,7 +645,24 @@ $(document).ready(function() {
     });
 });
 
+let observer
+
 function do_derpibooru_search(url) {
-    $("input[name=scraper_url]").val(url);
-    $("input[name=commit]").click();
+    $("#image_scraper_url").val(url);
+    $("#js-scraper-preview").click();
+
+    const targetNode = document.getElementById('js-image-upload-previews')
+    const config = { attributes: true, childList: true, subtree: true }
+
+    const callback = (mutationsList, observer) => {
+        for (const mutation of mutationsList) {
+            if (mutation.type === 'childList') {
+                observer.disconnect()
+                $('main > form > .field > button[type=submit]').click();
+            }
+        }
+    }
+
+    observer = new MutationObserver(callback)
+    observer.observe(targetNode, config)
 }
