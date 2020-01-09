@@ -108,6 +108,13 @@ function do_seq_tagging() {
         var start = document.getElementById("HashStart").value;
         var hashes = document.getElementById("Hashes").value.split("\n");
         var namespace = document.getElementById("HashNamespace").value.trim();
+        chrome.storage.sync.set({
+            SeqTReplaceExisting: replace_existing,
+            SeqTLocalTagServices: document.getElementById("HashLocalTagservices").value,
+            SeqTRemoteTagServices: document.getElementById("HashRemoteTagservices").value,
+            SeqTStart: start,
+            SeqTNamespace: namespace
+        });
         for (var i = 0; i < hashes.length; ++i) {
             var hash = hashes[i].trim();
             if (hash == "") continue;
@@ -180,3 +187,21 @@ document.getElementById('open_urls').addEventListener('click', open_urls);
 document.getElementById('refresh_current_urls').addEventListener('click', refresh_current_urls);
 document.getElementById('do_seq_tagging').addEventListener('click', do_seq_tagging);
 refresh_current_urls();
+
+chrome.storage.sync.get({SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER}, (items) => {
+    if(items.SaveValuesInSequentialTagger) {
+        chrome.storage.sync.get({
+            SeqTReplaceExisting: true,
+            SeqTLocalTagServices: "my tags",
+            SeqTRemoteTagServices: "",
+            SeqTStart: 1,
+            SeqTNamespace: "page"
+        }, (taggerSettings) => {
+            document.getElementById("HashReplaceExisting").checked = taggerSettings.SeqTReplaceExisting;
+            document.getElementById("HashLocalTagservices").value = taggerSettings.SeqTLocalTagServices;
+            document.getElementById("HashRemoteTagservices").value = taggerSettings.SeqTRemoteTagServices;
+            document.getElementById("HashStart").value = taggerSettings.SeqTStart;
+            document.getElementById("HashNamespace").value = taggerSettings.SeqTNamespace;
+        });
+    }
+});

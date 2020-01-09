@@ -222,7 +222,17 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <div style="font-size:x-small; font-weight:bold;">A value of 1.0 means no decrease in opacity at all, while 0.0 means complete transparency.</div>
             <br>
+            <label>Custom CSS for content already in Hydrus: <input type="text" id="InlineLookupCSSFound"></label>
+            <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
+            <label>Custom CSS for content deleted from Hydrus: <input type="text" id="InlineLookupCSSDeleted"></label>
+            <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
+            <label>Custom CSS for content with both deleted and non-deleted files: <input type="text" id="InlineLookupCSSMixed"></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
+            <br>
             <label><input type="checkbox" id="SentURLFeedback">Highlight links and images sent to Hydrus (on the active page)</label>
+            <br><br>
+            <label>Custom CSS for highlighting sent links/images: <input type="text" id="InlineLookupCSSHighlight"></label>
             <br><br>
             <div class="smalltitle"><b>Site-specific integrations</b> <a href="help_advanced.html#sitespecificintegrations">[Help]</a></div><br>
             <label><input type="checkbox" id="InlineLinkContext">Enable the inline_link and inline_link_multiple contexts (EXPERIMENTAL)</label>
@@ -250,7 +260,13 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
                 <option value="poi">poi</option>
                 <option value="pout">pout</option>
                 <option value="laffey">laffey</option>
+                <option value="laffey2">laffey2</option>
                 <option value="unicorn">unicorn</option>
+                <option value="unicorn2">unicorn2</option>
+                <option value="illustrious">illustrious</option>
+                <option value="victorious">victorious</option>
+                <option value="avrora">avrora</option>
+                <option value="aurora">aurora</option>
                 <option value="yuyushiki">yuyushiki</option>
             </select></label><br>
             <div style="font-size:x-small; font-weight:bold;">Save then refresh to see your choice applied.
@@ -280,6 +296,9 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <label><input type="checkbox" id="AutoCookiesNotify">Notify when cookies were successfully sent to Hydrus</label>
             <div style="font-size:x-small; font-weight:bold;">Errors will always be reported.
             </div>
+            <label><input type="checkbox" id="AutoCookiesShutupAfterFailure">Shut up about failure to automatically send cookies after the first notification</label>
+            <div style="font-size:x-small; font-weight:bold;">Do not spam 'failure to automatically send cookies' notifications after the first error. Useful if you don't have Hydrus running most of the time.
+            </div>
             <br>
             <label><input type="checkbox" id="CompactNotifications">Try to update existing visible notifications instead of creating multiple notifications of the same kind</label>
             <br>
@@ -299,6 +318,9 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <div style="font-size:x-small; font-weight:bold;">This is the character that will be used to separate tags in text inputs where multiple tags can be written in a single line. The default separator is ',' (comma).
             </div><br>
+            <label><input type="checkbox" id="SaveValuesInSequentialTagger">Automatically load the last used settings in the sequential image tagger utility</label>
+            <br>
+            <br>
             <label>Add these tags to all content sent to Hydrus: <input type="text" id="AlwaysAddTags"></label>
             <br>
             <div style="font-size:x-small; font-weight:bold;">Format: tag service - tag pairs, separated by the tag input separator (set above). Example: my tags,tag,my tags,another tag,custom tag service,tag
@@ -309,6 +331,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <button id="test">Test API access</button>
             <button id="export">Export as JSON</button>
             <button id="import">Import from JSON</button>
+            <button id="reset">Reset defaults</button>
             <input type="file" style="display:none;" id="file" name="file"/>
             <br>
             <div id="status"></div>

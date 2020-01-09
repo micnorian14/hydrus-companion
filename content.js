@@ -52,18 +52,22 @@ function getSelectionHTML() {
     }
 }
 
-var currentHoveredLink = '';
-var currentHoveredImage = '';
-var sentURLFeedback = false;
-var currReqs = 0;
-var limit = 50;
-var allowOpacity = false;
-var allowBorders = false;
-var inlineLookupStrict = false;
-var redBorderColor;
-var greenBorderColor;
-var yellowBorderColor;
-var opacity;
+let customCSSFound = '';
+let customCSSDeleted = '';
+let customCSSMixed = '';
+let customCSSHighlight = '';
+let currentHoveredLink = '';
+let currentHoveredImage = '';
+let sentURLFeedback = false;
+let currReqs = 0;
+let limit = 50;
+let allowOpacity = false;
+let allowBorders = false;
+let inlineLookupStrict = false;
+let redBorderColor;
+let greenBorderColor;
+let yellowBorderColor;
+let opacity;
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
@@ -238,20 +242,34 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
                 if (response[i]["status"] == 2) inDB = true;
                 if (response[i]["status"] == 3) deleted = true;
             }
-            if (inDB || deleted) {
+            let noCustomStyling = false;
+            if (inDB && !deleted) {
+                if (customCSSFound.length > 0) {
+                    element.attr('style', element.attr('style')+customCSSFound);
+                } else {
+                    noCustomStyling = true;
+                    element.css('border-color', greenBorderColor);
+                }
+            } else if(!inDB && deleted) {
+                if (customCSSDeleted.length > 0) {
+                    element.attr('style', element.attr('style')+customCSSDeleted);
+                } else {
+                    noCustomStyling = true;
+                    element.css('border-color', redBorderColor);
+                }
+            } else if(inDB && deleted) {
+                if (customCSSMixed.length > 0) {
+                    element.attr('style', element.attr('style')+customCSSMixed);
+                } else {
+                    noCustomStyling = true;
+                    element.css('border-color', yellowBorderColor);
+                }
+            }
+            if (noCustomStyling) {
                 if (allowOpacity) element.css('opacity', opacity);
                 if (allowBorders) {
                     element.css('border-style', 'dashed');
                     element.css('border-width', '3px');
-                }
-            }
-            if (allowBorders) {
-                if (inDB && deleted) {
-                    element.css('border-color', yellowBorderColor /*"#fdfd96"*/ );
-                } else if (inDB) {
-                    element.css('border-color', greenBorderColor /*"#77dd77"*/ );
-                } else if (deleted) {
-                    element.css('border-color', redBorderColor /*"#ff6961"*/ );
                 }
             }
         });
@@ -290,23 +308,26 @@ function process_lookup_queue(url, element) {
 
 function highlight_if_match(element_url, element, target_url) {
     if(target_url == element_url) {
+        if(customCSSHighlight.length > 0) {
+            element.attr('style', element.attr('style')+customCSSHighlight);
+        } else {
         //var orig_border_style = element.css('border-style');
         //var orig_border_color = element.css('border-color');
         //var orig_border_width = element.css('border-width');
         element.css('border-style', 'dashed');
         element.css('border-width', '3px');
         element.css('border-color', 'orange');
-        setTimeout(function() {
+        setTimeout(() => {
             element.css('border-color', 'black');
-            setTimeout(function() {
+            setTimeout(() => {
                 element.css('border-color', 'orange');
-                setTimeout(function() {
+                setTimeout(() => {
                     element.css('border-color', 'black');
-                    setTimeout(function() {
+                    setTimeout(() => {
                         element.css('border-color', 'orange');
-                        setTimeout(function() {
+                        setTimeout(() => {
                             element.css('border-color', 'black');
-                            setTimeout(function() {
+                            setTimeout(() => {
                                 element.css('border-color', 'orange');
                                 if (allowOpacity) element.css('opacity', opacity);
                             }, 250);
@@ -315,6 +336,7 @@ function highlight_if_match(element_url, element, target_url) {
                 }, 250);
             }, 250);
         }, 250);
+        }
     }
 }
 
@@ -367,7 +389,6 @@ function do_inline_link_lookups() {
                 if ($(this).parent().prop("tagName") != "A") {
                     queue_for_lookup($(this).prop('src'), $(this));
                     $(this).attr('data-hydrus', 'DONE');
-                    //hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
                 }
             }
         });
@@ -380,8 +401,6 @@ function do_inline_link_lookups() {
                 if ($(this).attr('data-hydrus') != 'DONE') {
                     if ($(this).prop("tagName") == "IMG") {
                         children_found = true;
-                        //hydrus_url_lookup(items.APIURL, items.APIKey, $(this).prop('src'), $(this));
-                        //hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
                         queue_for_lookup($(this).prop('src'), $(this));
                         queue_for_lookup(href, $(this));
                         $(this).attr('data-hydrus', 'DONE');
@@ -399,14 +418,11 @@ function do_inline_link_lookups() {
                             queue_for_lookup(bkgname, $(this));
                             queue_for_lookup(href, $(this));
                             $(this).attr('data-hydrus', 'DONE');
-                            //hydrus_url_lookup(items.APIURL, items.APIKey, bkgname, $(this));
-                            //hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
                         }
                     }
                 } else children_found = true;
             });
             if (!children_found) {
-                //hydrus_url_lookup(items.APIURL, items.APIKey, href, $(this));
                 queue_for_lookup(href, $(this));
                 $(this).attr('data-hydrus', 'DONE');
             }
@@ -586,7 +602,11 @@ $(document).ready(function() {
         GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
         YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR,
         LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP,
-        InlineLookupURLStrictMode: DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE
+        InlineLookupURLStrictMode: DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE,
+        InlineLookupCSSFound: DEFAULT_INLINE_LOOKUP_CSS_FOUND,
+        InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
+        InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
+        InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
     }, function(items) {
         if (items.InlineLinkLookup) {
             limit = items.InlineLookupLimit;
@@ -598,6 +618,9 @@ $(document).ready(function() {
             greenBorderColor = items.GreenBorderColor;
             yellowBorderColor = items.YellowBorderColor;
             inlineLookupStrict = items.InlineLookupURLStrictMode;
+            customCSSFound = items.InlineLookupCSSFound.trim();
+            customCSSDeleted = items.InlineLookupCSSDeleted.trim();
+            customCSSMixed = items.InlineLookupCSSMixed.trim();
             if (!items.LimitedInlineLinkLookup) {
                 startInlineLookup();
             } else {
@@ -619,6 +642,7 @@ $(document).ready(function() {
                 if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') process_lookup_queue();
             }, 100);
         }
+        customCSSHighlight = items.InlineLookupCSSHighlight.trim();
 
         if (items.InlineLinkContext) {
             getMenuConfig(function(MenuConfigRaw) {

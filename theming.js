@@ -82,10 +82,22 @@ chrome.storage.sync.get({
       $("head").append($("<link rel='stylesheet' href='themes/poi/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'pout') {
       $("head").append($("<link rel='stylesheet' href='themes/pout/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'victorious') {
+      $("head").append($("<link rel='stylesheet' href='themes/victorious/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'illustrious') {
+      $("head").append($("<link rel='stylesheet' href='themes/illustrious/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'avrora') {
+      $("head").append($("<link rel='stylesheet' href='themes/avrora/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'aurora') {
+      $("head").append($("<link rel='stylesheet' href='themes/aurora/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'laffey') {
       $("head").append($("<link rel='stylesheet' href='themes/laffey/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'laffey2') {
+      $("head").append($("<link rel='stylesheet' href='themes/laffey2/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'unicorn') {
       $("head").append($("<link rel='stylesheet' href='themes/unicorn/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'unicorn2') {
+      $("head").append($("<link rel='stylesheet' href='themes/unicorn2/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'captain shinobu') {
       $('.popup #buttons + table tr').append(
         `<td class="source-captain-shinobu" align="center">

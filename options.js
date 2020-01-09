@@ -520,6 +520,8 @@ function save_options() {
                     APIURL: document.getElementById('APIURL').value,
                     ClientIDs: document.getElementById('ClientIDs').value,
                     RandomTheme: document.getElementById('RandomTheme').value,
+                    SaveValuesInSequentialTagger: document.getElementById('SaveValuesInSequentialTagger').checked,
+                    AutoCookiesShutupAfterFailure: document.getElementById('AutoCookiesShutupAfterFailure').checked,
                     IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
                     IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
                     IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
@@ -558,7 +560,11 @@ function save_options() {
                     AllowInlineTags: document.getElementById('AllowInlineTags').checked,
                     RedBorderColor: document.getElementById('RedBorderColor').value,
                     GreenBorderColor: document.getElementById('GreenBorderColor').value,
-                    YellowBorderColor: document.getElementById('YellowBorderColor').value
+                    YellowBorderColor: document.getElementById('YellowBorderColor').value,
+                    InlineLookupCSSFound: document.getElementById('InlineLookupCSSFound').value,
+                    InlineLookupCSSDeleted: document.getElementById('InlineLookupCSSDeleted').value,
+                    InlineLookupCSSMixed: document.getElementById('InlineLookupCSSMixed').value,
+                    InlineLookupCSSHighlight: document.getElementById('InlineLookupCSSHighlight').value
                 }, function() {
                     chrome.storage.local.set({
                         DoNotSyncCurrentClient: document.getElementById('DoNotSyncCurrentClient').checked,
@@ -587,13 +593,13 @@ function save_options() {
     });
 }
 
-function get_all_options(callback) {
-    getMenuConfig(function(MenuConfigRaw) {
-        chrome.storage.sync.get({
+let opts = {
             APIKey: DEFAULT_API_KEY,
             APIURL: DEFAULT_API_URL,
             ClientIDs: DEFAULT_CLIENT_IDS,
             RandomTheme: DEFAULT_RANDOM_THEME,
+            SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER,
+            AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP,
             CurrentClient: DEFAULT_CURRENT_CLIENT,
             IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
             IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
@@ -633,12 +639,22 @@ function get_all_options(callback) {
             LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP,
             RedBorderColor: DEFAULT_RED_BORDER_COLOR,
             GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
-            YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR
-        }, function(items) {
-            chrome.storage.local.get({
+            YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR,
+            InlineLookupCSSFound: DEFAULT_INLINE_LOOKUP_CSS_FOUND,
+            InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
+            InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
+            InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT
+        }
+
+let local_opts = {
                 DoNotSyncCurrentClient: DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT,
                 CurrentClient: DEFAULT_CURRENT_CLIENT
-            }, function(local_items) {
+            }
+
+function get_all_options(callback) {
+    getMenuConfig(function(MenuConfigRaw) {
+        chrome.storage.sync.get(opts, function(items) {
+            chrome.storage.local.get(local_opts, function(local_items) {
                 items['MenuConfigRaw'] = MenuConfigRaw;
                 items.DoNotSyncCurrentClient = local_items.DoNotSyncCurrentClient;
                 if(local_items.DoNotSyncCurrentClient) {
@@ -655,6 +671,8 @@ function restore_options(items) {
             document.getElementById('APIURL').value = items.APIURL;
             document.getElementById('ClientIDs').value = items.ClientIDs;
             document.getElementById('RandomTheme').value = items.RandomTheme;
+            document.getElementById('SaveValuesInSequentialTagger').checked = items.SaveValuesInSequentialTagger;
+            document.getElementById('AutoCookiesShutupAfterFailure').checked = items.AutoCookiesShutupAfterFailure;
             document.getElementById('CurrentClient').value = items.CurrentClient;
             document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
             document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;
@@ -701,6 +719,10 @@ function restore_options(items) {
             document.getElementById('RedBorderColor').value = items.RedBorderColor;
             document.getElementById('GreenBorderColor').value = items.GreenBorderColor;
             document.getElementById('YellowBorderColor').value = items.YellowBorderColor;
+            document.getElementById('InlineLookupCSSDeleted').value = items.InlineLookupCSSDeleted;
+            document.getElementById('InlineLookupCSSMixed').value = items.InlineLookupCSSMixed;
+            document.getElementById('InlineLookupCSSFound').value = items.InlineLookupCSSFound;
+            document.getElementById('InlineLookupCSSHighlight').value = items.InlineLookupCSSHighlight;
 }
 
 function restore_options_from_config() {
@@ -755,6 +777,14 @@ function import_options(evt) {
             }
     }
     });
+}
+
+function reset_settings(evt) {
+    let all_opts = {...opts, ...local_opts};
+    all_opts.MenuConfigRaw = DEFAULT_MENU_CONFIG;
+    restore_options(all_opts);
+    var status = document.getElementById("status");
+    status.innerHTML = "Settings reset to default. You still need to save them before they will take effect.";
 }
 
 function meme() {
@@ -825,6 +855,7 @@ document.addEventListener('DOMContentLoaded', restore_options_from_config);
 document.getElementById('save').addEventListener('click', save_options);
 document.getElementById('test').addEventListener('click', test_access);
 document.getElementById('import').addEventListener('click', open_file_input);
+document.getElementById('reset').addEventListener('click', reset_settings);
 document.getElementById('export').addEventListener('click', export_options);
 document.getElementById('file').addEventListener('change', import_options);
 

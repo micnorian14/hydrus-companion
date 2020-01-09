@@ -1725,13 +1725,16 @@ function execute_user_action(action_id, action_data) {
     });
 }
 
+let autoCookiesFailed = false;
+
 var check_autosend_cookies = function() {
     chrome.storage.sync.get({
         AutoCookies: DEFAULT_AUTOCOOKIES,
         AutoCookiesLastTime: 0,
         AutoCookiesDomains: DEFAULT_AUTOCOOKIES_DOMAINS,
         AutoCookiesDays: DEFAULT_AUTOCOOKIES_DAYS,
-        AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY
+        AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
+        AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP
     }, function(items) {
         if(items.AutoCookies) {
             var currTime = (+new Date());
@@ -1746,6 +1749,7 @@ var check_autosend_cookies = function() {
                             autoCookieOK = autoCookieOK && succ;
                             if(autoCookieCounter == 0) {
                                 if(autoCookieOK) {
+                                    autoCookiesFailed = false;
                                     chrome.storage.sync.set({
                                         AutoCookiesLastTime: currTime
                                     });
@@ -1753,7 +1757,11 @@ var check_autosend_cookies = function() {
                                         notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were automatically sent to Hydrus according to schedule.', '');
                                     }
                                 } else {
-                                    notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies to Hydrus', 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?', '');
+                                    if(!(autoCookiesFailed && AutoCookiesShutupAfterFailure))
+                                    {
+                                        autoCookiesFailed = true;
+                                        notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies to Hydrus', 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?', '');
+                                    }
                                 }
                             }
                         });
