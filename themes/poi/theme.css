@@ -120,6 +120,9 @@
 /* Options and manual */
 
 .page {
+  background-repeat: no-repeat;
+  background-size: cover;
+  min-height: 100vh;
   background-color: #fcc9c8;
 }
 

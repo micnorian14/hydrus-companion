@@ -32,6 +32,18 @@ function refresh_current_urls() {
     });
 }
 
+function html_links() {
+    let urls = document.getElementById('CurrentURLs').value.split("\n");
+    let urls_html = '';
+    for(var i = 0; i < urls.length; i++) {
+        let url_trimmed = urls[i].trim();
+        if(url_trimmed.length > 0) {
+            urls_html += `<a href="${url_trimmed}">${url_trimmed}</a><br>`;
+        }
+    }
+    $('#html_link_list').text(urls_html);
+}
+
 function open_urls() {
     var urls_raw = document.getElementById("OpenURLs").value.split("\n");
     var urls = [];
@@ -189,6 +201,7 @@ function do_seq_tagging() {
 
 document.getElementById('open_urls').addEventListener('click', open_urls);
 document.getElementById('refresh_current_urls').addEventListener('click', refresh_current_urls);
+document.getElementById('html_links').addEventListener('click', html_links);
 document.getElementById('do_seq_tagging').addEventListener('click', do_seq_tagging);
 refresh_current_urls();
 

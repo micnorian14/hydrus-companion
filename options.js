@@ -92,6 +92,18 @@ function validate_menu_config(raw_text) {
                 }
             }
         }
+        if (item.hasOwnProperty('send_cookies') && !(typeof item.send_cookies === 'boolean')) {
+            menu_error('The value of the send_cookies property is invalid in ' + id);
+            return false;
+        }
+        if (item.hasOwnProperty('update_existing_files_with_tags') && item.update_existing_files_with_tags != 'yes' && item.update_existing_files_with_tags != 'no' && item.update_existing_files_with_tags != 'only') {
+            menu_error('The value of the update_existing_files_with_tags property is invalid in ' + id);
+            return false;
+        }
+        if (item.hasOwnProperty('keep_session_cookies') && !(typeof item.keep_session_cookies === 'boolean')) {
+            menu_error('The value of the keep_session_cookies property is invalid in ' + id);
+            return false;
+        }
         if (item.hasOwnProperty("ask_tags")) {
             if (!Array.isArray(item['ask_tags'])) {
                 menu_error('The value of ask_tags should be an array of arrays of strings in ' + id);

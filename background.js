@@ -728,12 +728,26 @@ function send_cookies(action, cookies, callback) {
 }
 
 function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_title = {}, highlight_src_on_page) {
-    withCurrentClientCredentials(function(items) {
+    withCurrentClientCredentials((items) => {
+        if(action.hasOwnProperty('send_cookies') && action.send_cookies) {
+            download_or_send_cookies('preemptive', {'keep_session_cookies': !(action.hasOwnProperty('keep_session_cookies') && !action.keep_session_cookies)}, {}, url_to_dl, (succ) => {
+                if(!succ) {
+                    notify_error(action, 'preemptive_cookie_fail', `Failed to preemptively send cookies to Hydrus', 'Failed to preemptively send cookies to Hydrus before sending the URL: ${url_to_dl}. The URL will be sent regardless.`, '');
+                }
+                download_url_internal(items, url_to_dl, tag_page_data, action, prefix, tab_url_title, highlight_src_on_page);
+            });
+        } else {
+            download_url_internal(items, url_to_dl, tag_page_data, action, prefix, tab_url_title, highlight_src_on_page);
+        }
+    }, action);
+}
+
+function download_url_internal(credentials, url_to_dl, tag_page_data, action, prefix, tab_url_title, highlight_src_on_page) {
         chrome.storage.sync.get({
             GalleryWarning: DEFAULT_GALLERY_WARNING
         }, function(opts) {
             if (opts.GalleryWarning && url_to_dl.indexOf("pixiv.net") == -1) {
-                urlInfoLookup(url_to_dl, items.APIURL, items.APIKey, items.NetworkTimeout, function(resp) {
+                urlInfoLookup(url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout, function(resp) {
                     switch (resp['url_type']) {
                         case 3:
                             customAlert("The URL you are sending to Hydrus (" + url_to_dl + ") is recognized by Hydrus as a gallery URL. Due to a limitation in the Hydrus API, it is possible that instead of the entire gallery, only one page will be downloaded. To get the entire gallery, open a gallery downloader page in Hydrus and add your query there manually. You can turn this warning off in the extension options.");
@@ -743,8 +757,8 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
             }
         });
         var url_xhr = new XMLHttpRequest();
-        url_xhr.open("POST", items.APIURL + '/add_urls/add_url', true);
-        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+        url_xhr.open("POST", credentials.APIURL + '/add_urls/add_url', true);
+        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", credentials.APIKey);
         url_xhr.setRequestHeader("Content-Type", "application/json");
         url_xhr.onload = (e) => {
                 if (url_xhr.status == 500) {
@@ -761,7 +775,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
                     }
                 }
         }
-        url_xhr.timeout = items.NetworkTimeout;
+        url_xhr.timeout = credentials.NetworkTimeout;
         url_xhr.ontimeout = (e) => {
             notify_error(action, 'urlerror', 'Error while adding URL', 'Network timeout, URL was: ' + url_to_dl, prefix);
         }
@@ -801,8 +815,57 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
         if (tag_page_data.hasOwnProperty('add_siblings_and_parents')) {
             req_data.add_siblings_and_parents = tag_page_data.add_siblings_and_parents;
         }
-        url_xhr.send(JSON.stringify(req_data));
-    }, action);
+
+        //Send the request to download the URL, except if we are only updating existing files with tags.
+        if(!(action.hasOwnProperty('update_existing_files_with_tags') && action.update_existing_files_with_tags == 'only')) {
+            url_xhr.send(JSON.stringify(req_data));
+        }
+
+        if(!action.hasOwnProperty('update_existing_files_with_tags') || action.update_existing_files_with_tags != 'no') { 
+            fileStatusLookup(url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout,
+                            url_file_statuses => {
+                                for(var i = 0; i < url_file_statuses.length; i++) {
+                                    if(url_file_statuses[i].status == 2) {
+                                        if(req_data.hasOwnProperty('service_names_to_tags')) {
+                                            add_tags_to_hash(action, credentials, req_data.service_names_to_tags, url_file_statuses[i].hash, prefix);
+                                        }
+                                    }
+                                }
+                            },
+                            status => {
+                                if(status != 200) {
+                                    notify_error(action, 'urlerror_existing', 'Error while adding URL', `Error while looking up existing files for URL: ${url_to_dl}. HTTP status code: ${status}.`, prefix);
+                                }
+                            }
+            );
+        }
+}
+
+function add_tags_to_hash(action, credentials, service_names_to_tags, hash, prefix = '') {
+    var url_xhr = new XMLHttpRequest();
+    url_xhr.open("POST", credentials.APIURL + '/add_tags/add_tags', true);
+    url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", credentials.APIKey);
+    url_xhr.setRequestHeader("Content-Type", "application/json");
+
+    let req_data = {
+        hash: hash,
+        service_names_to_tags: service_names_to_tags
+    };
+
+    url_xhr.onload = (e) => {
+        if (url_xhr.status != 200) {
+            notify_error(action, 'add_tags_to_hash', 'Error while adding tags to an existing file', `Error while adding tags to a file already in the Hydrus DB (with URL: ${url_to_dl}). HTTP status code: ${status}.`, prefix);
+        }
+    }
+    url_xhr.onerror = (e) => {
+        notify_error(action, 'add_tags_to_hash', 'Error while adding tags to an existing file', `Error while adding tags to a file already in the Hydrus DB (with URL: ${url_to_dl}). Network error.`, prefix);
+    }
+    url_xhr.timeout = credentials.NetworkTimeout;
+    url_xhr.ontimeout = (e) => {
+        notify_error(action, 'add_tags_to_hash', 'Error while adding tags to an existing file', `Error while adding tags to a file already in the Hydrus DB (with URL: ${url_to_dl}). Network timeout.`, prefix);
+    }
+
+    url_xhr.send(JSON.stringify(req_data));
 }
 
 function get_selection_links_internal(image_mode, callback, filter) {
@@ -1497,7 +1560,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
         var open_page = (mode == 'all' || mode == 'current') && ((action_data.hasOwnProperty('middleClick') && action_data['middleClick']) || (menuData.hasOwnProperty('display_only') && menuData.display_only)) && !get_extension_prefix().startsWith("moz");
         var activeTab = tabs[0];
         var filter = {};
-        if (mode == 'autosend') {
+        if (mode == 'autocookies' || mode == 'preemptive') {
             filter = {
                 'url': autosend_url
             };
@@ -1520,7 +1583,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
                 text += cookie.path + "\t";
                 text += cookie.secure.toString().toUpperCase() + "\t";
                 expiration_date = cookie.expirationDate ? Math.round(cookie.expirationDate) : "0";
-                if ((mode != 'autosend' && !menuData.hasOwnProperty('keep_session_cookies') || menuData['keep_session_cookies'] == true) || (mode == 'autosend' && items.AutoCookiesKeepSessionCookies)) {
+                if ((mode != 'autocookies' && !menuData.hasOwnProperty('keep_session_cookies') || menuData['keep_session_cookies'] == true) || (mode == 'autocookies' && items.AutoCookiesKeepSessionCookies)) {
                     if (expiration_date == "0" || expiration_date == "-1" || expiration_date == "") {
                         //set expiration of session cookies one year in the future
                         expiration_date = Math.round(new Date().getTime() / 1000) + 365 * 24 * 60 * 60;
@@ -1530,7 +1593,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
                 text += cookie.name + "\t";
                 text += cookie.value + "\n";
                 allcookies += text;
-                if(mode == 'send' || mode == 'autocookies') {
+                if(mode == 'send' || mode == 'autocookies' || mode == 'preemptive') {
                     allcookies_array.push([cookie.name, cookie.value, cookie.domain, cookie.path, Number(expiration_date)]);
                 }
             }
@@ -1539,7 +1602,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
                 console.log(chrome.runtime.lastError.message);
             }
 
-            if (mode == 'send' || mode == 'autocookies') {
+            if (mode == 'send' || mode == 'autocookies' || mode == 'preemptive') {
                 send_cookies(action_data, allcookies_array, autosend_callback);
             } else if (open_page) {
                 chrome.tabs.create({

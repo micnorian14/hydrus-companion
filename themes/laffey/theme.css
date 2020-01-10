@@ -120,6 +120,9 @@
 /* Options and manual */
 
 .page {
+ background-repeat: no-repeat;
+ background-size: cover;
+ min-height: 100vh;
  background: rgb(162,215,255);
  background: linear-gradient(0deg, rgba(162,215,255,1) 0%, rgba(223,241,255,1) 100%);
 }

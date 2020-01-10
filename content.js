@@ -532,7 +532,7 @@ function set_up_inline_links_4plebs_desuarchive_multiple(id, title) {
     });
 }
 
-function set_up_inline_links_8ch(id, title) {
+function set_up_inline_links_8kun(id, title) {
     $(".fileinfo").each(function() {
         var u = $(this).children("a").first().attr('href');
         $('<a href="#">[' + title + ']</a>').click(function() {
@@ -562,8 +562,8 @@ function set_up_inline_links(id, title) {
     var u = window.location.href;
     if (u.indexOf("boards.4channel.org") != -1 || u.indexOf("boards.4chan.org") != -1) {
         set_up_inline_links_4chan(id, title);
-    } else if (u.indexOf("8ch.net") != -1) {
-        set_up_inline_links_8ch(id, title);
+    } else if (u.indexOf("8kun.top") != -1) {
+        set_up_inline_links_8kun(id, title);
     } else if (u.indexOf("kohlchan.net") != -1) {
         set_up_inline_links_kohl(id, title);
     } else if (u.indexOf("4plebs.org") != -1 || u.indexOf("desuarchive.org") != -1) {
@@ -575,7 +575,7 @@ function set_up_inline_links_multiple(id, title) {
     var u = window.location.href;
     if (u.indexOf("boards.4channel.org") != -1 || u.indexOf("boards.4chan.org") != -1) {
         set_up_inline_links_multiple_4chan(id, title);
-    } else if (u.indexOf("8ch.net") != -1) {
+    } else if (u.indexOf("8kun.top") != -1) {
         //TODO
     } else if (u.indexOf("kohlchan.net") != -1) {
         //TODO

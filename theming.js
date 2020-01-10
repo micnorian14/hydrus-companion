@@ -9,7 +9,7 @@ chrome.storage.sync.get({
     var theme = items.ColorScheme;
     var rndThemes = items.RandomTheme.split(",");
     var rndThemesClean = [];
-    var acceptedThemes = ['default', 'night', 'l337 h4x0r', 'geocities', 'senko', 'facebook', 'mouse', 'captain shinobu', 'crow', 'stars', 'poi', 'pout', 'laffey', 'unicorn', 'yuyushiki'];                
+    var acceptedThemes = ['default', 'night', 'l337 h4x0r', 'geocities', 'senko', 'facebook', 'mouse', 'captain shinobu', 'crow', 'stars', 'poi', 'pout', 'laffey', 'unicorn', 'yuyushiki', 'aurora', 'avrora', 'laffey2', 'unicorn2', 'illustrious', 'victorious'];
     for(var i = 0; i < rndThemes.length; i++) {
         if(acceptedThemes.indexOf(rndThemes[i].trim()) > -1) rndThemesClean.push(rndThemes[i].trim());
     }
