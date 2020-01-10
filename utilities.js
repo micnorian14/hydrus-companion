@@ -70,7 +70,7 @@ function updateHashProgress() {
     }
 }
 
-function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, apiurl, apikey, new_tag) {
+function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, apiurl, apikey, timeout, new_tag) {
     if (file_metadata.hasOwnProperty("service_names_to_statuses_to_tags") &&
         file_metadata.service_names_to_statuses_to_tags.hasOwnProperty(tag_service) &&
         file_metadata.service_names_to_statuses_to_tags[tag_service].hasOwnProperty("0")) {
@@ -87,7 +87,8 @@ function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_servic
                         remote_service: is_remote_service,
                         tag: tags[i],
                         apiurl: apiurl,
-                        apikey: apikey
+                        apikey: apikey,
+                        timeout: timeout
                     }, function(res) {
                         hashOperationDone();
                     });
@@ -127,19 +128,20 @@ function do_seq_tagging() {
                             what: "fileMetadataLookup",
                             hash: hash,
                             apiurl: items.APIURL,
-                            apikey: items.APIKey
+                            apikey: items.APIKey,
+                            timeout: items.NetworkTimeout
                         },
                         function(file_metadata) {
                             hashOperationDone();
                             for (var j = 0; j < local_tag_services.length; ++j) {
                                 var tag_service = local_tag_services[j].trim();
                                 if (tag_service == "") continue;
-                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, items.APIURL, items.APIKey, new_tag);
+                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag);
                             }
                             for (var j = 0; j < remote_tag_services.length; ++j) {
                                 var tag_service = remote_tag_services[j].trim();
                                 if (tag_service == "") continue;
-                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, items.APIURL, items.APIKey, new_tag);
+                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag);
                             }
                         });
                 }
@@ -156,7 +158,8 @@ function do_seq_tagging() {
                     hash: hash,
                     apiurl: items.APIURL,
                     apikey: items.APIKey,
-                    tag_service: tag_service
+                    tag_service: tag_service,
+                    timeout: items.NetworkTimeout
                 }, function(res) {
                     hashOperationDone();
                 });
@@ -172,7 +175,8 @@ function do_seq_tagging() {
                     hash: hash,
                     apiurl: items.APIURL,
                     apikey: items.APIKey,
-                    tag_service: tag_service
+                    tag_service: tag_service,
+                    timeout: items.NetworkTimeout
                 }, function(res) {
                     hashOperationDone();
                 });

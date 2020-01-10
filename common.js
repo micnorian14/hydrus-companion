@@ -40,6 +40,8 @@ var DEFAULT_COMPACT_NOTIFICATIONS = false;
 var DEFAULT_INLINE_LINK_LOOKUP = true;
 var DEFAULT_EXTENSION_BADGE_COLOR = "#242424";
 var DEFAULT_TAG_INPUT_SEPARATOR = ",";
+var DEFAULT_NETWORK_TIMEOUT = 0;
+var DEFAULT_LOOKUP_NETWORK_TIMEOUT = 0;
 var DEFAULT_ALWAYS_ADD_TAGS = "";
 var DEFAULT_INLINE_LOOKUP_LIMIT = 50;
 var DEFAULT_GALLERY_WARNING = true;
@@ -234,15 +236,14 @@ function is_valid_url_for_lookup(url, strict) {
     return true;
 }
 
-function fileStatusLookup(url, apiurl, apikey, callback_succ, callback_always) {
+function fileStatusLookup(url, apiurl, apikey, timeout, callback_succ, callback_always) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("GET", apiurl + '/add_urls/get_url_files' + format_params({
         url: url
     }), true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
 
-    url_xhr.onreadystatechange = function() {
-        if (url_xhr.readyState == 4) {
+    url_xhr.onload = (e) => {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
@@ -251,20 +252,25 @@ function fileStatusLookup(url, apiurl, apikey, callback_succ, callback_always) {
                 callback_succ(response);
             }
             callback_always(url_xhr.status);
-        }
+    }
+    url_xhr.onerror = (e) => {
+        callback_always(url_xhr.status);
+    }
+    url_xhr.timeout = timeout;
+    url_xhr.ontimeout = (e) => {
+        callback_always(url_xhr.status);
     }
     url_xhr.send();
 }
 
-function urlInfoLookup(url, apiurl, apikey, callback_succ, callback_always) {
+function urlInfoLookup(url, apiurl, apikey, timeout, callback_succ, callback_always) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("GET", apiurl + '/add_urls/get_url_info' + format_params({
         url: url
     }), true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
 
-    url_xhr.onreadystatechange = function() {
-        if (url_xhr.readyState == 4) {
+    url_xhr.onload = (e) => {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
@@ -273,7 +279,13 @@ function urlInfoLookup(url, apiurl, apikey, callback_succ, callback_always) {
                 callback_succ(response);
             }
             callback_always(url_xhr.status);
-        }
+    }
+    url_xhr.onerror = (e) => {
+        callback_always(url_xhr.status);
+    }
+    url_xhr.timeout = timeout;
+    url_xhr.ontimeout = (e) => {
+        callback_always(url_xhr.status);
     }
     url_xhr.send();
 }
@@ -305,7 +317,8 @@ function withCurrentClientCredentials(callback, action = {}) {
             APIURL: DEFAULT_API_URL,
             APIKey: DEFAULT_API_KEY,
             ClientIDs: DEFAULT_CLIENT_IDS,
-            CurrentClient: DEFAULT_CURRENT_CLIENT
+            CurrentClient: DEFAULT_CURRENT_CLIENT,
+            NetworkTimeout: DEFAULT_NETWORK_TIMEOUT
         }, function(items) {
             var curr_client = items.CurrentClient;
             if(local_items.DoNotSyncCurrentClient) {
@@ -325,6 +338,7 @@ function withCurrentClientCredentials(callback, action = {}) {
             };
             res.APIURL = api_urls[0];
             res.APIKey = api_keys[0];
+            res.NetworkTimeout = items.NetworkTimeout;
             for (var i = 0; i < client_ids.length; i++) {
                 if (client_ids[i] == curr_client) {
                     res.APIURL = api_urls[i];

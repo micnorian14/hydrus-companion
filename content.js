@@ -68,6 +68,7 @@ let redBorderColor;
 let greenBorderColor;
 let yellowBorderColor;
 let opacity;
+let networkTimeout;
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
@@ -233,7 +234,8 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
             what: "fileStatusLookup",
             url: url,
             apiurl: apiurl,
-            apikey: apikey
+            apikey: apikey,
+            timeout: networkTimeout
         },
         function(response) {
             var inDB = false;
@@ -607,7 +609,9 @@ $(document).ready(function() {
         InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
         InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
         InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
+        NetworkTimeout: DEFAULT_NETWORK_TIMEOUT
     }, function(items) {
+        networkTimeout = items.NetworkTimeout;
         if (items.InlineLinkLookup) {
             limit = items.InlineLookupLimit;
             opacity = items.InlineLinkOpacity;
@@ -630,7 +634,8 @@ $(document).ready(function() {
                                 what: "urlInfoLookup",
                                 url: window.location.href,
                                 apiurl: items.APIURL,
-                                apikey: items.APIKey
+                                apikey: items.APIKey,
+                                timeout: items.NetworkTimeout
                             },
                             function(resp) {
                                 if (resp['url_type'] != 5) startInlineLookup();
@@ -669,7 +674,7 @@ $(document).ready(function() {
     });
 });
 
-let observer
+let observer;
 
 function do_derpibooru_search(url) {
     $("#image_scraper_url").val(url);

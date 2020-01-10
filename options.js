@@ -520,6 +520,8 @@ function save_options() {
                     APIURL: document.getElementById('APIURL').value,
                     ClientIDs: document.getElementById('ClientIDs').value,
                     RandomTheme: document.getElementById('RandomTheme').value,
+                    NetworkTimeout: document.getElementById('NetworkTimeout').value,
+                    LookupNetworkTimeout: document.getElementById('LookupNetworkTimeout').value,
                     SaveValuesInSequentialTagger: document.getElementById('SaveValuesInSequentialTagger').checked,
                     AutoCookiesShutupAfterFailure: document.getElementById('AutoCookiesShutupAfterFailure').checked,
                     IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
@@ -598,6 +600,8 @@ let opts = {
             APIURL: DEFAULT_API_URL,
             ClientIDs: DEFAULT_CLIENT_IDS,
             RandomTheme: DEFAULT_RANDOM_THEME,
+            NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
+            LookupNetworkTimeout: DEFAULT_LOOKUP_NETWORK_TIMEOUT,
             SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER,
             AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP,
             CurrentClient: DEFAULT_CURRENT_CLIENT,
@@ -671,6 +675,8 @@ function restore_options(items) {
             document.getElementById('APIURL').value = items.APIURL;
             document.getElementById('ClientIDs').value = items.ClientIDs;
             document.getElementById('RandomTheme').value = items.RandomTheme;
+            document.getElementById('NetworkTimeout').value = items.NetworkTimeout;
+            document.getElementById('LookupNetworkTimeout').value = items.LookupNetworkTimeout;
             document.getElementById('SaveValuesInSequentialTagger').checked = items.SaveValuesInSequentialTagger;
             document.getElementById('AutoCookiesShutupAfterFailure').checked = items.AutoCookiesShutupAfterFailure;
             document.getElementById('CurrentClient').value = items.CurrentClient;
@@ -815,15 +821,20 @@ function test_access() {
         var api_ver_xhr = new XMLHttpRequest();
         try {
             api_ver_xhr.open("GET", items.APIURL + '/api_version', true);
-            api_ver_xhr.onreadystatechange = function() {
-                if (api_ver_xhr.readyState == 4) {
+            api_ver_xhr.onload = (e) => {
                     if (api_ver_xhr.status == 200) {
                         apiver.textContent = 'API version: ' + JSON.parse(api_ver_xhr.responseText)["version"];
                     } else {
-                        apiver.textContent = 'Something went wrong while querying API version (HTTP status code: ' + api_ver_xhr.status.toString() + '), check your API URL and that Hydrus is running!';
+                        apiver.textContent = `Something went wrong while querying API version (HTTP status code: ${api_ver_xhr.status}), check your API URL and that Hydrus is running!`;
                     }
-                }
             };
+            api_ver_xhr.onerror = (e) => {
+                apiver.textContent = 'A network error occurred while querying API version.'
+            }
+            api_ver_xhr.timeout = items.NetworkTimeout;
+            api_ver_xhr.ontimeout = (e) => {
+                apiver.textContent = 'Timeout while querying API version.'
+            }
             api_ver_xhr.send();
         } catch (error) {
             apiver.textContent = 'Error while querying API version: ' + error;
@@ -833,15 +844,20 @@ function test_access() {
         try {
             api_key_xhr.open("GET", items.APIURL + '/verify_access_key', true);
             api_key_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
-            api_key_xhr.onreadystatechange = function() {
-                if (api_key_xhr.readyState == 4) {
+            api_key_xhr.onload = (e) => {
                     if (api_key_xhr.status == 200) {
                         apistatus.textContent = JSON.parse(api_key_xhr.responseText)['human_description'];
                     } else {
-                        apistatus.textContent = 'Something went wrong while querying API permissions (HTTP status code: ' + api_key_xhr.status.toString() + '), check your settings and that Hydrus is running!';
+                        apistatus.textContent = `Something went wrong while querying API permissions (HTTP status code: ${api_key_xhr.status}), check your settings and that Hydrus is running!`;
                     }
-                }
             };
+            api_key_xhr.onerror = (e) => {
+                apistatus.textContent = 'A network error occurred while querying API permissions.'
+            }
+            api_key_xhr.timeout = items.NetworkTimeout;
+            api_key_xhr.ontimeout = (e) => {
+                apistatus.textContent = 'Timeout while querying API permissions.'
+            }
             api_key_xhr.send();
         } catch (error) {
             apistatus.textContent = 'Error while querying API permissions: ' + error;
@@ -858,7 +874,6 @@ document.getElementById('import').addEventListener('click', open_file_input);
 document.getElementById('reset').addEventListener('click', reset_settings);
 document.getElementById('export').addEventListener('click', export_options);
 document.getElementById('file').addEventListener('change', import_options);
-
 
 $('#menu-help-default').click(function() {
     chrome.storage.sync.get({

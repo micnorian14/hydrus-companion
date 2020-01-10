@@ -96,7 +96,7 @@ function updateCurrTabInfo(tabs) {
     var tabtype = document.getElementById("tabtype");
     var match = document.getElementById("match");
     withCurrentClientCredentials(function(items) {
-        urlInfoLookup(tab.url, items.APIURL, items.APIKey, function(resp) {
+        urlInfoLookup(tab.url, items.APIURL, items.APIKey, items.NetworkTimeout, function(resp) {
             match.textContent = "Matches: " + resp["match_name"];
             tabtype.textContent = "URL type: " + resp["url_type_string"];
         }, function(status) {});

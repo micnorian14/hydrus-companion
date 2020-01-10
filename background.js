@@ -37,14 +37,13 @@ function decreaseQueueJobCount(n) {
     });
 }
 
-function fileMetadataLookup(hash, apiurl, apikey, callback_succ, callback_always) {
+function fileMetadataLookup(hash, apiurl, apikey, timeout, callback_succ, callback_always) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("GET", apiurl + '/get_files/file_metadata' + format_params({
         hashes: '["' + hash + '"]'
     }), true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
-    url_xhr.onreadystatechange = function() {
-        if (url_xhr.readyState == 4) {
+    url_xhr.onload = (e) => {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
@@ -53,21 +52,26 @@ function fileMetadataLookup(hash, apiurl, apikey, callback_succ, callback_always
                 if (response) callback_succ(response);
             }
             callback_always(url_xhr.status);
-        }
+    }
+    url_xhr.onerror = (e) => {
+        callback_always(url_xhr.status);
+    }
+    url_xhr.timeout = timeout;
+    url_xhr.ontimeout = (e) => {
+        callback_always(url_xhr.status);
     }
     url_xhr.send();
 }
 
-function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apikey, callback) {
+function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apikey, timeout, callback) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
     url_xhr.setRequestHeader("Content-Type", "application/json");
-    url_xhr.onreadystatechange = function() {
-        if (url_xhr.readyState == 4) {
-            callback(url_xhr.status);
-        }
-    }
+    url_xhr.onload = (e) => callback(url_xhr.status);
+    url_xhr.onerror = (e) => callback(url_xhr.status);
+    url_xhr.timeout = timeout;
+    url_xhr.ontimeout = (e) => callback(url_xhr.status);
     var req_data = {
         hash: hash,
         service_names_to_tags: {}
@@ -76,16 +80,15 @@ function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apik
     url_xhr.send(JSON.stringify(req_data));
 }
 
-function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl, apikey, callback) {
+function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl, apikey, timeout, callback) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
     url_xhr.setRequestHeader("Content-Type", "application/json");
-    url_xhr.onreadystatechange = function() {
-        if (url_xhr.readyState == 4) {
-            callback(url_xhr.status);
-        }
-    }
+    url_xhr.onload = (e) => callback(url_xhr.status);
+    url_xhr.onerror = (e) => callback(url_xhr.status);
+    url_xhr.timeout = timeout;
+    url_xhr.ontimeout = (e) => callback(url_xhr.status);
     var req_data = {};
     if (is_remote_service) {
         req_data = {
@@ -124,8 +127,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
     url_xhr.open("GET", baseUrl + format_params({
         url: u
     }), true);
-    url_xhr.onreadystatechange = function() {
-        if (url_xhr.readyState == 4) {
+    url_xhr.onload = (e) => {
             var $container = $('<div/>').html(url_xhr.responseText);
             var similarity_regex = new RegExp("[^0-9]([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)% similarity");
 
@@ -193,7 +195,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
                 for (var i = 0; i < urls.length; i++) {
                     if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
                     {
-                        resolve_redirect_and_download_url(urls[i], tags_page_data, action, prefix);
+                        resolve_redirect_and_download_url(urls[i], tags_page_data, action, items.LookupNetworkTimeout, prefix);
                     } else {
                         download_url(urls[i], tags_page_data, action, prefix);
                     }
@@ -201,7 +203,25 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
                 notify_succ(action, succId, 'Successful IQDB lookup', serviceName + ' lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.', prefix);
                 continue_callback(true);
             }
+    }
+    url_xhr.onerror = (e) => {
+        if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original) {
+            notify_error(action, failId, serviceName + ' lookup failed!', 'Network error.', prefix);
+        } else {
+            download_url(u, tags_page_data, action, prefix);
+            notify_error(action, failId, serviceName + ' lookup failed!', 'Network error.', prefix);
         }
+        continue_callback(false);
+    }
+    url_xhr.timeout = items.LookupNetworkTimeout;
+    url_xhr.ontimeout = (e) => {
+        if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original) {
+            notify_error(action, failId, serviceName + ' lookup failed!', 'Network timeout.', prefix);
+        } else {
+            download_url(u, tags_page_data, action, prefix);
+            notify_error(action, failId, serviceName + ' lookup failed!', 'Network timeout.', prefix);
+        }
+        continue_callback(false);
     }
     url_xhr.send();
 }
@@ -212,8 +232,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
         db: '999',
         url: u
     }), true);
-    url_xhr.onreadystatechange = function() {
-        if (url_xhr.readyState == 4) {
+    url_xhr.onload = (e) => {
             var $container = $('<div/>').html(url_xhr.responseText);
             var similarity_regex = new RegExp("^([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)%");
 
@@ -262,7 +281,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
                 for (var i = 0; i < urls.length; i++) {
                     if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
                     {
-                        resolve_redirect_and_download_url(urls[i], tags_page_data, action, prefix);
+                        resolve_redirect_and_download_url(urls[i], tags_page_data, action, items.LookupNetworkTimeout, prefix);
                     } else {
                         download_url(urls[i], tags_page_data, action, prefix);
                     }
@@ -270,7 +289,25 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
                 notify_succ(action, "saucenaosucc", 'Successful SauceNao lookup', 'SauceNao lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.', prefix);
                 continue_callback(true);
             }
+    }
+    url_xhr.onerror = (e) => {
+        if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult) || disable_send_original) {
+            notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'Network error.', prefix);
+        } else {
+            download_url(u, tags_page_data, action, prefix);
+            notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'Network error.', prefix);
         }
+        continue_callback(false);
+    }
+    url_xhr.timeout = items.LookupNetworkTimeout;
+    url_xhr.ontimeout = (e) => {
+        if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult) || disable_send_original) {
+            notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'Network timeout.', prefix);
+        } else {
+            download_url(u, tags_page_data, action, prefix);
+            notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'Network timeout.', prefix);
+        }
+        continue_callback(false);
     }
     url_xhr.send();
 }
@@ -292,7 +329,7 @@ chrome.contextMenus.onClicked.addListener(onClickHandler);
 
 function updateBadgeWithURLFileInfo(targetUrl, tabId) {
     withCurrentClientCredentials(function(items) {
-        fileStatusLookup(targetUrl, items.APIURL, items.APIKey, function(response) {
+        fileStatusLookup(targetUrl, items.APIURL, items.APIKey, items.NetworkTimeout, function(response) {
             var inDB = false;
             var deleted = false;
             for (var i = 0; i < response.length; i++) {
@@ -361,7 +398,7 @@ function updateBadge(tabId, changeInfo, tab) {
     }, function(opts) {
         if (is_valid_url_for_lookup(tab.url, false)) {
             withCurrentClientCredentials(function(items) {
-                urlInfoLookup(tab.url, items.APIURL, items.APIKey, function(resp) {
+                urlInfoLookup(tab.url, items.APIURL, items.APIKey, items.NetworkTimeout, function(resp) {
                     var badgeText = "???";
                     switch (resp['url_type']) {
                         case 0:
@@ -540,27 +577,27 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         });
         return true;
     } else if (request.what == "fileStatusLookup") {
-        fileStatusLookup(request.url, request.apiurl, request.apikey, function(response) {
+        fileStatusLookup(request.url, request.apiurl, request.apikey, request.timeout, function(response) {
             sendResponse(response);
         }, function() {});
         return true;
     } else if (request.what == "urlInfoLookup") {
-        urlInfoLookup(request.url, request.apiurl, request.apikey, function(response) {
+        urlInfoLookup(request.url, request.apiurl, request.apikey, request.timeout, function(response) {
             sendResponse(response);
         }, function(status) {});
         return true;
     } else if (request.what == "fileMetadataLookup") {
-        fileMetadataLookup(request.hash, request.apiurl, request.apikey, function(response) {
+        fileMetadataLookup(request.hash, request.apiurl, request.apikey, request.timeout, function(response) {
             sendResponse(response);
         }, function(status) {});
         return true;
     } else if (request.what == "addTagToService") {
-        addTagToService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, function(response) {
+        addTagToService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, request.timeout, function(response) {
             sendResponse(response);
         });
         return true;
     } else if (request.what == "removeTagFromService") {
-        removeTagFromService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, function(response) {
+        removeTagFromService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, request.timeout, function(response) {
             sendResponse(response);
         });
         return true;
@@ -608,13 +645,12 @@ function notify_succ(a, id, title, text, prefix = '') {
     notify_internal(a, id, title, text, prefix, false);
 }
 
-function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, prefix = '') {
+function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, timeout, prefix = '') {
     var req = new XMLHttpRequest();
-    req.onreadystatechange = function() {
-        if (req.readyState === 4) {
-            download_url(req.responseURL, tag_page_data, action, prefix);
-        }
-    }
+    req.onload = (e) => download_url(req.responseURL, tag_page_data, action, prefix);
+    req.timeout = timeout;
+    req.ontimeout = (e) => notify_error(action, "resolve_redirect_timeout", "Failed to resolve redirect", "Network timeout. URL was: "+url_to_dl, prefix);
+    req.onerror = (e) => notify_error(action, "resolve_redirect_error", "Failed to resolve redirect", "Network error. URL was: "+url_to_dl, prefix);
     req.open('GET', url_to_dl, true);
     req.send();
 }
@@ -654,8 +690,7 @@ function send_cookies(action, cookies, callback) {
         ck_xhr.open("POST", items.APIURL + '/manage_cookies/set_cookies', true);
         ck_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
         ck_xhr.setRequestHeader("Content-Type", "application/json");
-        ck_xhr.onreadystatechange = function() {
-            if (ck_xhr.readyState == 4) {
+        ck_xhr.onload = (e) => {
                 if (ck_xhr.status == 200) {
                     if(callback === undefined) {
                         notify_succ(action, 'cookiesend_succ', 'Cookies sent to Hydrus', 'Cookies were successfully sent to Hydrus.', '');
@@ -664,11 +699,25 @@ function send_cookies(action, cookies, callback) {
                     }
                 } else {
                     if(callback === undefined) {
-                        notify_error(action, 'cookiesend_fail', 'Failed to send cookies to Hydrus', 'Failed to send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?', '');
+                        notify_error(action, 'cookiesend_fail', 'Failed to send cookies to Hydrus', `Failed to send cookies to Hydrus (status: ${ck_xhr.status}). Is Hydrus running and are the necessary API permissions enabled?`, '');
                     } else {
                         callback(false);
                     }
                 }
+        }
+        ck_xhr.timeout = items.NetworkTimeout;
+        ck_xhr.ontimeout = (e) => {
+            if(callback === undefined) {
+                notify_error(action, 'cookiesend_fail', 'Failed to send cookies to Hydrus', 'Failed to send cookies to Hydrus due to network timeout. Is Hydrus running and are the necessary API permissions enabled?', '');
+            } else {
+                callback(false);
+            }
+        }
+        ck_xhr.onerror = (e) => {
+            if(callback === undefined) {
+                notify_error(action, 'cookiesend_fail', 'Failed to send cookies to Hydrus', 'Failed to send cookies to Hydrus due to a network error. Is Hydrus running and are the necessary API permissions enabled?', '');
+            } else {
+                callback(false);
             }
         }
         var req_data = {
@@ -684,7 +733,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
             GalleryWarning: DEFAULT_GALLERY_WARNING
         }, function(opts) {
             if (opts.GalleryWarning && url_to_dl.indexOf("pixiv.net") == -1) {
-                urlInfoLookup(url_to_dl, items.APIURL, items.APIKey, function(resp) {
+                urlInfoLookup(url_to_dl, items.APIURL, items.APIKey, items.NetworkTimeout, function(resp) {
                     switch (resp['url_type']) {
                         case 3:
                             customAlert("The URL you are sending to Hydrus (" + url_to_dl + ") is recognized by Hydrus as a gallery URL. Due to a limitation in the Hydrus API, it is possible that instead of the entire gallery, only one page will be downloaded. To get the entire gallery, open a gallery downloader page in Hydrus and add your query there manually. You can turn this warning off in the extension options.");
@@ -697,8 +746,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
         url_xhr.open("POST", items.APIURL + '/add_urls/add_url', true);
         url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
         url_xhr.setRequestHeader("Content-Type", "application/json");
-        url_xhr.onreadystatechange = function() {
-            if (url_xhr.readyState == 4) {
+        url_xhr.onload = (e) => {
                 if (url_xhr.status == 500) {
                     notify_error(action, 'urlerror', 'Error while adding URL', 'Internal server error (500), URL was: ' + url_to_dl, prefix);
                 } else if (url_xhr.status == 401) {
@@ -706,13 +754,19 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
                 } else if (url_xhr.status == 403) {
                     notify_error(action, 'urlerror', 'Error while adding URL', 'Missing or insufficient access (403), URL was: ' + url_to_dl, prefix);
                 } else if (url_xhr.status != 200) {
-                    notify_error(action, 'urlerror', 'Error while adding URL', 'Unknown error (maybe Hydrus is not running?), URL was: ' + url_to_dl, prefix);
+                    notify_error(action, 'urlerror', 'Error while adding URL', `Unknown error (status: ${url_xhr.status}), URL was: ${url_to_dl}`, prefix);
                 } else if (url_xhr.status == 200) {
                     if(highlight_src_on_page) {
                         highlight_url_on_page(url_to_dl);
                     }
                 }
-            }
+        }
+        url_xhr.timeout = items.NetworkTimeout;
+        url_xhr.ontimeout = (e) => {
+            notify_error(action, 'urlerror', 'Error while adding URL', 'Network timeout, URL was: ' + url_to_dl, prefix);
+        }
+        url_xhr.onerror = (e) => {
+            notify_error(action, 'urlerror', 'Error while adding URL', 'Network error (maybe Hydrus is not running?), URL was: ' + url_to_dl, prefix);
         }
         var req_data = {
             url: url_to_dl
@@ -1307,7 +1361,8 @@ function create_reverse_lookup_config(action, iqdb3d, callback) {
         IQDB3Similarity: DEFAULT_IQDB3_SIMILARITY,
         SauceNaoSendOriginalAlways: DEFAULT_SAUCENAO_SEND_ORIGINAL_ALWAYS,
         SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
-        SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY
+        SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
+        LookupNetworkTimeout: DEFAULT_LOOKUP_NETWORK_TIMEOUT
     }, function(items) {
         var lookup_config = {
             IQDBSendOriginalAlways: iqdb3d ? items.IQDB3SendOriginalAlways : items.IQDBSendOriginalAlways,
@@ -1317,7 +1372,8 @@ function create_reverse_lookup_config(action, iqdb3d, callback) {
             SauceNaoRegexFilters: [],
             SauceNaoSendOriginalAlways: items.SauceNaoSendOriginalAlways,
             SauceNaoSendOriginalNoResult: items.SauceNaoSendOriginalNoResult,
-            SauceNaoSimilarity: items.SauceNaoSimilarity
+            SauceNaoSimilarity: items.SauceNaoSimilarity,
+            NetworkTimeout: items.NetworkTimeout
         };
         if (action.hasOwnProperty('similarity')) {
             lookup_config.IQDBSimilarity = action.similarity;
