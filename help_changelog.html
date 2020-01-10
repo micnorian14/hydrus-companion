@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Hydrus Companion - Changelog</title>
+    <meta charset="utf-8">
+    <script src="jquery.js"></script>
+    <script src="sakura.js"></script>
+    <link rel="stylesheet" type="text/css" href="global.css" />
+    <link rel="stylesheet" type="text/css" href="options_and_help_page.css" />
+</head>
+
+<body class="page">
+    <script src="common.js"></script>
+    <script src='snowstorm.js'></script>
+    <script src="theming.js"></script>
+    <div id="container">
+        <div id="main">
+            <div id="title"><img src="icon200.png" width=60 style="margin:4px;">Changelog</div><br>
+            <table style="width:100%;border-style:none;">
+                <tr>
+                    <td align="center" style="border-style:none"><a href="help_basic.html"><b>Basic usage</b>
+                            <div style="font-size:x-small; font-weight:bold;">READ THIS IF YOU ARE A NEW USER</div>
+                        </a></td>
+                    <td align="center" style="border-style:none"><a href="help_advanced.html">Advanced features<div style="font-size:x-small;">Read this if you already know the basics and want more</div></a></td>
+                    <td align="center" style="border-style:none"><a href="help_reference.html">Menu configuration reference<div style="font-size:x-small;">Complete reference of all menu configuration options</div></a></td>
+                    <td align="center" style="border-style:none"><a href="help_changelog.html">Changelog<div style="font-size:x-small;">List of changes in new versions</div></a></td>
+                    <td align="center" style="border-style:none"><a href="help_license.html">License &amp; privacy notice<div style="font-size:x-small;">TL;DR: it's free software (GPLv3+) and there isn't any spyware or telemetry</div></a></td>
+                </tr>
+            </table>
+            <h3>2.33</h3>
+            <ul>
+                <li>New themes (with waifus)</li>
+                <li>More robust error handling: all network errors and timeouts should be reported now</li>
+                <li>Added a configurable network timeout for Hydrus API requests and (a separate one) for reverse image search requests. Default is no limit (as it was in the previous versions)</li>
+                <li>Changes to how tags are added when sending URLs to Hydrus: tags set by Hydrus Companion are now also added to files already in the DB associated with the sent URL*</li>
+                <li>Added an option to disable repeated error notifications when Hydrus Companion fails to automatically send cookies to Hydrus (e.g. because Hydrus is not running)</li>
+                <li>Added options for applying custom CSS in the inline link lookup</li>
+                <li>Implemented preemptive cookie sending: when sending URLs to Hydrus, automatically send cookies related to the URL before the URL is sent. This is off by default and can be configured by the send_cookies property in the menu configuration, see the reference for further information</li>
+                <li>Added experimental support for sending cookies from the active container tab in Firefox (needs to be enabled in the options)</li>
+                <li>The sequential image tagger utility now remembers previous textbox values (can be turned off in the options)</li>
+                <li>Added a button to restore default options</li>
+                <li>Updated 8chan integration to work with 8kun.top instead</li>
+                <li>Extended permissions so that Hydrus Companion now also runs on local files (file://) and other protocols instead of just http(s)</li>
+                <li>Fixed a bug where the 'automatically send cookies' feature would send all cookies instead of just cookies from the listed domains</li>
+                <li>Minor fixes in some themes</li>
+                <li>Added a button to generate HTML from current tab URLs in the "List of current tab URLs" utility</li>
+                <li>Added changelog page (heh)</li>
+            </ul>
+            <small>*Previously when URLs were sent to Hydrus with user-specified tags, if the URL was already in the Hydrus DB and had files associated with it, those already existing files
+                would not get the new tags (this is not a bug, just how the API works). From this version, when sending URLs, Hydrus Companion also checks existing files and adds the new tags to those too by default.
+                This means at least an additional API request for each URL sent, however in practice this makes no noticeable difference as the API can easily handle the load. Nevertheless,
+                it is possible to change this behavior independently for each action in the menu configuration by setting the update_existing_files_with_tags property to "no". Note that all of this only applies
+                to user-specified tags, not tags parsed from the site itself, those work the same as before. See the menu configuration reference for more information on update_existing_files_with_tags</small>
+        </div>
+    </div>
+</body>
+
+</html>
