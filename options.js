@@ -521,6 +521,7 @@ function save_options() {
                     ClientIDs: document.getElementById('ClientIDs').value,
                     RandomTheme: document.getElementById('RandomTheme').value,
                     NetworkTimeout: document.getElementById('NetworkTimeout').value,
+                    ContainerTabSupport: document.getElementById('ContainerTabSupport').checked,
                     LookupNetworkTimeout: document.getElementById('LookupNetworkTimeout').value,
                     SaveValuesInSequentialTagger: document.getElementById('SaveValuesInSequentialTagger').checked,
                     AutoCookiesShutupAfterFailure: document.getElementById('AutoCookiesShutupAfterFailure').checked,
@@ -601,6 +602,7 @@ let opts = {
             ClientIDs: DEFAULT_CLIENT_IDS,
             RandomTheme: DEFAULT_RANDOM_THEME,
             NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
+            ContainerTabSupport: DEFAULT_CONTAINER_TAB_SUPPORT,
             LookupNetworkTimeout: DEFAULT_LOOKUP_NETWORK_TIMEOUT,
             SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER,
             AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP,
@@ -676,6 +678,7 @@ function restore_options(items) {
             document.getElementById('ClientIDs').value = items.ClientIDs;
             document.getElementById('RandomTheme').value = items.RandomTheme;
             document.getElementById('NetworkTimeout').value = items.NetworkTimeout;
+            document.getElementById('ContainerTabSupport').checked = items.ContainerTabSupport;
             document.getElementById('LookupNetworkTimeout').value = items.LookupNetworkTimeout;
             document.getElementById('SaveValuesInSequentialTagger').checked = items.SaveValuesInSequentialTagger;
             document.getElementById('AutoCookiesShutupAfterFailure').checked = items.AutoCookiesShutupAfterFailure;

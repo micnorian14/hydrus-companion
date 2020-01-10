@@ -1487,7 +1487,8 @@ function iqdb_saucenao_action(action, tag_page_data, lookup_config, url) {
 function download_or_send_cookies(mode, menuData, action_data, autosend_url, autosend_callback) {
     chrome.storage.sync.get({
         AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
-        AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY
+        AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
+        ContainerTabSupport: DEFAULT_CONTAINER_TAB_SUPPORT
     }, function(items) {
     chrome.tabs.query({
         active: true,
@@ -1508,7 +1509,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
             };
         }
 
-        chrome.cookies.getAll(filter, function(cookies) {
+        let cookies_callback = function(cookies) {
 
             var allcookies = '# Netscape HTTP Cookie File\n\n';
             var allcookies_array = [];
@@ -1567,7 +1568,20 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
                     }
                 });
             }
-        });
+        };
+        if(!get_extension_prefix().startsWith("moz") || !items.ContainerTabSupport)
+        {
+            chrome.cookies.getAll(filter, cookies_callback);
+        } else
+        {
+            chrome.tabs.query({
+                active: true,
+                currentWindow: true
+            }, (tabs) => {
+                filter.storeId = tabs[0].cookieStoreId;
+                chrome.cookies.getAll(filter, cookies_callback);
+            });
+        }
     });
     });
 }
