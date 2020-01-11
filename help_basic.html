@@ -141,6 +141,13 @@ saucenao_similarity = 70</pre>
             <p>Inline link lookup checks links on the websites you visit against your Hydrus instance and if you already have (or deleted) a file with that URL in Hydrus it applies CSS styling to the link or thumbnail to notify you. It is disabled by default, you can enable it in the extension settings.</p>
             <p>This is a generic system that works on any site and in practice it produces surprisingly good results. It is very useful if you browse Pixiv, use boorus or other gallery based sites, since you will get a colored border on thumbnails that tells you whether you already have or deleted that image in Hydrus.</p>
             <p>By default, inline link lookup uses a similar color scheme to the extension badge colors (green meaning you already have this in your Hydrus, red that you deleted it, etc.). You can configure the colors and can also make recognized elements partially transparent in the settings.</p>
+            <p>It's possible to have a shortcut or menu item that temporarily disables inline link lookup styling on the active tab, like this:</p>
+            <pre>
+[inl_toggle]
+title = "Toggle inline link lookup"
+action = "toggle_inline_link_lookup"
+contexts = ["popup"]</pre>
+<p>You can set the "everywhere" property to true in the above to have it toggled on all tabs instead of just the active one.</p>
         </div>
     </div>
 </body>

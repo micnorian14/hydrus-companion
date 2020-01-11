@@ -111,6 +111,10 @@
                     <td>Switch the default client.</td>
                 </tr>
                 <tr>
+                    <td>toggle_inline_link_lookup</td>
+                    <td>Temporarily disable inline link lookup.</td>
+                </tr>
+                <tr>
                     <td>get_all_cookies</td>
                     <td>Download (or display) a cookies.txt file with all browser cookies.</td>
                 </tr>
@@ -255,6 +259,8 @@
             <p>The same <b>tags_from_url</b> property can be used as in the send_to_hydrus action, but in this case the fileUrl and tabUrl values are the same.</p>
             <h3>The switch_client action</h3>
             <p>Valid contexts for this action are hidden and popup. If there are multiple clients specified in the options, this will switch the default to the one with the ID set in the (mandatory) <b>client_id</b> property. It may have shortcuts.</p>
+            <h3>The toggle_inline_link_lookup action</h3>
+            <p>Valid contexts for this action are hidden, popup and page. It may have shortcuts. It may have the <b>everywhere</b> property with values true or false (default to false) to toggle inline link lookup in all tabs instead of just in the active one.</p>
             <h3>The get_all_cookies and get_current_cookies actions</h3>
             <p>Valid contexts for these actions are hidden and popup. They may have shortcuts.</p>
             <p>They may have an optional <b>keep_session_cookies</b> property with values true or false (default is true). If it is set to true, the expiration date of session cookies (which are set to expire at the end of the browser session and thus are not imported by Hydrus) is overridden to be one year into the future instead of at the end of session, so Hydrus is tricked into importing them. This may help with some sites which require the presence of such cookies to work correctly.</p>

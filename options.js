@@ -379,6 +379,15 @@ function validate_menu_config(raw_text) {
                     menu_error('Missing or invalid client ID in ' + id);
                     return false;
                 }
+            } else if (item.action == 'toggle_inline_link_lookup') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden", "page"])) {
+                    menu_error('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (item.hasOwnProperty('everywhere') && typeof item.everywhere != 'boolean') {
+                    menu_error('The value of the everywhere property is invalid in ' + id);
+                    return false;
+                }
             } else if (item.action == 'get_all_cookies' || item.action == 'get_current_cookies') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
                     menu_error('Invalid or unsupported contexts in ' + id);

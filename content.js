@@ -69,6 +69,7 @@ let greenBorderColor;
 let yellowBorderColor;
 let opacity;
 let networkTimeout;
+let inlineLookupTempDisabled = false;
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
@@ -109,6 +110,9 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             result: window.prompt(request.text, request.defaultText)
         });
+    } else if (request.what == "toggleInlineLookup") {
+        inlineLookupTempDisabled = !inlineLookupTempDisabled;
+        tempToggleInlineLookup();
     } else if (request.what == "getTagPageData") { //The proper place of this code would be in the background script but retarded mozilla devs won't support calling prompt/confirm from there
         var a = request.action;
         var res = {};
@@ -215,6 +219,35 @@ document.addEventListener('mouseover', function(event) {
     }
 });
 
+function attrOrEmpty(attr, element) {
+    let val = element.attr(attr);
+    if(!val) return "";
+    return val;
+}
+
+function appendToStyle(element, css) {
+    if(!element.is('[data-hydrus-orig-style]')) element.attr('data-hydrus-orig-style', attrOrEmpty('style', element));
+    if(!(element.is('[data-hydrus-inline-lookup-style]') && String(element.attr('data-hydrus-inline-lookup-style')).indexOf(css) != -1)) {
+        element.attr('style', attrOrEmpty('style', element)+';'+css);
+        element.attr('data-hydrus-inline-lookup-style', attrOrEmpty('data-hydrus-inline-lookup-style',element)+';'+css);
+    }
+}
+
+function tempToggleInlineLookup()
+{
+    if(inlineLookupTempDisabled) {
+        console.log('hehehe');
+        $("[data-hydrus-orig-style]").each(function() {
+            $(this).attr('style', attrOrEmpty('data-hydrus-orig-style', $(this)));
+        });
+    }
+    else {
+        $("[data-hydrus-inline-lookup-style]").each(function() {
+            $(this).attr('style', $(this).attr('style')+';'+$(this).attr('data-hydrus-inline-lookup-style'));
+        });
+    }
+}
+
 function hydrus_url_lookup(apiurl, apikey, url, element) {
     if (!is_valid_url_for_lookup(url, inlineLookupStrict)) {
         currReqs--;
@@ -247,31 +280,34 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
             let noCustomStyling = false;
             if (inDB && !deleted) {
                 if (customCSSFound.length > 0) {
-                    element.attr('style', element.attr('style')+customCSSFound);
+                    //element.attr('style', element.attr('style')+customCSSFound);
+                    appendToStyle(element, customCSSFound);
                 } else {
                     noCustomStyling = true;
-                    element.css('border-color', greenBorderColor);
+                    //element.css('border-color', greenBorderColor);
+                    appendToStyle(element, `border-color:${greenBorderColor}`);
                 }
             } else if(!inDB && deleted) {
                 if (customCSSDeleted.length > 0) {
-                    element.attr('style', element.attr('style')+customCSSDeleted);
+                    appendToStyle(element, customCSSDeleted);
                 } else {
                     noCustomStyling = true;
-                    element.css('border-color', redBorderColor);
+                    appendToStyle(element, `border-color:${redBorderColor}`);
                 }
             } else if(inDB && deleted) {
                 if (customCSSMixed.length > 0) {
-                    element.attr('style', element.attr('style')+customCSSMixed);
+                    appendToStyle(element, customCSSMixed);
                 } else {
                     noCustomStyling = true;
-                    element.css('border-color', yellowBorderColor);
+                    appendToStyle(element, `border-color:${yellowBorderColor}`);
                 }
             }
             if (noCustomStyling) {
-                if (allowOpacity) element.css('opacity', opacity);
+                if (allowOpacity) appendToStyle(element, `opacity:${opacity}`);//element.css('opacity', opacity);
                 if (allowBorders) {
-                    element.css('border-style', 'dashed');
-                    element.css('border-width', '3px');
+                    //element.css('border-style', 'dashed');
+                    //element.css('border-width', '3px');
+                    appendToStyle(element, `border-style:dashed;border-width:3px`);
                 }
             }
         });
@@ -294,6 +330,7 @@ function queue_for_lookup(url, element) {
 }
 
 function process_lookup_queue(url, element) {
+    if(inlineLookupTempDisabled) return;
     if (lookupQueue.length > 0 && currReqs < limit) {
         withCurrentClientCredentials(function(items) {
             while (lookupQueue.length > 0 && currReqs < limit) {
@@ -311,13 +348,12 @@ function process_lookup_queue(url, element) {
 function highlight_if_match(element_url, element, target_url) {
     if(target_url == element_url) {
         if(customCSSHighlight.length > 0) {
-            element.attr('style', element.attr('style')+customCSSHighlight);
+            //element.attr('style', element.attr('style')+customCSSHighlight);
+            appendToStyle(element, customCSSHighlight);
         } else {
-        //var orig_border_style = element.css('border-style');
-        //var orig_border_color = element.css('border-color');
-        //var orig_border_width = element.css('border-width');
-        element.css('border-style', 'dashed');
-        element.css('border-width', '3px');
+        appendToStyle(element, `border-style:dashed;border-width:3px`);
+        //element.css('border-style', 'dashed');
+        //element.css('border-width', '3px');
         element.css('border-color', 'orange');
         setTimeout(() => {
             element.css('border-color', 'black');
@@ -330,8 +366,9 @@ function highlight_if_match(element_url, element, target_url) {
                         setTimeout(() => {
                             element.css('border-color', 'black');
                             setTimeout(() => {
-                                element.css('border-color', 'orange');
-                                if (allowOpacity) element.css('opacity', opacity);
+                                //element.css('border-color', 'orange');
+                                appendToStyle(element, `border-color:orange`);
+                                if (allowOpacity) appendToStyle(element, `opacity:${opacity}`);//element.css('opacity', opacity);
                             }, 250);
                         }, 250);
                     }, 250);
@@ -384,6 +421,7 @@ function highlight_url(url) {
 }
 
 function do_inline_link_lookups() {
+    if(inlineLookupTempDisabled) return;
     var pixiv = window.location.href.indexOf('pixiv.net') != -1;
     if(!pixiv) {
         $("img").each(function() {

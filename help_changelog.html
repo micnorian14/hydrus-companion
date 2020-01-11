@@ -34,6 +34,7 @@
                 <li>More robust error handling: all network errors and timeouts should be reported now</li>
                 <li>Added a configurable network timeout for Hydrus API requests and (a separate one) for reverse image search requests. Default is no limit (as it was in the previous versions)</li>
                 <li>Changes to how tags are added when sending URLs to Hydrus: tags set by Hydrus Companion are now also added to files already in the DB associated with the sent URL*</li>
+                <li>Added a new action type: toggle_inline_link_lookup, which can temporarily disable inline link lookup and styling either on the active tab or on all tabs</li>
                 <li>Added an option to disable repeated error notifications when Hydrus Companion fails to automatically send cookies to Hydrus (e.g. because Hydrus is not running)</li>
                 <li>Added options for applying custom CSS in the inline link lookup</li>
                 <li>Implemented preemptive cookie sending: when sending URLs to Hydrus, automatically send cookies related to the URL before the URL is sent. This is off by default and can be configured by the send_cookies property in the menu configuration, see the reference for further information</li>

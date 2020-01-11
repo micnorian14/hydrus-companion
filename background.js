@@ -1837,6 +1837,27 @@ function execute_user_action(action_id, action_data) {
                         });
                     };
                     wrapper(a);
+                } else if (a['action'] == 'toggle_inline_link_lookup') {
+                    function wrapper(menuData) {
+                        let filter = {};
+                        if(!menuData.hasOwnProperty('everywhere') || !menuData.everywhere) {
+                            filter = {
+                                active: true,
+                                currentWindow: true
+                            }
+                        }
+                        chrome.tabs.query(filter, tabs => {
+                            if (chrome.runtime.lastError) {
+                                console.log(chrome.runtime.lastError);
+                            } //fuck you, firefox
+                            for(var i = 0; i < tabs.length; i++) {
+                                chrome.tabs.sendMessage(tabs[i].id, {
+                                    what: "toggleInlineLookup"
+                                });
+                            }
+                        });
+                    };
+                    wrapper(a);
                 } else if (a['action'] == 'get_all_cookies') {
                     function wrapper(menuData) {
                         download_or_send_cookies('all', menuData, action_data);
