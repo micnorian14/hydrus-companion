@@ -236,7 +236,6 @@ function appendToStyle(element, css) {
 function tempToggleInlineLookup()
 {
     if(inlineLookupTempDisabled) {
-        console.log('hehehe');
         $("[data-hydrus-orig-style]").each(function() {
             $(this).attr('style', attrOrEmpty('data-hydrus-orig-style', $(this)));
         });
