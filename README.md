@@ -103,8 +103,6 @@ Various status messages may appear on the toolbar icon:
 
 ####  Needs extended API:
 * "Create subscription from this page" button
-* Similarity based image lookup
-* Tag cloud (needs API to open search pages in Hydrus)
 
 ## License
 

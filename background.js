@@ -1290,28 +1290,12 @@ var lookup_site_to_url_map = {
     google: "http://www.google.com/searchbyimage?image_url=%TARGET_URL%",
     yandex: "https://yandex.com/images/search?source=collections&&url=%TARGET_URL%&rpt=imageview",
     tracedotmoe: "https://trace.moe/?url=%TARGET_URL%",
-    ascii2d: "https://ascii2d.net/search/url/%TARGET_URL%"
-}
-
-function start_derpi_search(tabid, url) {
-    chrome.tabs.onUpdated.addListener(function(tabUpdatedId, changeInfo, tabUpdated) {
-        if (tabUpdatedId == tabid && changeInfo.status && changeInfo.status == 'complete') {
-            chrome.tabs.sendMessage(tabid, {
-                what: "doDerpiSearch",
-                url: url
-            });
-            chrome.tabs.onUpdated.removeListener(arguments.callee);
-        }
-    });
+    ascii2d: "https://ascii2d.net/search/url/%TARGET_URL%",
+    derpi: "https://derpibooru.org/search/reverse?url=%TARGET_URL%"
 }
 
 function simple_lookup_single_url(url_template, url, target) {
-    var derpi = url_template == "derpi";
-    if(!derpi) {
-        var final_url = replaceAll(url_template, '%TARGET_URL%', encodeURIComponent(url));
-    } else {
-        var final_url = "https://derpibooru.org/search/reverse";
-    }
+    var final_url = replaceAll(url_template, '%TARGET_URL%', encodeURIComponent(url));
     chrome.tabs.query({
         currentWindow: true,
         active: true
@@ -1319,16 +1303,12 @@ function simple_lookup_single_url(url_template, url, target) {
         if (target == "current_tab") {
             chrome.tabs.update(tabs[0].id, {
                 url: final_url
-            }, function(tab) {
-                if(derpi) start_derpi_search(tab.id, url);
             });
         } else {
             chrome.tabs.create({
                 url: final_url,
                 active: target != "background_tab",
                 openerTabId: tabs[0].id
-            }, function(tab) {
-                if(derpi) start_derpi_search(tab.id, url);
             });
         }
     });
@@ -1344,10 +1324,7 @@ function simple_lookup_action(action, urls) {
     if (urls.length > 1 || action.sites.length > 1 || (action.sites.includes("custom") && action.urls.length > 1)) target = 'background_tab';
     for (var k = 0; k < urls.length; k++) {
         for (var i = 0; i < action.sites.length; i++) {
-            if (action.sites[i] == "derpi") {
-                simple_lookup_single_url("derpi", urls[k], target);
-            }
-            else if (action.sites[i] != "custom") {
+            if (action.sites[i] != "custom") {
                 simple_lookup_single_url(lookup_site_to_url_map[action.sites[i]], urls[k], target);
             } else {
                 for (var j = 0; j < action['urls'].length; j++) {

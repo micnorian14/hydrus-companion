@@ -96,8 +96,6 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             result: true
         });
-    } else if (request.what == "doDerpiSearch") {
-        do_derpibooru_search(request.url);
     } else if (request.what == "highlightURL") {
         if(sentURLFeedback) {
             highlight_url(request.url);
@@ -710,25 +708,3 @@ $(document).ready(function() {
         }
     });
 });
-
-let observer;
-
-function do_derpibooru_search(url) {
-    $("#image_scraper_url").val(url);
-    $("#js-scraper-preview").click();
-
-    const targetNode = document.getElementById('js-image-upload-previews')
-    const config = { attributes: true, childList: true, subtree: true }
-
-    const callback = (mutationsList, observer) => {
-        for (const mutation of mutationsList) {
-            if (mutation.type === 'childList') {
-                observer.disconnect()
-                $('main > form > .field > button[type=submit]').click();
-            }
-        }
-    }
-
-    observer = new MutationObserver(callback)
-    observer.observe(targetNode, config)
-}
