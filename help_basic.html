@@ -29,7 +29,7 @@
                 </tr>
             </table>
             <h3><a id="overview">Overview</a></h3>
-            <p>Hydrus Companion is an (unofficial) Hydrus browser extension which makes it easy to send URLs and files to Hydrus and also integrates Hydrus into your browser in various other ways. It is extremely configurable and has a large amount of features, however this means that it requires you to actually read the documentation before you can effectively use it. Knowledge of Hydrus itself is also required. For some of the more advanced features, a knowledge of regular expressions is also necessary.</p>
+            <p>Hydrus Companion is an (unofficial) Hydrus browser extension which makes it easy to send URLs and files to Hydrus and also integrates Hydrus into your browser in various other ways. It is extremely configurable and has a large amount of features, however this means that it requires you to actually read the documentation before you can effectively use it. Knowledge of Hydrus itself is also required. For some of the more advanced features, knowledge of regular expressions is also necessary.</p>
             <p>At the core of Hydrus Companion is the menu system. Most features are accessed through menus displayed in various places (right-click menus, buttons on the extension pop-up, menu items activated by shortcuts, etc.). The entire system is 100% user-configurable, there are no hardcoded menu items at all. To access most of the features, you will define your own menu items configured to your exact needs.</p>
             <p>Different people have different workflows. The aim of Hydrus Companion is to support
                 the workflows of most Hydrus users, even if this requires extremely specific or niche configuration options. The primary target audience are power users.</p>
@@ -113,6 +113,20 @@ ask_tags = [["my tags"]]
 tags_from_url = {"my tags":[["","",".*","page title:!tabTitle{0}"]]}
 </pre>
             <p>This will add a right-click menu item to images, videos, audio files, links and pages with the title "Send to Hydrus". It will only show notifications if the action fails (e.g. Hydrus is not running). Hydrus will not automatically apply parent and siblings tags to files resulting from this action. All resulting files will appear on a Hydrus downloader page named "HC", and Hydrus will switch to this page when files are sent to it. It adds some predefined tags but also asks the user for additional tags each time it is used. The title of the current tab is also added as a tag. All tags are added to the Hydrus tag service "my tags". Most of these properties can also be applied to actions that send multiple tabs to Hydrus.</p>
+            <h3><a id="cookies">Sending cookies to Hydrus or downloading cookies as a text file</a></h3>
+            <p>You can use Hydrus Companion to send cookies to Hydrus through the API or download cookies in the cookies.txt format that Hydrus can import. You can download cookies either of the current site only, or all cookies with the get_current_cookies and get_all_cookies actions, respectively.</p>
+            <p>The display_only property, if set to true, will cause Hydrus Companion to just open a new page with the contents of the cookies.txt file instead of actually downloading the file. This does not work on Firefox because of retarded Mozilla security theatre, however.</p>
+            <p>If the keep_session_cookies property is set to true (this is the default), the expiration date of session cookies (which are set to expire at the end of the browser session and thus are not imported by Hydrus) is overridden to be one year into the future instead of at the end of session, so Hydrus is tricked into importing them. This may help with some sites which require the presence of such cookies to work correctly.</p>
+            <p>You can also just send the cookies for the current site directly to Hydrus without downloading a cookies.txt file first. This can be done with the send_current_cookies action, which works similarly to get_current_cookies. You can also
+            set up cookies to be sent automatically for specific domains periodically. You can configure this in the options. You can use the send_autocookies action to manually trigger the automatic cookie sender.</p>
+            <p>Here is a simple example for an action sending cookies from the current site to Hydrus that will show up in the extension popup:</p>
+            <pre>
+[current_site_cookies_send]
+title = "Send cookies from this site to Hydrus"
+action = "send_current_cookies"
+contexts = ["popup"]
+</pre>
+<p>See the reference for more details.</p>
             <h3><a id="reverselookup">Reverse image search integration</a></h3>
             <p>The simple_lookup action can be used to start a reverse image search on various supported sites (and even custom user-defined ones). It does not send files or URLs to Hydrus by itself.</p>
             <p>The iqdb, saucenao, iqdb3d and iqdb_saucenao actions can be used to search images on these sites and automatically send the results to Hydrus (if the similarity is high enough).</p>

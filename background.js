@@ -1850,6 +1850,8 @@ function execute_user_action(action_id, action_data) {
                         download_or_send_cookies('send', menuData, action_data);
                     };
                     wrapper(a);
+                } else if (a['action'] == 'send_autocookies') {
+                    check_autosend_cookies(true);
                 }
             }
         }
@@ -1858,7 +1860,7 @@ function execute_user_action(action_id, action_data) {
 
 let autoCookiesFailed = false;
 
-var check_autosend_cookies = function() {
+var check_autosend_cookies = function(force = false) {
     chrome.storage.sync.get({
         AutoCookies: DEFAULT_AUTOCOOKIES,
         AutoCookiesLastTime: 0,
@@ -1867,9 +1869,9 @@ var check_autosend_cookies = function() {
         AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
         AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP
     }, function(items) {
-        if(items.AutoCookies) {
+        if(items.AutoCookies || force) {
             var currTime = (+new Date());
-            if(currTime-items.AutoCookiesLastTime >= items.AutoCookiesDays * 86400 * 1000) {
+            if(force || currTime-items.AutoCookiesLastTime >= items.AutoCookiesDays * 86400 * 1000) {
                 var urls = items.AutoCookiesDomains.split("\n");
                 autoCookieCounter = urls.length;
                 autoCookieOK = true;
@@ -1880,17 +1882,23 @@ var check_autosend_cookies = function() {
                             autoCookieOK = autoCookieOK && succ;
                             if(autoCookieCounter == 0) {
                                 if(autoCookieOK) {
+                                    if(!force) {
                                     autoCookiesFailed = false;
-                                    chrome.storage.sync.set({
-                                        AutoCookiesLastTime: currTime
-                                    });
+                                        chrome.storage.sync.set({
+                                            AutoCookiesLastTime: currTime
+                                        });
+                                    }
                                     if(items.AutoCookiesNotify) {
-                                        notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were automatically sent to Hydrus according to schedule.', '');
+                                        if(!force) {
+                                            notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were automatically sent to Hydrus according to schedule.', '');
+                                        } else {
+                                            notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were sent to Hydrus by manually triggering the automatic cookie sender.', '');
+                                        }
                                     }
                                 } else {
                                     if(!(autoCookiesFailed && AutoCookiesShutupAfterFailure))
                                     {
-                                        autoCookiesFailed = true;
+                                        if(!force) autoCookiesFailed = true;
                                         notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies to Hydrus', 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?', '');
                                     }
                                 }

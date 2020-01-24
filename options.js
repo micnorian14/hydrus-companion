@@ -358,6 +358,11 @@ function validate_menu_config(raw_text) {
                 if (!validate_send_tabs(id, item)) return false;
             } else if (item.action == 'send_tabs_left') {
                 if (!validate_send_tabs(id, item)) return false;
+            } else if (item.action == 'send_autocookies') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
+                    menu_error('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
             } else if (item.action == 'send_selected_tabs') {
                 if (!validate_send_tabs(id, item)) return false;
             } else if (item.action == 'send_tabs_url_filter') {

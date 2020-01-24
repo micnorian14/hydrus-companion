@@ -126,6 +126,10 @@
                     <td>send_current_cookies</td>
                     <td>Send the cookies matching the current URL to Hydrus via the API.</td>
                 </tr>
+                <tr>
+                    <td>send_autocookies</td>
+                    <td>Manually trigger the automatic cookie sender (configured in the options).</td>
+                </tr>
             </table>
             Scroll down for the detailed requirements of each action.
             <br>
@@ -268,6 +272,8 @@
             <h3>The send_current_cookies action</h3>
             <p>Same contexts and properties can be used as with the get_current_cookies action, except the <b>display_only</b> property does not apply here. This action can also use the <b>notify</b>
             property as described above.</p>
+            <h3>The send_autocookies action</h3>
+            <p>Valid contexts for this action are popup and hidden.</p>
         </div>
     </div>
 </body>
