@@ -272,7 +272,12 @@ function validate_menu_config(raw_text) {
             if (item['contexts'].indexOf("selection") != -1) {
                 if(!validate_url_regex_filter(id, item)) return false;
             }
-            if (item.action == 'open_links') {
+            if (item.action == 'copy_links') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["selection"])) {
+                    menu_error('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+            } else if (item.action == 'open_links') {
                 if (!validate_delay(id, item)) {
                     return false;
                 }

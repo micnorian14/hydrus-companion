@@ -59,6 +59,10 @@
                     <td>Opens all links in the selection (in the current tab) on separate browser tabs. This does not send anything to Hydrus and exists so I don't have to use a separate extension for this.</td>
                 </tr>
                 <tr>
+                    <td>copy_links</td>
+                    <td>Copies all links in the selection (in the current tab) to the clipboard. This does not send anything to Hydrus and exists so I don't have to use a separate extension for this.</td>
+                </tr>
+                <tr>
                     <td>send_to_hydrus</td>
                     <td>Send the current item (link, image, video, etc.) to Hydrus.</td>
                 </tr>
@@ -213,6 +217,8 @@
             <br>
             <h3>The open_links action</h3>
             <p>Valid contexts for this action are hidden, popup, selection and inline_link_multiple. Optionally it may have a <b>delay</b> property, with a non-negative integer as value. The extension will wait this many seconds before opening the next tab (by default there is no delay).</p>
+            <h3>The copy_links action</h3>
+            <p>This action can only be used with the selection context.</p>
             <h3>The send_to_hydrus action</h3>
             <p>Valid contexts for this action are link, image, video, audio, selection, page, hoverlink, hoverimage, inline_link and inline_link_multiple.</p>
             <p>Optionally it may have a <b>notify</b> property with the following values: always (always show notification), on_fail (only show notification on failure), never (never show notifications). Default notification mode is always.</p>

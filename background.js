@@ -967,6 +967,30 @@ function open_links_action(a) {
     });
 }
 
+const copyToClipboard = str => {
+  const el = document.createElement('textarea');
+  el.value = str;
+  document.body.appendChild(el);
+  el.select();
+  document.execCommand('copy');
+  document.body.removeChild(el);
+};
+
+function copy_links_action(a) {
+    get_selection_links(a, false, function(urls) {
+        if (urls.length == 0) {
+            notify_error(a, 'copy_links_fail', 'Copy links: no links found', "There were no links found in the selection!");
+        } else {
+            copyToClipboard(urls.join("\n"));
+            if(urls.length != 1) {
+                notify_succ(a, "copy_links_succ", "Links copied to clipboard", `${urls.length} links were copied to the clipboard!`, '');
+            } else {
+                notify_succ(a, "copy_links_succ", "Links copied to clipboard", `1 link was copied to the clipboard!`, '');
+            }
+        }
+    });
+}
+
 function download_tabs_filter_action(a, tabs, filterText, action_data) {
     var filter = new RegExp(filterText);
     var filtered_tabs = [];
@@ -1636,6 +1660,8 @@ function execute_user_action(action_id, action_data) {
             if (a['id'] == action_id) {
                 if (a['action'] == 'open_links') {
                     open_links_action(a);
+                } else if(a['action'] == 'copy_links') {
+                    copy_links_action(a);
                 } else if (a['action'] == 'send_to_hydrus') {
                     function wrapper(a_) {
                         get_urls_from_data(a_, action_data, function(urls, tab_urls_titles, highlight_src_on_page) {
