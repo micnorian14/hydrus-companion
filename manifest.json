@@ -41,7 +41,8 @@
            "themes/victorious/*",
            "themes/illustrious/*",
            "themes/aurora/*",
-           "themes/avrora/*"
+           "themes/avrora/*",
+           "themes/alice-mana/*"
       ],
       "commands": {
           "action-1": {
