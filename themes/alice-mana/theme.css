@@ -1,0 +1,189 @@
+/* Popup */
+
+.popup {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 500px;
+  width: 500px;
+}
+
+.popup::before {
+  background-attachment: fixed;
+  background-color: #fff;
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/alice-mana/bg1.jpg'),
+    url('moz-extension://__MSG_@@extension_id__/themes/alice-mana/bg1.jpg');
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: 170% auto;
+  content: '';
+  height: 100%;
+  left: 0;
+  position: absolute;
+  transform: scaleX(-1);
+  top: 0;
+  width: 100%;
+  z-index: -2;
+}
+
+.popup::after {
+  background-attachment: fixed;
+  background-color: #fff;
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/alice-mana/bg2.jpg'),
+    url('moz-extension://__MSG_@@extension_id__/themes/alice-mana/bg2.jpg');
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: 170% auto;
+  content: '';
+  height: 100%;
+  left: 0;
+  opacity: 0;
+  position: absolute;
+  transform: scaleX(-1);
+  transition: opacity 150ms ease;
+  top: 0;
+  width: 100%;
+  z-index: -1;
+}
+
+.popup:hover::after {
+  opacity: 1;
+}
+
+.popup #title {
+  color: #fff;
+  margin: 0 0 auto 250px;
+  padding: 10px 0;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.popup #title img {
+  display: none;
+}
+
+.popup #currentClient,
+.popup #queue {
+  color: #fff;
+  margin: 0 10px 6px 250px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.popup #currTabTitle {
+  color: #fff;
+  margin: 0 10px 0 250px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.popup #tabinfo {
+  color: #fff;
+  margin: 0 10px 6px 250px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.popup #currentClient a,
+.popup #queue a,
+.popup #tabinfo a {
+  color: inherit;
+}
+
+.popup #buttons {
+  padding: 0 10px 0 250px;
+}
+
+.popup #buttons button {
+  background-color: rgba(86, 124, 137, 0.75);
+  border-radius: 4px;
+  font-size: 14px;
+  height: auto;
+  margin-bottom: 2px;
+  padding: 8px 10px;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.popup #buttons button::before,
+.popup #buttons button::after {
+  content: none;
+}
+
+.popup #buttons button:last-of-type {
+  margin-bottom: 0;
+}
+
+.popup #buttons button:hover {
+  background-color: #567c89;
+  color: #fff;
+}
+
+.popup #buttons + table {
+  background-color: rgba(255, 255, 255, 0.75);
+  border-collapse: collapse;
+}
+
+.popup #buttons + table tr td {
+  padding: 6px 10px;
+  width: 25% !important;
+}
+
+.popup #buttons + table tr td a {
+  color: #567c89 !important;
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+}
+
+.popup #buttons + table tr td a::after {
+  background-color: #567c89;
+  bottom: 0;
+  content: '';
+  height: 1px;
+  left: 50%;
+  position: absolute;
+  transition:
+    left 200ms ease,
+    width 200ms ease;
+  width: 0;
+}
+
+.popup #buttons + table tr td a:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+/* Options and manual */
+
+.page {
+  background-color: #fff;
+}
+
+.page #title::before {
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/alice-mana/icon.png'),
+    url('moz-extension://__MSG_@@extension_id__/themes/alice-mana/icon.png');
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border: 1px solid #567c89;
+  content: '';
+  height: 60px;
+  margin-right: 10px;
+  width: 60px;
+}
+
+.page #title img {
+  display: none;
+}
+
+.page #main {
+  background-color: rgba(86, 124, 137, 0.75);
+  border-radius: 4px;
+  color: #fff;
+}
+
+.page #main a {
+  color: inherit;
+}
