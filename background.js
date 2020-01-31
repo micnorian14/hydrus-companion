@@ -1922,7 +1922,7 @@ var check_autosend_cookies = function(force = false) {
                                         }
                                     }
                                 } else {
-                                    if(!(autoCookiesFailed && AutoCookiesShutupAfterFailure))
+                                    if(!(autoCookiesFailed && items.AutoCookiesShutupAfterFailure))
                                     {
                                         if(!force) autoCookiesFailed = true;
                                         notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies to Hydrus', 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?', '');
