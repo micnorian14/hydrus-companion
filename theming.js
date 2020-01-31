@@ -9,7 +9,30 @@ chrome.storage.sync.get({
     var theme = items.ColorScheme;
     var rndThemes = items.RandomTheme.split(",");
     var rndThemesClean = [];
-    var acceptedThemes = ['default', 'night', 'l337 h4x0r', 'geocities', 'senko', 'facebook', 'mouse', 'captain shinobu', 'crow', 'stars', 'poi', 'pout', 'laffey', 'unicorn', 'yuyushiki', 'aurora', 'avrora', 'laffey2', 'unicorn2', 'illustrious', 'victorious'];
+    var acceptedThemes = [
+      'default',
+      'night',
+      'l337 h4x0r',
+      'geocities',
+      'senko',
+      'facebook',
+      'mouse',
+      'captain shinobu',
+      'crow',
+      'stars',
+      'poi',
+      'pout',
+      'laffey',
+      'unicorn',
+      'yuyushiki',
+      'aurora',
+      'avrora',
+      'laffey2',
+      'unicorn2',
+      'illustrious',
+      'victorious',
+      'alice mana'
+    ];
     for(var i = 0; i < rndThemes.length; i++) {
         if(acceptedThemes.indexOf(rndThemes[i].trim()) > -1) rndThemesClean.push(rndThemes[i].trim());
     }
@@ -64,7 +87,7 @@ chrome.storage.sync.get({
     } else if(theme == 'crow') {
       $("head").append($("<link rel='stylesheet' href='themes/crow/theme.css' type='text/css' media='screen' />"))
 
-      var crow_noises = ['crowA.wav','crowB.wav','crowC.wav','crowD.wav','crowE.wav','crowF.wav','crowG.wav','crowH.wav'] 
+      var crow_noises = ['crowA.wav','crowB.wav','crowC.wav','crowD.wav','crowE.wav','crowF.wav','crowG.wav','crowH.wav']
       const popup = document.querySelector('.popup');
       if (popup) {
         document.querySelector('.popup').addEventListener('click', function (event) {
@@ -122,6 +145,18 @@ chrome.storage.sync.get({
         </td>`
       )
       $("head").append($("<link rel='stylesheet' href='themes/yuyushiki/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'alice mana') {
+      $('.popup #buttons + table tr').append(
+        `<td class="source-captain-shinobu" align="center">
+          <a
+            href="https://www.pixiv.net/en/artworks/74155982"
+            target="_blank"
+            rel="noopener">
+            Image Source
+          </a>
+        </td>`
+      )
+      $("head").append($("<link rel='stylesheet' href='themes/alice-mana/theme.css' type='text/css' media='screen' />"))
     }
 
     if(items.Snow) {
