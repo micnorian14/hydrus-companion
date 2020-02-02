@@ -70,6 +70,8 @@ var DEFAULT_SNOW = false;
 var DEFAULT_SAKURA = false;
 var DEFAULT_SENT_URL_FEEDBACK = false;
 var DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT = false;
+var DEFAULT_COOKIE_BLACKLIST = '';
+var DEFAULT_COOKIE_WHITELIST = '';
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
             "id": "send_current_tab",

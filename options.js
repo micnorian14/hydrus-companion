@@ -104,6 +104,14 @@ function validate_menu_config(raw_text) {
             menu_error('The value of the keep_session_cookies property is invalid in ' + id);
             return false;
         }
+        if (item.hasOwnProperty('ignore_cookie_blacklist') && !(typeof item.ignore_cookie_blacklist === 'boolean')) {
+            menu_error('The value of the ignore_cookie_blacklist property is invalid in ' + id);
+            return false;
+        }
+        if (item.hasOwnProperty('ignore_cookie_whitelist') && !(typeof item.ignore_cookie_whitelist === 'boolean')) {
+            menu_error('The value of the ignore_cookie_whitelist property is invalid in ' + id);
+            return false;
+        }
         if (item.hasOwnProperty("ask_tags")) {
             if (!Array.isArray(item['ask_tags'])) {
                 menu_error('The value of ask_tags should be an array of arrays of strings in ' + id);
@@ -411,6 +419,14 @@ function validate_menu_config(raw_text) {
                     menu_error('The value of the keep_session_cookies property is invalid in ' + id);
                     return false;
                 }
+                if (item.hasOwnProperty('ignore_cookie_blacklist') && typeof item.ignore_cookie_blacklist != 'boolean') {
+                    menu_error('The value of the ignore_cookie_blacklist property is invalid in ' + id);
+                    return false;
+                }
+                if (item.hasOwnProperty('ignore_cookie_whitelist') && typeof item.ignore_cookie_whitelist != 'boolean') {
+                    menu_error('The value of the ignore_cookie_whitelist property is invalid in ' + id);
+                    return false;
+                }
             } else if (item.action == 'send_current_cookies') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
                     menu_error('Invalid or unsupported contexts in ' + id);
@@ -418,6 +434,14 @@ function validate_menu_config(raw_text) {
                 }
                 if (item.hasOwnProperty('keep_session_cookies') && typeof item.keep_session_cookies != 'boolean') {
                     menu_error('The value of the keep_session_cookies property is invalid in ' + id);
+                    return false;
+                }
+                if (item.hasOwnProperty('ignore_cookie_blacklist') && typeof item.ignore_cookie_blacklist != 'boolean') {
+                    menu_error('The value of the ignore_cookie_blacklist property is invalid in ' + id);
+                    return false;
+                }
+                if (item.hasOwnProperty('ignore_cookie_whitelist') && typeof item.ignore_cookie_whitelist != 'boolean') {
+                    menu_error('The value of the ignore_cookie_whitelist property is invalid in ' + id);
                     return false;
                 }
                 if (!validate_notify(id, item, '')) return false;
@@ -574,6 +598,8 @@ function save_options() {
                     SmolPopup: document.getElementById('SmolPopup').checked,
                     ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
                     ColorScheme: $("#ColorScheme").val(),
+                    CookieBlacklist: document.getElementById('CookieBlacklist').value,
+                    CookieWhitelist: document.getElementById('CookieWhitelist').value,
                     AutoCookies: document.getElementById('AutoCookies').checked,
                     AutoCookiesDays: document.getElementById('AutoCookiesDays').value,
                     AutoCookiesDomains: document.getElementById('AutoCookiesDomains').value,
@@ -656,6 +682,8 @@ let opts = {
             SmolPopup: DEFAULT_SMOL_POPUP,
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
             ColorScheme: DEFAULT_COLOR_SCHEME,
+            CookieBlacklist: DEFAULT_COOKIE_BLACKLIST,
+            CookieWhitelist: DEFAULT_COOKIE_WHITELIST,
             AutoCookies: DEFAULT_AUTOCOOKIES,
             AutoCookiesDays: DEFAULT_AUTOCOOKIES_DAYS,
             AutoCookiesDomains: DEFAULT_AUTOCOOKIES_DOMAINS,
@@ -741,6 +769,8 @@ function restore_options(items) {
             document.getElementById('AutoCookies').checked = items.AutoCookies;
             document.getElementById('AutoCookiesDays').value = items.AutoCookiesDays;
             document.getElementById('AutoCookiesDomains').value = items.AutoCookiesDomains;
+            document.getElementById('CookieBlacklist').value = items.CookieBlacklist;
+            document.getElementById('CookieWhitelist').value = items.CookieWhitelist;
             document.getElementById('AutoCookiesKeepSessionCookies').checked = items.AutoCookiesKeepSessionCookies;
             document.getElementById('AutoCookiesNotify').checked = items.AutoCookiesNotify;
             document.getElementById('Snow').checked = items.Snow;

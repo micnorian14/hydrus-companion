@@ -296,7 +296,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             </div><br>
             <label>Default extension badge (icon) background color: <input type="text" id="ExtensionBadgeColor"></label>
             <br><br>
-            <div class="smalltitle"><b>Miscellaneous</b></div><br>
+            <div class="smalltitle"><b>Cookies</b></div><br>
             <label><input type="checkbox" id="AutoCookies">[EXPERIMENTAL] Automatically send cookies to Hydrus every <input style="width: 60px" id="AutoCookiesDays" type="number" min="0.001" max="99999" value="7" step=0.001></input> days from the following domains:</label>
             <br>
             <textarea id="AutoCookiesDomains" rows="10" cols="40"></textarea>
@@ -311,6 +311,20 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div style="font-size:x-small; font-weight:bold;">Do not spam 'failed to automatically send cookies' notifications after the first error. Useful if you don't have Hydrus running most of the time.
             </div>
             <br>
+            <div>Cookie blacklist:</div>
+            <textarea id="CookieBlacklist" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Cookies named here will be omitted from all cookie-related operations (sending to Hydrus, generating cookies.txt, automatic cookie sender).
+            Each line should start with a domain name (without the https:// and www parts and without trailing slashes), followed by one or more cookie names to be blacklisted from that domain, separated by spaces.
+            Subdomains will also be matched, so if you blacklist a cookie from example.com, it will also be blacklisted if it has .example.com or whatever.example.com set as domain. Use a single dot (.) to match any domain.
+            Example line: example.com cookie_name another_cookie
+            </div>
+            <br>
+            <div>Cookie whitelist:</div>
+            <textarea id="CookieWhitelist" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Works the same way and uses the same format as the blacklist above but does the opposite: any cookie that is not listed will be ignored. The whitelist only applies to domains explicitly mentioned here (and their subdomains). As with the blacklist above you can use a dot (.) here too to match any domain.
+            </div>
+            <br>
+            <div class="smalltitle"><b>Miscellaneous</b></div><br>
             <label><input type="checkbox" id="ContainerTabSupport">[EXPERIMENTAL] Use the active tab's container when sending cookies in Firefox</label>
             <br>
             <br>
