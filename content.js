@@ -70,6 +70,39 @@ let yellowBorderColor;
 let opacity;
 let networkTimeout;
 let inlineLookupTempDisabled = false;
+let pixivWorkDiscoveryQueueArtistIds,
+    pixivWorkDiscoveryQueueRootNodeObserver,
+    pixivWorkDiscoveryQueueWorkNodeObserver
+
+const pixivWorkDiscoveryQueueWorkNodeObserverCallback = (mutationsList, observer) => {
+    for (const mutation of mutationsList) {
+        if (mutation.type === 'childList') {
+            removeBlacklistedPixivWorkDiscoveryQueueWorks(mutation.addedNodes);
+        }
+    }
+};
+
+const pixivWorkDiscoveryQueueRootNodeObserverCallback = (mutationsList, observer) => {
+    for (const mutation of mutationsList) {
+        if (mutation.type === 'childList') {
+            pixivWorkDiscoveryQueueRootNodeObserver.disconnect();
+
+            pixivWorkDiscoveryQueueWorkNodeObserver = new MutationObserver(
+                pixivWorkDiscoveryQueueWorkNodeObserverCallback
+            );
+            pixivWorkDiscoveryQueueWorkNodeObserver.observe(
+                document.querySelector('.gtm-illust-recommend-zone'),
+                { childList: true }
+            );
+
+            // Initially remove already existing work nodes before the observer
+            // was mounted that need to be blacklisted
+            removeBlacklistedPixivWorkDiscoveryQueueWorks(
+                document.querySelectorAll('.gtm-illust-recommend-zone > div')
+            );
+        }
+    }
+};
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
@@ -626,6 +659,59 @@ function startInlineLookup() {
     }, 1250);
 }
 
+function startPixivWorkDiscoveryQueueBlacklisting(artistIds) {
+    pixivWorkDiscoveryQueueArtistIds = artistIds.trim() !== ''
+        ? artistIds.split('\n').map(artistId => artistId.trim())
+        : [];
+
+    if (!pixivWorkDiscoveryQueueArtistIds.length) {
+        return;
+    }
+
+    // Mount the work node observer and exit early in case the element holding
+    // the work nodes already exists (race against XHR that is potentially
+    // responded from browser cache)
+    if (document.querySelector('.gtm-illust-recommend-zone')) {
+        pixivWorkDiscoveryQueueWorkNodeObserver = new MutationObserver(
+            pixivWorkDiscoveryQueueWorkNodeObserverCallback
+        );
+        pixivWorkDiscoveryQueueWorkNodeObserver.observe(
+            document.querySelector('.gtm-illust-recommend-zone'),
+            { childList: true }
+        );
+
+        // Initially remove already existing work nodes before the observer was
+        // mounted that need to be blacklisted
+        removeBlacklistedPixivWorkDiscoveryQueueWorks(
+            document.querySelectorAll('.gtm-illust-recommend-zone > div')
+        );
+
+        return;
+    }
+
+    // If the element holding the work nodes does not yet exist, wait for it
+    // to get created using another observer
+    pixivWorkDiscoveryQueueRootNodeObserver = new MutationObserver(
+        pixivWorkDiscoveryQueueRootNodeObserverCallback
+    );
+    pixivWorkDiscoveryQueueRootNodeObserver.observe(
+        document.getElementById('js-mount-point-discovery'),
+        { childList: true }
+    );
+}
+
+function removeBlacklistedPixivWorkDiscoveryQueueWorks(workNodes) {
+    for (const workNode of workNodes) {
+        const artistId = workNode
+            .querySelector('.gtm-illust-recommend-user-name')
+            .dataset.user_id;
+
+        if (pixivWorkDiscoveryQueueArtistIds.includes(artistId)) {
+            workNode.parentNode.removeChild(workNode);
+        }
+    }
+}
+
 $(document).ready(function() {
     chrome.storage.sync.get({
         InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT,
@@ -644,6 +730,7 @@ $(document).ready(function() {
         InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
         InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
         InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
+        PixivWorkDiscoveryQueueArtistBlacklist: DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST,
         NetworkTimeout: DEFAULT_NETWORK_TIMEOUT
     }, function(items) {
         networkTimeout = items.NetworkTimeout;
@@ -705,6 +792,15 @@ $(document).ready(function() {
                     }
                 }
             });
+        }
+
+        if (
+            isPixivWorkDiscoveryQueue(window.location.href) &&
+            items.PixivWorkDiscoveryQueueArtistBlacklist
+        ) {
+            startPixivWorkDiscoveryQueueBlacklisting(
+                items.PixivWorkDiscoveryQueueArtistBlacklist
+            );
         }
     });
 });

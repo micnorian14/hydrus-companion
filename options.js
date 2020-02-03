@@ -605,6 +605,7 @@ function save_options() {
                     AutoCookiesDomains: document.getElementById('AutoCookiesDomains').value,
                     AutoCookiesKeepSessionCookies: document.getElementById('AutoCookiesKeepSessionCookies').checked,
                     AutoCookiesNotify: document.getElementById('AutoCookiesNotify').checked,
+                    PixivWorkDiscoveryQueueArtistBlacklist: document.getElementById('PixivWorkDiscoveryQueueArtistBlacklist').value,
                     Snow: document.getElementById('Snow').checked,
                     Sakura: document.getElementById('Sakura').checked,
                     TagInputSeparator: document.getElementById('TagInputSeparator').value,
@@ -689,6 +690,7 @@ let opts = {
             AutoCookiesDomains: DEFAULT_AUTOCOOKIES_DOMAINS,
             AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
             AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
+            PixivWorkDiscoveryQueueArtistBlacklist: DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST,
             Snow: DEFAULT_SNOW,
             Sakura: DEFAULT_SAKURA,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
@@ -773,6 +775,7 @@ function restore_options(items) {
             document.getElementById('CookieWhitelist').value = items.CookieWhitelist;
             document.getElementById('AutoCookiesKeepSessionCookies').checked = items.AutoCookiesKeepSessionCookies;
             document.getElementById('AutoCookiesNotify').checked = items.AutoCookiesNotify;
+            document.getElementById('PixivWorkDiscoveryQueueArtistBlacklist').value = items.PixivWorkDiscoveryQueueArtistBlacklist;
             document.getElementById('Snow').checked = items.Snow;
             document.getElementById('Sakura').checked = items.Sakura;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
