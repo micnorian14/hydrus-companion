@@ -72,6 +72,7 @@ var DEFAULT_SENT_URL_FEEDBACK = false;
 var DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT = false;
 var DEFAULT_COOKIE_BLACKLIST = '';
 var DEFAULT_COOKIE_WHITELIST = '';
+var DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST = '';
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
             "id": "send_current_tab",
@@ -603,4 +604,11 @@ function isStringArray(obj) {
         }
     } else return false;
     return true;
+}
+
+function isPixivWorkDiscoveryQueue(url) {
+    const assumedDiscoveryQueueUrl = new URL(url);
+
+    return assumedDiscoveryQueueUrl.host === 'www.pixiv.net' &&
+        assumedDiscoveryQueueUrl.pathname === '/discovery';
 }
