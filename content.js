@@ -730,7 +730,6 @@ $(document).ready(function() {
         InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
         InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
         InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
-        PixivWorkDiscoveryQueueArtistBlacklist: DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST,
         NetworkTimeout: DEFAULT_NETWORK_TIMEOUT
     }, function(items) {
         networkTimeout = items.NetworkTimeout;
@@ -772,7 +771,7 @@ $(document).ready(function() {
         customCSSHighlight = items.InlineLookupCSSHighlight.trim();
 
         if (items.InlineLinkContext) {
-            getMenuConfig(function(MenuConfigRaw) {
+            getMultiItemConfig(function(MenuConfigRaw) {
                 var menuConfig = JSON.parse(MenuConfigRaw);
                 for (var i = 0; i < menuConfig.length; i++) {
                     if (isMenuDisabled(menuConfig[i])) continue;
@@ -794,13 +793,10 @@ $(document).ready(function() {
             });
         }
 
-        if (
-            isPixivWorkDiscoveryQueue(window.location.href) &&
-            items.PixivWorkDiscoveryQueueArtistBlacklist
-        ) {
-            startPixivWorkDiscoveryQueueBlacklisting(
-                items.PixivWorkDiscoveryQueueArtistBlacklist
-            );
-        }
+        getMultiItemConfig(config => {
+            if (isPixivWorkDiscoveryQueue(window.location.href) && config) {
+                startPixivWorkDiscoveryQueueBlacklisting(config);
+            }
+        }, 'PixivWorkDiscoveryQueueArtistBlacklist');
     });
 });

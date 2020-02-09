@@ -53,7 +53,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 });
 
 function generate_buttons() {
-    getMenuConfig(function(MenuConfigRaw) {
+    getMultiItemConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);
         var menuItems = 0;
         for (var i = 0; i < menuConfig.length; i++) {

@@ -485,7 +485,7 @@ chrome.tabs.onRemoved.addListener(function(tabId, removeInfo) {
 chrome.commands.onCommand.addListener(function(cmd) {
     if (cmd.startsWith("action-")) {
         var num = parseInt(cmd.substr(7));
-        getMenuConfig(function(MenuConfigRaw) {
+        getMultiItemConfig(function(MenuConfigRaw) {
             chrome.tabs.query({
                 active: true,
                 currentWindow: true
@@ -826,7 +826,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
             url_xhr.send(JSON.stringify(req_data));
         }
 
-        if(!action.hasOwnProperty('update_existing_files_with_tags') || action.update_existing_files_with_tags != 'no') { 
+        if(!action.hasOwnProperty('update_existing_files_with_tags') || action.update_existing_files_with_tags != 'no') {
             fileStatusLookup(url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout,
                             url_file_statuses => {
                                 for(var i = 0; i < url_file_statuses.length; i++) {
@@ -1579,7 +1579,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
                 'url': activeTab.url
             };
         }
-        
+
         let blacklist = items.CookieBlacklist.split("\n");
         let blacklist_final = {};
         if(!(menuData.hasOwnProperty('ignore_cookie_blacklist') && menuData.ignore_cookie_blacklist)) {
@@ -1601,7 +1601,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
                 }
             }
         }
-        
+
         let whitelist = items.CookieWhitelist.split("\n");
         let whitelist_final = {};
         if(!(menuData.hasOwnProperty('ignore_cookie_whitelist') && menuData.ignore_cookie_whitelist)) {
@@ -1630,7 +1630,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
             var allcookies_array = [];
             for (var idx in cookies) {
                 var cookie = cookies[idx];
-                
+
                 let blacklisted = false;
                 if(blacklist_final.hasOwnProperty(cookie.name)) {
                     for(var k = 0; k < blacklist_final[cookie.name].length; k++) {
@@ -1641,7 +1641,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
                     }
                 }
                 if(blacklisted) continue;
-                
+
                 let whitelist_ok = true;
                 for(var domain in whitelist_final) {
                     if(domain == "." || cookie.domain == domain || cookie.domain.endsWith("."+domain)) {
@@ -1655,7 +1655,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
                     }
                 }
                 if(!whitelist_ok) continue;
-                
+
                 var text = cookie.domain + "\t";
                 text += (!cookie.hostOnly).toString().toUpperCase() + "\t";
                 text += cookie.path + "\t";
@@ -1728,7 +1728,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
 }
 
 function execute_user_action(action_id, action_data) {
-    getMenuConfig(function(MenuConfigRaw) {
+    getMultiItemConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);
         for (var i = 0; i < menuConfig.length; i++) {
             if (isMenuDisabled(menuConfig[i])) continue;

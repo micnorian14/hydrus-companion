@@ -563,93 +563,98 @@ function save_options() {
             document.getElementById('APIURL').value.split(",").length != document.getElementById('ClientIDs').value.split(",").length) {
             show_save_error('You must have the same number of entries in each of the API URL, API key and client IDs fields if you want to use multiple clients!');
         } else {
-            if (!setMenuConfig(MenuConfigRaw, updateFreeSpaceText)) {
+            if (!setMultiItemConfig(MenuConfigRaw, updateFreeSpaceText)) {
                 show_save_error('The menu configuration text is too long and exceeds the extension API data quota, your settings couldn\'t be saved!');
-            } else {
-                var currClient = $('#CurrentClient').val();
-                if (document.getElementById('ClientIDs').value.split(",").length > 0 && currClient == '') {
-                    currClient = document.getElementById('ClientIDs').value.split(",")[0];
-                }
-                chrome.storage.sync.set({
-                    APIKey: document.getElementById('APIKey').value,
-                    APIURL: document.getElementById('APIURL').value,
-                    ClientIDs: document.getElementById('ClientIDs').value,
-                    RandomTheme: document.getElementById('RandomTheme').value,
-                    NetworkTimeout: document.getElementById('NetworkTimeout').value,
-                    ContainerTabSupport: document.getElementById('ContainerTabSupport').checked,
-                    LookupNetworkTimeout: document.getElementById('LookupNetworkTimeout').value,
-                    SaveValuesInSequentialTagger: document.getElementById('SaveValuesInSequentialTagger').checked,
-                    AutoCookiesShutupAfterFailure: document.getElementById('AutoCookiesShutupAfterFailure').checked,
-                    IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
-                    IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
-                    IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
-                    IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
-                    IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
-                    IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
-                    SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
-                    SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
-                    SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
-                    CompactNotifications: document.getElementById('CompactNotifications').checked,
-                    InlineLinkLookup: document.getElementById('InlineLinkLookup').checked,
-                    InlineLinkContext: document.getElementById('InlineLinkContext').checked,
-                    GalleryWarning: document.getElementById('GalleryWarning').checked,
-                    RandomizeNotificationTitles: document.getElementById('RandomizeNotificationTitles').checked,
-                    RawJSONMenuConfig: document.getElementById('RawJSONMenuConfig').checked,
-                    SmolPopup: document.getElementById('SmolPopup').checked,
-                    ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
-                    ColorScheme: $("#ColorScheme").val(),
-                    CookieBlacklist: document.getElementById('CookieBlacklist').value,
-                    CookieWhitelist: document.getElementById('CookieWhitelist').value,
-                    AutoCookies: document.getElementById('AutoCookies').checked,
-                    AutoCookiesDays: document.getElementById('AutoCookiesDays').value,
-                    AutoCookiesDomains: document.getElementById('AutoCookiesDomains').value,
-                    AutoCookiesKeepSessionCookies: document.getElementById('AutoCookiesKeepSessionCookies').checked,
-                    AutoCookiesNotify: document.getElementById('AutoCookiesNotify').checked,
-                    PixivWorkDiscoveryQueueArtistBlacklist: document.getElementById('PixivWorkDiscoveryQueueArtistBlacklist').value,
-                    Snow: document.getElementById('Snow').checked,
-                    Sakura: document.getElementById('Sakura').checked,
-                    TagInputSeparator: document.getElementById('TagInputSeparator').value,
-                    AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
-                    InlineLookupLimit: document.getElementById('InlineLookupLimit').value,
-                    DefaultPage: document.getElementById('DefaultPage').value,
-                    InlineLinkOpacity: document.getElementById('InlineLinkOpacity').value,
-                    AllowOpacity: document.getElementById('AllowOpacity').checked,
-                    SentURLFeedback: document.getElementById('SentURLFeedback').checked,
-                    AllowBorders: document.getElementById('AllowBorders').checked,
-                    LimitedInlineLinkLookup: document.getElementById('LimitedInlineLinkLookup').checked,
-                    InlineLookupURLStrictMode: document.getElementById('InlineLookupURLStrictMode').checked,
-                    AllowInlineTags: document.getElementById('AllowInlineTags').checked,
-                    RedBorderColor: document.getElementById('RedBorderColor').value,
-                    GreenBorderColor: document.getElementById('GreenBorderColor').value,
-                    YellowBorderColor: document.getElementById('YellowBorderColor').value,
-                    InlineLookupCSSFound: document.getElementById('InlineLookupCSSFound').value,
-                    InlineLookupCSSDeleted: document.getElementById('InlineLookupCSSDeleted').value,
-                    InlineLookupCSSMixed: document.getElementById('InlineLookupCSSMixed').value,
-                    InlineLookupCSSHighlight: document.getElementById('InlineLookupCSSHighlight').value
-                }, function() {
-                    chrome.storage.local.set({
-                        DoNotSyncCurrentClient: document.getElementById('DoNotSyncCurrentClient').checked,
-                        CurrentClient: currClient
-                    }, function() {
-                        var final_callback = function() {
-                            menu_error("");
-                            recreate_menus();
-                            status.textContent = 'Settings saved successfully!';
-                            setTimeout(function() {
-                                status.textContent = '';
-                            }, 2250);
-                        };
-
-                        if(document.getElementById('DoNotSyncCurrentClient').checked) {
-                            final_callback();
-                        } else {
-                            chrome.storage.sync.set({
-                                CurrentClient: currClient
-                            }, final_callback);
-                        }
-                    });
-                });
+                return;
             }
+
+            if (!setMultiItemConfig(document.getElementById('PixivWorkDiscoveryQueueArtistBlacklist').value, updateFreeSpaceText, 'PixivWorkDiscoveryQueueArtistBlacklist')) {
+                show_save_error('The Pixiv work discovery queue artist blacklist is too long and exceeds the extension API data quota, your settings couldn\'t be saved!');
+                return;
+            }
+
+            var currClient = $('#CurrentClient').val();
+            if (document.getElementById('ClientIDs').value.split(",").length > 0 && currClient == '') {
+                currClient = document.getElementById('ClientIDs').value.split(",")[0];
+            }
+            chrome.storage.sync.set({
+                APIKey: document.getElementById('APIKey').value,
+                APIURL: document.getElementById('APIURL').value,
+                ClientIDs: document.getElementById('ClientIDs').value,
+                RandomTheme: document.getElementById('RandomTheme').value,
+                NetworkTimeout: document.getElementById('NetworkTimeout').value,
+                ContainerTabSupport: document.getElementById('ContainerTabSupport').checked,
+                LookupNetworkTimeout: document.getElementById('LookupNetworkTimeout').value,
+                SaveValuesInSequentialTagger: document.getElementById('SaveValuesInSequentialTagger').checked,
+                AutoCookiesShutupAfterFailure: document.getElementById('AutoCookiesShutupAfterFailure').checked,
+                IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
+                IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
+                IQDBSimilarity: document.getElementById('IQDBSimilarity').value,
+                IQDB3SendOriginalAlways: document.getElementById('IQDB3SendOriginalAlways').checked,
+                IQDB3SendOriginalNoResult: document.getElementById('IQDB3SendOriginalNoResult').checked,
+                IQDB3Similarity: document.getElementById('IQDB3Similarity').value,
+                SauceNaoSendOriginalAlways: document.getElementById('SauceNaoSendOriginalAlways').checked,
+                SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
+                SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
+                CompactNotifications: document.getElementById('CompactNotifications').checked,
+                InlineLinkLookup: document.getElementById('InlineLinkLookup').checked,
+                InlineLinkContext: document.getElementById('InlineLinkContext').checked,
+                GalleryWarning: document.getElementById('GalleryWarning').checked,
+                RandomizeNotificationTitles: document.getElementById('RandomizeNotificationTitles').checked,
+                RawJSONMenuConfig: document.getElementById('RawJSONMenuConfig').checked,
+                SmolPopup: document.getElementById('SmolPopup').checked,
+                ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
+                ColorScheme: $("#ColorScheme").val(),
+                CookieBlacklist: document.getElementById('CookieBlacklist').value,
+                CookieWhitelist: document.getElementById('CookieWhitelist').value,
+                AutoCookies: document.getElementById('AutoCookies').checked,
+                AutoCookiesDays: document.getElementById('AutoCookiesDays').value,
+                AutoCookiesDomains: document.getElementById('AutoCookiesDomains').value,
+                AutoCookiesKeepSessionCookies: document.getElementById('AutoCookiesKeepSessionCookies').checked,
+                AutoCookiesNotify: document.getElementById('AutoCookiesNotify').checked,
+                Snow: document.getElementById('Snow').checked,
+                Sakura: document.getElementById('Sakura').checked,
+                TagInputSeparator: document.getElementById('TagInputSeparator').value,
+                AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
+                InlineLookupLimit: document.getElementById('InlineLookupLimit').value,
+                DefaultPage: document.getElementById('DefaultPage').value,
+                InlineLinkOpacity: document.getElementById('InlineLinkOpacity').value,
+                AllowOpacity: document.getElementById('AllowOpacity').checked,
+                SentURLFeedback: document.getElementById('SentURLFeedback').checked,
+                AllowBorders: document.getElementById('AllowBorders').checked,
+                LimitedInlineLinkLookup: document.getElementById('LimitedInlineLinkLookup').checked,
+                InlineLookupURLStrictMode: document.getElementById('InlineLookupURLStrictMode').checked,
+                AllowInlineTags: document.getElementById('AllowInlineTags').checked,
+                RedBorderColor: document.getElementById('RedBorderColor').value,
+                GreenBorderColor: document.getElementById('GreenBorderColor').value,
+                YellowBorderColor: document.getElementById('YellowBorderColor').value,
+                InlineLookupCSSFound: document.getElementById('InlineLookupCSSFound').value,
+                InlineLookupCSSDeleted: document.getElementById('InlineLookupCSSDeleted').value,
+                InlineLookupCSSMixed: document.getElementById('InlineLookupCSSMixed').value,
+                InlineLookupCSSHighlight: document.getElementById('InlineLookupCSSHighlight').value
+            }, function() {
+                chrome.storage.local.set({
+                    DoNotSyncCurrentClient: document.getElementById('DoNotSyncCurrentClient').checked,
+                    CurrentClient: currClient
+                }, function() {
+                    var final_callback = function() {
+                        menu_error("");
+                        recreate_menus();
+                        status.textContent = 'Settings saved successfully!';
+                        setTimeout(function() {
+                            status.textContent = '';
+                        }, 2250);
+                    };
+
+                    if(document.getElementById('DoNotSyncCurrentClient').checked) {
+                        final_callback();
+                    } else {
+                        chrome.storage.sync.set({
+                            CurrentClient: currClient
+                        }, final_callback);
+                    }
+                });
+            });
         }
     });
 }
@@ -690,7 +695,6 @@ let opts = {
             AutoCookiesDomains: DEFAULT_AUTOCOOKIES_DOMAINS,
             AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
             AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
-            PixivWorkDiscoveryQueueArtistBlacklist: DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST,
             Snow: DEFAULT_SNOW,
             Sakura: DEFAULT_SAKURA,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
@@ -719,7 +723,7 @@ let local_opts = {
             }
 
 function get_all_options(callback) {
-    getMenuConfig(function(MenuConfigRaw) {
+    getMultiItemConfig(function(MenuConfigRaw) {
         chrome.storage.sync.get(opts, function(items) {
             chrome.storage.local.get(local_opts, function(local_items) {
                 items['MenuConfigRaw'] = MenuConfigRaw;
@@ -727,7 +731,12 @@ function get_all_options(callback) {
                 if(local_items.DoNotSyncCurrentClient) {
                     items.CurrentClient = local_items.CurrentClient;
                 }
-                callback(items);
+
+                getMultiItemConfig(config => {
+                    items.PixivWorkDiscoveryQueueArtistBlacklist = config;
+
+                    callback(items);
+                }, 'PixivWorkDiscoveryQueueArtistBlacklist');
             });
         });
     });
@@ -775,7 +784,7 @@ function restore_options(items) {
             document.getElementById('CookieWhitelist').value = items.CookieWhitelist;
             document.getElementById('AutoCookiesKeepSessionCookies').checked = items.AutoCookiesKeepSessionCookies;
             document.getElementById('AutoCookiesNotify').checked = items.AutoCookiesNotify;
-            document.getElementById('PixivWorkDiscoveryQueueArtistBlacklist').value = items.PixivWorkDiscoveryQueueArtistBlacklist;
+            document.getElementById('PixivWorkDiscoveryQueueArtistBlacklist').value = items.PixivWorkDiscoveryQueueArtistBlacklist || DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST;
             document.getElementById('Snow').checked = items.Snow;
             document.getElementById('Sakura').checked = items.Sakura;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
@@ -874,9 +883,9 @@ function meme() {
 }
 
 function updateFreeSpaceText() {
-    getMenuFreeSpace(function(all, used) {
-        var pct = Math.round(used / all * 100 * 100) / 100;
-        $('#menufreespace').html("The size of the menu configuration is limited by the browser's hardcoded configuration size limit. The saved menu configuration uses " + used.toString() + " bytes (" + pct.toString() + "%) out of the " + all.toString() + " bytes available.");
+    getFreeItemSpace((used) => {
+        const pct = Math.round(used / chrome.storage.sync.QUOTA_BYTES * 100 * 100) / 100;
+        $('#config-storage-used').html(`The configuration is limited by the browser's hardcoded storage size limit. The saved configuration uses ${used} bytes (${pct}%) out of the ${chrome.storage.sync.QUOTA_BYTES} bytes available.`);
     });
 }
 
