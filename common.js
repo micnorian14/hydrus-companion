@@ -413,7 +413,7 @@ function arr1_subset_of_arr2(arr1, arr2) {
 
 function recreate_menus() {
     chrome.contextMenus.removeAll(function() {
-        getMenuConfig(function(MenuConfigRaw) {
+        getMultiItemConfig(function(MenuConfigRaw) {
             var menuConfig = JSON.parse(MenuConfigRaw);
             for (var i = 0; i < menuConfig.length; i++) {
                 if (isMenuDisabled(menuConfig[i])) continue;
@@ -508,41 +508,33 @@ function isMenuDisabled(menuItem) {
 }
 
 //To work around 8192 byte quote per storage item (fuck you google)
-function getMenuConfig(callback) {
+function getMultiItemConfig(callback, configName = 'MenuConfig') {
     chrome.storage.sync.get({
-        MenuConfig0: '*INVALID*',
-        MenuConfig1: '',
-        MenuConfig2: '',
-        MenuConfig3: '',
-        MenuConfig4: '',
-        MenuConfig5: '',
-        MenuConfig6: '',
-        MenuConfig7: '',
-        MenuConfig8: '',
-        MenuConfig9: ''
+        [`${configName}0`]: '*INVALID*',
+        [`${configName}1`]: '',
+        [`${configName}2`]: '',
+        [`${configName}3`]: '',
+        [`${configName}4`]: '',
+        [`${configName}5`]: '',
+        [`${configName}6`]: '',
+        [`${configName}7`]: '',
+        [`${configName}8`]: '',
+        [`${configName}9`]: ''
     }, function(items) {
-        var cfg = items.MenuConfig0 + items.MenuConfig1 + items.MenuConfig2 + items.MenuConfig3 + items.MenuConfig4 + items.MenuConfig5 + items.MenuConfig6 + items.MenuConfig7 + items.MenuConfig8 + items.MenuConfig9;
-        if (cfg == '*INVALID*') cfg = DEFAULT_MENU_CONFIG;
+        let cfg = '';
+        for (let i = 0; i <= 9; i++) {
+            cfg += items[`${configName}${i}`];
+        }
+        if (cfg == '*INVALID*') {
+            cfg = configName === 'MenuConfig' ? DEFAULT_MENU_CONFIG : '';
+        }
         callback(cfg);
     });
 }
 
-function getMenuFreeSpace(callback) {
-    var all = 10 * (8192 - 16);
-    chrome.storage.sync.get({
-        MenuConfig0: '*INVALID*',
-        MenuConfig1: '',
-        MenuConfig2: '',
-        MenuConfig3: '',
-        MenuConfig4: '',
-        MenuConfig5: '',
-        MenuConfig6: '',
-        MenuConfig7: '',
-        MenuConfig8: '',
-        MenuConfig9: ''
-    }, function(items) {
-        var used = 10 * lengthInUtf8Bytes("MenuConfig0") + lengthInUtf8Bytes(items.MenuConfig0 + items.MenuConfig1 + items.MenuConfig2 + items.MenuConfig3 + items.MenuConfig4 + items.MenuConfig5 + items.MenuConfig6 + items.MenuConfig7 + items.MenuConfig8 + items.MenuConfig9);
-        callback(all, used);
+function getFreeItemSpace(callback) {
+    chrome.storage.sync.getBytesInUse(null, bytesInUse => {
+        callback(bytesInUse);
     });
 }
 
@@ -550,7 +542,7 @@ function lengthInUtf8Bytes(str) {
     return (new TextEncoder('utf-8').encode(str)).length;
 }
 
-function setMenuConfig(objectToStore, callback) {
+function setMultiItemConfig(objectToStore, callback, configName = 'MenuConfig') {
     var i = 0,
         storageObj = {},
         maxValueBytes, index, segment, counter;
@@ -559,7 +551,7 @@ function setMenuConfig(objectToStore, callback) {
     if (!get_extension_prefix().startsWith("moz")) maxBytesPerItem = chrome.storage.sync.QUOTA_BYTES_PER_ITEM - 16;
 
     while (objectToStore.length > 0) {
-        index = "MenuConfig" + i++;
+        index = configName + i++;
         if (i > 9) return false;
         maxValueBytes = maxBytesPerItem - lengthInUtf8Bytes(index);
 
@@ -573,16 +565,16 @@ function setMenuConfig(objectToStore, callback) {
     }
 
     chrome.storage.sync.set({
-        MenuConfig0: '*INVALID*',
-        MenuConfig1: '',
-        MenuConfig2: '',
-        MenuConfig3: '',
-        MenuConfig4: '',
-        MenuConfig5: '',
-        MenuConfig6: '',
-        MenuConfig7: '',
-        MenuConfig8: '',
-        MenuConfig9: ''
+        [`${configName}0`]: '*INVALID*',
+        [`${configName}1`]: '',
+        [`${configName}2`]: '',
+        [`${configName}3`]: '',
+        [`${configName}4`]: '',
+        [`${configName}5`]: '',
+        [`${configName}6`]: '',
+        [`${configName}7`]: '',
+        [`${configName}8`]: '',
+        [`${configName}9`]: ''
     }, function() {
         if (chrome.runtime.lastError) {
             console.log(chrome.runtime.lastError.message);

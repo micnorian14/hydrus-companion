@@ -142,6 +142,9 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
                     <td align="center" style="border-style:none"><a href="help_license.html">License &amp; privacy notice<div style="font-size:x-small;">TL;DR: it's free software (GPLv3+) and there isn't any spyware or telemetry</div></a></td>
                 </tr>
             </table>
+            <div class="smalltitle"><b>Configuration storage</b></div><br>
+            <div id="config-storage-used" style="font-weight:700"></div>
+            <br>
             <div class="smalltitle"><b>API access options</b> <a href="help_basic.html#connectingtohydrus">[Help]</a></div><br>
             <label>API access key: <input type="text" id="APIKey"></label>
             <br>
@@ -169,10 +172,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             </div>
             <br>
             <div class="smalltitle"><b>Menus</b> <a href="help_basic.html#menuconfig">[Help]</a></div><br>
-            <b>The default menu configuration does not utilize most of the advanced features. You should review and customize it as you see fit after reading the documentation. <a href="help_reference.html">Click here</a> for a complete reference on all configuration options.</b><br><br>
-            <b>
-                <div id="menufreespace"></div>
-            </b>
+            <b>The default menu configuration does not utilize most of the advanced features. You should review and customize it as you see fit after reading the documentation. <a href="help_reference.html">Click here</a> for a complete reference on all configuration options.</b>
             <br>
             <div id="menu-help-default"><a href="#menu-help-default">Click here to load the default menu configuration (you will still have to save it before it takes effect)</a></div>
             <br><b>
@@ -258,6 +258,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <textarea id="PixivWorkDiscoveryQueueArtistBlacklist" rows="10" cols="80"></textarea>
             <div style="font-size:x-small; font-weight:bold;">Pixiv artist IDs entered here (one per line) will have their works hidden from the work discovery queue. This can, for example, be used to exclude artists that you've already subscribed to in Hydrus.
             Example line: 1039353
+            <br>
             </div>
             <br>
             <div class="smalltitle"><b>Appearance</b></div><br>
