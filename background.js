@@ -200,7 +200,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
                         download_url(urls[i], tags_page_data, action, prefix);
                     }
                 }
-                notify_succ(action, succId, 'Successful IQDB lookup', serviceName + ' lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.', prefix);
+                notify_succ(action, succId, 'Successful IQDB lookup', serviceName + ' lookup successful: ' + urls.length.toString() + (urls.length == 1 ? ' URL was sent to Hydrus.' : ' URLs were sent to Hydrus.'), prefix);
                 continue_callback(true);
             }
     }
@@ -286,7 +286,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
                         download_url(urls[i], tags_page_data, action, prefix);
                     }
                 }
-                notify_succ(action, "saucenaosucc", 'Successful SauceNao lookup', 'SauceNao lookup successful: ' + urls.length.toString() + ' URLs were sent to Hydrus.', prefix);
+                notify_succ(action, "saucenaosucc", 'Successful SauceNao lookup', 'SauceNao lookup successful: ' + urls.length.toString() + (urls.length == 1 ? ' URL was sent to Hydrus.' : ' URLs were sent to Hydrus.'), prefix);
                 continue_callback(true);
             }
     }
@@ -1880,6 +1880,7 @@ function execute_user_action(action_id, action_data) {
                 } else if (a['action'] == 'send_selected_tabs') {
                     function wrapper(menuData) {
                         chrome.tabs.query({
+                            currentWindow: true,
                             highlighted: true
                         }, function(tabs) {
                             download_tabs_action(menuData, tabs, action_data);
@@ -1933,6 +1934,27 @@ function execute_user_action(action_id, action_data) {
                             for(var i = 0; i < tabs.length; i++) {
                                 chrome.tabs.sendMessage(tabs[i].id, {
                                     what: "toggleInlineLookup"
+                                });
+                            }
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'refresh_inline_link_lookup') {
+                    function wrapper(menuData) {
+                        let filter = {};
+                        if(!menuData.hasOwnProperty('everywhere') || !menuData.everywhere) {
+                            filter = {
+                                active: true,
+                                currentWindow: true
+                            }
+                        }
+                        chrome.tabs.query(filter, tabs => {
+                            if (chrome.runtime.lastError) {
+                                console.log(chrome.runtime.lastError);
+                            } //fuck you, firefox
+                            for(var i = 0; i < tabs.length; i++) {
+                                chrome.tabs.sendMessage(tabs[i].id, {
+                                    what: "refreshInlineLookup"
                                 });
                             }
                         });

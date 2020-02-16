@@ -144,6 +144,12 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     } else if (request.what == "toggleInlineLookup") {
         inlineLookupTempDisabled = !inlineLookupTempDisabled;
         tempToggleInlineLookup();
+    } else if (request.what == "refreshInlineLookup") {
+        $("[data-hydrus-orig-style]").each(function() {
+            $(this).attr('style', attrOrEmpty('data-hydrus-orig-style', $(this)));
+        });
+        $("[data-hydrus]").removeAttr("data-hydrus");
+        $("[data-hydrus-inline-lookup-style]").removeAttr("data-hydrus-inline-lookup-style");
     } else if (request.what == "getTagPageData") { //The proper place of this code would be in the background script but retarded mozilla devs won't support calling prompt/confirm from there
         var a = request.action;
         var res = {};

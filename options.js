@@ -397,7 +397,7 @@ function validate_menu_config(raw_text) {
                     menu_error('Missing or invalid client ID in ' + id);
                     return false;
                 }
-            } else if (item.action == 'toggle_inline_link_lookup') {
+            } else if (item.action == 'toggle_inline_link_lookup' || item.action == 'refresh_inline_link_lookup') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden", "page"])) {
                     menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
@@ -885,7 +885,7 @@ function meme() {
 function updateFreeSpaceText() {
     getFreeItemSpace((used) => {
         const pct = Math.round(used / chrome.storage.sync.QUOTA_BYTES * 100 * 100) / 100;
-        $('#config-storage-used').html(`The configuration is limited by the browser's hardcoded storage size limit. The saved configuration uses ${used} bytes (${pct}%) out of the ${chrome.storage.sync.QUOTA_BYTES} bytes available.`);
+        $('#config-storage-used').html(`The size of the configuration (from the various input fields below) is limited by the browser's hardcoded storage size limit. The currently stored configuration uses ${used} bytes (${pct}%) out of the ${chrome.storage.sync.QUOTA_BYTES} bytes available. If you try to save a configuration that takes up more space than this limit, the save will fail.`);
     });
 }
 
