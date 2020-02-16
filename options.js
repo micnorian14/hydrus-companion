@@ -884,8 +884,9 @@ function meme() {
 
 function updateFreeSpaceText() {
     getFreeItemSpace((used) => {
-        const pct = Math.round(used / chrome.storage.sync.QUOTA_BYTES * 100 * 100) / 100;
-        $('#config-storage-used').html(`The size of the configuration (from the various input fields below) is limited by the browser's hardcoded storage size limit. The currently stored configuration uses ${used} bytes (${pct}%) out of the ${chrome.storage.sync.QUOTA_BYTES} bytes available. If you try to save a configuration that takes up more space than this limit, the save will fail.`);
+        const quota = chrome.storage.sync.QUOTA_BYTES || 102400; //See https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/storage/sync
+        const pct = Math.round(used / quota * 100 * 100) / 100;
+        $('#config-storage-used').html(`The size of the configuration (from the various input fields below) is limited by the browser's hardcoded storage size limit. The currently stored configuration uses ${used} bytes (${pct}%) out of the ${quota} bytes available. If you try to save a configuration that takes up more space than this limit, the save will fail.`);
     });
 }
 
