@@ -533,9 +533,11 @@ function getMultiItemConfig(callback, configName = 'MenuConfig') {
 }
 
 function getFreeItemSpace(callback) {
-    chrome.storage.sync.getBytesInUse(null, bytesInUse => {
-        callback(bytesInUse);
-    });
+    if (get_extension_prefix().startsWith("moz")) {
+        browser.storage.sync.get(function(items) {
+            callback(JSON.stringify(items).length);
+        });
+    } else chrome.storage.sync.getBytesInUse(null, bytesInUse => callback(bytesInUse));
 }
 
 function lengthInUtf8Bytes(str) {
