@@ -290,11 +290,16 @@ function hydrus_url_lookup(apiurl, apikey, url, element) {
         return;
     }
 
-    //Temporary hack for new pixiv url format
+    //Temporary hacks for new pixiv url formats
     var match = RegExp('.*pixiv.net(/en)?/artworks/([0-9]+).*').exec(url);
     if (match != null) {
         illust_id = match[2];
         var old_style_url = "https://www.pixiv.net/member_illust.php?mode=medium&illust_id="+illust_id;
+        currReqs++;
+        hydrus_url_lookup(apiurl, apikey, old_style_url, element);
+    }
+    if (url.indexOf("i-f.pximg.net") != -1) {
+        var old_style_url = url.replace("i-f.pximg.net", "i.pximg.net");
         currReqs++;
         hydrus_url_lookup(apiurl, apikey, old_style_url, element);
     }
