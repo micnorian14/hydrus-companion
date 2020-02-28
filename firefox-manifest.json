@@ -1,6 +1,6 @@
   {
       "name": "Hydrus Companion",
-      "version": "2.42",
+      "version": "2.43",
       "description": "The ride never ends.",
       "permissions": ["storage", "contextMenus", "<all_urls>", "tabs", "notifications", "downloads", "cookies"],
       "content_scripts": [{
@@ -51,7 +51,8 @@
            "themes/illustrious/*",
            "themes/aurora/*",
            "themes/avrora/*",
-           "themes/alice-mana/*"
+           "themes/alice-mana/*",
+           "themes/javelin/*"
       ],
       "commands": {
           "action-1": {

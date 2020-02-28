@@ -29,6 +29,7 @@ chrome.storage.sync.get({
       'avrora',
       'laffey2',
       'unicorn2',
+      'javelin',
       'illustrious',
       'victorious',
       'alice mana'
@@ -121,6 +122,8 @@ chrome.storage.sync.get({
       $("head").append($("<link rel='stylesheet' href='themes/unicorn/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'unicorn2') {
       $("head").append($("<link rel='stylesheet' href='themes/unicorn2/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'javelin') {
+      $("head").append($("<link rel='stylesheet' href='themes/javelin/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'captain shinobu') {
       $('.popup #buttons + table tr').append(
         `<td class="source-captain-shinobu" align="center">
