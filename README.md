@@ -38,8 +38,9 @@ The source code for this unofficial version is [here](https://github.com/mserajn
 
 ## Installation on Firefox (signed xpi)
 
-0. Open the extensions page in Firefox, then use the 'Install Add-on From File...' item from the gear menu
-1. Do the basic setup procedure to connect the extension to Hydrus (see below)
+0. Download the latest signed .xpi file from the firefox-xpi subfolder of this repository
+1. Open the extensions page in Firefox, then use the 'Install Add-on From File...' item from the gear menu
+2. Do the basic setup procedure to connect the extension to Hydrus (see below)
 
 ## Installation on Firefox (running from git source)
 
