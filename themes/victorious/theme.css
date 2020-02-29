@@ -14,7 +14,7 @@
 .popup {
   background-attachment: fixed;
   background: var(--main-color1);
-  background: url('chrome-extension://__MSG_@@extension_id__/themes/victorious/Victorious.png'),  url('moz-extension://__MSG_@@extension_id__/themes/victorious/Victorious.png.png'), linear-gradient(0deg, var(--main-color1) 0%, var(--main-color2) 100%);
+  background: url('chrome-extension://__MSG_@@extension_id__/themes/victorious/Victorious.png'),  url('moz-extension://__MSG_@@extension_id__/themes/victorious/Victorious.png'), linear-gradient(0deg, var(--main-color1) 0%, var(--main-color2) 100%);
   background-position: left top;
   background-repeat: no-repeat, no-repeat;
   background-size: auto 100%;
