@@ -217,6 +217,12 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             </div>
             <br>
             <label><input type="checkbox" id="InlineLookupURLStrictMode">Strict URL filter (ignore some probably superfluous URLs)</label>
+            <br><br>
+            <div>Inline lookup URL replacements:</div>
+            <textarea id="InlineLookupURLReplacements" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">It may happen that a site changes URL format and your Hydrus database still has the old style URLs, so the inline link lookup won't have any results.
+            Here you can specify regex replacements to do on URLs before the inline link lookup (both the original and the replaced URL will be looked up). Write the pattern to be replaced in a new line, then the
+            replacement in the line directly following it (so that the lines of this text input alternate between pattern and replacement). You can use $n to reference the nth regex match group.</div>
             <br>
             <label><input type="checkbox" id="AllowBorders">Display borders around recognized content</label>
             <br><br>

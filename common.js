@@ -73,6 +73,7 @@ var DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT = false;
 var DEFAULT_COOKIE_BLACKLIST = '';
 var DEFAULT_COOKIE_WHITELIST = '';
 var DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST = '';
+var DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS = 'pixiv.net(/en)?/artworks/([0-9]+)\npixiv.net/member_illust.php?mode=medium&illust_id=$2\ni-f.pximg.net\ni.pximg.net';
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
             "id": "send_current_tab",

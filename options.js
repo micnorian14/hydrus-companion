@@ -586,6 +586,7 @@ function save_options() {
                 ContainerTabSupport: document.getElementById('ContainerTabSupport').checked,
                 LookupNetworkTimeout: document.getElementById('LookupNetworkTimeout').value,
                 SaveValuesInSequentialTagger: document.getElementById('SaveValuesInSequentialTagger').checked,
+                InlineLookupURLReplacements: document.getElementById('InlineLookupURLReplacements').value,
                 AutoCookiesShutupAfterFailure: document.getElementById('AutoCookiesShutupAfterFailure').checked,
                 IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
                 IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
@@ -668,6 +669,7 @@ let opts = {
             ContainerTabSupport: DEFAULT_CONTAINER_TAB_SUPPORT,
             LookupNetworkTimeout: DEFAULT_LOOKUP_NETWORK_TIMEOUT,
             SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER,
+            InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS,
             AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP,
             CurrentClient: DEFAULT_CURRENT_CLIENT,
             IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
@@ -751,6 +753,7 @@ function restore_options(items) {
             document.getElementById('ContainerTabSupport').checked = items.ContainerTabSupport;
             document.getElementById('LookupNetworkTimeout').value = items.LookupNetworkTimeout;
             document.getElementById('SaveValuesInSequentialTagger').checked = items.SaveValuesInSequentialTagger;
+            document.getElementById('InlineLookupURLReplacements').value = items.InlineLookupURLReplacements;
             document.getElementById('AutoCookiesShutupAfterFailure').checked = items.AutoCookiesShutupAfterFailure;
             document.getElementById('CurrentClient').value = items.CurrentClient;
             document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;

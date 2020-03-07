@@ -52,6 +52,7 @@ function getSelectionHTML() {
     }
 }
 
+let urlReplacements = [];
 let customCSSFound = '';
 let customCSSDeleted = '';
 let customCSSMixed = '';
@@ -284,24 +285,27 @@ function tempToggleInlineLookup()
     }
 }
 
-function hydrus_url_lookup(apiurl, apikey, url, element) {
+function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
     if (!is_valid_url_for_lookup(url, inlineLookupStrict)) {
         currReqs--;
         return;
     }
 
-    //Temporary hacks for new pixiv url formats
-    var match = RegExp('.*pixiv.net(/en)?/artworks/([0-9]+).*').exec(url);
-    if (match != null) {
-        illust_id = match[2];
-        var old_style_url = "https://www.pixiv.net/member_illust.php?mode=medium&illust_id="+illust_id;
-        currReqs++;
-        hydrus_url_lookup(apiurl, apikey, old_style_url, element);
-    }
-    if (url.indexOf("i-f.pximg.net") != -1) {
-        var old_style_url = url.replace("i-f.pximg.net", "i.pximg.net");
-        currReqs++;
-        hydrus_url_lookup(apiurl, apikey, old_style_url, element);
+    if(!norepl) {
+        for(var i = 0; i < urlReplacements.length; i+=2) {
+            if(i+1 >= urlReplacements.length) break;
+            let from_ = urlReplacements[i];
+            let to_ = urlReplacements[i+1];
+            let replaced = url.replace(new RegExp(from_), to_);
+            console.log("Trying replacement")
+            console.log(from_);
+            console.log(to_);
+            console.log(replaced);
+            if(url != replaced) {
+                currReqs++;
+                hydrus_url_lookup(apiurl, apikey, replaced, element, true);
+            }
+        }
     }
 
     chrome.runtime.sendMessage({
@@ -741,7 +745,8 @@ $(document).ready(function() {
         InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
         InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
         InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
-        NetworkTimeout: DEFAULT_NETWORK_TIMEOUT
+        NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
+        InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS
     }, function(items) {
         networkTimeout = items.NetworkTimeout;
         if (items.InlineLinkLookup) {
@@ -757,6 +762,15 @@ $(document).ready(function() {
             customCSSFound = items.InlineLookupCSSFound.trim();
             customCSSDeleted = items.InlineLookupCSSDeleted.trim();
             customCSSMixed = items.InlineLookupCSSMixed.trim();
+
+            urlReplacements = items.InlineLookupURLReplacements.split("\n");
+            finalURLReplacements = []
+            for(var i = 0; i < urlReplacements.length; i++) {
+                let trimmed = urlReplacements[i].trim();
+                if(trimmed.length > 0) finalURLReplacements.push(trimmed);
+            }
+            urlReplacements = finalURLReplacements;
+
             if (!items.LimitedInlineLinkLookup) {
                 startInlineLookup();
             } else {

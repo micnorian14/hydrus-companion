@@ -30,11 +30,15 @@ If you use Chrome, it will probably nag you about using an unpacked extension no
 way to get on the store involves having a Google account and sharing your personal data (payment details) with Google, which I refuse to do.
 I recommend that you use Vivaldi, ungoogled-chromium or another Chrome-based browser which is less of a locked down spyware than Chrome itself.
 
-## Installation on Chrome and derivatives (unofficial version from the Google Web Store)
+## ~~Installation on Chrome and derivatives (unofficial version from the Google Web Store)~~
 
-There is an unofficial (but approved) version on the Google Web Store [available here](https://chrome.google.com/webstore/detail/hydrus-companion-unoffici/mbikncjoldmmpfjlmpnjcpfchdmdconj).
+Hydrus Companion can no longer be installed from the Chrome store because Google rejected all further updates without any particular explanation and there is nothing we can do about this since they just send the same 
+generic reply every time. This means that the version there was outdated and since there is no way to update it, we had to remove it.
+Fuck you Google go die in a fucking fire and rot in hell.
+
+~~There is an unofficial (but approved) version on the Google Web Store [available here](https://chrome.google.com/webstore/detail/hydrus-companion-unoffici/mbikncjoldmmpfjlmpnjcpfchdmdconj).
 I don't control this version and don't review the code, however the uploader did ask me before publishing and it is being published with my approval. The only change from the original version found in this repo should be the removal of some offensive language to avoid being banned by oversensitive Google reviewers. The version number might also be slightly different due to technical reasons.
-The source code for this unofficial version is [here](https://github.com/mserajnik/hydrus-companion-unofficial).
+The source code for this unofficial version is [here](https://github.com/mserajnik/hydrus-companion-unofficial).~~
 
 ## Installation on Firefox (signed xpi)
 

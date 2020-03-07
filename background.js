@@ -889,7 +889,7 @@ function get_selection_links_internal(image_mode, callback, filter) {
             }
             var url = response.url;
             var pathname = new URL(url).pathname;
-            url = url.substring(0, url.indexOf(pathname));
+            url = url.substring(0, url.lastIndexOf(pathname));
             if (!url.endsWith("/")) url = url + "/";
 
             var subject = response.subject;
