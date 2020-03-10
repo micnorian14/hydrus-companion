@@ -144,6 +144,10 @@ function validate_menu_config(raw_text) {
             menu_error('The value of the add_siblings_and_parents property is invalid in ' + id);
             return false;
         }
+        if (item.hasOwnProperty('associate_with_hashes') && !isStringArray(item.associate_with_hashes)) {
+            menu_error('The value of the associate_with_hashes property is invalid in' + id);
+            return false;
+        }
         return true;
     };
     var validate_url_regex_filter = function(id, item) {

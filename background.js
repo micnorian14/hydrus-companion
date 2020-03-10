@@ -727,14 +727,50 @@ function send_cookies(action, cookies, callback) {
     });
 }
 
+function associate_url_with_hashes(credentials, url, hashes, action) {
+    var url_xhr = new XMLHttpRequest();
+    url_xhr.open("POST", credentials.APIURL + '/add_urls/associate_url', true);
+    url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", credentials.APIKey);
+    url_xhr.setRequestHeader("Content-Type", "application/json");
+    url_xhr.onload = (e) => {
+                if (url_xhr.status == 500) {
+                    notify_error(action, 'urlassocerror', 'Error while associating URL', 'Internal server error (500), URL was: ' + url, '');
+                } else if (url_xhr.status == 401) {
+                    notify_error(action, 'urlassocerror', 'Error while associating URL', 'Missing or insufficient access (401), URL was: ' + url, '');
+                } else if (url_xhr.status == 403) {
+                    notify_error(action, 'urlassocerror', 'Error while associating URL', 'Missing or insufficient access (403), URL was: ' + url, '');
+                } else if (url_xhr.status != 200) {
+                    notify_error(action, 'urlassocerror', 'Error while associating URL', `Unknown error (status: ${url_xhr.status}), URL was: ${url}`, '');
+                } else if (url_xhr.status == 200) {
+                    notify_succ(action, 'urlassoc', 'URL associated to hashes', `Associated URL ${url} to ${hashes.length} hash`+(hashes.length != 1 ? 'es' : ''), '');
+                }
+        }
+    url_xhr.timeout = credentials.NetworkTimeout;
+    url_xhr.ontimeout = (e) => {
+        notify_error(action, 'urlassocerror', 'Error while associating URL', 'Network timeout, URL was: ' + url, '');
+    }
+    url_xhr.onerror = (e) => {
+        notify_error(action, 'urlassocerror', 'Error while associating URL', 'Network error (maybe Hydrus is not running?), URL was: ' + url, '');
+    }
+    var req_data = {
+            url_to_add: url,
+            hashes: hashes
+    };
+    url_xhr.send(JSON.stringify(req_data));
+}
+
 function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_title = {}, highlight_src_on_page) {
     withCurrentClientCredentials((items) => {
+        if(action.hasOwnProperty('associate_with_hashes')) {
+            associate_url_with_hashes(items, url_to_dl, action.associate_with_hashes, action);
+            return;
+        }
         if(action.hasOwnProperty('send_cookies') && action.send_cookies) {
             var cookie_params = {
                     'keep_session_cookies': !(action.hasOwnProperty('keep_session_cookies') && !action.keep_session_cookies),
                     'ignore_cookie_blacklist': action.hasOwnProperty('ignore_cookie_blacklist') && action.ignore_cookie_blacklist,
                     'ignore_cookie_whitelist': action.hasOwnProperty('ignore_cookie_whitelist') && action.ignore_cookie_whitelist
-                };
+            };
             download_or_send_cookies('preemptive', cookie_params, {}, url_to_dl, (succ) => {
                 if(!succ) {
                     notify_error(action, 'preemptive_cookie_fail', `Failed to preemptively send cookies to Hydrus', 'Failed to preemptively send cookies to Hydrus before sending the URL: ${url_to_dl}. The URL will be sent regardless.`, '');
@@ -1389,7 +1425,7 @@ function send_to_hydrus_action(action, urls, tab_urls_and_titles, highlight_src_
         if (tag_page_data === null) return null;
         if (urls.length == 1) {
             download_url(urls[0], tag_page_data, action, '', tab_urls_and_titles.length == 0 ? {} : tab_urls_and_titles[0], highlight_src_on_page);
-            notify_succ(action, 'url_sent', 'URL sent to Hydrus', urls[0]);
+            if(!action.hasOwnProperty('associate_with_hashes')) notify_succ(action, 'url_sent', 'URL sent to Hydrus', urls[0]);
         } else {
             customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'), function(result) {
                 if (result) {
