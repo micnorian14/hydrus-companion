@@ -297,10 +297,6 @@ function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
             let from_ = urlReplacements[i];
             let to_ = urlReplacements[i+1];
             let replaced = url.replace(new RegExp(from_), to_);
-            console.log("Trying replacement")
-            console.log(from_);
-            console.log(to_);
-            console.log(replaced);
             if(url != replaced) {
                 currReqs++;
                 hydrus_url_lookup(apiurl, apikey, replaced, element, true);
