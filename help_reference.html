@@ -138,6 +138,10 @@
                     <td>send_autocookies</td>
                     <td>Manually trigger the automatic cookie sender (configured in the options).</td>
                 </tr>
+                <tr>
+                    <td>trigger_shortcut</td>
+                    <td>Manually trigger one or more shortcuts.</td>
+                </tr>
             </table>
             Scroll down for the detailed requirements of each action.
             <br>
@@ -146,7 +150,7 @@
                 <tr>
                     <th>Context name</th>
                     <th>Description</th>
-                    <th>Shortcuts supported</th>
+                    <th>Shortcuts supported*</th>
                 </tr>
                 <tr>
                     <td>hidden</td>
@@ -217,8 +221,10 @@
                     <td>No</td>
                 </tr>
             </table>
+            <p style="font-size:x-small;">* Technically all actions can have shortcuts (to be used with the trigger_shortcut action), but this doesn't always make sense when triggering actions from a keyboard shortcut, since some actions need additional data (like a link to send to Hydrus) which is missing if you execute them through a shortcut. This column applies when triggering shortcuts by using the keyboard.</p>
+            <p>
             When an action is activated and there are multiple valid contexts to get data from, the context used will be the first suitable which is listed in the <b>contexts</b> array. All actions which communicate with Hydrus can have an optional <b>client_id</b> property, which specifies which client the action will talk to regardless of the currently selected default client. This is only relevant if you use multiple clients, otherwise it has no effect even if set.
-            <br>
+            </p>
             <h3>The open_links action</h3>
             <p>Valid contexts for this action are hidden, popup, selection and inline_link_multiple. Optionally it may have a <b>delay</b> property, with a non-negative integer as value. The extension will wait this many seconds before opening the next tab (by default there is no delay).</p>
             <h3>The copy_links action</h3>
@@ -286,6 +292,9 @@
             property as described above.</p>
             <h3>The send_autocookies action</h3>
             <p>Valid contexts for this action are popup and hidden.</p>
+            <h3>The trigger_shortcut action</h3>
+            <p>This action can be used with any context and it will pass down any data to the triggered actions, but make sure you only trigger actions that are compatible with whatever contexts you are using. For example you could use this to trigger a 'send link to Hydrus' type of action from the extension popup page but it will just lead to errors as there is no link to send.</p>
+            <p>This must have the <b>target_shortcuts</b> property with the same format as the usual <b>shortcuts</b> property. It contains the shortcuts (as numbers) to be triggered.</p>
         </div>
     </div>
 </body>

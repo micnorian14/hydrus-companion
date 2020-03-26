@@ -30,19 +30,21 @@ function menu_error(msg) {
 }
 
 function validate_menu_config(raw_text) {
-    var validate_shortcuts = function(id, item) {
+    var validate_shortcuts = function(id, item, propname = 'shortcuts') {
         ok = true;
-        if (item.hasOwnProperty('shortcuts')) {
-            if (Array.isArray(item.shortcuts)) {
-                for (var i = 0; i < item.shortcuts.length; i++) {
-                    if (!Number.isInteger(item.shortcuts[i]) || item.shortcuts[i] < 1 || item.shortcuts[i] > 16) ok = false;
+        if (item.hasOwnProperty(propname)) {
+            if (Array.isArray(item[propname])) {
+                for (var i = 0; i < item[propname].length; i++) {
+                    if (!Number.isInteger(item[propname][i]) || item[propname][i] < 1 || item[propname][i] > 16) ok = false;
                 }
             } else ok = false;
             if (!ok) menu_error('Invalid shortcuts in ' + id);
+            /*
+            Do not check this anymore as we now have the trigger_shortcut action, so it might make sense to have shortcuts with other contexts too.
             if (arr_intersection(["hidden", "popup", "selection", "page", "hoverlink", "hoverimage"], item['contexts']).length == 0) {
                 ok = false;
                 menu_error('Shortcuts set, but no shortcut-supporting contexts in ' + id);
-            }
+            }*/
         }
         return ok;
     };
@@ -284,7 +286,13 @@ function validate_menu_config(raw_text) {
             if (item['contexts'].indexOf("selection") != -1) {
                 if(!validate_url_regex_filter(id, item)) return false;
             }
-            if (item.action == 'copy_links') {
+            if (item.action == 'trigger_shortcut') {
+                if (!validate_shortcuts(id, item, 'target_shortcuts')) return false;
+                if (!arr1_subset_of_arr2(item['contexts'], ["hidden","popup","selection","link","image","video","audio","page","hoverlink","hoverimage","tab","inline_link","inline_link_multiple"])) {
+                    menu_error('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+            } else if (item.action == 'copy_links') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["selection"])) {
                     menu_error('Invalid or unsupported contexts in ' + id);
                     return false;

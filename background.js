@@ -724,7 +724,7 @@ function send_cookies(action, cookies, callback) {
             cookies: cookies
         };
         ck_xhr.send(JSON.stringify(req_data));
-    });
+    }, action);
 }
 
 function associate_url_with_hashes(credentials, url, hashes, action) {
@@ -1775,6 +1775,13 @@ function execute_user_action(action_id, action_data) {
                     open_links_action(a);
                 } else if(a['action'] == 'copy_links') {
                     copy_links_action(a);
+                } else if(a['action'] == 'trigger_shortcut') {
+                    for (var ii = 0; ii < menuConfig.length; ii++) {
+                        if(!menuConfig[ii].hasOwnProperty('shortcuts')) continue;
+                        if(arr_intersection(menuConfig[ii]['shortcuts'],a['target_shortcuts']).length > 0) {
+                            execute_user_action(menuConfig[ii]['id'], action_data);
+                        }
+                    }
                 } else if (a['action'] == 'send_to_hydrus') {
                     function wrapper(a_) {
                         get_urls_from_data(a_, action_data, function(urls, tab_urls_titles, highlight_src_on_page) {
