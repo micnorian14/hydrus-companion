@@ -103,6 +103,14 @@ function updateCurrTabInfo(tabs) {
     });
 }
 
+function closeWindow() {
+    window.close();
+}
+
+for (const action of document.querySelectorAll('.close-window-action')) {
+    action.addEventListener('click', closeWindow);
+}
+
 chrome.tabs.query({
     active: true,
     currentWindow: true
