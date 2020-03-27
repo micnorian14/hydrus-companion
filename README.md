@@ -21,8 +21,7 @@ Browser extension for Hydrus
 2. Open the [Extensions page](chrome://extensions/) in your browser, enable developer mode
 3. Click on the button for loading unpacked extensions (top left), select the hydrus-companion directory to install it
 4. Do the basic setup procedure to connect the extension to Hydrus (see below)
-
-Note: developer mode can be turned off after step 3.
+5. (Optional) If you get annoying messages about using unpacked/dev mode extension, see the end of this document for a potential fix.
 
 To update, just do git pull (or redownload the repo), then go to your browser's Extensions page and reload the extension. You will need to reload any tabs opened before the update to get the extension working correctly on those pages.
 
@@ -112,3 +111,41 @@ Various status messages may appear on the toolbar icon:
 ## License
 
 GPLv3+.
+
+## Potential fix for Chrome and Chrome-based browsers bitching about running the extension in unpacked/developer mode
+
+The following instructions to get rid of the annoying message about developer mode were contributed by a user on Discord (thanks):
+
+```
+chrome for windows:
+1. add the extension to chrome (with developer mode on)
+2. copy the extension id. write this down
+3. close chrome
+4. open regedit (run: regedit)
+    navigate to: Computer\HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\ExtensionInstallWhitelist
+        if any parts of this paths dont exist, create them:
+        right-click -> new -> key (be aware the key names are case sensitive)
+    once in the ExtensionInstallWhitelist directory (key) right click and add -> new -> string value
+    give it the name 1 (one)
+    give it the value <your extension id from step 2. above>
+5. start chrome. you may have to tinker with enabling the extension from chrome://extensions as it may be forcefully disabled from before the regedit fix.
+   just enable it, then disable developer mode. restart chrome again.
+   you may see a developer-warning only once and never again. this one warning is likely a chromium bug.
+
+brave for windows:
+1. add the extension to brave (with developer mode on)
+2. copy the extension id. write this down
+3. close brave
+4. open regedit (run: regedit)
+    navigate to: Computer\HKEY_LOCAL_MACHINE\SOFTWARE\Policies\BraveSoftware\Brave\ExtensionInstallWhitelist
+        if any parts of this paths dont exist, create them:
+        right-click -> new -> key (be aware the key names are case sensitive)
+    once in the ExtensionInstallWhitelist directory (key) right click and add -> new -> string value
+    give the string the name "1" (one, as in the number)
+    give the string the value <your extension id from step 2 above>
+5. start brave. you may have to tinker with enabling the extension from chrome://extensions as it may be forcefully disabled from before the regedit fix.
+   just enable it again, then disable developer mode. restart brave again.
+   you may see a developer-warning only once and never again. this one warning is likely a chromium bug.
+```
+
+Please let me know whether these instructions help solve the issue or not.
