@@ -1717,7 +1717,7 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
             }
 
             if (mode == 'send' || mode == 'autocookies' || mode == 'preemptive') {
-                send_cookies(action_data, allcookies_array, autosend_callback);
+                send_cookies(menuData, allcookies_array, autosend_callback);
             } else if (open_page) {
                 chrome.tabs.create({
                     url: "data:text/plain;base64," + btoa(allcookies)
