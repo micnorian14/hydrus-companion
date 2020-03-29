@@ -16,6 +16,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+var HC_VERSION = "2.50"
+var DEFAULT_BADGE_TITLE = "Hydrus Companion "+HC_VERSION
+
 var DEFAULT_API_URL = 'http://127.0.0.1:45869';
 var DEFAULT_API_KEY = '';
 var DEFAULT_CLIENT_IDS = '';

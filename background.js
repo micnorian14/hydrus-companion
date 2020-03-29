@@ -327,7 +327,7 @@ function onClickHandler(info, tab) {
 
 chrome.contextMenus.onClicked.addListener(onClickHandler);
 
-function updateBadgeWithURLFileInfo(targetUrl, tabId) {
+function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
     withCurrentClientCredentials(function(items) {
         fileStatusLookup(targetUrl, items.APIURL, items.APIKey, items.NetworkTimeout, function(response) {
             var inDB = false;
@@ -337,6 +337,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                 if (response[i]["status"] == 3) deleted = true;
             }
             if (inDB && deleted) {
+                badgeTitle = "There are both deleted and currently in DB files with the current page URL in Hydrus.\n\n"+badgeTitle;
                 chrome.browserAction.setBadgeText({
                     text: "✓|🗙",
                     tabId: tabId
@@ -354,6 +355,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                     }
                 });
             } else if (inDB) {
+                badgeTitle = "There are files with the current page URL in Hydrus.\n\n"+badgeTitle;
                 chrome.browserAction.setBadgeText({
                     text: "✓",
                     tabId: tabId
@@ -371,6 +373,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                     }
                 });
             } else if (deleted) {
+                badgeTitle = "There are deleted files with the current page URL in Hydrus.\n\n"+badgeTitle;
                 chrome.browserAction.setBadgeText({
                     text: "🗙",
                     tabId: tabId
@@ -387,7 +390,17 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId) {
                         console.log(chrome.runtime.lastError.message);
                     }
                 });
+            } else {
+                badgeTitle = "There are no files with the current page URL in Hydrus.\n\n"+badgeTitle;
             }
+            chrome.browserAction.setTitle({
+                title: badgeTitle,
+                tabId: tabId
+            }, function() {
+                if (chrome.runtime.lastError) {
+                    console.log(chrome.runtime.lastError.message);
+                }
+            });
         }, function(status) {});
     });
 }
@@ -396,25 +409,34 @@ function updateBadge(tabId, changeInfo, tab) {
     chrome.storage.sync.get({
         ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR
     }, function(opts) {
+        let badgeTitle = DEFAULT_BADGE_TITLE;
         if (is_valid_url_for_lookup(tab.url, false)) {
             withCurrentClientCredentials(function(items) {
                 urlInfoLookup(tab.url, items.APIURL, items.APIKey, items.NetworkTimeout, function(resp) {
                     var badgeText = "???";
                     switch (resp['url_type']) {
                         case 0:
+                            badgeTitle = "The current page URL is recognized by Hydrus as a post URL.\n\n"+badgeTitle;
                             badgeText = "Post";
                             break;
                         case 1:
+                            badgeTitle = "What.\n"+badgeTitle;
                             badgeText = "WTF";
                             break;
                         case 2:
+                            badgeTitle = "The current page URL is recognized by Hydrus as a file URL.\n\n"+badgeTitle;
                             badgeText = "File";
                             break;
                         case 3:
+                            badgeTitle = "The current page URL is recognized by Hydrus as a gallery URL.\n\n"+badgeTitle;
                             badgeText = "Gall";
                             break;
                         case 4:
+                            badgeTitle = "The current page URL is recognized by Hydrus as a watcher URL.\n\n"+badgeTitle;
                             badgeText = "Watch";
+                            break;
+                        default:
+                            badgeTitle = "Hydrus does not recognize the current page URL.\n\n"+badgeTitle;
                             break;
                     }
                     chrome.browserAction.setBadgeText({
@@ -433,10 +455,27 @@ function updateBadge(tabId, changeInfo, tab) {
                             console.log(chrome.runtime.lastError.message);
                         }
                     });
-                    updateBadgeWithURLFileInfo(tab.url, tabId);
+                    chrome.browserAction.setTitle({
+                        title: badgeTitle,
+                        tabId: tabId
+                    }, function() {
+                        if (chrome.runtime.lastError) {
+                            console.log(chrome.runtime.lastError.message);
+                        }
+                    });
+                    updateBadgeWithURLFileInfo(tab.url, tabId, badgeTitle);
                 }, function(status) {});
             });
         } else {
+            badgeTitle = "The current page URL is not valid for lookup in Hydrus.\n\n"+badgeTitle;
+            chrome.browserAction.setTitle({
+                title: badgeTitle,
+                tabId: tabId
+            }, function() {
+                if (chrome.runtime.lastError) {
+                    console.log(chrome.runtime.lastError.message);
+                }
+            });
             chrome.browserAction.setBadgeText({
                 text: "???",
                 tabId: tabId
