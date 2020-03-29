@@ -102,6 +102,28 @@ shortcuts = [3]
                     <h3><a id="openlinks">Bulk opening links, other utilities</a></h3>
                     <p>If you have a list of URLs you want opened in separate tabs, then you can use the bulk URL opener in the utilities page. Every URL should be in a new line. To bulk open links from a selection in a webpage, you can add a menu item with the open_links action and the "selection" context. This item will appear in the right-click context menu of the selection. Both of these features support setting a delay between URLs (in seconds).</p>
                     <p>The utilities page also contains an easily copyable list of the URLs of your open tabs.</p>
+                    <h3><a id="nestedmenus">Nested (multi-level) context menus, separators</a></h3>
+                    <p>Menu items that appear in right-click context menus can be nested to create multi-level menus. This is accomplished by setting the parent_id property to the ID
+                        of the menu item that your new item should appear under. In the menu configuration, higher (outer) level items must be defined first. This means that you can only set parent_id to
+                    the ID of an item that was already defined in the menu configuration at the time when parent_id appears.</p><p>Beware that this only works for right-click context menus, so in the
+                        contexts property you must have at least one such context listed that will make your menu item appear in some right-click context menu. If you don't want the outer menu to do anything when clicked,
+                    you can set its action to none.</p><p>Here is a very simple example with two menu items that will appear when you right-click on an empty part of a page:
+                        <pre>[outer]
+title = "Outer item"
+action = "none"
+contexts = ["page"]
+
+[inner]
+title = "This item appears as a child of the outer one"
+action = "none"
+contexts = ["page"]
+parent_id = "outer"</pre>
+                    </p><p>
+                    Make sure that you have all the menus in a hierarchy appear in the same contexts (e.g. if you add an image context to the inner one, you must also add it to the outer one for it appear correctly).
+                    </p>
+                    <p>You can use the separator action to make separator lines appear in context menus (menu items will appear in the order they are defined in the configuration). You still need to set a title (though it won't be used).
+                        The contexts property works as usual for separators (but you can only use contexts that create right-click menus).
+                    </p>
         </div>
     </div>
 </body>

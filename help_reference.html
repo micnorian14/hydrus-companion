@@ -41,10 +41,15 @@
             <p>
                 Items may have an <b>enabled</b> property. If this is set to false, the menu item will be ignored (but it will still be validated before saving the configuration).</p>
             <p>
+                Items may have a <b>visible</b> property. If this is set to false, the menu item will not be shown on the UI (but it will still be active, so you can trigger it via shortcuts).</p>
+            <p>
                 Optionally, items with shortcut-supporting contexts can have a <b>shortcuts</b> property, which is an array of integers between 1 and 16 (inclusive). Each number represents the generic shortcut with the same number, which you can set in your browser's extension shortcuts page. Note that the value of this property is always an array of numbers, not a single number (this way you can have multiple shortcuts for the same action). It has to work this way because browser developers won't allow to define entirely new shortcuts after the extension is installed, so you can't just write the key combination you want in the config here (fuck you google and fuck you mozilla!). See the default configuration for examples.</p>
             <p>
                 Similarly to shortcuts, the value of the <b>contexts</b> key is also always an array, even if there is only one context listed.
             </p>
+            <p>Menu items that appear in right-click context menus can be nested to create multi-level menus. This is accomplished by setting the <b>parent_id</b> property to the ID
+            of the menu item that your new item should appear under. In the menu configuration, higher (outer) level items must be defined first. This means that you can only set <b>parent_id</b> to
+        the ID of an item that was already defined in the menu configuration at the time when <b>parent_id</b> appears.</p>
             <p>
                 For each action, there may be additional properties which must be set. These depend on the type of action and are described further down.
             </p>
@@ -141,6 +146,14 @@
                 <tr>
                     <td>trigger_shortcut</td>
                     <td>Manually trigger one or more shortcuts.</td>
+                </tr>
+                <tr>
+                    <td>separator</td>
+                    <td>Adds a separator in context menus.</td>
+                </tr>
+                <tr>
+                    <td>none</td>
+                    <td>Does nothing (except displaying a menu item).</td>
                 </tr>
             </table>
             Scroll down for the detailed requirements of each action.
@@ -295,6 +308,10 @@
             <h3>The trigger_shortcut action</h3>
             <p>This action can be used with any context and it will pass down any data to the triggered actions, but make sure you only trigger actions that are compatible with whatever contexts you are using. For example you could use this to trigger a 'send link to Hydrus' type of action from the extension popup page but it will just lead to errors as there is no link to send.</p>
             <p>This must have the <b>target_shortcuts</b> property with the same format as the usual <b>shortcuts</b> property. It contains the shortcuts (as numbers) to be triggered.</p>
+            <h3>The separator action</h3>
+            <p>Just adds a separator to the context menu (still needs to have a unique ID and also a title, though the title won't be shown). Valid contexts: selection, link, image, video, audio, page, tab.</p>
+            <h3>The none action</h3>
+            <p>Does nothing (still needs to have a unique ID and a title). Can be used in any context. Useful when defining nested menus.</p>
         </div>
     </div>
 </body>

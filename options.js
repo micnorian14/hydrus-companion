@@ -29,6 +29,9 @@ function menu_error(msg) {
     }
 }
 
+const ALL_CONTEXTS = ["hidden","popup","selection","link","image","video","audio","page","hoverlink","hoverimage","tab","inline_link","inline_link_multiple"];
+const CONTEXTMENU_CONTEXTS = ["selection","link","image","video","audio","page","tab"];
+
 function validate_menu_config(raw_text) {
     var validate_shortcuts = function(id, item, propname = 'shortcuts') {
         ok = true;
@@ -48,6 +51,27 @@ function validate_menu_config(raw_text) {
         }
         return ok;
     };
+    var validate_parent_id = function(id, item, ids) {
+        if(item.hasOwnProperty("parent_id")) {
+            if(typeof item.parent_id != 'string') {
+                menu_error('parent_id property must be a string in ' + id);
+                return false;
+            }
+            if(arr_intersection(CONTEXTMENU_CONTEXTS, item.contexts).length == 0) {
+                menu_error('parent_id property can only appear in menu items that are shown in a context menu, in: ' + id);
+                return false;
+            }
+            if(item.parent_id == id) {
+                menu_error('Can\'t parent menu item to itself, in: ' + id);
+                return false;
+            }
+            if(!ids.includes(item.parent_id)) {
+                menu_error('parent_id must be a previously defined menu item ID, in: ' + id);
+                return false;
+            }
+        }
+        return true;
+    }
     var validate_notify = function(id, item, prefix) {
         if (item.hasOwnProperty(prefix + 'notify')) {
             if (!['always', 'on_fail', 'never'].includes(item[prefix + 'notify'])) {
@@ -252,6 +276,10 @@ function validate_menu_config(raw_text) {
                 menu_error('Menu item has no ID!');
                 return false;
             }
+            if (typeof item.id != 'string') {
+                menu_error('Menu item ID must be a string!');
+                return false;
+            }
             var id = item['id'];
             if (ids.includes(id)) {
                 menu_error('Multiple menu items with same ID: ' + id);
@@ -270,6 +298,10 @@ function validate_menu_config(raw_text) {
                 menu_error('The value of the enabled property is invalid in ' + id);
                 return false;
             }
+            if (item.hasOwnProperty('visible') && typeof item.visible != 'boolean') {
+                menu_error('The value of the visible property is invalid in ' + id);
+                return false;
+            }
             if (!item.hasOwnProperty('contexts') || !Array.isArray(item['contexts'])) {
                 menu_error('Menu item has no contexts: ' + id);
                 return false;
@@ -283,12 +315,23 @@ function validate_menu_config(raw_text) {
                 return false;
             }
             if (!validate_shortcuts(id, item)) return false;
+            if (!validate_parent_id(id, item, ids)) return false;
             if (item['contexts'].indexOf("selection") != -1) {
                 if(!validate_url_regex_filter(id, item)) return false;
             }
-            if (item.action == 'trigger_shortcut') {
+            if (item.action == 'none') {
+                if (!arr1_subset_of_arr2(item['contexts'], ALL_CONTEXTS)) {
+                    menu_error('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+            } else if (item.action == 'separator') {
+                if (!arr1_subset_of_arr2(item['contexts'], CONTEXTMENU_CONTEXTS)) {
+                    menu_error('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+            } else if (item.action == 'trigger_shortcut') {
                 if (!validate_shortcuts(id, item, 'target_shortcuts')) return false;
-                if (!arr1_subset_of_arr2(item['contexts'], ["hidden","popup","selection","link","image","video","audio","page","hoverlink","hoverimage","tab","inline_link","inline_link_multiple"])) {
+                if (!arr1_subset_of_arr2(item['contexts'], ALL_CONTEXTS)) {
                     menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }

@@ -417,17 +417,26 @@ function recreate_menus() {
         getMultiItemConfig(function(MenuConfigRaw) {
             var menuConfig = JSON.parse(MenuConfigRaw);
             for (var i = 0; i < menuConfig.length; i++) {
-                if (isMenuDisabled(menuConfig[i])) continue;
+                if (isMenuDisabled(menuConfig[i]) || isMenuHidden(menuConfig[i])) continue;
+                const is_separator = menuConfig[i]['action'] == 'separator';
                 var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
                 if (menuConfig[i]['contexts'].includes('tab') && chrome.extension.getURL("/").startsWith("moz")) { //Tab context is not supported on chrome
                     intersection.push("tab");
                 }
+                let menuData = {
+                    "contexts": intersection,
+                    "id": menuConfig[i]['id']
+                };
+                if(is_separator) {
+                    menuData["type"] = "separator";
+                } else {
+                    menuData["title"] = menuConfig[i]['title'];
+                }
+                if(menuConfig[i].hasOwnProperty("parent_id")) {
+                    menuData["parentId"] = menuConfig[i]['parent_id'];
+                }
                 if (intersection.length > 0) {
-                    chrome.contextMenus.create({
-                        "title": menuConfig[i]['title'],
-                        "contexts": intersection,
-                        "id": menuConfig[i]['id']
-                    });
+                    chrome.contextMenus.create(menuData);
                 }
             }
         })
@@ -505,6 +514,11 @@ function customConfirm(text, callback) {
 
 function isMenuDisabled(menuItem) {
     if (menuItem.hasOwnProperty("enabled") && !menuItem.enabled) return true;
+    return false;
+}
+
+function isMenuHidden(menuItem) {
+    if (menuItem.hasOwnProperty("visible") && !menuItem.visible) return true;
     return false;
 }
 
