@@ -104,7 +104,11 @@ function updateCurrTabInfo(tabs) {
 }
 
 function closeWindow() {
-    window.close();
+    if(get_extension_prefix().startsWith("moz")) { //we are on m*zilla shitfox
+        setTimeout(window.close, 250);
+    } else {
+        window.close();
+    }
 }
 
 for (const action of document.querySelectorAll('.close-window-action')) {
