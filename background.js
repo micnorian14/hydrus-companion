@@ -1785,6 +1785,9 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
                 });
             }
         };
+        if(get_extension_prefix().startsWith("moz")) {
+            filter.firstPartyDomain = null;
+        }
         if(!get_extension_prefix().startsWith("moz") || !items.ContainerTabSupport)
         {
             chrome.cookies.getAll(filter, cookies_callback);
