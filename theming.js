@@ -127,12 +127,13 @@ chrome.storage.sync.get({
       $("head").append($("<link rel='stylesheet' href='themes/javelin/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'laffeylive2d') {
       $("head").append($("<link rel='stylesheet' href='themes/laffeylive2d/theme.css' type='text/css' media='screen' />"))
-      $("head").append($("<script src='live2dcubismcore.min.js' />"))
-      $("head").append($("<script src='pixi.min.js' />"))
-      $("head").append($("<script src='live2dcubismframework.js' />"))
-      $("head").append($("<script src='live2dcubismpixi.js' />"))
-      $("head").append($("<script src='l2d.js' />"))
-      $("head").append($("<script src='l2dmain.js' />"))
+      $(document).ready(() => {
+        if($("#L2dCanvas")) {
+            console.log("Initializing Live2D...");
+            //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+            var v = new Viewer('themes/laffeylive2d', 'lafei_4', 600, 600, 45);
+        }
+      });
     } else if(theme == 'captain shinobu') {
       $('.popup #buttons + table tr').append(
         `<td class="source-captain-shinobu" align="center">
