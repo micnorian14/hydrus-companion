@@ -1628,7 +1628,7 @@ function iqdb_saucenao_action(action, tag_page_data, lookup_config, url) {
     }
 }
 
-function download_or_send_cookies(mode, menuData, action_data, autosend_url, autosend_callback) {
+function download_or_send_cookies(mode, menuData, action_data, url_or_domain, autosend_callback) {
     chrome.storage.sync.get({
         AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
         CookieBlacklist: DEFAULT_COOKIE_BLACKLIST,
@@ -1643,9 +1643,13 @@ function download_or_send_cookies(mode, menuData, action_data, autosend_url, aut
         var open_page = (mode == 'all' || mode == 'current') && ((action_data.hasOwnProperty('middleClick') && action_data['middleClick']) || (menuData.hasOwnProperty('display_only') && menuData.display_only)) && !get_extension_prefix().startsWith("moz");
         var activeTab = tabs[0];
         var filter = {};
-        if (mode == 'autocookies' || mode == 'preemptive') {
+        if (mode == 'autocookies') {
             filter = {
-                'url': autosend_url
+                'domain': url_or_domain
+            };
+        } else if (mode == 'preemptive') {
+            filter = {
+                'url': url_or_domain
             };
         } else if (mode != 'all' && !activeTab.hasOwnProperty('url')) {
             return;
