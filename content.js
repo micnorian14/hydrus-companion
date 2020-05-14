@@ -533,6 +533,17 @@ function inline_link_download_multiple(id, urls, tags) {
     });
 }
 
+function set_up_inline_links_shamiko(id, title) {
+    $("article.glass.media > figcaption").each(function() {
+        var u = $(this).children("a").last().prop('href');
+        $(this).append(" ");
+        $('<a href="#">[' + title + ']</a>').appendTo(this).click(function() {
+            inline_link_download(id, u, []);
+            return false;
+        });
+    });
+}
+
 function set_up_inline_links_4chan(id, title) {
     $(".file-info").each(function() {
         var u = $(this).children("a").first().attr('href');
@@ -647,6 +658,8 @@ function set_up_inline_links(id, title) {
         set_up_inline_links_kohl(id, title);
     } else if (u.indexOf("4plebs.org") != -1 || u.indexOf("desuarchive.org") != -1) {
         set_up_inline_links_4plebs_desuarchive(id, title);
+    } else if (u.indexOf("shamik.ooo") != -1) {
+        set_up_inline_links_shamiko(id, title);
     }
 }
 
