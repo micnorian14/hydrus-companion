@@ -10,30 +10,31 @@ chrome.storage.sync.get({
     var rndThemes = items.RandomTheme.split(",");
     var rndThemesClean = [];
     var acceptedThemes = [
-      'default',
-      'night',
-      'l337 h4x0r',
-      'geocities',
-      'senko',
-      'facebook',
-      'mouse',
-      'captain shinobu',
-      'crow',
-      'stars',
-      'poi',
-      'pout',
-      'laffey',
-      'unicorn',
-      'yuyushiki',
+      'alice mana',
       'aurora',
       'avrora',
+      'captain shinobu',
+      'crow',
+      'default',
+      'facebook',
+      'geocities',
+      'holo',
+      'illustrious',
+      'javelin',
+      'l337 h4x0r',
+      'laffey',
       'laffey2',
       'laffeylive2d',
+      'mouse',
+      'night',
+      'poi',
+      'pout',
+      'senko',
+      'stars',
+      'unicorn',
       'unicorn2',
-      'javelin',
-      'illustrious',
       'victorious',
-      'alice mana'
+      'yuyushiki'
     ];
     for(var i = 0; i < rndThemes.length; i++) {
         if(acceptedThemes.indexOf(rndThemes[i].trim()) > -1) rndThemesClean.push(rndThemes[i].trim());
@@ -123,6 +124,8 @@ chrome.storage.sync.get({
       $("head").append($("<link rel='stylesheet' href='themes/unicorn/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'unicorn2') {
       $("head").append($("<link rel='stylesheet' href='themes/unicorn2/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'holo') {
+      $("head").append($("<link rel='stylesheet' href='themes/holo/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'javelin') {
       $("head").append($("<link rel='stylesheet' href='themes/javelin/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'laffeylive2d') {
