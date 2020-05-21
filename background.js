@@ -1221,7 +1221,7 @@ function get_tag_page_data_as_needed(a, callback) {
         AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS
     }, function(opts) {
         if (!opts.AllowInlineTags) a.inline_tags = [];
-        if (get_extension_prefix().startsWith('moz')) {
+        if (true) {//re-enable once vivaldi fixes this bug: get_extension_prefix().startsWith('moz')) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
             } //fuck you, firefox
