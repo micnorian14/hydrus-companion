@@ -86,18 +86,35 @@ function validate_menu_config(raw_text) {
             for (var tagservice in item['tags_from_url']) {
                 if (typeof tagservice === 'string') {
                     if (!Array.isArray(item['tags_from_url'][tagservice])) {
-                        menu_error('Expected an array of length 4 string arrays in tags_from_url, got something else in' + id);
+                        menu_error('Expected an array of length 4 or 5 string arrays in tags_from_url, got something else in' + id);
                         return false;
                     } else {
                         for (var l = 0; l < item['tags_from_url'][tagservice].length; l++) {
-                            if (!isStringArray(item['tags_from_url'][tagservice][l]) || item['tags_from_url'][tagservice][l].length != 4) {
-                                menu_error('Expected an array of length 4 string arrays in tags_from_url, got something else in' + id);
+                            if (!isStringArray(item['tags_from_url'][tagservice][l]) || (item['tags_from_url'][tagservice][l].length != 4 && item['tags_from_url'][tagservice][l].length != 5)) {
+                                menu_error('Expected an array of length 4 or 5 string arrays in tags_from_url, got something else in' + id);
                                 return false;
+                            } else {
+                                if(item['tags_from_url'][tagservice][l].length == 5 && !["fail_silent", "fail_notify", "skip_silent", "skip_notify"].includes(item['tags_from_url'][tagservice][l][4])) {
+                                    menu_error('Expected one of continue, skip_silent, skip_notify, fail_silent, fail_notify but got something else in' + id);
+                                    return false;
+                                }
                             }
                         }
                     }
                 } else {
                     menu_error('Tag service names must be strings (in tags_from_url), in: ' + id);
+                    return false;
+                }
+            }
+        }
+        if (item.hasOwnProperty("rewrite_url"))
+        {
+            if(!isStringArray(item['rewrite_url']) || (item['rewrite_url'].length != 4 && item['rewrite_url'].length != 5)) {
+                menu_error('Expected a string array of length 4 or 5 in rewrite_url, got something else in' + id);
+                return false;
+            } else {
+                if(item['rewrite_url'].length == 5 && !["continue", "continue_original", "fail_silent", "fail_notify"].includes(item['rewrite_url'][4])) {
+                    menu_error('Expected one of continue, continue_original, fail_silent, fail_notify but got something else in' + id);
                     return false;
                 }
             }

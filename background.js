@@ -694,33 +694,71 @@ function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, tim
     req.send();
 }
 
-function try_match_tab_url_title(pattern, tab_url_title) {
-    var result = pattern[3];
+function get_template_occurrences(pattern, string) {
+    const re = new RegExp("!"+pattern+"\\{([0-9]+)\\}", "g");
+    let m;
+    let res = [];
+    
+    do {
+        m = re.exec(string);
+        if (m) res.push(Number(m[1]));
+    } while (m);
+    return res;
+}
+
+function try_sub_template(pattern, tab_url_title) {
+    let result = pattern[3];
+    let fail = false;
+
     if (pattern[0] != '') {
         var match = RegExp(pattern[0]).exec(tab_url_title.url);
-        if (match == null) return '';
-        for (var i = 0; i < match.length; i++) {
-            result = replaceAll(result, "!fileUrl{" + i.toString() + "}", match[i]);
+        if (match != null) {
+            const nums = get_template_occurrences("fileUrl", result);
+            for (var i = 0; i < nums.length; i++) {
+                if(nums[i] >= match.length) {
+                    fail = true;
+                    continue;
+                }
+                result = replaceAll(result, "!fileUrl{" + nums[i].toString() + "}", match[nums[i]]);
+            }
+        } else {
+            fail = true;
         }
     }
 
     if (pattern[1] != '') {
         var match = RegExp(pattern[1]).exec(tab_url_title.tabUrl);
-        if (match == null) return '';
-        for (var i = 0; i < match.length; i++) {
-            result = replaceAll(result, "!tabUrl{" + i.toString() + "}", match[i]);
+        if (match != null) {
+            const nums = get_template_occurrences("tabUrl", result);
+            for (var i = 0; i < nums.length; i++) {
+                if(nums[i] >= match.length) {
+                    fail = true;
+                    continue;
+                }
+                result = replaceAll(result, "!tabUrl{" + nums[i].toString() + "}", match[nums[i]]);
+            }
+        } else {
+            fail = true;
         }
     }
 
     if (pattern[2] != '') {
         var match = RegExp(pattern[2]).exec(tab_url_title.tabTitle);
-        if (match == null) return '';
-        for (var i = 0; i < match.length; i++) {
-            result = replaceAll(result, "!tabTitle{" + i.toString() + "}", match[i]);
+        if (match != null) {
+            const nums = get_template_occurrences("tabTitle", result);
+            for (var i = 0; i < nums.length; i++) {
+                if(nums[i] >= match.length) {
+                    fail = true;
+                    continue;
+                }
+                result = replaceAll(result, "!tabTitle{" + nums[i].toString() + "}", match[nums[i]]);
+            }
+        } else {
+            fail = true;
         }
     }
 
-    return result;
+    return { fail: fail, result: result };
 }
 
 function send_cookies(action, cookies, callback) {
@@ -800,6 +838,27 @@ function associate_url_with_hashes(credentials, url, hashes, action) {
 
 function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_title = {}, highlight_src_on_page) {
     withCurrentClientCredentials((items) => {
+        if(action.hasOwnProperty('rewrite_url')) {
+            tab_url_title.url = url_to_dl;
+            if (!tab_url_title.hasOwnProperty("tabUrl")) tab_url_title.tabUrl = '';
+            if (!tab_url_title.hasOwnProperty("tabTitle")) tab_url_title.tabTitle = '';
+            let res = try_sub_template(action.rewrite_url, tab_url_title);
+            let error_policy = "continue";
+            if(action.rewrite_url.length > 4) error_policy = action.rewrite_url[4];
+            if (!res.fail || (res.fail && error_policy == "continue")) {
+                url_to_dl = res.result;
+            } else {
+                if(error_policy == "continue_original") {
+                    
+                } else if(error_policy == "fail_silent") {
+                    return;
+                } else if(error_policy == "fail_notify") {
+                    notify_error({}, 'fail_rewrite_url', 'Error: failure in rewrite_url', 'The URL was NOT sent to Hydrus. The URL was: '+url_to_dl+'. The failed rule:\n'+JSON.stringify(action.rewrite_url), '');
+                    return;
+                }
+            }
+        }
+        
         if(action.hasOwnProperty('associate_with_hashes')) {
             associate_url_with_hashes(items, url_to_dl, action.associate_with_hashes, action);
             return;
@@ -871,6 +930,8 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
         if (tag_page_data.hasOwnProperty('service_names_to_tags')) {
             req_data.service_names_to_tags = JSON.parse(JSON.stringify(tag_page_data.service_names_to_tags));
         }
+        
+        let fail_because_of_non_matching_tags_from_url = false;
         if (action.hasOwnProperty('tags_from_url')) {
             tab_url_title.url = url_to_dl;
             if (!tab_url_title.hasOwnProperty("tabUrl")) tab_url_title.tabUrl = '';
@@ -878,17 +939,32 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
             for (var tag_service in action.tags_from_url) {
                 var items = action.tags_from_url[tag_service];
                 for (var i = 0; i < items.length; i++) {
-                    var res = try_match_tab_url_title(items[i], tab_url_title);
-                    if (res != '') {
+                    let res = try_sub_template(items[i], tab_url_title);
+                    let error_policy = "skip_silent";
+                    if(items[i].length > 4) error_policy = items[i][4];
+                    if (!res.fail) {
                         if (req_data.service_names_to_tags.hasOwnProperty(tag_service)) {
-                            req_data.service_names_to_tags[tag_service].push(res);
+                            req_data.service_names_to_tags[tag_service].push(res.result);
                         } else {
-                            req_data.service_names_to_tags[tag_service] = [res];
+                            req_data.service_names_to_tags[tag_service] = [res.result];
+                        }
+                    } else {
+                        if(error_policy == "skip_silent") {
+                            
+                        } else if(error_policy == "skip_notify") {
+                            notify_error({}, 'skip_tags_from_url_match', 'Failure in tags_from_url', 'The URL will still be sent to Hydrus. The URL was: '+url_to_dl+'. The failed rule:\n'+JSON.stringify(items[i]), '');
+                        } else if(error_policy == "fail_silent") {
+                            fail_because_of_non_matching_tags_from_url = true;
+                        } else if(error_policy == "fail_notify") {
+                            fail_because_of_non_matching_tags_from_url = true;
+                            notify_error({}, 'fail_tags_from_url_match', 'Error: failure in tags_from_url', 'The URL was NOT sent to Hydrus. The URL was: '+url_to_dl+'. The failed rule:\n'+JSON.stringify(items[i]), '');
                         }
                     }
                 }
             }
         }
+        if(fail_because_of_non_matching_tags_from_url) return;
+        
         if (tag_page_data.hasOwnProperty('show_destination_page')) {
             req_data.show_destination_page = tag_page_data.show_destination_page;
         }
