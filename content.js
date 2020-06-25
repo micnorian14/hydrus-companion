@@ -263,11 +263,11 @@ function attrOrEmpty(attr, element) {
     return val;
 }
 
-function appendToStyle(element, css) {
+function appendToStyle(element, css, transient = false) {
     if(!element.is('[data-hydrus-orig-style]')) element.attr('data-hydrus-orig-style', attrOrEmpty('style', element));
     if(!(element.is('[data-hydrus-inline-lookup-style]') && String(element.attr('data-hydrus-inline-lookup-style')).indexOf(css) != -1)) {
         element.attr('style', attrOrEmpty('style', element)+';'+css);
-        element.attr('data-hydrus-inline-lookup-style', attrOrEmpty('data-hydrus-inline-lookup-style',element)+';'+css);
+        if(!transient) element.attr('data-hydrus-inline-lookup-style', attrOrEmpty('data-hydrus-inline-lookup-style',element)+';'+css);
     }
 }
 
@@ -321,34 +321,30 @@ function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
             let noCustomStyling = false;
             if (inDB && !deleted) {
                 if (customCSSFound.length > 0) {
-                    //element.attr('style', element.attr('style')+customCSSFound);
                     appendToStyle(element, customCSSFound);
                 } else {
                     noCustomStyling = true;
-                    //element.css('border-color', greenBorderColor);
-                    appendToStyle(element, `border-color:${greenBorderColor}`);
+                    appendToStyle(element, `border-color:${greenBorderColor} !important`);
                 }
             } else if(!inDB && deleted) {
                 if (customCSSDeleted.length > 0) {
                     appendToStyle(element, customCSSDeleted);
                 } else {
                     noCustomStyling = true;
-                    appendToStyle(element, `border-color:${redBorderColor}`);
+                    appendToStyle(element, `border-color:${redBorderColor} !important`);
                 }
             } else if(inDB && deleted) {
                 if (customCSSMixed.length > 0) {
                     appendToStyle(element, customCSSMixed);
                 } else {
                     noCustomStyling = true;
-                    appendToStyle(element, `border-color:${yellowBorderColor}`);
+                    appendToStyle(element, `border-color:${yellowBorderColor} !important`);
                 }
             }
             if (noCustomStyling) {
-                if (allowOpacity) appendToStyle(element, `opacity:${opacity}`);//element.css('opacity', opacity);
+                if (allowOpacity) appendToStyle(element, `opacity:${opacity} !important`);
                 if (allowBorders) {
-                    //element.css('border-style', 'dashed');
-                    //element.css('border-width', '3px');
-                    appendToStyle(element, `border-style:dashed;border-width:3px`);
+                    appendToStyle(element, `border-style:dashed !important;border-width:3px !important`);
                 }
             }
         });
@@ -389,27 +385,29 @@ function process_lookup_queue(url, element) {
 function highlight_if_match(element_url, element, target_url) {
     if(target_url == element_url) {
         if(customCSSHighlight.length > 0) {
-            //element.attr('style', element.attr('style')+customCSSHighlight);
             appendToStyle(element, customCSSHighlight);
         } else {
-        appendToStyle(element, `border-style:dashed;border-width:3px`);
-        //element.css('border-style', 'dashed');
-        //element.css('border-width', '3px');
-        element.css('border-color', 'orange');
+        appendToStyle(element, `border-style:dashed !important;border-width:3px !important`);
+        element.css('border-color', '');
+        appendToStyle(element, `border-color: orange !important`, true);
         setTimeout(() => {
-            element.css('border-color', 'black');
+            element.css('border-color', '');
+            appendToStyle(element, `border-color: black !important`, true);
             setTimeout(() => {
-                element.css('border-color', 'orange');
+                element.css('border-color', '');
+                appendToStyle(element, `border-color: orange !important`, true);
                 setTimeout(() => {
-                    element.css('border-color', 'black');
+                    element.css('border-color', '');
+                    appendToStyle(element, `border-color: black !important`, true);
                     setTimeout(() => {
-                        element.css('border-color', 'orange');
+                        element.css('border-color', '');
+                        appendToStyle(element, `border-color: orange !important`, true);
                         setTimeout(() => {
-                            element.css('border-color', 'black');
+                            element.css('border-color', '');
+                            appendToStyle(element, `border-color: black !important`, true);
                             setTimeout(() => {
-                                //element.css('border-color', 'orange');
-                                appendToStyle(element, `border-color:orange`);
-                                if (allowOpacity) appendToStyle(element, `opacity:${opacity}`);//element.css('opacity', opacity);
+                                appendToStyle(element, `border-color:orange !important`);
+                                if (allowOpacity) appendToStyle(element, `opacity:${opacity} !important`);
                             }, 250);
                         }, 250);
                     }, 250);
