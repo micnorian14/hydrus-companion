@@ -29,10 +29,12 @@ chrome.storage.sync.get({
       'night',
       'poi',
       'pout',
+      'sandy',
       'senko',
       'stars',
       'unicorn',
       'unicorn2',
+      'unicorn3',
       'victorious',
       'yuyushiki'
     ];
@@ -124,6 +126,10 @@ chrome.storage.sync.get({
       $("head").append($("<link rel='stylesheet' href='themes/unicorn/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'unicorn2') {
       $("head").append($("<link rel='stylesheet' href='themes/unicorn2/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'unicorn3') {
+      $("head").append($("<link rel='stylesheet' href='themes/unicorn3/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'sandy') {
+      $("head").append($("<link rel='stylesheet' href='themes/sandy/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'holo') {
       $("head").append($("<link rel='stylesheet' href='themes/holo/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'javelin') {
