@@ -30,6 +30,7 @@ chrome.storage.sync.get({
       'poi',
       'pout',
       'sandy',
+      'sanguinius',
       'senko',
       'stars',
       'unicorn',
@@ -130,6 +131,18 @@ chrome.storage.sync.get({
       $("head").append($("<link rel='stylesheet' href='themes/unicorn3/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'sandy') {
       $("head").append($("<link rel='stylesheet' href='themes/sandy/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'sanguinius') {
+      $('.popup #buttons + table tr').append(
+        `<td class="source-sanguinius" align="center">
+          <a
+            href="https://www.deviantart.com/v-strozzi/art/Sanguinius-673296008"
+            target="_blank"
+            rel="noopener">
+            Image Source
+          </a>
+        </td>`
+      )
+      $("head").append($("<link rel='stylesheet' href='themes/sanguinius/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'holo') {
       $("head").append($("<link rel='stylesheet' href='themes/holo/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'javelin') {
