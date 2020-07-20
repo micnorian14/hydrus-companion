@@ -52,6 +52,8 @@ function getSelectionHTML() {
     }
 }
 
+let waitingForCredentialsFillIn = false;
+let fillInDisabled = false;
 let blacklist = [];
 let urlReplacements = [];
 let customCSSFound = '';
@@ -742,6 +744,18 @@ function removeBlacklistedPixivWorkDiscoveryQueueWorks(workNodes) {
     }
 }
 
+let credentialsObserver = new MutationObserver(function(mutations) {
+    if(!waitingForCredentialsFillIn && !fillInDisabled)
+        for(var i = 0; i < mutations.length; ++i)
+            for(var j = 0; j < mutations[i].addedNodes.length; ++j) {
+                if(document.getElementsByName("hydrusApiKey").length > 0 || document.getElementsByName("hydrusApiUrl").length > 0) {
+                    waitingForCredentialsFillIn = true;
+                    setTimeout(fillInAPICredentials, 1500)
+                }
+                return;
+            }
+});
+
 $(document).ready(function() {
     chrome.storage.sync.get({
         InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT,
@@ -762,7 +776,8 @@ $(document).ready(function() {
         InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
         NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
         InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS,
-        InlineLookupBlacklist: DEFAULT_INLINE_LOOKUP_BLACKLIST
+        InlineLookupBlacklist: DEFAULT_INLINE_LOOKUP_BLACKLIST,
+        ApiCredAutofill: DEFAULT_API_CRED_AUTOFILL
     }, function(items) {
         networkTimeout = items.NetworkTimeout;
         if (items.InlineLinkLookup) {
@@ -847,5 +862,50 @@ $(document).ready(function() {
                 startPixivWorkDiscoveryQueueBlacklisting(config);
             }
         }, 'PixivWorkDiscoveryQueueArtistBlacklist');
+        
+        if(items.ApiCredAutofill) {
+            waitingForCredentialsFillIn = true;
+            credentialsObserver.observe(document.body, {childList: true, subtree: true});
+            setTimeout(fillInAPICredentials, 1500)
+        } else fillInDisabled = true;
     });
 });
+
+function fillInAPICredentials() {
+    if(fillInDisabled) return;
+    waitingForCredentialsFillIn = false;
+    let keyFields = document.getElementsByName("hydrusApiKey")
+    let urlFields = document.getElementsByName("hydrusApiUrl")
+    let emptyKeyFields = [];
+    let emptyUrlFields = [];
+    for(let i = 0; i < keyFields.length; ++i) {
+        if(keyFields[i].value.toString().length == 0) emptyKeyFields.push(keyFields[i])
+    }
+    for(let i = 0; i < urlFields.length; ++i) {
+        if(urlFields[i].value.toString().length == 0) emptyUrlFields.push(urlFields[i])
+    }
+    if(emptyKeyFields.length > 0 || emptyUrlFields.length > 0) {
+        if(window.confirm("Hydrus Companion has detected some empty input fields for Hydrus API credentials on this page. Do you want to fill them in with your current Hydrus Companion credentials?")) {
+            withCurrentClientCredentials(function(items) {
+                for(let i = 0; i < emptyKeyFields.length; ++i) {
+                    emptyKeyFields[i].value = items.APIKey;
+                    fireInputEvent(emptyKeyFields[i])
+                }
+                for(let i = 0; i < emptyUrlFields.length; ++i) {
+                    emptyUrlFields[i].value = items.APIURL;
+                    fireInputEvent(emptyUrlFields[i])
+                }
+            });
+        } else fillInDisabled = true;
+    }
+}
+
+function fireInputEvent(element) {
+    if ("createEvent" in document) {
+        var evt = document.createEvent("HTMLEvents");
+        evt.initEvent("input", false, true);
+        element.dispatchEvent(evt);
+    }
+    else
+        element.fireEvent("input");
+}

@@ -677,6 +677,7 @@ function save_options() {
                 RandomizeNotificationTitles: document.getElementById('RandomizeNotificationTitles').checked,
                 RawJSONMenuConfig: document.getElementById('RawJSONMenuConfig').checked,
                 SmolPopup: document.getElementById('SmolPopup').checked,
+                ApiCredAutofill: document.getElementById('ApiCredAutofill').checked,
                 ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
                 ColorScheme: $("#ColorScheme").val(),
                 CookieBlacklist: document.getElementById('CookieBlacklist').value,
@@ -762,6 +763,7 @@ let opts = {
             RandomizeNotificationTitles: DEFAULT_RANDOMIZE_NOTIFICATION_TITLES,
             RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG,
             SmolPopup: DEFAULT_SMOL_POPUP,
+            ApiCredAutofill: DEFAULT_API_CRED_AUTOFILL,
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
             ColorScheme: DEFAULT_COLOR_SCHEME,
             CookieBlacklist: DEFAULT_COOKIE_BLACKLIST,
@@ -852,6 +854,7 @@ function restore_options(items) {
             document.getElementById('RandomizeNotificationTitles').checked = items.RandomizeNotificationTitles;
             document.getElementById('RawJSONMenuConfig').checked = items.RawJSONMenuConfig;
             document.getElementById('SmolPopup').checked = items.SmolPopup;
+            document.getElementById('ApiCredAutofill').checked = items.ApiCredAutofill;
             document.getElementById('DoNotSyncCurrentClient').checked = items.DoNotSyncCurrentClient;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
             $("#ColorScheme").val(items.ColorScheme);
