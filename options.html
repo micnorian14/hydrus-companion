@@ -218,6 +218,10 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <label><input type="checkbox" id="InlineLookupURLStrictMode">Strict URL filter (ignore some probably superfluous URLs)</label>
             <br><br>
+            <div>Inline lookup blacklist:</div>
+            <textarea id="InlineLookupBlacklist" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Each line should contain a regular expression. URLs matching any of the regexes will be excluded from inline link lookup.</div>
+            <br>
             <div>Inline lookup URL replacements:</div>
             <textarea id="InlineLookupURLReplacements" rows="10" cols="80"></textarea>
             <div style="font-size:x-small; font-weight:bold;">It may happen that a site changes URL format and your Hydrus database still has the old style URLs, so the inline link lookup won't have any results.

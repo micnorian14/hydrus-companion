@@ -659,6 +659,7 @@ function save_options() {
                 LookupNetworkTimeout: document.getElementById('LookupNetworkTimeout').value,
                 SaveValuesInSequentialTagger: document.getElementById('SaveValuesInSequentialTagger').checked,
                 InlineLookupURLReplacements: document.getElementById('InlineLookupURLReplacements').value,
+                InlineLookupBlacklist: document.getElementById('InlineLookupBlacklist').value,                
                 AutoCookiesShutupAfterFailure: document.getElementById('AutoCookiesShutupAfterFailure').checked,
                 IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
                 IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
@@ -742,6 +743,7 @@ let opts = {
             LookupNetworkTimeout: DEFAULT_LOOKUP_NETWORK_TIMEOUT,
             SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER,
             InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS,
+            InlineLookupBlacklist: DEFAULT_INLINE_LOOKUP_BLACKLIST,
             AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP,
             CurrentClient: DEFAULT_CURRENT_CLIENT,
             IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
@@ -826,6 +828,7 @@ function restore_options(items) {
             document.getElementById('LookupNetworkTimeout').value = items.LookupNetworkTimeout;
             document.getElementById('SaveValuesInSequentialTagger').checked = items.SaveValuesInSequentialTagger;
             document.getElementById('InlineLookupURLReplacements').value = items.InlineLookupURLReplacements;
+            document.getElementById('InlineLookupBlacklist').value = items.InlineLookupBlacklist;
             document.getElementById('AutoCookiesShutupAfterFailure').checked = items.AutoCookiesShutupAfterFailure;
             document.getElementById('CurrentClient').value = items.CurrentClient;
             document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;

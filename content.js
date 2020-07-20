@@ -52,6 +52,7 @@ function getSelectionHTML() {
     }
 }
 
+let blacklist = [];
 let urlReplacements = [];
 let customCSSFound = '';
 let customCSSDeleted = '';
@@ -291,6 +292,13 @@ function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
         return;
     }
 
+    for(let i = 0; i < blacklist.length; i++) {
+        if(blacklist[i].test(url)) {
+            currReqs--;
+            return;
+        }
+    }
+    
     if(!norepl) {
         for(var i = 0; i < urlReplacements.length; i+=2) {
             if(i+1 >= urlReplacements.length) break;
@@ -753,7 +761,8 @@ $(document).ready(function() {
         InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
         InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
         NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
-        InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS
+        InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS,
+        InlineLookupBlacklist: DEFAULT_INLINE_LOOKUP_BLACKLIST
     }, function(items) {
         networkTimeout = items.NetworkTimeout;
         if (items.InlineLinkLookup) {
@@ -771,12 +780,20 @@ $(document).ready(function() {
             customCSSMixed = items.InlineLookupCSSMixed.trim();
 
             urlReplacements = items.InlineLookupURLReplacements.split("\n");
-            finalURLReplacements = []
+            let finalURLReplacements = []
             for(var i = 0; i < urlReplacements.length; i++) {
                 let trimmed = urlReplacements[i].trim();
                 if(trimmed.length > 0) finalURLReplacements.push(trimmed);
             }
             urlReplacements = finalURLReplacements;
+            
+            blacklist = items.InlineLookupBlacklist.split("\n")
+            let finalBlacklist = []
+            for(var i = 0; i < blacklist.length; i++) {
+                let trimmed = blacklist[i].trim();
+                if(trimmed.length > 0) finalBlacklist.push(new RegExp(trimmed));
+            }
+            blacklist = finalBlacklist
 
             if (!items.LimitedInlineLinkLookup) {
                 startInlineLookup();
