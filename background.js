@@ -2162,7 +2162,6 @@ var check_autosend_cookies = function(force = false) {
         if(items.AutoCookies || force) {
             var currTime = (+new Date());
             if(force || currTime-items.AutoCookiesLastTime >= items.AutoCookiesDays * 86400 * 1000) {
-                console.log("diff:"+(currTime-items.AutoCookiesLastTime).toString()))
                 var urls = items.AutoCookiesDomains.split("\n");
                 autoCookieCounter = urls.length;
                 autoCookieOK = true;
