@@ -1974,7 +1974,7 @@ function execute_user_action(action_id, action_data) {
                 } else if (a['action'] == 'send_all_tabs') {
                     function wrapper(menuData) {
                         chrome.tabs.query({
-                            currentWindow: true
+                            currentWindow: !(a.hasOwnProperty('all_windows') && a.all_windows == true)
                         }, function(tabs) {
                             download_tabs_action(menuData, tabs, action_data);
                         });
@@ -2045,7 +2045,7 @@ function execute_user_action(action_id, action_data) {
                 } else if (a['action'] == 'send_selected_tabs') {
                     function wrapper(menuData) {
                         chrome.tabs.query({
-                            currentWindow: true,
+                            currentWindow: !(a.hasOwnProperty('all_windows') && a.all_windows == true),
                             highlighted: true
                         }, function(tabs) {
                             download_tabs_action(menuData, tabs, action_data);
@@ -2055,7 +2055,7 @@ function execute_user_action(action_id, action_data) {
                 } else if (a['action'] == 'send_tabs_url_filter') {
                     function wrapper(menuData) {
                         chrome.tabs.query({
-                            currentWindow: true
+                            currentWindow: !(a.hasOwnProperty('all_windows') && a.all_windows == true)
                         }, function(tabs) {
                             var filtered_tabs = [];
                             if (menuData['filter_mode'].startsWith('ask_')) {
