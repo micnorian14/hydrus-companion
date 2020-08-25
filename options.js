@@ -277,7 +277,7 @@ function validate_menu_config(raw_text) {
             menu_error('The all_windows property can\'t be used with this action, in ' + id);
             return false;
         }
-        if (item.hasOwnProperty("all_windows")  && typeof item.visible != 'boolean') {
+        if (item.hasOwnProperty("all_windows")  && typeof item.all_windows != 'boolean') {
             menu_error('The value of the all_windows property is invalid in ' + id);
             return false;
         }
