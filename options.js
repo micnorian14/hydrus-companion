@@ -659,7 +659,9 @@ function save_options() {
                 LookupNetworkTimeout: document.getElementById('LookupNetworkTimeout').value,
                 SaveValuesInSequentialTagger: document.getElementById('SaveValuesInSequentialTagger').checked,
                 InlineLookupURLReplacements: document.getElementById('InlineLookupURLReplacements').value,
-                InlineLookupBlacklist: document.getElementById('InlineLookupBlacklist').value,                
+                InlineLookupBlacklist: document.getElementById('InlineLookupBlacklist').value,
+                InlineLookupPageBlacklist: document.getElementById('InlineLookupPageBlacklist').value,
+                InlineLookupPageWhitelist: document.getElementById('InlineLookupPageWhitelist').value,
                 AutoCookiesShutupAfterFailure: document.getElementById('AutoCookiesShutupAfterFailure').checked,
                 IQDBSendOriginalAlways: document.getElementById('IQDBSendOriginalAlways').checked,
                 IQDBSendOriginalNoResult: document.getElementById('IQDBSendOriginalNoResult').checked,
@@ -745,6 +747,8 @@ let opts = {
             SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER,
             InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS,
             InlineLookupBlacklist: DEFAULT_INLINE_LOOKUP_BLACKLIST,
+            InlineLookupPageBlacklist: DEFAULT_INLINE_LOOKUP_PAGE_BLACKLIST,
+            InlineLookupPageWhitelist: DEFAULT_INLINE_LOOKUP_PAGE_WHITELIST,
             AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP,
             CurrentClient: DEFAULT_CURRENT_CLIENT,
             IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
@@ -831,6 +835,8 @@ function restore_options(items) {
             document.getElementById('SaveValuesInSequentialTagger').checked = items.SaveValuesInSequentialTagger;
             document.getElementById('InlineLookupURLReplacements').value = items.InlineLookupURLReplacements;
             document.getElementById('InlineLookupBlacklist').value = items.InlineLookupBlacklist;
+            document.getElementById('InlineLookupPageBlacklist').value = items.InlineLookupPageBlacklist;
+            document.getElementById('InlineLookupPageWhitelist').value = items.InlineLookupPageWhitelist;
             document.getElementById('AutoCookiesShutupAfterFailure').checked = items.AutoCookiesShutupAfterFailure;
             document.getElementById('CurrentClient').value = items.CurrentClient;
             document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;

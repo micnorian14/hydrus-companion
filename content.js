@@ -793,6 +793,33 @@ let credentialsObserver = new MutationObserver(function(mutations) {
             }
 });
 
+function inline_lookup_blacklist_whitelist_check(pageUrl, rawBlacklist, rawWhitelist) {
+    let whitelist = splitAndCleanRawRegexList(rawWhitelist)
+    let blacklist = splitAndCleanRawRegexList(rawBlacklist)
+    for(let i = 0; i < blacklist.length; i++) {
+        if(blacklist[i].test(pageUrl)) {
+            return false;
+        }
+    }
+    if(whitelist.length == 0) return true;
+    for(let i = 0; i < whitelist.length; i++) {
+        if(whitelist[i].test(pageUrl)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function splitAndCleanRawRegexList(rawList) {
+    let list = rawList.split("\n")
+    let finalList = []
+    for(var i = 0; i < list.length; i++) {
+        let trimmed = list[i].trim();
+        if(trimmed.length > 0) finalList.push(new RegExp(trimmed));
+    }
+    return finalList;
+}
+
 $(document).ready(function() {
     chrome.storage.sync.get({
         InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT,
@@ -814,6 +841,8 @@ $(document).ready(function() {
         NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
         InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS,
         InlineLookupBlacklist: DEFAULT_INLINE_LOOKUP_BLACKLIST,
+        InlineLookupPageBlacklist: DEFAULT_INLINE_LOOKUP_PAGE_BLACKLIST,
+        InlineLookupPageWhitelist: DEFAULT_INLINE_LOOKUP_PAGE_WHITELIST,
         ApiCredAutofill: DEFAULT_API_CRED_AUTOFILL
     }, function(items) {
         networkTimeout = items.NetworkTimeout;
@@ -839,35 +868,31 @@ $(document).ready(function() {
             }
             urlReplacements = finalURLReplacements;
             
-            blacklist = items.InlineLookupBlacklist.split("\n")
-            let finalBlacklist = []
-            for(var i = 0; i < blacklist.length; i++) {
-                let trimmed = blacklist[i].trim();
-                if(trimmed.length > 0) finalBlacklist.push(new RegExp(trimmed));
-            }
-            blacklist = finalBlacklist
+            blacklist = splitAndCleanRawRegexList(items.InlineLookupBlacklist)
 
-            if (!items.LimitedInlineLinkLookup) {
-                startInlineLookup();
-            } else {
-                if (is_valid_url_for_lookup(window.location.href, false)) {
-                    withCurrentClientCredentials(function(items) {
-                        chrome.runtime.sendMessage({
-                                what: "urlInfoLookup",
-                                url: window.location.href,
-                                apiurl: items.APIURL,
-                                apikey: items.APIKey,
-                                timeout: items.NetworkTimeout
-                            },
-                            function(resp) {
-                                if (resp['url_type'] != 5) startInlineLookup();
-                            });
-                    });
+            if (inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineLookupPageBlacklist, items.InlineLookupPageWhitelist)) {
+                if (!items.LimitedInlineLinkLookup) {
+                    startInlineLookup();
+                } else {
+                    if (is_valid_url_for_lookup(window.location.href, false)) {
+                        withCurrentClientCredentials(function(items) {
+                            chrome.runtime.sendMessage({
+                                    what: "urlInfoLookup",
+                                    url: window.location.href,
+                                    apiurl: items.APIURL,
+                                    apikey: items.APIKey,
+                                    timeout: items.NetworkTimeout
+                                },
+                                function(resp) {
+                                    if (resp['url_type'] != 5) startInlineLookup();
+                                });
+                        });
+                    }
                 }
-            }
-            setInterval(function() {
+                    setInterval(function() {
                 if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') process_lookup_queue();
-            }, 100);
+                }, 100);
+        }
         }
         customCSSHighlight = items.InlineLookupCSSHighlight.trim();
 

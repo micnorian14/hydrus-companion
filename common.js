@@ -77,6 +77,8 @@ var DEFAULT_COOKIE_BLACKLIST = '';
 var DEFAULT_COOKIE_WHITELIST = '';
 var DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST = '';
 var DEFAULT_INLINE_LOOKUP_BLACKLIST = '';
+var DEFAULT_INLINE_LOOKUP_PAGE_BLACKLIST = '';
+var DEFAULT_INLINE_LOOKUP_PAGE_WHITELIST = '';
 var DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS = 'pixiv.net(/en)?/artworks/([0-9]+)\npixiv.net/member_illust.php?mode=medium&illust_id=$2\npixiv.net/artworks/([0-9]+)\npixiv.net/en/artworks/$1\ni-f.pximg.net\ni.pximg.net\ne621.net/posts/([0-9]+)\ne621.net/post/show/$1';
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{

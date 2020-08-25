@@ -218,6 +218,14 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <label><input type="checkbox" id="InlineLookupURLStrictMode">Strict URL filter (ignore some probably superfluous URLs)</label>
             <br><br>
+            <div>Inline lookup page whitelist:</div>
+            <textarea id="InlineLookupPageWhitelist" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Each line should contain a regular expression. If not empty, inline link lookup will only run on pages with urls matching any of these regexes.</div>
+            <br>
+            <div>Inline lookup page blacklist:</div>
+            <textarea id="InlineLookupPageBlacklist" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Each line should contain a regular expression. Inline link lookup will not run on any page whose URL matches any of these regexes.</div>
+            <br>
             <div>Inline lookup blacklist:</div>
             <textarea id="InlineLookupBlacklist" rows="10" cols="80"></textarea>
             <div style="font-size:x-small; font-weight:bold;">Each line should contain a regular expression. URLs matching any of the regexes will be excluded from inline link lookup.</div>
