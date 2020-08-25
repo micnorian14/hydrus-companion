@@ -696,7 +696,7 @@ function set_up_inline_links(id, title) {
         set_up_inline_links_kohl(id, title);
     } else if (u.indexOf("4plebs.org") != -1 || u.indexOf("desuarchive.org") != -1) {
         set_up_inline_links_4plebs_desuarchive(id, title);
-    } else if (u.indexOf("shamik.ooo") != -1) {
+    } else if (u.indexOf("shamik.ooo") != -1 || u.indexOf("sachik.ooo") != -1) {
         set_up_inline_links_shamiko(id, title);
     }
 }
