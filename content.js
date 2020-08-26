@@ -659,18 +659,9 @@ function set_up_inline_links_kohl(id, title) {
 function set_up_inline_links_discord(ids, titles) {
     $(".container-1ov-mD").each(function() {
         if ($(this).attr('data-hydrus-discord') == 'DONE') return;
-        let urlRaw = $(this).children("a").first()?.children("img").first()?.attr('src');
+        let urlRaw = $(this).find("video:not(.emoji)").first()?.attr('src');
         if(!urlRaw) {
-            urlRaw = $(this).children("div > a > img").first()?.attr('src');
-        }
-        if(!urlRaw) {
-            urlRaw = $(this).children("div > div > a > img").first()?.attr('src');
-        }
-        if(!urlRaw) {
-            urlRaw = $(this).children("div > div > video").first()?.attr('src');
-        }
-        if(!urlRaw) {
-            urlRaw = $(this).children("div > div > div > div > video").first()?.attr('src');
+            urlRaw = $(this).find("img:not(.emoji)").first()?.attr('src');
         }
         if(!urlRaw) return;
         $(this).attr('data-hydrus-discord', 'DONE');
