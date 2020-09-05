@@ -120,6 +120,10 @@
                     <td>Switch the default client.</td>
                 </tr>
                 <tr>
+                    <td>close_known_tabs</td>
+                    <td>Close tabs whose URLs have files associated with them in Hydrus.</td>
+                </tr>
+                <tr>
                     <td>toggle_inline_link_lookup</td>
                     <td>Temporarily disable inline link lookup.</td>
                 </tr>
@@ -293,11 +297,14 @@
             <h3>The send_tabs_url_filter action</h3>
             <p>Same as the other tab sending actions. Additionally, you must set the <b>filter_mode</b> property to one of ask_title, ask_url, predefined_title or predefined_url. If it is set to predefined, you must specify the <b>filter_regex</b> property. If it's set to ask, it will ask every time the action is activated.</p>
             <p>This action may have an optional <b>delay</b> property, which is the number of seconds to wait between sending URLs to Hydrus (if there are multiple URLs).
-            <p>This action may have the <b>all_windows</b> boolean property. If this is set to true, these actions will apply to all browser windows instead of just the current one (defaults to false).</p>
+            <p>This action may have the <b>all_windows</b> boolean property. If this is set to true, this action will apply to all browser windows instead of just the current one (defaults to false).</p>
             </p>
             <p>The same <b>tags_from_url</b> and <b>rewrite_url</b> properties can be used as in the send_to_hydrus action, but in this case the fileUrl and tabUrl values are the same.</p>
             <h3>The switch_client action</h3>
             <p>Valid contexts for this action are hidden and popup. If there are multiple clients specified in the options, this will switch the default to the one with the ID set in the (mandatory) <b>client_id</b> property. It may have shortcuts.</p>
+            <h3>The close_known_tabs action</h3>
+            <p>Valid contexts for this action are hidden and popup. It may have shortcuts.</p>
+            <p>This action may have the <b>all_windows</b> boolean property. If this is set to true, this action will apply to all browser windows instead of just the current one (defaults to false).</p>
             <h3>The toggle_inline_link_lookup and refresh_inline_link_lookup actions</h3>
             <p>Valid contexts for these actions are hidden, popup and page. They may have shortcuts. They may have the <b>everywhere</b> property with values true or false (default to false) to toggle or refresh inline link lookup in all tabs instead of just in the active one.</p>
             <h3>The get_all_cookies and get_current_cookies actions</h3>

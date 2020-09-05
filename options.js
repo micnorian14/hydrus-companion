@@ -477,6 +477,15 @@ function validate_menu_config(raw_text) {
                     menu_error('Missing or invalid client ID in ' + id);
                     return false;
                 }
+            } else if (item.action == 'close_known_tabs') {
+                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
+                    menu_error('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if (item.hasOwnProperty("all_windows")  && typeof item.all_windows != 'boolean') {
+                    menu_error('The value of the all_windows property is invalid in ' + id);
+                    return false;
+                }
             } else if (item.action == 'toggle_inline_link_lookup' || item.action == 'refresh_inline_link_lookup') {
                 if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden", "page"])) {
                     menu_error('Invalid or unsupported contexts in ' + id);
@@ -683,6 +692,11 @@ function save_options() {
                 CompactNotifications: document.getElementById('CompactNotifications').checked,
                 InlineLinkLookup: document.getElementById('InlineLinkLookup').checked,
                 InlineLinkContext: document.getElementById('InlineLinkContext').checked,
+                DisableInlineLinks_4chan: document.getElementById('DisableInlineLinks_4chan').checked,
+                DisableInlineLinks_8chan: document.getElementById('DisableInlineLinks_8chan').checked,
+                DisableInlineLinks_kohlchan: document.getElementById('DisableInlineLinks_kohlchan').checked,
+                DisableInlineLinks_shamikooo: document.getElementById('DisableInlineLinks_shamikooo').checked,
+                DisableInlineLinks_discord: document.getElementById('DisableInlineLinks_discord').checked,
                 GalleryWarning: document.getElementById('GalleryWarning').checked,
                 RandomizeNotificationTitles: document.getElementById('RandomizeNotificationTitles').checked,
                 RawJSONMenuConfig: document.getElementById('RawJSONMenuConfig').checked,
@@ -771,6 +785,11 @@ let opts = {
             CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
             InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
             InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT,
+            DisableInlineLinks_4chan: DEFAULT_DISABLE_INLINE_LINKS_4CHAN,
+            DisableInlineLinks_8chan: DEFAULT_DISABLE_INLINE_LINKS_8CHAN,
+            DisableInlineLinks_kohlchan: DEFAULT_DISABLE_INLINE_LINKS_KOHLCHAN,
+            DisableInlineLinks_shamikooo: DEFAULT_DISABLE_INLINE_LINKS_SHAMIKOOO,
+            DisableInlineLinks_discord: DEFAULT_DISABLE_INLINE_LINKS_DISCORD,
             GalleryWarning: DEFAULT_GALLERY_WARNING,
             RandomizeNotificationTitles: DEFAULT_RANDOMIZE_NOTIFICATION_TITLES,
             RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG,
@@ -864,6 +883,11 @@ function restore_options(items) {
             document.getElementById('CompactNotifications').checked = items.CompactNotifications;
             document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
             document.getElementById('InlineLinkContext').checked = items.InlineLinkContext;
+            document.getElementById('DisableInlineLinks_4chan').checked = items.DisableInlineLinks_4chan;
+            document.getElementById('DisableInlineLinks_8chan').checked = items.DisableInlineLinks_8chan;
+            document.getElementById('DisableInlineLinks_kohlchan').checked = items.DisableInlineLinks_kohlchan;
+            document.getElementById('DisableInlineLinks_shamikooo').checked = items.DisableInlineLinks_shamikooo;
+            document.getElementById('DisableInlineLinks_discord').checked = items.DisableInlineLinks_discord;
             document.getElementById('GalleryWarning').checked = items.GalleryWarning;
             document.getElementById('RandomizeNotificationTitles').checked = items.RandomizeNotificationTitles;
             document.getElementById('RawJSONMenuConfig').checked = items.RawJSONMenuConfig;

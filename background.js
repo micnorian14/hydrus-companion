@@ -1885,6 +1885,27 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
     });
 }
 
+function close_known_tabs_action(menuData, tabs, action_data) {
+    withCurrentClientCredentials(function(items) {
+        for(let i = 0; i < tabs.length; ++i) {
+            if(tabs[i].hasOwnProperty('url')) {
+                let wrapper = function(tabUrl, tabId) {
+                fileStatusLookup(tabUrl, items.APIURL, items.APIKey, items.NetworkTimeout, function(response) {
+                    var inDB = false;
+                    var deleted = false;
+                    for (var i = 0; i < response.length; i++) {
+                        if (response[i]["status"] == 2) inDB = true;
+                        if (response[i]["status"] == 3) deleted = true;
+                    }
+                    if(inDB || deleted) chrome.tabs.remove(tabId, function() {});
+                }, function(status) {})
+                };
+                wrapper(tabs[i].url, tabs[i].id)
+            }
+        }
+    }, menuData);
+}
+
 function execute_user_action(action_id, action_data) {
     getMultiItemConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);
@@ -2080,6 +2101,15 @@ function execute_user_action(action_id, action_data) {
                                 'clientID': menuData['client_id']
                             });
                             notify_succ({}, 'client_changed', 'Default client changed', 'Default client changed to ' + menuData['client_id']);
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'close_known_tabs') {
+                    function wrapper(menuData) {
+                        chrome.tabs.query({
+                            currentWindow: !(a.hasOwnProperty('all_windows') && a.all_windows == true)
+                        }, function(tabs) {
+                            close_known_tabs_action(menuData, tabs, action_data);
                         });
                     };
                     wrapper(a);
