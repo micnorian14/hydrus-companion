@@ -698,7 +698,7 @@ function get_template_occurrences(pattern, string) {
     const re = new RegExp("!"+pattern+"\\{([0-9]+)\\}", "g");
     let m;
     let res = [];
-    
+
     do {
         m = re.exec(string);
         if (m) res.push(Number(m[1]));
@@ -849,7 +849,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
                 url_to_dl = res.result;
             } else {
                 if(error_policy == "continue_original") {
-                    
+
                 } else if(error_policy == "fail_silent") {
                     return;
                 } else if(error_policy == "fail_notify") {
@@ -858,7 +858,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
                 }
             }
         }
-        
+
         if(action.hasOwnProperty('associate_with_hashes')) {
             associate_url_with_hashes(items, url_to_dl, action.associate_with_hashes, action);
             return;
@@ -930,7 +930,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
         if (tag_page_data.hasOwnProperty('service_names_to_tags')) {
             req_data.service_names_to_tags = JSON.parse(JSON.stringify(tag_page_data.service_names_to_tags));
         }
-        
+
         let fail_because_of_non_matching_tags_from_url = false;
         if (action.hasOwnProperty('tags_from_url')) {
             tab_url_title.url = url_to_dl;
@@ -950,7 +950,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
                         }
                     } else {
                         if(error_policy == "skip_silent") {
-                            
+
                         } else if(error_policy == "skip_notify") {
                             notify_error({}, 'skip_tags_from_url_match', 'Failure in tags_from_url', 'The URL will still be sent to Hydrus. The URL was: '+url_to_dl+'. The failed rule:\n'+JSON.stringify(items[i]), '');
                         } else if(error_policy == "fail_silent") {
@@ -964,7 +964,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
             }
         }
         if(fail_because_of_non_matching_tags_from_url) return;
-        
+
         if (tag_page_data.hasOwnProperty('show_destination_page')) {
             req_data.show_destination_page = tag_page_data.show_destination_page;
         }
@@ -1975,11 +1975,8 @@ function execute_user_action(action_id, action_data) {
                                     download_tabs_action(menuData, [tab], action_data);
                                 });
                             } else {
-                                chrome.tabs.query({
-                                    currentWindow: true,
-                                    id: action_data.tabId
-                                }, function(tabs) {
-                                    download_tabs_action(menuData, tabs, action_data);
+                                chrome.tabs.get(action_data.tabId, function(tab) {
+                                    download_tabs_action(menuData, [tab], action_data);
                                 });
                             }
                         } else {
