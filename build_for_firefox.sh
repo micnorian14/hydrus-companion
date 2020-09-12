@@ -7,5 +7,5 @@ cd ./hydrus_companion_firefox_build
 rm manifest.json
 mv firefox-manifest.json manifest.json
 sed -i 's/\"version\": \"[0-9.]*\"/\"version\": \"'$1'\"/g' manifest.json
-web-ext sign --api-key $2 --api-secret $3 --id hydruscompanion@hydruscompanion.hydruscompanion
+web-ext sign --api-key $2 --api-secret $3
 cd ..
