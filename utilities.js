@@ -82,15 +82,18 @@ function updateHashProgress() {
     }
 }
 
-function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, apiurl, apikey, timeout, new_tag) {
+function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, remove_num, remove_nonnum, apiurl, apikey, timeout, new_tag) {
     if (file_metadata.hasOwnProperty("service_names_to_statuses_to_tags") &&
         file_metadata.service_names_to_statuses_to_tags.hasOwnProperty(tag_service) &&
         file_metadata.service_names_to_statuses_to_tags[tag_service].hasOwnProperty("0")) {
         var tags = file_metadata.service_names_to_statuses_to_tags[tag_service]["0"];
         for (var i = 0; i < tags.length; ++i) {
             if (tags[i] != new_tag) {
-                if ((namespace == "" && RegExp("^[0-9]+$").test(tags[i])) ||
-                    (namespace != "" && RegExp("^" + escapeRegExp(namespace) + ":[0-9]+$").test(tags[i]))) {
+                let unnamespaced_numeric = namespace == "" && RegExp("^[0-9]+$").test(tags[i]);
+                let namespaced_numeric = namespace != "" && RegExp("^" + escapeRegExp(namespace) + ":[0-9]+$").test(tags[i]);
+                let namespaced_nonnumeric = namespace != "" && !namespaced_numeric && RegExp("^" + escapeRegExp(namespace) + ":.*$").test(tags[i]);
+                let unnamespaced_nonnumeric = namespace == "" && !unnamespaced_numeric;
+                if ((remove_num && (unnamespaced_numeric || namespaced_numeric)) || (remove_nonnum && (unnamespaced_nonnumeric || namespaced_nonnumeric))) {
                     hashOperationStarted();
                     chrome.runtime.sendMessage({
                         what: "removeTagFromService",
@@ -116,6 +119,7 @@ function do_seq_tagging() {
     hashProgressDone = 0;
     withCurrentClientCredentials(function(items) {
         var replace_existing = document.getElementById("HashReplaceExisting").checked;
+        var replace_existing_non_numeric = document.getElementById("HashReplaceExistingNonNumeric").checked;
         var local_tag_services = document.getElementById("HashLocalTagservices").value.split(",");
         var remote_tag_services = document.getElementById("HashRemoteTagservices").value.split(",");
         var start = document.getElementById("HashStart").value;
@@ -123,6 +127,7 @@ function do_seq_tagging() {
         var namespace = document.getElementById("HashNamespace").value.trim();
         chrome.storage.sync.set({
             SeqTReplaceExisting: replace_existing,
+            SeqTReplaceExistingNonNumeric: replace_existing_non_numeric,
             SeqTLocalTagServices: document.getElementById("HashLocalTagservices").value,
             SeqTRemoteTagServices: document.getElementById("HashRemoteTagservices").value,
             SeqTStart: start,
@@ -133,7 +138,7 @@ function do_seq_tagging() {
             if (hash == "") continue;
             var new_tag = start.toString();
             if (namespace != "") new_tag = namespace + ":" + new_tag;
-            if (replace_existing) {
+            if (replace_existing || replace_existing_non_numeric) {
                 var wrapper = function(hash, new_tag) {
                     hashOperationStarted();
                     chrome.runtime.sendMessage({
@@ -148,12 +153,12 @@ function do_seq_tagging() {
                             for (var j = 0; j < local_tag_services.length; ++j) {
                                 var tag_service = local_tag_services[j].trim();
                                 if (tag_service == "") continue;
-                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag);
+                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag);
                             }
                             for (var j = 0; j < remote_tag_services.length; ++j) {
                                 var tag_service = remote_tag_services[j].trim();
                                 if (tag_service == "") continue;
-                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag);
+                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag);
                             }
                         });
                 }
@@ -209,12 +214,14 @@ chrome.storage.sync.get({SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SE
     if(items.SaveValuesInSequentialTagger) {
         chrome.storage.sync.get({
             SeqTReplaceExisting: true,
+            SeqTReplaceExistingNonNumeric: false,
             SeqTLocalTagServices: "my tags",
             SeqTRemoteTagServices: "",
             SeqTStart: 1,
             SeqTNamespace: "page"
         }, (taggerSettings) => {
             document.getElementById("HashReplaceExisting").checked = taggerSettings.SeqTReplaceExisting;
+            document.getElementById("HashReplaceExistingNonNumeric").checked = taggerSettings.SeqTReplaceExistingNonNumeric;
             document.getElementById("HashLocalTagservices").value = taggerSettings.SeqTLocalTagServices;
             document.getElementById("HashRemoteTagservices").value = taggerSettings.SeqTRemoteTagServices;
             document.getElementById("HashStart").value = taggerSettings.SeqTStart;
