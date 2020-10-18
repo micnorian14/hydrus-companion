@@ -1462,6 +1462,30 @@ function get_urls_from_data(action, source_data, callback) {
     }
 }
 
+function start_philomena_search(tabid, url) {
+    chrome.tabs.onUpdated.addListener(function(tabUpdatedId, changeInfo, tabUpdated) {
+        if (tabUpdatedId == tabid && changeInfo.status && changeInfo.status == 'complete') {
+            chrome.tabs.sendMessage(tabid, {
+                what: "doPhilomenaSearch",
+                url: url
+            });
+            chrome.tabs.onUpdated.removeListener(arguments.callee);
+        }
+    });
+}
+
+function start_kheina_search(tabid, url) {
+    chrome.tabs.onUpdated.addListener(function(tabUpdatedId, changeInfo, tabUpdated) {
+        if (tabUpdatedId == tabid && changeInfo.status && changeInfo.status == 'complete') {
+            chrome.tabs.sendMessage(tabid, {
+                what: "doKheinaSearch",
+                url: url
+            });
+            chrome.tabs.onUpdated.removeListener(arguments.callee);
+        }
+    });
+}
+
 var lookup_site_to_url_map = {
     iqdb: "http://iqdb.org/?url=%TARGET_URL%",
     iqdb3d: "http://3d.iqdb.org/?url=%TARGET_URL%",
@@ -1471,11 +1495,20 @@ var lookup_site_to_url_map = {
     yandex: "https://yandex.com/images/search?source=collections&&url=%TARGET_URL%&rpt=imageview",
     tracedotmoe: "https://trace.moe/?url=%TARGET_URL%",
     ascii2d: "https://ascii2d.net/search/url/%TARGET_URL%",
-    derpi: "https://derpibooru.org/search/reverse?url=%TARGET_URL%"
+    derpi: "https://derpibooru.org/search/reverse?url=%TARGET_URL%",
+    furbooru: "https://furbooru.org/search/reverse?url=%TARGET_URL%",
+    ponybooru: "https://ponybooru.org/search/reverse?url=%TARGET_URL%"
 }
 
 function simple_lookup_single_url(url_template, url, target) {
-    var final_url = replaceAll(url_template, '%TARGET_URL%', encodeURIComponent(url));
+    if(url_template == "twibooru") {
+        var final_url = "https://twibooru.org/search/reverse";
+    } else if (url_template == "kheina") {
+        var final_url = "https://kheina.com";
+    } else {
+        var final_url = replaceAll(url_template, '%TARGET_URL%', encodeURIComponent(url));
+    }
+
     chrome.tabs.query({
         currentWindow: true,
         active: true
@@ -1483,12 +1516,18 @@ function simple_lookup_single_url(url_template, url, target) {
         if (target == "current_tab") {
             chrome.tabs.update(tabs[0].id, {
                 url: final_url
+            }, function(tab) {
+                if(url_template == "twibooru") start_philomena_search(tab.id, url);
+                if(url_template == "kheina") start_kheina_search(tab.id, url);
             });
         } else {
             chrome.tabs.create({
                 url: final_url,
                 active: target != "background_tab",
                 openerTabId: tabs[0].id
+            }, function(tab) {
+                if(url_template == "twibooru") start_philomena_search(tab.id, url);
+                if(url_template == "kheina") start_kheina_search(tab.id, url);
             });
         }
     });
@@ -1504,7 +1543,13 @@ function simple_lookup_action(action, urls) {
     if (urls.length > 1 || action.sites.length > 1 || (action.sites.includes("custom") && action.urls.length > 1)) target = 'background_tab';
     for (var k = 0; k < urls.length; k++) {
         for (var i = 0; i < action.sites.length; i++) {
-            if (action.sites[i] != "custom") {
+            if (action.sites[i] == "twibooru") {
+                simple_lookup_single_url("twibooru", urls[k], target);
+            }
+            else if (action.sites[i] == "kheina") {
+                simple_lookup_single_url("kheina", urls[k], target);
+            }
+            else if (action.sites[i] != "custom") {
                 simple_lookup_single_url(lookup_site_to_url_map[action.sites[i]], urls[k], target);
             } else {
                 for (var j = 0; j < action['urls'].length; j++) {

@@ -138,6 +138,10 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             result: true
         });
+    } else if (request.what == "doPhilomenaSearch") {
+        do_philomena_search(request.url);
+    } else if (request.what == "doKheinaSearch") {
+        do_kheina_search(request.url);
     } else if (request.what == "highlightURL") {
         if(sentURLFeedback) {
             highlight_url(request.url);
@@ -305,7 +309,7 @@ function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
             return;
         }
     }
-    
+
     if(!norepl) {
         for(var i = 0; i < urlReplacements.length; i+=2) {
             if(i+1 >= urlReplacements.length) break;
@@ -865,13 +869,13 @@ $(document).ready(function() {
             customCSSFound = items.InlineLookupCSSFound.trim();
             customCSSDeleted = items.InlineLookupCSSDeleted.trim();
             customCSSMixed = items.InlineLookupCSSMixed.trim();
-            
+
             noLinks_4chan = items.DisableInlineLinks_4chan;
             noLinks_8chan = items.DisableInlineLinks_8chan;
             noLinks_discord = items.DisableInlineLinks_discord;
             noLinks_kohlchan = items.DisableInlineLinks_kohlchan;
             noLinks_shamikooo = items.DisableInlineLinks_shamikooo;
-            
+
             urlReplacements = items.InlineLookupURLReplacements.split("\n");
             let finalURLReplacements = []
             for(var i = 0; i < urlReplacements.length; i++) {
@@ -879,7 +883,7 @@ $(document).ready(function() {
                 if(trimmed.length > 0) finalURLReplacements.push(trimmed);
             }
             urlReplacements = finalURLReplacements;
-            
+
             blacklist = splitAndCleanRawRegexList(items.InlineLookupBlacklist)
 
             if (inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineLookupPageBlacklist, items.InlineLookupPageWhitelist)) {
@@ -945,7 +949,7 @@ $(document).ready(function() {
                 startPixivWorkDiscoveryQueueBlacklisting(config);
             }
         }, 'PixivWorkDiscoveryQueueArtistBlacklist');
-        
+
         if(items.ApiCredAutofill) {
             waitingForCredentialsFillIn = true;
             credentialsObserver.observe(document.body, {childList: true, subtree: true});
@@ -991,4 +995,34 @@ function fireInputEvent(element) {
     }
     else
         element.fireEvent("input");
+}
+
+let observer;
+
+function do_philomena_search(url) {
+    $("#scraper_url").val(url);
+    $("#js-scraper-preview").click();
+
+    const targetNode = document.getElementById('js-image-upload-previews')
+    const config = { attributes: true, childList: true, subtree: true }
+
+    const callback = (mutationsList, observer) => {
+        for (const mutation of mutationsList) {
+            if (mutation.type === 'childList') {
+                observer.disconnect()
+                $('main > form > .field > input[type=submit]').click();
+            }
+        }
+    }
+
+    observer = new MutationObserver(callback)
+    observer.observe(targetNode, config)
+}
+
+function do_kheina_search(url) {
+    var injectedCode = 'setCookie("maxrating",2);sendApiCall("url", "'+url+'");';
+    var script = document.createElement('script');
+    script.textContent = injectedCode;
+    (document.head||document.documentElement).appendChild(script);
+    script.remove();
 }
