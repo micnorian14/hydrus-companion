@@ -84,6 +84,7 @@ var DEFAULT_DISABLE_INLINE_LINKS_KOHLCHAN = false;
 var DEFAULT_DISABLE_INLINE_LINKS_8CHAN = false;
 var DEFAULT_DISABLE_INLINE_LINKS_DISCORD = false;
 var DEFAULT_DISABLE_INLINE_LINKS_SHAMIKOOO = false;
+var DEFAULT_DISABLE_THEME_RANDOMIZATION = false;
 var DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS = 'pixiv.net(/en)?/artworks/([0-9]+)\npixiv.net/member_illust.php?mode=medium&illust_id=$2\npixiv.net/artworks/([0-9]+)\npixiv.net/en/artworks/$1\ni-f.pximg.net\ni.pximg.net\ne621.net/posts/([0-9]+)\ne621.net/post/show/$1';
 var DEFAULT_MENU_CONFIG = JSON.stringify(
     [{

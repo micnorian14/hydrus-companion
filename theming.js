@@ -4,7 +4,8 @@ chrome.storage.sync.get({
     ColorScheme: DEFAULT_COLOR_SCHEME,
     Snow: DEFAULT_SNOW,
     Sakura: DEFAULT_SAKURA,
-    RandomTheme: DEFAULT_RANDOM_THEME
+    RandomTheme: DEFAULT_RANDOM_THEME,
+    DisableThemeRandomization: DEFAULT_DISABLE_THEME_RANDOMIZATION
 }, function(items) {
     var theme = items.ColorScheme;
     var rndThemes = items.RandomTheme.split(",");
@@ -36,13 +37,14 @@ chrome.storage.sync.get({
       'unicorn',
       'unicorn2',
       'unicorn3',
+      'unicornlive2d',
       'victorious',
       'yuyushiki'
     ];
     for(var i = 0; i < rndThemes.length; i++) {
         if(acceptedThemes.indexOf(rndThemes[i].trim()) > -1) rndThemesClean.push(rndThemes[i].trim());
     }
-    if(rndThemesClean.length > 0) {
+    if(rndThemesClean.length > 0 && !items.DisableThemeRandomization) {
         theme = rndThemesClean[Math.floor(Math.random()*rndThemesClean.length)];
     }
 
@@ -153,9 +155,18 @@ chrome.storage.sync.get({
         if($("#L2dCanvas")) {
             console.log("Initializing Live2D...");
             //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
-            var v = new Viewer('themes/laffeylive2d', 'lafei_4', 600, 600, 45);
+            var v = new Viewer('themes/laffeylive2d', 'lafei_4', 600, 600, 45, 0, 45);
         }
       });
+    } else if(theme == 'unicornlive2d') {
+        $("head").append($("<link rel='stylesheet' href='themes/unicornlive2d/theme.css' type='text/css' media='screen' />"))
+        $(document).ready(() => {
+            if($("#L2dCanvas")) {
+                console.log("Initializing Live2D...");
+                //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+                var v = new Viewer('themes/unicornlive2d', 'dujiaoshou_6', 780, 600, 40, -110, -50);
+            }
+        });
     } else if(theme == 'captain shinobu') {
       $('.popup #buttons + table tr').append(
         `<td class="source-captain-shinobu" align="center">

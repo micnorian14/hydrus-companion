@@ -6,7 +6,7 @@ class L2D {
         this.timeScale = 1;
         this.models = {};
     }
-    
+
     setPhysics3Json (value) {
         if (!this.physicsRigBuilder) {
             this.physicsRigBuilder = new LIVE2DCUBISMFRAMEWORK.PhysicsRigBuilder();
@@ -15,7 +15,7 @@ class L2D {
 
         return this;
     }
-    
+
     load (name, v) {
         if (!this.models[name]) {
             let modelDir = name+'/';
@@ -28,11 +28,11 @@ class L2D {
             //if (!modelNames.includes(name+'_model')){
                 this.loader.add(name+'_model', modelDir+modelPath, { xhrType: PIXI.loaders.Resource.XHR_RESPONSE_TYPE.JSON });
                 modelNames.push(name+'_model');
-            //} 
+            //}
 
             this.loader.load((loader, resources) => {
                 let model3Obj = resources[name+'_model'].data;
-                
+
                 if (typeof(model3Obj['FileReferences']['Moc']) !== "undefined") {
                     loader.add(name+'_moc', modelDir+model3Obj['FileReferences']['Moc'], { xhrType: PIXI.loaders.Resource.XHR_RESPONSE_TYPE.BUFFER });
                 }
@@ -123,7 +123,7 @@ class L2D {
 }
 
 class Viewer {
-    constructor (basePath, name, /*background,*/ width, height, scale) {
+    constructor (basePath, name, /*background,*/ width, height, scale, horizontalOffset, verticalOffset) {
         this.l2d = new L2D(basePath);
 
         this.canvas = $("#L2dCanvas");
@@ -152,7 +152,7 @@ class Viewer {
             this.app.renderer.resize(width, height);
 
             if (this.model) {
-                this.model.position = new PIXI.Point((width * 0.5), (height * 0.5)+45);
+                this.model.position = new PIXI.Point((width * 0.5)+horizontalOffset, (height * 0.5)+verticalOffset);
                 this.model.scale = new PIXI.Point(scale,scale);//new PIXI.Point((this.model.position.x * 0.06), (this.model.position.x * 0.06));
                 this.model.masks.resize(this.app.view.width, this.app.view.height);
             }

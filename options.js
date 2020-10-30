@@ -673,6 +673,7 @@ function save_options() {
                 RandomTheme: document.getElementById('RandomTheme').value,
                 NetworkTimeout: document.getElementById('NetworkTimeout').value,
                 ContainerTabSupport: document.getElementById('ContainerTabSupport').checked,
+                DisableThemeRandomization: document.getElementById('DisableThemeRandomization').checked,
                 LookupNetworkTimeout: document.getElementById('LookupNetworkTimeout').value,
                 SaveValuesInSequentialTagger: document.getElementById('SaveValuesInSequentialTagger').checked,
                 InlineLookupURLReplacements: document.getElementById('InlineLookupURLReplacements').value,
@@ -765,6 +766,7 @@ let opts = {
             RandomTheme: DEFAULT_RANDOM_THEME,
             NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
             ContainerTabSupport: DEFAULT_CONTAINER_TAB_SUPPORT,
+            DisableThemeRandomization: DEFAULT_DISABLE_THEME_RANDOMIZATION,
             LookupNetworkTimeout: DEFAULT_LOOKUP_NETWORK_TIMEOUT,
             SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER,
             InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS,
@@ -858,6 +860,7 @@ function restore_options(items) {
             document.getElementById('RandomTheme').value = items.RandomTheme;
             document.getElementById('NetworkTimeout').value = items.NetworkTimeout;
             document.getElementById('ContainerTabSupport').checked = items.ContainerTabSupport;
+            document.getElementById('DisableThemeRandomization').checked = items.DisableThemeRandomization;
             document.getElementById('LookupNetworkTimeout').value = items.LookupNetworkTimeout;
             document.getElementById('SaveValuesInSequentialTagger').checked = items.SaveValuesInSequentialTagger;
             document.getElementById('InlineLookupURLReplacements').value = items.InlineLookupURLReplacements;
