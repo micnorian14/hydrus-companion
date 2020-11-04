@@ -18,6 +18,7 @@ chrome.storage.sync.get({
       'crow',
       'default',
       'facebook',
+      'gacchi',
       'geocities',
       'holo',
       'illustrious',
@@ -90,7 +91,10 @@ chrome.storage.sync.get({
       $("head").append($("<link rel='stylesheet' href='themes/senko/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'facebook') {
       $("head").append($("<link rel='stylesheet' href='themes/facebook/theme.css' type='text/css' media='screen' />"))
-    } else if(theme == 'mouse') {
+    } else if(theme == 'gacchi') {
+      $("head").append($("<link rel='stylesheet' href='themes/gacchi/theme.css' type='text/css' media='screen' />"))
+    }
+    else if(theme == 'mouse') {
       $("head").append($("<link rel='stylesheet' href='themes/mouse/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'crow') {
       $("head").append($("<link rel='stylesheet' href='themes/crow/theme.css' type='text/css' media='screen' />"))
