@@ -159,7 +159,11 @@ chrome.storage.sync.get({
         if($("#L2dCanvas")) {
             console.log("Initializing Live2D...");
             //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
-            var v = new Viewer('themes/laffeylive2d', 'lafei_4', 600, 600, 45, 0, 45);
+            try {
+                var v = new Viewer('themes/laffeylive2d', 'lafei_4', 600, 600, 45, 0, 45);
+            } catch(error) {
+                console.log(error);
+            }
         }
       });
     } else if(theme == 'unicornlive2d') {
@@ -168,7 +172,11 @@ chrome.storage.sync.get({
             if($("#L2dCanvas")) {
                 console.log("Initializing Live2D...");
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
-                var v = new Viewer('themes/unicornlive2d', 'dujiaoshou_6', 780, 600, 40, -110, -50);
+                try {
+                    var v = new Viewer('themes/unicornlive2d', 'dujiaoshou_6', 780, 600, 40, -110, -50);
+                } catch(error) {
+                    console.log(error);
+                }
             }
         });
     } else if(theme == 'captain shinobu') {
