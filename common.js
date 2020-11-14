@@ -235,6 +235,51 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
     ], null, 2);
 var MEME = "You guys know that there are people who actually use hydrus for searching their files instead of just downloading every trash they can find? So since people exist who want to actually use hydrus, it's way more useful to have or-search instead of a shitty API that only retards would benefit from (that's not true but or-search is easier to implement and IT IS USEFUL.. especially if you use your own tagging style instead of the bs ptr tagging system which is just stupid imo) - end of discussion.";
 
+const SEND_TAB_CONTEXTS = ["tab", "hidden", "page", "popup"];
+const COPY_LINKS_CONTEXTS = ["selection", "hidden"];
+const OPEN_LINKS_CONTEXTS = ["selection", "hidden", "popup", "inline_link_multiple"];
+const SEND_TO_HYDRUS_CONTEXTS = ['link', 'image', 'video', 'audio', 'hoverlink', 'hoverimage', 'inline_link', 'inline_link_multiple', 'page', 'selection'];
+const SIMPLE_LOOKUP_CONTEXTS = ["link", "image", "video", "audio", "hoverlink", "hoverimage", "inline_link", "inline_link_multiple", "selection"];
+const IQDB_SAUCENAO_CONTEXTS = ["link", "image", "hoverlink", "hoverimage", "inline_link", "inline_link_multiple","selection"];
+const SWITCH_CLIENT_CONTEXTS = ["popup", "hidden"];
+const CLOSE_KNOWN_TABS_CONTEXTS = ["popup", "hidden"];
+const TOGGLE_INLINE_CONTEXTS = ["popup", "hidden", "page"];
+const COOKIES_CONTEXTS = ["hidden","popup"];
+const ALL_CONTEXTS = ["link","image","video","audio","hoverlink","hoverimage","inline_link","inline_link_multiple","page","tab","hidden","popup","selection"];
+const CONTEXTMENU_CONTEXTS = ["link","image","video","audio","page","tab","selection"];
+
+const action_to_contexts = {
+    'open_links': OPEN_LINKS_CONTEXTS,
+    'copy_links': COPY_LINKS_CONTEXTS,
+    'send_to_hydrus': SEND_TO_HYDRUS_CONTEXTS,
+    'simple_lookup': SIMPLE_LOOKUP_CONTEXTS,
+    'iqdb': IQDB_SAUCENAO_CONTEXTS,
+    'iqdb3d': IQDB_SAUCENAO_CONTEXTS,
+    'saucenao': IQDB_SAUCENAO_CONTEXTS,
+    'iqdb_saucenao': IQDB_SAUCENAO_CONTEXTS,
+    'send_current_tab': SEND_TAB_CONTEXTS,
+    'send_all_tabs': SEND_TAB_CONTEXTS,
+    'send_tabs_left': SEND_TAB_CONTEXTS,
+    'send_tabs_right': SEND_TAB_CONTEXTS,
+    'send_selected_tabs': SEND_TAB_CONTEXTS,
+    'send_tabs_url_filter': SEND_TAB_CONTEXTS,
+    'switch_client': SWITCH_CLIENT_CONTEXTS,
+    'close_known_tabs': CLOSE_KNOWN_TABS_CONTEXTS,
+    'toggle_inline_link_lookup': TOGGLE_INLINE_CONTEXTS,
+    'refresh_inline_link_lookup': TOGGLE_INLINE_CONTEXTS,
+    'get_all_cookies': COOKIES_CONTEXTS,
+    'get_current_cookies': COOKIES_CONTEXTS,
+    'send_current_cookies': COOKIES_CONTEXTS,
+    'send_autocookies': COOKIES_CONTEXTS,
+    'separator': CONTEXTMENU_CONTEXTS,
+    'trigger_shortcut': ALL_CONTEXTS,
+    'none': ALL_CONTEXTS
+};
+
+function getActualContexts(item) {
+    return item['contexts'] === 'any' ? action_to_contexts[item['action']] : item['contexts'];
+}
+
 function replaceAll(str, search, replacement) {
     return str.replace(new RegExp(escapeRegExp(search), 'g'), replacement);
 };

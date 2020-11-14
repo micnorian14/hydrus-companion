@@ -919,7 +919,7 @@ $(document).ready(function() {
                 var allTitles = [];
                 for (var i = 0; i < menuConfig.length; i++) {
                     if (isMenuDisabled(menuConfig[i])) continue;
-                    if (menuConfig[i]['contexts'].includes('inline_link')) {
+                    if (getActualContexts(menuConfig[i]).includes('inline_link')) {
                         if (menuConfig[i].hasOwnProperty('inline_title')) {
                             set_up_inline_links(menuConfig[i]['id'], menuConfig[i]['inline_title']);
                             allTitles.push(menuConfig[i]['inline_title'])
@@ -929,7 +929,7 @@ $(document).ready(function() {
                         }
                         allIDs.push(menuConfig[i]['id'])
                     }
-                    if (menuConfig[i]['contexts'].includes('inline_link_multiple')) {
+                    if (getActualContexts(menuConfig[i]).includes('inline_link_multiple')) {
                         if (menuConfig[i].hasOwnProperty('inline_title')) {
                             set_up_inline_links_multiple(menuConfig[i]['id'], menuConfig[i]['inline_title']);
                         } else {

@@ -29,9 +29,6 @@ function menu_error(msg) {
     }
 }
 
-const ALL_CONTEXTS = ["hidden","popup","selection","link","image","video","audio","page","hoverlink","hoverimage","tab","inline_link","inline_link_multiple"];
-const CONTEXTMENU_CONTEXTS = ["selection","link","image","video","audio","page","tab"];
-
 function validate_menu_config(raw_text) {
     var validate_shortcuts = function(id, item, propname = 'shortcuts') {
         ok = true;
@@ -42,12 +39,6 @@ function validate_menu_config(raw_text) {
                 }
             } else ok = false;
             if (!ok) menu_error('Invalid shortcuts in ' + id);
-            /*
-            Do not check this anymore as we now have the trigger_shortcut action, so it might make sense to have shortcuts with other contexts too.
-            if (arr_intersection(["hidden", "popup", "selection", "page", "hoverlink", "hoverimage"], item['contexts']).length == 0) {
-                ok = false;
-                menu_error('Shortcuts set, but no shortcut-supporting contexts in ' + id);
-            }*/
         }
         return ok;
     };
@@ -57,7 +48,7 @@ function validate_menu_config(raw_text) {
                 menu_error('parent_id property must be a string in ' + id);
                 return false;
             }
-            if(arr_intersection(CONTEXTMENU_CONTEXTS, item.contexts).length == 0) {
+            if(arr_intersection(CONTEXTMENU_CONTEXTS, getActualContexts(item)).length == 0) {
                 menu_error('parent_id property can only appear in menu items that are shown in a context menu, in: ' + id);
                 return false;
             }
@@ -257,10 +248,6 @@ function validate_menu_config(raw_text) {
         return true;
     }
     var validate_send_tabs = function(id, item) {
-        if (!arr1_subset_of_arr2(item['contexts'], ["tab", "hidden", "page", "popup"])) {
-            menu_error('Invalid or unsupported contexts in ' + id);
-            return false;
-        }
         if (!validate_notify(id, item, '')) {
             return false;
         }
@@ -327,13 +314,21 @@ function validate_menu_config(raw_text) {
                 menu_error('The value of the visible property is invalid in ' + id);
                 return false;
             }
-            if (!item.hasOwnProperty('contexts') || !Array.isArray(item['contexts'])) {
+            if (!item.hasOwnProperty('contexts') || (!Array.isArray(item['contexts']) && item['contexts'] !== 'any')) {
                 menu_error('Menu item has no contexts: ' + id);
                 return false;
             }
-            if ([...new Set(item['contexts'])].length != item['contexts'].length) {
-                menu_error('Menu item has repeated contexts: ' + id);
-                return false;
+            if(Array.isArray(item['contexts']))
+            {
+                console.log("ACTi"+item['action'])
+                if (!arr1_subset_of_arr2(item['contexts'], action_to_contexts[item['action']])) {
+                    menu_error('Invalid or unsupported contexts in ' + id);
+                    return false;
+                }
+                if ([...new Set(item['contexts'])].length != item['contexts'].length) {
+                    menu_error('Menu item has repeated contexts: ' + id);
+                    return false;
+                }
             }
             if (item.hasOwnProperty('client_id') && typeof item.client_id != 'string') {
                 menu_error('Invalid client ID in ' + id);
@@ -341,43 +336,19 @@ function validate_menu_config(raw_text) {
             }
             if (!validate_shortcuts(id, item)) return false;
             if (!validate_parent_id(id, item, ids)) return false;
-            if (item['contexts'].indexOf("selection") != -1) {
+            if (getActualContexts(item).indexOf("selection") != -1) {
                 if(!validate_url_regex_filter(id, item)) return false;
             }
             if (item.action == 'none') {
-                if (!arr1_subset_of_arr2(item['contexts'], ALL_CONTEXTS)) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
             } else if (item.action == 'separator') {
-                if (!arr1_subset_of_arr2(item['contexts'], CONTEXTMENU_CONTEXTS)) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
             } else if (item.action == 'trigger_shortcut') {
                 if (!validate_shortcuts(id, item, 'target_shortcuts')) return false;
-                if (!arr1_subset_of_arr2(item['contexts'], ALL_CONTEXTS)) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
             } else if (item.action == 'copy_links') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["selection"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
             } else if (item.action == 'open_links') {
                 if (!validate_delay(id, item)) {
                     return false;
                 }
-                if (!arr1_subset_of_arr2(item['contexts'], ["selection", "hidden", "popup", "inline_link_multiple"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
             } else if (item.action == 'send_to_hydrus') {
-                if (!arr1_subset_of_arr2(item['contexts'], ['link', 'image', 'video', 'audio', 'selection', 'page', 'hoverlink', 'hoverimage', "inline_link", "inline_link_multiple"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (item.hasOwnProperty('force_media_src') && !(typeof item.force_media_src === 'boolean')) {
                     menu_error('The value of the force_media_src property is invalid in ' + id);
                     return false;
@@ -389,10 +360,6 @@ function validate_menu_config(raw_text) {
                     return false;
                 }
             } else if (item.action == 'simple_lookup') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "video", "audio", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (!item.hasOwnProperty('sites') || !isStringArray(item['sites']) || !arr1_subset_of_arr2(item['sites'], ["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "tracedotmoe", "custom", "ascii2d", "derpi", "furbooru", "ponybooru", "twibooru", "kheina"])) {
                     menu_error('Missing sites property in ' + id);
                     return false;
@@ -406,34 +373,18 @@ function validate_menu_config(raw_text) {
                     return false;
                 }
             } else if (item.action == 'iqdb') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (!validate_tags_and_pages(id, item)) return false;
                 if (!validate_notify(id, item, '')) return false;
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'iqdb3d') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (!validate_tags_and_pages(id, item)) return false;
                 if (!validate_notify(id, item, '')) return false;
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'saucenao') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (!validate_tags_and_pages(id, item)) return false;
                 if (!validate_notify(id, item, '')) return false;
                 if (!validate_reverse_lookup_options(id, item, '')) return false;
             } else if (item.action == 'iqdb_saucenao') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["link", "image", "hoverlink", "hoverimage", "selection", "inline_link", "inline_link_multiple"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (!validate_tags_and_pages(id, item)) return false;
                 if (!validate_notify(id, item, 'iqdb_')) return false;
                 if (!validate_reverse_lookup_options(id, item, 'iqdb_')) return false;
@@ -452,10 +403,6 @@ function validate_menu_config(raw_text) {
             } else if (item.action == 'send_tabs_left') {
                 if (!validate_send_tabs(id, item)) return false;
             } else if (item.action == 'send_autocookies') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
             } else if (item.action == 'send_selected_tabs') {
                 if (!validate_send_tabs(id, item)) return false;
             } else if (item.action == 'send_tabs_url_filter') {
@@ -469,37 +416,21 @@ function validate_menu_config(raw_text) {
                     return false;
                 }
             } else if (item.action == 'switch_client') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (!item.hasOwnProperty('client_id') || typeof item.client_id != 'string') {
                     menu_error('Missing or invalid client ID in ' + id);
                     return false;
                 }
             } else if (item.action == 'close_known_tabs') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (item.hasOwnProperty("all_windows")  && typeof item.all_windows != 'boolean') {
                     menu_error('The value of the all_windows property is invalid in ' + id);
                     return false;
                 }
             } else if (item.action == 'toggle_inline_link_lookup' || item.action == 'refresh_inline_link_lookup') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden", "page"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (item.hasOwnProperty('everywhere') && typeof item.everywhere != 'boolean') {
                     menu_error('The value of the everywhere property is invalid in ' + id);
                     return false;
                 }
             } else if (item.action == 'get_all_cookies' || item.action == 'get_current_cookies') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (item.hasOwnProperty('display_only') && typeof item.display_only != 'boolean') {
                     menu_error('The value of the display_only property is invalid in ' + id);
                     return false;
@@ -517,10 +448,6 @@ function validate_menu_config(raw_text) {
                     return false;
                 }
             } else if (item.action == 'send_current_cookies') {
-                if (!arr1_subset_of_arr2(item['contexts'], ["popup", "hidden"])) {
-                    menu_error('Invalid or unsupported contexts in ' + id);
-                    return false;
-                }
                 if (item.hasOwnProperty('keep_session_cookies') && typeof item.keep_session_cookies != 'boolean') {
                     menu_error('The value of the keep_session_cookies property is invalid in ' + id);
                     return false;

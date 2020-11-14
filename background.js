@@ -1346,15 +1346,16 @@ function get_urls_from_data(action, source_data, callback) {
         tab_url_and_title['tabTitle'] = source_data.tabTitle;
     }
 
-    for (var i = 0; i < action['contexts'].length; i++) {
-        if (action['contexts'][i] == 'inline_link_multiple') {
+    const actualContexts = getActualContexts(action);
+    for (var i = 0; i < actualContexts.length; i++) {
+        if (actualContexts[i] == 'inline_link_multiple') {
             if (source_data.hasOwnProperty('urls')) {
                 noCallbackAtEnd = true;
                 var urls_titles = repeat_item(tab_url_and_title, source_data.urls.length);
                 callback(source_data.urls, urls_titles);
             }
             break;
-        } else if (action['contexts'][i] == 'selection') {
+        } else if (actualContexts[i] == 'selection') {
             noCallbackAtEnd = true;
             highlight_src_on_page = true;
             //first arg: if we're sending to hydrus we prefer links in the selection, while for reverse lookup we prefer images
@@ -1363,7 +1364,7 @@ function get_urls_from_data(action, source_data, callback) {
                 callback(links, urls_titles, highlight_src_on_page);
             });
             break;
-        } else if (['image', 'audio', 'video'].includes(action['contexts'][i])) {
+        } else if (['image', 'audio', 'video'].includes(actualContexts[i])) {
             highlight_src_on_page = true;
             if (action['action'] == 'send_to_hydrus' && (!action.hasOwnProperty('force_media_src') || !action.force_media_src)) {
                 if (source_data.hasOwnProperty('linkUrl')) {
@@ -1382,12 +1383,12 @@ function get_urls_from_data(action, source_data, callback) {
                     break;
                 }
             }
-        } else if (action['contexts'][i] == 'link' || action['contexts'][i] == 'inline_link') {
+        } else if (actualContexts[i] == 'link' || actualContexts[i] == 'inline_link') {
             if (source_data.hasOwnProperty('linkUrl')) {
                 res.push(source_data.linkUrl);
                 break;
             }
-        } else if (action['contexts'][i] == 'page') {
+        } else if (actualContexts[i] == 'page') {
             if (source_data.hasOwnProperty('pageUrl')) {
                 res.push(source_data.pageUrl);
                 break;
@@ -1395,7 +1396,7 @@ function get_urls_from_data(action, source_data, callback) {
                 res.push(source_data.tabUrl);
                 break;
             }
-        } else if (action['contexts'][i] == 'hoverlink') {
+        } else if (actualContexts[i] == 'hoverlink') {
             chrome.tabs.query({
                 active: true,
                 currentWindow: true
@@ -1424,7 +1425,7 @@ function get_urls_from_data(action, source_data, callback) {
             });
             noCallbackAtEnd = true;
             break;
-        } else if (action['contexts'][i] == 'hoverimage') {
+        } else if (actualContexts[i] == 'hoverimage') {
             chrome.tabs.query({
                 active: true,
                 currentWindow: true

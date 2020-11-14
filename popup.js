@@ -58,7 +58,7 @@ function generate_buttons() {
         var menuItems = 0;
         for (var i = 0; i < menuConfig.length; i++) {
             if (isMenuDisabled(menuConfig[i]) || isMenuHidden(menuConfig[i])) continue;
-            if (menuConfig[i]['contexts'].includes('popup')) {
+            if (getActualContexts(menuConfig[i]).includes('popup')) {
                 function outer(j) {
                     $('#buttons').append('<button id="' + menuConfig[j]['id'] + '">' + menuConfig[j]['title'] + '</button><br>');
                     document.getElementById(menuConfig[j]['id']).addEventListener('click', function(ev) {

@@ -45,7 +45,9 @@
             <p>
                 Optionally, items with shortcut-supporting contexts can have a <b>shortcuts</b> property, which is an array of integers between 1 and 16 (inclusive). Each number represents the generic shortcut with the same number, which you can set in your browser's extension shortcuts page. Note that the value of this property is always an array of numbers, not a single number (this way you can have multiple shortcuts for the same action). It has to work this way because browser developers won't allow to define entirely new shortcuts after the extension is installed, so you can't just write the key combination you want in the config here (fuck you google and fuck you mozilla!). See the default configuration for examples.</p>
             <p>
-                Similarly to shortcuts, the value of the <b>contexts</b> key is also always an array, even if there is only one context listed.
+                The value of the <b>contexts</b> key is usually an array (even if there is only one context listed). You can use the special "any" value which means all compatible contexts. Note that for some actions,
+                some contexts can be mutually incompatible or can apply at the same time (e.g. an image that is also a link) and the one that appears first in <b>contexts</b> will be used. In case of using the "any" value, a default ordering
+                is used (links > embedded media > other contexts > selection). Generally you should avoid using the "any" value and should manually specify the contexts you want and their order.
             </p>
             <p>Menu items that appear in right-click context menus can be nested to create multi-level menus. This is accomplished by setting the <b>parent_id</b> property to the ID
             of the menu item that your new item should appear under. In the menu configuration, higher (outer) level items must be defined first. This means that you can only set <b>parent_id</b> to
