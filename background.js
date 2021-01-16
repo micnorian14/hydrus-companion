@@ -2235,39 +2235,43 @@ var check_autosend_cookies = function(force = false) {
         if(items.AutoCookies || force) {
             var currTime = (+new Date());
             if(force || currTime-items.AutoCookiesLastTime >= items.AutoCookiesDays * 86400 * 1000) {
-                var urls = items.AutoCookiesDomains.split("\n");
-                autoCookieCounter = urls.length;
-                autoCookieOK = true;
-                for(var i = 0; i < urls.length; i++) {
+                let urls = items.AutoCookiesDomains.split("\n");
+                let final_urls = [];
+                for(var i = 0; i < urls.length; ++i) {
                     if(urls[i].trim().length > 0) {
-                        download_or_send_cookies('autocookies', {}, {}, urls[i].trim(), function(succ) {
-                            autoCookieCounter = autoCookieCounter - 1;
-                            autoCookieOK = autoCookieOK && succ;
-                            if(autoCookieCounter == 0) {
-                                if(autoCookieOK) {
+                        final_urls.push(urls[i].trim());
+                    }
+                }
+                autoCookieCounter = final_urls.length;
+                autoCookieOK = true;
+                for(var i = 0; i < final_urls.length; ++i) {
+                    download_or_send_cookies('autocookies', {}, {}, final_urls[i].trim(), function(succ) {
+                        autoCookieCounter = autoCookieCounter - 1;
+                        autoCookieOK = autoCookieOK && succ;
+                        if(autoCookieCounter == 0) {
+                            if(autoCookieOK) {
+                                if(!force) {
+                                    autoCookiesFailed = false;
+                                    chrome.storage.sync.set({
+                                        AutoCookiesLastTime: currTime
+                                    });
+                                }
+                                if(items.AutoCookiesNotify) {
                                     if(!force) {
-                                        autoCookiesFailed = false;
-                                        chrome.storage.sync.set({
-                                            AutoCookiesLastTime: currTime
-                                        });
-                                    }
-                                    if(items.AutoCookiesNotify) {
-                                        if(!force) {
-                                            notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were automatically sent to Hydrus according to schedule.', '');
-                                        } else {
-                                            notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were sent to Hydrus by manually triggering the automatic cookie sender.', '');
-                                        }
-                                    }
-                                } else {
-                                    if(!(autoCookiesFailed && items.AutoCookiesShutupAfterFailure))
-                                    {
-                                        if(!force) autoCookiesFailed = true;
-                                        notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies to Hydrus', 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?', '');
+                                        notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were automatically sent to Hydrus according to schedule.', '');
+                                    } else {
+                                        notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were sent to Hydrus by manually triggering the automatic cookie sender.', '');
                                     }
                                 }
+                            } else {
+                                if(!(autoCookiesFailed && items.AutoCookiesShutupAfterFailure))
+                                {
+                                    if(!force) autoCookiesFailed = true;
+                                    notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies to Hydrus', 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?', '');
+                                }
                             }
-                        });
-                    }
+                        }
+                    });
                 }
             }
         }
