@@ -76,7 +76,7 @@ var DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT = false;
 var DEFAULT_COOKIE_BLACKLIST = '';
 var DEFAULT_COOKIE_WHITELIST = '';
 var DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST = '';
-var DEFAULT_INLINE_LOOKUP_BLACKLIST = '';
+var DEFAULT_INLINE_LOOKUP_BLACKLIST = '^(https?:\\\/\\\/)?[^\/]*\\.[^\\\/\\?]+\\\/?$\r\n^(https?:\\\/\\\/)?[^\/]*\\.[^\\\/\\?]+\/posts[^\\\/]+$\r\n^(https?:\\\/\\\/)?[^\/]*\\.[^\\\/\\?]+\/[^\\&\\\/]+\\&s\\=list.*\r\n^(https?:\\\/\\\/)?[^\\\/\\.]*\\.?twitter.com\\\/?(([^\\\/]+\\\/?)(?<!status\\\/))+$';
 var DEFAULT_INLINE_LOOKUP_PAGE_BLACKLIST = '';
 var DEFAULT_INLINE_LOOKUP_PAGE_WHITELIST = '';
 var DEFAULT_DISABLE_INLINE_LINKS_4CHAN = false;
