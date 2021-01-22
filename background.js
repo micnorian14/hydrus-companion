@@ -1497,6 +1497,7 @@ var lookup_site_to_url_map = {
     tracedotmoe: "https://trace.moe/?url=%TARGET_URL%",
     ascii2d: "https://ascii2d.net/search/url/%TARGET_URL%",
     derpi: "https://derpibooru.org/search/reverse?url=%TARGET_URL%",
+    fuzzysearch: "https://fuzzysearch.net/#url=%TARGET_URL%",
     furbooru: "https://furbooru.org/search/reverse?url=%TARGET_URL%",
     ponybooru: "https://ponybooru.org/search/reverse?url=%TARGET_URL%"
 }
