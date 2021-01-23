@@ -391,6 +391,18 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                     }
                 });
             } else {
+                chrome.storage.sync.get({
+                    ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR
+                }, function(opts) {
+                    chrome.browserAction.setBadgeBackgroundColor({
+                        color: opts.ExtensionBadgeColor,
+                        tabId: tabId
+                    }, function() {
+                        if (chrome.runtime.lastError) {
+                            console.log(chrome.runtime.lastError.message);
+                        }
+                    });
+                });
                 badgeTitle = "There are no files with the current page URL in Hydrus.\n\n"+badgeTitle;
             }
             chrome.browserAction.setTitle({
@@ -448,7 +460,7 @@ function updateBadge(tabId, changeInfo, tab) {
                         }
                     });
                     chrome.browserAction.setBadgeBackgroundColor({
-                        color: opts.ExtensionBadgeColor,
+                        color: "#808080",
                         tabId: tabId
                     }, function() {
                         if (chrome.runtime.lastError) {
