@@ -19,22 +19,22 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 function updateQueueText(resp) {
     if (resp.jobCount > 0) {
         if (resp.jobCount == 1) {
-            $('#queueText').text('Currently there is 1 job in the queue.');
+            document.getElementById('queueText').textContent = 'Currently there is 1 job in the queue.';
         } else {
-            $('#queueText').text('Currently there are ' + resp.jobCount.toString() + ' jobs in the queue.');
+            document.getElementById('queueText').textContent = 'Currently there are ' + resp.jobCount.toString() + ' jobs in the queue.';
         }
-        $('#queue').show();
+        document.getElementById('queue').classList.remove('hidden');
     } else {
-        $('#queue').hide();
+        document.getElementById('queue').classList.add('hidden');
     }
 }
 
 function updateClientText(resp) {
     if (resp.clientID != '') {
-        $('#clientText').text('Client ID: ' + resp.clientID);
-        $('#currentClient').show();
+        document.getElementById('clientText').textContent = 'Client ID: ' + resp.clientID;
+        document.getElementById('currentClient').classList.remove('hidden');
     } else {
-        $('#currentClient').hide();
+        document.getElementById('currentClient').classList.add('hidden');
     }
 }
 
@@ -60,7 +60,7 @@ function generate_buttons() {
             if (isMenuDisabled(menuConfig[i]) || isMenuHidden(menuConfig[i])) continue;
             if (getActualContexts(menuConfig[i]).includes('popup')) {
                 function outer(j) {
-                    $('#buttons').append('<button id="' + menuConfig[j]['id'] + '">' + menuConfig[j]['title'] + '</button><br>');
+                    document.getElementById('buttons').appendChild(elementFromStr('<button id="' + menuConfig[j]['id'] + '">' + menuConfig[j]['title'] + '</button><br>'));
                     document.getElementById(menuConfig[j]['id']).addEventListener('click', function(ev) {
                         chrome.runtime.sendMessage({
                             what: "popupButtonClicked",
@@ -84,9 +84,6 @@ function generate_buttons() {
                 outer(i);
                 menuItems++;
             }
-        }
-        if (menuItems > 0) {
-            $('button').last().addClass('lastbutton');
         }
     });
 }
@@ -122,8 +119,8 @@ chrome.tabs.query({
 
 generate_buttons();
 
-$('#currentClient').hide();
-$('#queue').hide();
+document.getElementById('currentClient').classList.add('hidden');
+document.getElementById('queue').classList.add('hidden');
 
 chrome.runtime.sendMessage({
         'what': 'needQueueUpdate'
@@ -145,6 +142,6 @@ chrome.storage.sync.get({
     SmolPopup: DEFAULT_SMOL_POPUP
 }, function(items) {
     if (items.SmolPopup) {
-        $("<style>body { width: 250px; } button { height: 40px; } @supports not ( -moz-appearance:none) { button { font-size: 1.0em; } } @supports ( -moz-appearance:none) { button { font-size: 0.8em; } }</style>").appendTo("head")
+        document.head.appendChild(elementFromStr("<style>body { width: 250px; } button { height: 40px; } @supports not ( -moz-appearance:none) { button { font-size: 1.0em; } } @supports ( -moz-appearance:none) { button { font-size: 0.8em; } }</style>"));
     }
 });

@@ -128,41 +128,42 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
         url: u
     }), true);
     url_xhr.onload = (e) => {
-            var $container = $('<div/>').html(url_xhr.responseText);
+            var container = document.createElement('div');
+            container.innerHTML = url_xhr.responseText;
             var similarity_regex = new RegExp("[^0-9]([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)% similarity");
-
             var urls = [];
-            $container_best = $container.find("table:contains('Best match')").filter(function() {
-                var match = similarity_regex.exec($(this).text());
-                if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
-                return false;
-            }).first();
-            $container_best.find("a").each(function() {
-                var extprefix = get_extension_prefix();
-                var final_url = this.href.replace(extprefix, "https://");
-                urls.push(final_url);
-            });
-            $container_additional = $container.find("table:contains('Additional match')").filter(function() {
-                var match = similarity_regex.exec($(this).text());
+            var extprefix = get_extension_prefix();
+            container_best = [...containsSelector(container, "table", 'Best match')].filter(function(e) {
+                var match = similarity_regex.exec(e.textContent);
                 if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
                 return false;
             });
-            $container_additional.each(function() {
-                $(this).find("a").each(function() {
-                    var extprefix = get_extension_prefix();
-                    var final_url = this.href.replace(extprefix, "https://");
+            if(container_best.length > 0)
+            {
+                container_best[0].querySelectorAll("a").forEach(function(e) {
+                    var final_url = e.href.replace(extprefix, "https://");
+                    urls.push(final_url);
+                });
+            }
+            container_additional = [...containsSelector(container, "table", 'Additional match')].filter(function(e) {
+                var match = similarity_regex.exec(e.textContent);
+                if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
+                return false;
+            });
+            container_additional.forEach(function(elem) {
+                elem.querySelectorAll("a").forEach(function(e) {
+                    var final_url = e.href.replace(extprefix, "https://");
                     urls.push(final_url);
                 });
             });
-            $container_possible = $container.find("table:contains('Possible match')").filter(function() {
-                var match = similarity_regex.exec($(this).text());
+            container_possible = [...containsSelector(container, "table", 'Possible match')].filter(function(e) {
+                var match = similarity_regex.exec(e.textContent);
                 if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
                 return false;
             });
-            $container_possible.each(function() {
-                $(this).find("a").each(function() {
-                    var extprefix = get_extension_prefix();
-                    var final_url = this.href.replace(extprefix, "https://");
+            container_possible.forEach(function(elem) {
+                elem.querySelectorAll("a").forEach(function(e) {
+                    var final_url = e.href.replace(extprefix, "https://");
                     urls.push(final_url);
                 });
             });
@@ -233,21 +234,24 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
         url: u
     }), true);
     url_xhr.onload = (e) => {
-            var $container = $('<div/>').html(url_xhr.responseText);
+            var container = elementFromStr('<div/>');
+            container.innerHTML = url_xhr.responseText;
             var similarity_regex = new RegExp("^([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)%");
 
             var urls = [];
-            $container = $container.find(".resulttablecontent").filter(function() {
-                var match = similarity_regex.exec($(this).find(".resultsimilarityinfo").first().html());
+            const resulttablecontent = container.querySelectorAll(".resulttablecontent");
+            container = [...resulttablecontent].filter(e => {
+                let first_sim = e.querySelector(".resultsimilarityinfo").textContent;
+                let match = similarity_regex.exec(first_sim);
                 if (match.length == 2 && Number(match[1]) >= Number(items.SauceNaoSimilarity)) return true;
                 return false;
             });
-            $container.each(function() {
-                $(this).find("a").each(function() {
-                    var extprefix = get_extension_prefix();
-                    var final_url = this.href.replace(extprefix, "https://");
+            const extprefix = get_extension_prefix();
+            container.forEach(elem => {
+                elem.querySelectorAll("a").forEach(e => {
+                    var final_url = e.href.replace(extprefix, "https://");
                     //filter out URLS we don't want
-                    if (final_url.indexOf("pixiv.net/member.php?") == -1 && final_url.indexOf("saucenao.com") == -1 && final_url.indexOf("seiga.nicovideo.jp/user/illust/") == -1 && final_url.indexOf("nijie.info/members.php") == -1) {
+                    if (final_url.indexOf("pixiv.net/en/users/") == -1 && final_url.indexOf("pixiv.net/users/") == -1 && final_url.indexOf("pixiv.net/member.php?") == -1 && final_url.indexOf("saucenao.com") == -1 && final_url.indexOf("seiga.nicovideo.jp/user/illust/") == -1 && final_url.indexOf("nijie.info/members.php") == -1) {
                         urls.push(final_url);
                     }
                 });
@@ -1058,7 +1062,8 @@ function get_selection_links_internal(image_mode, callback, filter) {
             var subject = response.subject;
             var body = response.body;
 
-            var $container = $('<div/>').html(response.body);
+            var container = document.createElement('div');
+            container.innerHTML = response.body;
 
             var urls = [];
             var extprefix = get_extension_prefix();
@@ -1066,14 +1071,14 @@ function get_selection_links_internal(image_mode, callback, filter) {
 
             if (image_mode) {
                 var tmp_urls = [];
-                $container.find("img").each(function() {
-                    tmp_urls.push($(this).prop('src'));
+                container.querySelectorAll("img").forEach(function(e) {
+                    tmp_urls.push(e.src);
                 });
-                $container.find("a").each(function() {
-                    if (isImageURL(this.href)) tmp_urls.push(this.href);
-                    $(this).children().each(function() {
-                        if ($(this).prop("tagName") == "DIV") {
-                            var bkgname = get_div_bkg_image($(this));
+                container.querySelectorAll("a").forEach(function(e) {
+                    if (isImageURL(e.href)) tmp_urls.push(e.href);
+                    [...e.children].forEach(function(elem) {
+                        if (elem.tagName == "DIV") {
+                            var bkgname = get_div_bkg_image(elem);
                             if (bkgname != "") tmp_urls.push(bkgname);
                         }
                     });
@@ -1085,8 +1090,8 @@ function get_selection_links_internal(image_mode, callback, filter) {
                         urls.push(final_url);
                 }
             } else {
-                $container.find("a").each(function() {
-                    var final_url = this.href.replace(extprefix + chrome.runtime.id + "/", url);
+                container.querySelectorAll("a").forEach(function(e) {
+                    var final_url = e.href.replace(extprefix + chrome.runtime.id + "/", url);
                     if (extprefix.startsWith("moz")) final_url = final_url.replace(uuid_regex, url);
                     if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
                         urls.push(final_url);

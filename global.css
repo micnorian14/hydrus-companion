@@ -1,6 +1,10 @@
 body {
   font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-} 
+}
 #file {
  display: none;
 }
+.hidden {
+    display: none;
+}
+@keyframes blinker { 50% { opacity: 0; } }

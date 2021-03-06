@@ -16,9 +16,17 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-$('.expander').click(function() {
-    $('#' + $(this).attr('data-expand-id')).slideToggle();
-});
+document.querySelectorAll('.expander').forEach(elem => {
+    const expandId = elem.dataset.expandId;
+    elem.addEventListener('click', function () {
+        console.log('toggle:'+expandId)
+        const toggleElem = document.getElementById(expandId)
+
+        if (toggleElem) {
+            toggleElem.classList.toggle('hidden')
+        }
+    })
+})
 
 function refresh_current_urls() {
     var result = "";
@@ -41,7 +49,7 @@ function html_links() {
             urls_html += `<a href="${url_trimmed}">${url_trimmed}</a><br>`;
         }
     }
-    $('#html_link_list').text(urls_html);
+    document.getElementById('html_link_list').textContent = urls_html;
 }
 
 function open_urls() {

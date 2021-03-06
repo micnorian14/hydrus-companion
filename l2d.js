@@ -126,14 +126,12 @@ class Viewer {
     constructor (basePath, name, /*background,*/ width, height, scale, horizontalOffset, verticalOffset) {
         this.l2d = new L2D(basePath);
 
-        this.canvas = $("#L2dCanvas");
-        this.selectCharacter = $(".selectCharacter");
-        this.selectAnimation = $(".selectAnimation");
+        this.canvas = document.getElementById("L2dCanvas");
 
         this.l2d.load(name, this);
 
         this.app = new PIXI.Application(width, height, { transparent: true});
-        this.canvas.html(this.app.view);
+        this.canvas.appendChild(this.app.view);
 
         this.app.ticker.add((deltaTime) => {
             if (!this.model) {

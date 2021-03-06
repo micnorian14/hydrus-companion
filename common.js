@@ -233,7 +233,6 @@ var DEFAULT_MENU_CONFIG = JSON.stringify(
             "contexts": ["popup"]
         }
     ], null, 2);
-var MEME = "You guys know that there are people who actually use hydrus for searching their files instead of just downloading every trash they can find? So since people exist who want to actually use hydrus, it's way more useful to have or-search instead of a shitty API that only retards would benefit from (that's not true but or-search is easier to implement and IT IS USEFUL.. especially if you use your own tagging style instead of the bs ptr tagging system which is just stupid imo) - end of discussion.";
 
 const SEND_TAB_CONTEXTS = ["tab", "hidden", "page", "popup"];
 const COPY_LINKS_CONTEXTS = ["selection", "hidden"];
@@ -275,6 +274,19 @@ const action_to_contexts = {
     'trigger_shortcut': ALL_CONTEXTS,
     'none': ALL_CONTEXTS
 };
+
+function containsSelector(element, selector, text) {
+    var elements = element.querySelectorAll(selector);
+    return Array.from(elements).filter(function(element) {
+        return RegExp(text).test(element.textContent);
+    });
+};
+
+function elementFromStr(str) {
+    let wrapper = document.createElement('div');
+    wrapper.innerHTML= str;
+    return wrapper.firstChild;
+}
 
 function getActualContexts(item) {
     return item['contexts'] === 'any' ? action_to_contexts[item['action']] : item['contexts'];
@@ -430,8 +442,8 @@ function get_extension_prefix() {
 }
 
 function get_div_bkg_image(div) {
-    var bg_url = div.css('background-image');
-    // ^ Either "none" or url("...urlhere..")
+    var bg_url = div.style.backgroundImage;
+    // ^ Either "" or url("...urlhere..")
     bg_url = /^url\((['"]?)(.*)\1\)$/.exec(bg_url);
     bg_url = bg_url ? bg_url[2] : ""; // If matched, retrieve url, otherwise ""
     return bg_url;

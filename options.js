@@ -589,7 +589,7 @@ function save_options() {
                 return;
             }
 
-            var currClient = $('#CurrentClient').val();
+            var currClient = document.getElementById('CurrentClient').value;
             if (document.getElementById('ClientIDs').value.split(",").length > 0 && currClient == '') {
                 currClient = document.getElementById('ClientIDs').value.split(",")[0];
             }
@@ -631,7 +631,7 @@ function save_options() {
                 SmolPopup: document.getElementById('SmolPopup').checked,
                 ApiCredAutofill: document.getElementById('ApiCredAutofill').checked,
                 ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
-                ColorScheme: $("#ColorScheme").val(),
+                ColorScheme: document.getElementById("ColorScheme").value,
                 CookieBlacklist: document.getElementById('CookieBlacklist').value,
                 CookieWhitelist: document.getElementById('CookieWhitelist').value,
                 AutoCookies: document.getElementById('AutoCookies').checked,
@@ -825,7 +825,7 @@ function restore_options(items) {
             document.getElementById('ApiCredAutofill').checked = items.ApiCredAutofill;
             document.getElementById('DoNotSyncCurrentClient').checked = items.DoNotSyncCurrentClient;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
-            $("#ColorScheme").val(items.ColorScheme);
+            document.getElementById('ColorScheme').value = items.ColorScheme;
             document.getElementById('AutoCookies').checked = items.AutoCookies;
             document.getElementById('AutoCookiesDays').value = items.AutoCookiesDays;
             document.getElementById('AutoCookiesDomains').value = items.AutoCookiesDomains;
@@ -918,24 +918,11 @@ function reset_settings(evt) {
     status.innerHTML = "Settings reset to default. You still need to save them before they will take effect.";
 }
 
-function meme() {
-    return;
-
-    var text = '';
-    for (var i = 0; i < 50; i++) {
-        text += MEME;
-    }
-    $('#right').css('height', $('#main').css('height'));
-    $('#left').css('height', $('#main').css('height'));
-    $('#right').html(text);
-    $('#left').html(text);
-}
-
 function updateFreeSpaceText() {
     getFreeItemSpace((used) => {
         const quota = chrome.storage.sync.QUOTA_BYTES || 102400; //See https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/storage/sync
         const pct = Math.round(used / quota * 100 * 100) / 100;
-        $('#config-storage-used').html(`The size of the configuration (from the various input fields below) is limited by the browser's hardcoded storage size limit. The currently stored configuration uses ${used} bytes (${pct}%) out of the ${quota} bytes available. If you try to save a configuration that takes up more space than this limit, the save will fail.`);
+        document.getElementById('config-storage-used').innerHTML = `The size of the configuration (from the various input fields below) is limited by the browser's hardcoded storage size limit. The currently stored configuration uses ${used} bytes (${pct}%) out of the ${quota} bytes available. If you try to save a configuration that takes up more space than this limit, the save will fail.`;
     });
 }
 
@@ -991,7 +978,6 @@ function test_access() {
     });
 }
 
-meme();
 updateFreeSpaceText();
 document.addEventListener('DOMContentLoaded', restore_options_from_config);
 document.getElementById('save').addEventListener('click', save_options);
@@ -1001,14 +987,14 @@ document.getElementById('reset').addEventListener('click', reset_settings);
 document.getElementById('export').addEventListener('click', export_options);
 document.getElementById('file').addEventListener('change', import_options);
 
-$('#menu-help-default').click(function() {
+document.getElementById('menu-help-default').addEventListener("click", function() {
     chrome.storage.sync.get({
         RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG
     }, function(conf) {
         if (conf.RawJSONMenuConfig) {
-            $('#MenuConfig').val(DEFAULT_MENU_CONFIG);
+            document.getElementById('MenuConfig').value = DEFAULT_MENU_CONFIG;
         } else {
-            $('#MenuConfig').val(json_to_simplified_config(DEFAULT_MENU_CONFIG));
+            document.getElementById('MenuConfig').value = json_to_simplified_config(DEFAULT_MENU_CONFIG);
         }
     });
 });

@@ -4,7 +4,6 @@
 <head>
     <title>Hydrus Companion Utilities</title>
     <meta charset="utf-8">
-    <script src="jquery.js"></script>
     <script src="sakura.js"></script>
     <link rel="stylesheet" type="text/css" href="global.css" />
     <link rel="stylesheet" type="text/css" href="options_and_help_page.css" />
@@ -30,7 +29,7 @@
             </table>
             <br><span>This page contains various utilities which didn't fit anywhere else or aren't strictly Hydrus-related. Click on the titles to expand.</span><br><br>
             <div class="expander smalltitle" data-expand-id="seq-tagger"><a href="#seq-tagger">Sequential image tagger</a> <a href="help_advanced.html#sequentialimagetagger">[Help]</a></div>
-            <div id="seq-tagger" style="display:none;">
+            <div id="seq-tagger" class="hidden">
                 <span>Use this to add or update sequential tags (e.g. page numbers) to files in Hydrus. Paste a list of sha256 hashes into the text area below, <b>each hash in a new line, in the order you want the files numbered</b>. You can copy a list of hashes in the right format from the Hydrus right-click menu (needs advanced mode enabled, the hashes will be copied in the order the thumbnails appear in Hydrus).</span><br>List of sha256 hashes:<br>
                 <textarea id="Hashes" rows="30" cols="80"></textarea><br>
                 <label>Namespace: <input type="text" id="HashNamespace" value="page"></label><br>
@@ -43,7 +42,7 @@
                 <div id="HashProgress"></div>
             </div>
             <div class="expander smalltitle" data-expand-id="bulk-opener"><a href="#bulk-opener">Bulk URL opener</a></div>
-            <div id="bulk-opener" style="display:none;">
+            <div id="bulk-opener" class="hidden">
                 <span>Use this to open a list of URLs in new tabs, optionally with a delay.
                     One URL per line. Warning: opening a lot of tabs may slow down or crash your browser.</span><br>
                 <textarea id="OpenURLs" rows="30" cols="80"></textarea><br>
@@ -51,7 +50,7 @@
                 <button id="open_urls">Open URLs</button>
             </div>
             <div class="expander smalltitle" data-expand-id="url-list"><a href="#url-list">List of current tab URLs</a></div>
-            <div id="url-list" style="display:none;">
+            <div id="url-list" class="hidden">
                 <span>This is just a list of the URLs of all the tabs in the current window for easy copying.</span><br>
                 <textarea id="CurrentURLs" rows="30" cols="80"></textarea><br><button id="refresh_current_urls">Refresh list</button><button id="html_links">Give me HTML source for these links</button><div id="html_link_list"></div>
             </div>
