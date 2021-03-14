@@ -36,6 +36,7 @@
       "web_accessible_resources": [
            "themes/alice-mana/*",
            "themes/aurora/*",
+           "themes/ariake/*",
            "themes/avrora/*",
            "themes/captain-shinobu/*",
            "themes/crow/*",
@@ -48,6 +49,7 @@
            "themes/laffey/*",
            "themes/laffey2/*",
            "themes/laffeylive2d/*",
+           "themes/lemalin/*",
            "themes/mouse/*",
            "themes/poi/*",
            "themes/pout/*",
@@ -60,6 +62,8 @@
            "themes/unicorn3/*",
            "themes/unicornlive2d/*",
            "themes/victorious/*",
+           "themes/watame1",
+           "themes/watame2",
            "themes/yuyushiki/*"
       ],
       "commands": {

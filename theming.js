@@ -13,6 +13,7 @@ chrome.storage.sync.get({
     var acceptedThemes = [
       'alice mana',
       'aurora',
+      'ariake',
       'avrora',
       'captain shinobu',
       'crow',
@@ -27,6 +28,7 @@ chrome.storage.sync.get({
       'laffey',
       'laffey2',
       'laffeylive2d',
+      'lemalin',
       'mouse',
       'night',
       'poi',
@@ -40,6 +42,8 @@ chrome.storage.sync.get({
       'unicorn3',
       'unicornlive2d',
       'victorious',
+      'watame1',
+      'watame2',
       'yuyushiki'
     ];
     for(var i = 0; i < rndThemes.length; i++) {
@@ -144,6 +148,10 @@ chrome.storage.sync.get({
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/avrora/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'aurora') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/aurora/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'ariake') {
+      document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/ariake/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'le malin') {
+      document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/lemalin/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'laffey') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/laffey/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'laffey2') {
@@ -208,6 +216,23 @@ chrome.storage.sync.get({
         </td>`
       )
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/captain-shinobu/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'watame1') {
+        let elem = document.querySelector('.popup #buttons + table tr');
+        if(elem) elem.insertAdjacentHTML('beforeend',
+            `<td class="source-watame1" align="center"><a href="https://www.pixiv.net/member_illust.php?mode=medium&illust_id=87492449" target="_blank" rel="noopener">Image&nbsp;Source</a></td>`
+        )
+        document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/watame1/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'watame2') {
+        let elem = document.querySelector('.popup #buttons + table tr');
+        if(elem) elem.insertAdjacentHTML('beforeend',
+            `<td class="source-watame2" align="center"><a href="https://www.pixiv.net/member_illust.php?mode=medium&illust_id=81646805" target="_blank" rel="noopener">Image Source</a></td>`
+        )
+        if(Math.random() < 0.25) {
+            document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/watame2/bkg2.css' type='text/css' media='screen' />"))
+        } else {
+            document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/watame2/bkg1.css' type='text/css' media='screen' />"))
+        }
+        document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/watame2/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'yuyushiki') {
         let elem = document.querySelector('.popup #buttons + table tr');
         if(elem) elem.insertAdjacentHTML('beforeend',
