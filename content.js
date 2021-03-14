@@ -305,7 +305,7 @@ function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
             if(i+1 >= urlReplacements.length) break;
             let from_ = urlReplacements[i];
             let to_ = urlReplacements[i+1];
-            let replaced = url.replace(new RegExp(from_), to_);
+            let replaced = url.replace(from_, to_);
             if(url != replaced) {
                 currReqs++;
                 hydrus_url_lookup(apiurl, apikey, replaced, element, true);
@@ -899,7 +899,13 @@ ready(function() {
             let finalURLReplacements = []
             for(var i = 0; i < urlReplacements.length; i++) {
                 let trimmed = urlReplacements[i].trim();
-                if(trimmed.length > 0) finalURLReplacements.push(trimmed);
+                if(trimmed.length > 0) {
+                    if(finalURLReplacements.length % 2 == 0) {
+                        finalURLReplacements.push(new RegExp(trimmed));
+                    } else {
+                        finalURLReplacements.push(trimmed);
+                    }
+                }
             }
             urlReplacements = finalURLReplacements;
 
