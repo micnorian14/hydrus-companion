@@ -1,5 +1,5 @@
 //Apply theming
-document.addEventListener('DOMContentLoaded', function() {
+ready(function() {
 chrome.storage.sync.get({
     ColorScheme: DEFAULT_COLOR_SCHEME,
     Snow: DEFAULT_SNOW,

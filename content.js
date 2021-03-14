@@ -158,11 +158,11 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         inlineLookupTempDisabled = !inlineLookupTempDisabled;
         tempToggleInlineLookup();
     } else if (request.what == "refreshInlineLookup") {
-        $("[data-hydrus-orig-style]").each(function() {
-            $(this).attr('style', attrOrEmpty('data-hydrus-orig-style', $(this)));
+        document.querySelectorAll("[data-hydrus-orig-style]").forEach(elem => {
+            elem.style.cssText = elem.dataset.hydrusOrigStyle
         });
-        $("[data-hydrus]").removeAttr("data-hydrus");
-        $("[data-hydrus-inline-lookup-style]").removeAttr("data-hydrus-inline-lookup-style");
+        document.querySelectorAll("[data-hydrus]").forEach(elem => elem.removeAttribute("data-hydrus"));
+        document.querySelectorAll("[data-hydrus-inline-lookup-style]").forEach(elem => elem.removeAttribute("data-hydrus-inline-lookup-style"));
     } else if (request.what == "getTagPageData") { //The proper place of this code would be in the background script but retarded mozilla devs won't support calling prompt/confirm from there
         var a = request.action;
         var res = {};
@@ -242,13 +242,11 @@ document.addEventListener('mouseover', function(event) {
         parentStepCount++;
         if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName == 'BODY') {
             currentHoveredLink = '';
-            //console.log('currentHoveredLink:'+currentHoveredLink);
             break;
         }
     }
     if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName !== 'A') {} else {
         currentHoveredLink = hoveredEl.href;
-        //console.log('currentHoveredLink:'+currentHoveredLink);
     }
 
     hoveredEl = event.target;
@@ -258,41 +256,33 @@ document.addEventListener('mouseover', function(event) {
         parentStepCount++;
         if (hoveredEl == null || !('tagName' in hoveredEl) || hoveredEl.tagName == 'BODY') {
             currentHoveredImage = '';
-            //console.log('currentImage:'+currentHoveredImage);
             break;
         }
     }
 
     if (hoveredEl == null || !('tagName' in hoveredEl) || !(hoveredEl.tagName == 'IMG' || hoveredEl.tagName == 'VIDEO')) {} else {
         currentHoveredImage = hoveredEl.src;
-        //console.log('currentImage:'+currentHoveredImage);
     }
 });
 
-function attrOrEmpty(attr, element) {
-    let val = element.attr(attr);
-    if(!val) return "";
-    return val;
-}
-
 function appendToStyle(element, css, transient = false) {
-    if(!element.is('[data-hydrus-orig-style]')) element.attr('data-hydrus-orig-style', attrOrEmpty('style', element));
-    if(!(element.is('[data-hydrus-inline-lookup-style]') && String(element.attr('data-hydrus-inline-lookup-style')).indexOf(css) != -1)) {
-        element.attr('style', attrOrEmpty('style', element)+';'+css);
-        if(!transient) element.attr('data-hydrus-inline-lookup-style', attrOrEmpty('data-hydrus-inline-lookup-style',element)+';'+css);
+    if(!element.matches('[data-hydrus-orig-style]')) element.dataset.hydrusOrigStyle = element.style.cssText;
+    if(!(element.matches('[data-hydrus-inline-lookup-style]') && element.dataset.hydrusInlineLookupStyle.indexOf(css) != -1)) {
+        element.style.cssText = element.style.cssText+';'+css;
+        if(!transient) element.dataset.hydrusInlineLookupStyle = element.dataset.hydrusInlineLookupStyle+';'+css;
     }
 }
 
 function tempToggleInlineLookup()
 {
     if(inlineLookupTempDisabled) {
-        $("[data-hydrus-orig-style]").each(function() {
-            $(this).attr('style', attrOrEmpty('data-hydrus-orig-style', $(this)));
+        document.querySelectorAll("[data-hydrus-orig-style]").forEach(elem => {
+            elem.style.cssText = elem.dataset.hydrusOrigStyle;
         });
     }
     else {
-        $("[data-hydrus-inline-lookup-style]").each(function() {
-            $(this).attr('style', $(this).attr('style')+';'+$(this).attr('data-hydrus-inline-lookup-style'));
+        document.querySelectorAll("[data-hydrus-inline-lookup-style]").forEach(elem => {
+            elem.style.cssText = elem.style.cssText+';'+elem.dataset.hydrusInlineLookupStyle;
         });
     }
 }
@@ -367,13 +357,13 @@ function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
                 }
             }
         });
-    element.attr('data-hydrus', 'DONE');
+    element.dataset.hydrus = 'DONE';
     currReqs--;
 }
 
 function get_div_bkg_image(div) {
-    var bg_url = div.css('background-image');
-    // ^ Either "none" or url("...urlhere..")
+    var bg_url = div.style.backgroundImage;
+    // ^ Either "" or url("...urlhere..")
     bg_url = /^url\((['"]?)(.*)\1\)$/.exec(bg_url);
     bg_url = bg_url ? bg_url[2] : ""; // If matched, retrieve url, otherwise ""
     return bg_url;
@@ -385,7 +375,7 @@ function queue_for_lookup(url, element) {
     lookupQueue.push([url, element]);
 }
 
-function process_lookup_queue(url, element) {
+function process_lookup_queue() {
     if(inlineLookupTempDisabled) return;
     if (lookupQueue.length > 0 && currReqs < limit) {
         withCurrentClientCredentials(function(items) {
@@ -407,22 +397,22 @@ function highlight_if_match(element_url, element, target_url) {
             appendToStyle(element, customCSSHighlight);
         } else {
         appendToStyle(element, `border-style:dashed !important;border-width:3px !important`);
-        element.css('border-color', '');
+        element.style.borderColor = "";
         appendToStyle(element, `border-color: orange !important`, true);
         setTimeout(() => {
-            element.css('border-color', '');
+            element.style.borderColor = "";
             appendToStyle(element, `border-color: black !important`, true);
             setTimeout(() => {
-                element.css('border-color', '');
+                element.style.borderColor = "";
                 appendToStyle(element, `border-color: orange !important`, true);
                 setTimeout(() => {
-                    element.css('border-color', '');
+                    element.style.borderColor = "";
                     appendToStyle(element, `border-color: black !important`, true);
                     setTimeout(() => {
-                        element.css('border-color', '');
+                        element.style.borderColor = "";
                         appendToStyle(element, `border-color: orange !important`, true);
                         setTimeout(() => {
-                            element.css('border-color', '');
+                            element.style.borderColor = "";
                             appendToStyle(element, `border-color: black !important`, true);
                             setTimeout(() => {
                                 appendToStyle(element, `border-color:orange !important`);
@@ -440,37 +430,37 @@ function highlight_if_match(element_url, element, target_url) {
 function highlight_url(url) {
     var pixiv = window.location.href.indexOf('pixiv.net') != -1;
     if(!pixiv) {
-        $("img").each(function() {
-                if ($(this).parent().prop("tagName") != "A") {
-                    highlight_if_match($(this).prop('src'), $(this), url);
+        document.querySelectorAll("img").forEach(elem => {
+                if (elem.parentNode.tagName != "A") {
+                    highlight_if_match(elem.src, elem, url);
             }
         });
     }
-    $("a").each(function() {
+    document.querySelectorAll("a").forEach(elem => {
             var children_found = false;
-            var href = this.href;
-            $(this).children().each(function() {
-                    if ($(this).prop("tagName") == "IMG") {
+            var href = elem.href;
+            [...elem.children].forEach(child => {
+                    if (child.tagName == "IMG") {
                         children_found = true;
-                        highlight_if_match($(this).prop('src'), $(this), url);
-                        highlight_if_match(href, $(this), url);
-                    } else if ($(this).prop("tagName") == "DIV") {
+                        highlight_if_match(child.src, child, url);
+                        highlight_if_match(href, child, url);
+                    } else if (child.tagName == "DIV") {
                         if (pixiv) {
-                            if (!$(this).is(':first-child') && !$(this).hasClass('page-count')) {
+                            if (!child.matches(':first-child') && !child.classList.contains('page-count')) {
                                 children_found = true;
-                                highlight_if_match(href, $(this), url);
+                                highlight_if_match(href, child, url);
                             }
                         }
-                        var bkgname = get_div_bkg_image($(this));
+                        var bkgname = get_div_bkg_image(elem);
                         if (bkgname != "") {
                             children_found = true;
-                            highlight_if_match(bkgname, $(this), url);
-                            highlight_if_match(href, $(this), url);
+                            highlight_if_match(bkgname, child, url);
+                            highlight_if_match(href, child, url);
                         }
                     }
             });
             if (!children_found) {
-                highlight_if_match(href, $(this), url);
+                highlight_if_match(href, elem, url);
             }
     });
     if (chrome.runtime.lastError) {
@@ -482,47 +472,47 @@ function do_inline_link_lookups() {
     if(inlineLookupTempDisabled) return;
     var pixiv = window.location.href.indexOf('pixiv.net') != -1;
     if(!pixiv) {
-        $("img").each(function() {
-            if ($(this).attr('data-hydrus') != 'DONE') {
-                if ($(this).parent().prop("tagName") != "A") {
-                    queue_for_lookup($(this).prop('src'), $(this));
-                    $(this).attr('data-hydrus', 'DONE');
+        document.querySelectorAll("img").forEach(elem => {
+            if (elem.dataset.hydrus != 'DONE') {
+                if (elem.parentNode.tagName != "A") {
+                    queue_for_lookup(elem.src, elem);
+                    elem.dataset.hydrus = 'DONE';
                 }
             }
         });
     }
-    $("a").each(function() {
-        if ($(this).attr('data-hydrus') != 'DONE') {
+    document.querySelectorAll("a").forEach(elem => {
+        if (elem.dataset.hydrus != 'DONE') {
             var children_found = false;
-            var href = this.href;
-            $(this).children().each(function() {
-                if ($(this).attr('data-hydrus') != 'DONE') {
-                    if ($(this).prop("tagName") == "IMG") {
+            var href = elem.href;
+            [...elem.children].forEach(e => {
+                if (e.dataset.hydrus != 'DONE') {
+                    if (e.tagName == "IMG") {
                         children_found = true;
-                        queue_for_lookup($(this).prop('src'), $(this));
-                        queue_for_lookup(href, $(this));
-                        $(this).attr('data-hydrus', 'DONE');
-                    } else if ($(this).prop("tagName") == "DIV") {
+                        queue_for_lookup(e.src, e);
+                        queue_for_lookup(href, e);
+                        e.dataset.hydrus = 'DONE';
+                    } else if (e.tagName == "DIV") {
                         if (pixiv) {
-                            if ($(this).attr('data-hydrus') != 'DONE' && !$(this).is(':first-child') && !$(this).hasClass('page-count')) {
+                            if (e.dataset.hydrus != 'DONE' && !e.matches(':first-child') && !e.classList.contains('page-count')) {
                                 children_found = true;
-                                queue_for_lookup(href, $(this));
-                                $(this).attr('data-hydrus', 'DONE');
+                                queue_for_lookup(href, e);
+                                e.dataset.hydrus = 'DONE';
                             }
                         }
-                        var bkgname = get_div_bkg_image($(this));
+                        var bkgname = get_div_bkg_image(e);
                         if (bkgname != "") {
                             children_found = true;
-                            queue_for_lookup(bkgname, $(this));
-                            queue_for_lookup(href, $(this));
-                            $(this).attr('data-hydrus', 'DONE');
+                            queue_for_lookup(bkgname, e);
+                            queue_for_lookup(href, e);
+                            e.dataset.hydrus = 'DONE';
                         }
                     }
                 } else children_found = true;
             });
             if (!children_found) {
-                queue_for_lookup(href, $(this));
-                $(this).attr('data-hydrus', 'DONE');
+                queue_for_lookup(href, elem);
+                elem.dataset.hydrus = 'DONE';
             }
         }
     });
@@ -551,142 +541,173 @@ function inline_link_download_multiple(id, urls, tags) {
 }
 
 function set_up_inline_links_shamiko(id, title) {
-    $("article.glass.media > figcaption").each(function() {
-        var u = $(this).children("a").last().prop('href');
-        $(this).append(" ");
-        $('<a href="#">[' + title + ']</a>').appendTo(this).click(function() {
-            inline_link_download(id, u, []);
-            return false;
+    document.querySelectorAll("article.glass.media > figcaption").forEach(elem => {
+        var u = '';
+        elem.querySelectorAll(":scope > a").forEach(e => {
+            if(!e.href.endsWith('#')) u = e.href;
         });
+        elem.append(" ");
+        let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
+        linkElem.addEventListener('click', function(ev) {
+            inline_link_download(id, u, []);
+            ev.preventDefault();
+        });
+        elem.append(linkElem);
     });
 }
 
 function set_up_inline_links_4chan(id, title) {
-    $(".file-info").each(function() {
-        var u = $(this).children("a").first().attr('href');
-        $(this).append(" ");
-        $('<a href="#">[' + title + ']</a>').appendTo(this).click(function() {
+    document.querySelectorAll(".file-info").forEach(elem => {
+        var u = elem.querySelector("a:first-of-type").href;
+        elem.append(" ");
+        let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
+        linkElem.addEventListener('click', function(ev) {
             var tags = [];
-            if ($(".subject").first().text().length > 0) tags.push('thread:' + $(".subject").first().text());
+            let subj = document.querySelectorAll(".subject")[0].textContent.length;
+            if (subj.length > 0) tags.push('thread:' + subj);
             inline_link_download(id, u, tags);
-            return false;
+            ev.preventDefault();
         });
+        elem.append(linkElem);
     });
-    if ($(".file-info").length == 0) {
-        $(".file").each(function() {
-            var u = $(this).children("a").first().attr('href');
+    if (document.querySelectorAll(".file-info").length == 0) {
+        document.querySelectorAll(".file").forEach(elem => {
+            var u = elem.querySelector("a:first-of-type").href;
             if (u.startsWith("//")) u = "https:" + u;
-            $(this).append(" ");
-            $('<a href="#">[' + title + ']</a>').appendTo(this).click(function() {
+            elem.append(" ");
+            let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
+            linkElem.addEventListener('click', function(ev) {
                 var tags = [];
-                if ($(".subject").first().text().length > 0) tags.push('thread:' + $(".subject").first().text());
+                let subj = document.querySelectorAll(".subject")[0].textContent;
+                if (subj.length > 0) tags.push('thread:' + subj);
                 inline_link_download(id, u, tags);
-                return false;
-            });
+                ev.preventDefault();
+            }, true);
+            elem.append(linkElem);
         });
     }
 }
 
 function set_up_inline_links_multiple_4chan(id, title) {
-    $(".navLinks").each(function() {
-        $(this).append(" ");
-        $('<a href="#">[' + title + ']</a>').appendTo(this).click(function() {
+    document.querySelectorAll(".navLinks").forEach(elem => {
+        elem.append(" ");
+        let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
+        linkElem.addEventListener('click', function(ev) {
             var tags = [];
-            if ($(".subject").first().text().length > 0) tags.push('thread:' + $(".subject").first().text());
+            let subj = document.querySelectorAll(".subject")[0].textContent;
+            if (subj.length > 0) tags.push('thread:' + subj);
             var urls = [];
-            $(".file-info").each(function() {
-                urls.push($(this).children("a").first().attr('href'));
+            document.querySelectorAll(".file-info").forEach(e => {
+                urls.push(e.querySelector("a:first-of-type").href);
             });
             if (urls.length == 0) {
-                $(".file").each(function() {
-                    var u = $(this).children("a").first().attr('href');
+                document.querySelectorAll(".file").forEach(e => {
+                    var u = e.querySelector("a:first-of-type").href;
                     if (u.startsWith("//")) u = "https:" + u;
                     urls.push(u);
                 });
             }
             inline_link_download_multiple(id, urls, tags);
-            return false;
+            ev.preventDefault();
         });
+        elem.append(linkElem);
     });
 }
 
 function set_up_inline_links_4plebs_desuarchive(id, title) {
-    $(".thread_image_box").each(function() {
-        var u = $(this).children("a").first().attr('href');
-        $(this).append("<br>");
-        $('<a href="#">[' + title + ']</a>').appendTo(this).click(function() {
+    document.querySelectorAll(".thread_image_box").forEach(elem => {
+        var u = elem.querySelector("a:first-of-type").href;
+        elem.append(document.createElement("br"));
+        let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
+        linkElem.addEventListener('click', function(ev) {
             var tags = [];
-            if ($("h2.post_title").first().text().length > 0) tags.push('thread:' + $("h2.post_title").first().text());
+            let postTitle = document.querySelectorAll("h2.post_title")[0].textContent;
+            if (postTitle.length > 0) tags.push('thread:' + postTitle);
             inline_link_download(id, u, tags);
-            return false;
-        }).css("font-size", "13px");
+            ev.preventDefault();
+        });
+        linkElem.style.fontSize = "13px";
+        elem.append(linkElem);
     });
 }
 
 function set_up_inline_links_4plebs_desuarchive_multiple(id, title) {
-    $(".nav.pull-right").each(function() {
-        $(this).append(" ");
-        $('<div><a href="#">[' + title + ']</a></div>').appendTo(this).click(function() {
+    document.querySelectorAll(".nav.pull-right").forEach(elem => {
+        elem.append(" ");
+        let linkElem = elementFromStr('<div><a href="#">[' + title + ']</a></div>');
+        linkElem.addEventListener('click', function(ev) {
             var tags = [];
-            if ($("h2.post_title").first().text().length > 0) tags.push('thread:' + $("h2.post_title").first().text());
+            let postTitle = document.querySelectorAll("h2.post_title")[0].textContent;
+            if (postTitle.length > 0) tags.push('thread:' + postTitle);
             var urls = [];
-            $(".thread_image_box").each(function() {
-                urls.push($(this).children("a").first().attr('href'));
+            document.querySelectorAll(".thread_image_box").forEach(e => {
+                urls.push(e.querySelector(":scope > a:first-of-type").href);
             });
             inline_link_download_multiple(id, urls, tags);
-            return false;
-        }).css('text-align', 'center').children("a").css('color', 'white');
+            ev.preventDefault();
+        });
+        elem.append(linkElem);
+        elem.style.textAlign = "center";
+        elem.querySelectorAll("a").forEach(e => e.style.color = 'white');
     });
 }
 
 function set_up_inline_links_8kun(id, title) {
-    $(".fileinfo").each(function() {
-        var u = $(this).children("a").first().attr('href');
-        $('<a href="#">[' + title + ']</a>').click(function() {
+    document.querySelectorAll(".fileinfo").forEach(elem => {
+        var u = elem.querySelector(":scope > a:first-of-type").href;
+        let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
+        linkElem.addEventListener('click', function(ev) {
             inline_link_download(id, u, []);
-            return false;
-        }).insertBefore($(this).children(".unimportant").first());
-        $("<span> </span>").insertBefore($(this).children(".unimportant").first());
+            ev.preventDefault();
+        });
+        let uElem = elem.querySelectorAll(".unimportant")[0];
+        uElem.insertAdjacentElement('beforebegin', linkElem);
+        elem.querySelectorAll(".unimportant")[0].insertAdjacentElement('beforebegin', document.createElement("span"));
     });
 }
 
 function set_up_inline_links_kohl(id, title) {
-    $(".uploadDetails").each(function() {
-        var u = $(this).children("a").first().attr('href');
+    document.querySelectorAll(".uploadDetails").forEach(elem => {
+        var u = elem.querySelector(":scope > a:first-of-type").href;
         if (!u.startsWith("http")) u = "https://kohlchan.net/" + u;
-        $('<a href="#">[' + title + ']</a>').click(function() {
+        let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
+        linkElem.addEventListener('click', function(ev) {
             inline_link_download(id, u, []);
-            return false;
-        }).insertBefore($(this).children(".nameLink").first());
-        if ($(this).attr('data-hydrus-kohl') != 'DONE') {
-            $('<br>').insertBefore($(this).children(".hideFileButton").first());
-            $(this).attr('data-hydrus-kohl', 'DONE');
+            ev.preventDefault();
+        });
+        elem.querySelectorAll(".nameLink")[0].insertAdjacentElement('beforebegin', linkElem);
+        if (elem.dataset.hydrusKohl != 'DONE') {
+            //let brElem = document.createElement('br');
+            //elem.querySelectorAll(".hideFileButton")[0].insertAdjacentElement('beforebegin', brElem);
+            elem.dataset.hydrusKohl = 'DONE';
         }
     });
 }
 
 function set_up_inline_links_discord(ids, titles) {
-    $(".container-1ov-mD").each(function() {
-        if ($(this).attr('data-hydrus-discord') == 'DONE') return;
+    document.querySelectorAll(".container-1ov-mD").forEach(elem => {
+        if (elem.dataset.hydrusDiscord == 'DONE') return;
         let rawUrls = [];
-        $(this).find("video:not(.emoji):not(.embedVideoImageComponentInner-2Ujh_1)").each(function(){
-            if($(this).closest(".embedFull-2tM8--").length == 0) rawUrls.push($(this).attr('src'))
+        elem.querySelectorAll("video:not(.emoji):not(.embedVideoImageComponentInner-2Ujh_1)").forEach(e => {
+            if(!e.closest(".embedFull-2tM8--")) rawUrls.push(e.src)
         });
-        $(this).find("img:not(.emoji):not(.embedVideoImageComponentInner-2Ujh_1)").each(function(){
-            if($(this).closest(".embedFull-2tM8--").length == 0) rawUrls.push($(this).attr('src'))
+        elem.querySelectorAll("img:not(.emoji):not(.embedVideoImageComponentInner-2Ujh_1)").forEach(e => {
+            if(!e.closest(".embedFull-2tM8--")) rawUrls.push(e.src)
         });
         if(rawUrls.length == 0) return;
-        $(this).attr('data-hydrus-discord', 'DONE');
+        elem.dataset.hydrusDiscord = 'DONE';
         for(urlRaw of rawUrls) {
             let url = urlRaw.split('?')[0];
-            let div = $("<div></div>");
+            let div = document.createElement("div");
             for(let i = 0; i < ids.length; ++i) {
-                $('<a style="font-size:11pt;margin-right:2px" href="#">[' + titles[i] + ']</a>').click(function() {
+                let linkElem = elementFromStr('<a style="font-size:11pt;margin-right:2px" href="#">[' + titles[i] + ']</a>');
+                linkElem.addEventListener('click', function(ev) {
                     inline_link_download(ids[i], url, []);
-                    return false;
-                }).appendTo(div);
+                    ev.preventDefault();
+                });
+                div.append(linkElem);
             }
-            div.appendTo($(this))
+            elem.append(div);
         }
     });
 }
@@ -825,7 +846,7 @@ function splitAndCleanRawRegexList(rawList) {
     return finalList;
 }
 
-$(document).ready(function() {
+ready(function() {
     chrome.storage.sync.get({
         InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT,
         InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
@@ -1000,8 +1021,8 @@ function fireInputEvent(element) {
 let observer;
 
 function do_philomena_search(url) {
-    $("#scraper_url").val(url);
-    $("#js-scraper-preview").click();
+    document.getElementById("scraper_url").value = url;
+    document.getElementById("js-scraper-preview").click();
 
     const targetNode = document.getElementById('js-image-upload-previews')
     const config = { attributes: true, childList: true, subtree: true }
@@ -1010,7 +1031,7 @@ function do_philomena_search(url) {
         for (const mutation of mutationsList) {
             if (mutation.type === 'childList') {
                 observer.disconnect()
-                $('main > form > .field > input[type=submit]').click();
+                document.querySelector('main > form > .field > input[type=submit]').click();
             }
         }
     }

@@ -694,3 +694,11 @@ function isPixivWorkDiscoveryQueue(url) {
     return assumedDiscoveryQueueUrl.host === 'www.pixiv.net' &&
         assumedDiscoveryQueueUrl.pathname === '/discovery';
 }
+
+function ready(callbackFunc) {
+    if (document.readyState !== 'loading') {
+        callbackFunc();
+    } else {
+        document.addEventListener('DOMContentLoaded', callbackFunc);
+    }
+}
