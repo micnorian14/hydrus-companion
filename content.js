@@ -677,8 +677,6 @@ function set_up_inline_links_kohl(id, title) {
         });
         elem.querySelectorAll(".nameLink")[0].insertAdjacentElement('beforebegin', linkElem);
         if (elem.dataset.hydrusKohl != 'DONE') {
-            //let brElem = document.createElement('br');
-            //elem.querySelectorAll(".hideFileButton")[0].insertAdjacentElement('beforebegin', brElem);
             elem.dataset.hydrusKohl = 'DONE';
         }
     });
