@@ -361,14 +361,6 @@ function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
     currReqs--;
 }
 
-function get_div_bkg_image(div) {
-    var bg_url = div.style.backgroundImage;
-    // ^ Either "" or url("...urlhere..")
-    bg_url = /^url\((['"]?)(.*)\1\)$/.exec(bg_url);
-    bg_url = bg_url ? bg_url[2] : ""; // If matched, retrieve url, otherwise ""
-    return bg_url;
-}
-
 var lookupQueue = [];
 
 function queue_for_lookup(url, element) {
@@ -842,6 +834,13 @@ function splitAndCleanRawRegexList(rawList) {
         if(trimmed.length > 0) finalList.push(new RegExp(trimmed));
     }
     return finalList;
+}
+
+function isPixivWorkDiscoveryQueue(url) {
+    const assumedDiscoveryQueueUrl = new URL(url);
+
+    return assumedDiscoveryQueueUrl.host === 'www.pixiv.net' &&
+            assumedDiscoveryQueueUrl.pathname === '/discovery';
 }
 
 ready(function() {

@@ -101,7 +101,7 @@ function updateCurrTabInfo(tabs) {
 }
 
 function closeWindow() {
-    if(get_extension_prefix().startsWith("moz")) { //we are on m*zilla shitfox
+    if(extension_prefix.startsWith("moz")) { //we are on m*zilla shitfox
         setTimeout(window.close, 250);
     } else {
         window.close();

@@ -16,14 +16,233 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+var DEFAULT_MENU_CONFIG = JSON.stringify(
+    [{
+        "id": "send_current_tab",
+        "title": "Send this tab to Hydrus",
+        "action": "send_current_tab",
+        "contexts": ["tab", "popup"],
+        "shortcuts": [1]
+    },
+    {
+        "id": "send_all_tabs",
+        "title": "Send all tabs to Hydrus",
+        "action": "send_all_tabs",
+        "contexts": ["popup"],
+    },
+    {
+        "id": "send_selected_tabs",
+        "title": "Send selected tabs to Hydrus",
+        "action": "send_selected_tabs",
+        "contexts": ["tab", "popup"],
+    },
+    {
+        "id": "send_tabs_right",
+        "title": "Send tabs to the right to Hydrus",
+        "action": "send_tabs_right",
+        "contexts": ["tab", "popup"]
+    },
+    {
+        "id": "send_to_hydrus_generic",
+        "title": "Send to Hydrus",
+        "action": "send_to_hydrus",
+        "contexts": ["image", "video", "audio", "link"]
+    },
+    {
+        "id": "send_to_hydrus_selection",
+        "title": "Send links from selection to Hydrus",
+        "action": "send_to_hydrus",
+        "contexts": ["selection"]
+    },
+    {
+        "id": "send_to_hydrus_page",
+        "title": "Send this page to Hydrus",
+        "action": "send_to_hydrus",
+        "contexts": ["page"]
+    },
+    {
+        "id": "send_to_hydrus_hoverlink",
+        "title": "Send to Hydrus (hovered link)",
+                                         "action": "send_to_hydrus",
+                                         "contexts": ["hoverlink"],
+                                         "shortcuts": [2]
+    },
+    {
+        "id": "saucenao_iqdb",
+        "title": "SauceNao && IQDB lookup, then send to Hydrus page 'HC'",
+        "action": "iqdb_saucenao",
+        "contexts": ["image"],
+        "lookup_mode": "saucenao_iqdb",
+        "send_original": "on_fail",
+        "saucenao_regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
+        "iqdb_regex_filters": [".*gelbooru.*", ".*"],
+        "target_page": "name",
+        "target_page_name": "HC"
+    },
+    {
+        "id": "saucenao_iqdb_hover",
+        "title": "SauceNao && IQDB lookup, then send to Hydrus page 'HC' (hovered image)",
+                                         "action": "iqdb_saucenao",
+                                         "contexts": ["hoverimage"],
+                                         "lookup_mode": "saucenao_iqdb",
+                                         "send_original": "on_fail",
+                                         "saucenao_regex_filters": [".*pixiv.*", ".*gelbooru.*", ".*"],
+                                         "iqdb_regex_filters": [".*gelbooru.*", ".*"],
+                                         "target_page": "name",
+                                         "target_page_name": "HC",
+                                         "shortcuts": [3]
+    },
+    {
+        "id": "send_to_hydrus_tags",
+        "title": "Ask for tags then send to Hydrus page 'HC'",
+        "action": "send_to_hydrus",
+        "contexts": ["image", "video", "audio", "link"],
+        "target_page": "name",
+        "target_page_name": "HC",
+        "ask_tags": [
+                        ["my tags"]
+        ]
+    },
+    {
+        "id": "send_to_hydrus_meme",
+        "title": "Send to Hydrus page 'HC', tag with meme",
+        "action": "send_to_hydrus",
+        "contexts": ["image", "video", "audio", "link"],
+        "target_page": "name",
+        "target_page_name": "HC",
+        "tags": {
+            "my tags": ["meme"]
+        }
+    },
+    {
+        "id": "saucenao_simple",
+        "title": "SauceNao reverse image search",
+        "action": "simple_lookup",
+        "contexts": ["image"],
+        "sites": ["saucenao"]
+    },
+    {
+        "id": "yandex",
+        "title": "Yandex reverse image search",
+        "action": "simple_lookup",
+        "contexts": ["image", "link", "selection"],
+        "sites": ["yandex"],
+        "target": "current_tab"
+    },
+    {
+        "id": "yandex_iqdb_saucenao",
+        "title": "Yandex + IQDB + SauceNao reverse image search",
+        "action": "simple_lookup",
+        "contexts": ["image", "link"],
+        "sites": ["yandex", "iqdb", "saucenao"],
+    },
+    {
+        "id": "tracedotmoe",
+        "title": "trace.moe lookup",
+        "action": "simple_lookup",
+        "contexts": ["image"],
+        "sites": ["tracedotmoe"],
+    },
+    {
+        "id": "open_links",
+        "title": "Open links in selection in new tabs",
+        "action": "open_links",
+        "contexts": ["selection"]
+    },
+    {
+        "id": "current_site_cookies",
+        "title": "Download cookies for this site",
+        "action": "get_current_cookies",
+        "contexts": ["popup"],
+        "display_only": false
+    },
+    {
+        "id": "current_site_cookies_send",
+        "title": "Send cookies from this site to Hydrus",
+        "action": "send_current_cookies",
+        "contexts": ["popup"]
+    }
+    ], null, 2);
+
 var last_menu_error = "";
+
+function arr1_subset_of_arr2(arr1, arr2) {
+    for (var i = 0; i < arr1.length; i++) {
+        if (!arr2.includes(arr1[i])) return false;
+    }
+        return true;
+}
+
+function getFreeItemSpace(callback) {
+    if (extension_prefix.startsWith("moz")) {
+        browser.storage.sync.get(function(items) {
+            callback(JSON.stringify(items).length);
+        });
+    } else chrome.storage.sync.getBytesInUse(null, bytesInUse => callback(bytesInUse));
+}
+
+function isStringArray(obj) {
+    if (Array.isArray(obj)) {
+        for (var i = 0; i < obj.length; i++) {
+            if (typeof obj[i] != 'string') return false;
+        }
+    } else return false;
+    return true;
+}
+
+function setMultiItemConfig(objectToStore, callback, configName = 'MenuConfig') {
+    var i = 0,
+    storageObj = {},
+    maxValueBytes, index, segment, counter;
+
+    var maxBytesPerItem = 8192 - 16;
+    if (!extension_prefix.startsWith("moz")) maxBytesPerItem = chrome.storage.sync.QUOTA_BYTES_PER_ITEM - 16;
+
+    while (objectToStore.length > 0) {
+        index = configName + i++;
+        if (i > 9) return false;
+        maxValueBytes = maxBytesPerItem - lengthInUtf8Bytes(index);
+
+        counter = maxValueBytes;
+        segment = objectToStore.substr(0, counter);
+        while (lengthInUtf8Bytes(JSON.stringify(segment)) > maxValueBytes)
+            segment = objectToStore.substr(0, --counter);
+
+        storageObj[index] = segment;
+        objectToStore = objectToStore.substr(counter);
+    }
+
+        chrome.storage.sync.set({
+            [`${configName}0`]: '*INVALID*',
+            [`${configName}1`]: '',
+            [`${configName}2`]: '',
+            [`${configName}3`]: '',
+            [`${configName}4`]: '',
+            [`${configName}5`]: '',
+            [`${configName}6`]: '',
+            [`${configName}7`]: '',
+            [`${configName}8`]: '',
+            [`${configName}9`]: ''
+        }, function() {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
+                    chrome.storage.sync.set(storageObj, function() {
+                        if (chrome.runtime.lastError) {
+                            console.log(chrome.runtime.lastError.message);
+                        }
+                                    callback();
+                    });
+        });
+        return true;
+}
 
 function menu_error(msg) {
     if (msg == "") {
         last_menu_error = "";
     } else {
         last_menu_error += msg + "<br>";
-        if (!get_extension_prefix().startsWith("moz")) { //alert from background page only works on chrome
+        if (!extension_prefix.startsWith("moz")) { //alert from background page only works on chrome
             chrome.extension.getBackgroundPage().alert(msg);
         }
     }
@@ -870,7 +1089,7 @@ function export_options() {
             type: 'text/json'
         }));
         var conflictAction = 'prompt';
-        if (get_extension_prefix().startsWith('moz')) {
+        if (extension_prefix.startsWith('moz')) {
             conflictAction = 'uniquify';
         }
         chrome.downloads.download({

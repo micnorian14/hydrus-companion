@@ -20,6 +20,114 @@ var queueJobCount = 0;
 var autoCookieCounter = 0;
 var autoCookieOK = true;
 
+//This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
+//Fuck you mozilla, hope firefox dies
+function customAlert(text) {
+    //Disabling this for now as it is also broken on some chromium-based browsers like vivaldi
+    /*
+     *  if (!extension_prefix.startsWith("moz")) {
+     *      chrome.extension.getBackgroundPage().alert(text);
+     *      return;
+}*/
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+            'what': "alert",
+            'text': text
+        }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
+        })
+    });
+};
+
+//This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
+//Fuck you mozilla, hope firefox dies
+function customPrompt(text, defaultText, callback) {
+    //Disabling this for now as it is also broken on some chromium-based browsers like vivaldi
+    /*if (!extension_prefix.startsWith("moz")) {
+     *      callback(chrome.extension.getBackgroundPage().prompt(text, defaultText));
+     *      return;
+}*/
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+            'what': "prompt",
+            'text': text,
+            'defaultText': defaultText
+        }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
+                        callback(response.result);
+        })
+    });
+};
+
+//This function wouldn't be necessary if mozilla devs weren't fucking niggers and supported alert/prompt/confirm in background pages like chromium
+//Fuck you mozilla, hope firefox dies
+function customConfirm(text, callback) {
+    //Disabling this for now as it is also broken on some chromium-based browsers like vivaldi
+    /*if (!extension_prefix.startsWith("moz")) {
+     *      callback(chrome.extension.getBackgroundPage().confirm(text));
+     *      return;
+}*/
+    chrome.tabs.query({
+        active: true,
+        currentWindow: true
+    }, function(tabs) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+            'what': "confirm",
+            'text': text
+        }, function(response) {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
+                        callback(response.result);
+        })
+    });
+};
+
+function remove_arr_dupes(a) {
+    var temp = {};
+    for (var i = 0; i < a.length; i++) temp[a[i]] = true;
+    return Object.keys(temp);
+}
+
+function isImageURL(str) {
+    return /.*\.(jpg|png|jpeg|bmp|gif|flif|heif|heic|webp|djvu|tiff|tif)$/.test(str.toLowerCase());
+}
+
+function containsSelector(element, selector, text) {
+    var elements = element.querySelectorAll(selector);
+    return Array.from(elements).filter(function(element) {
+        return RegExp(text).test(element.textContent);
+    });
+};
+
+function setCurrentClient(curr_id, callback) {
+    chrome.storage.local.get({
+        DoNotSyncCurrentClient: DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT,
+    }, function(local_items) {
+        chrome.storage.local.set({
+            CurrentClient: curr_id
+        }, function() {
+            if(local_items.DoNotSyncCurrentClient) {
+                callback();
+            } else {
+                chrome.storage.sync.set({
+                    CurrentClient: curr_id
+                }, callback);
+            }
+        });
+    });
+}
+
 function increaseQueueJobCount(n) {
     queueJobCount += n;
     chrome.runtime.sendMessage({
@@ -132,7 +240,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
             container.innerHTML = url_xhr.responseText;
             var similarity_regex = new RegExp("[^0-9]([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)% similarity");
             var urls = [];
-            var extprefix = get_extension_prefix();
+            var extprefix = extension_prefix;
             container_best = [...containsSelector(container, "table", 'Best match')].filter(function(e) {
                 var match = similarity_regex.exec(e.textContent);
                 if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
@@ -246,7 +354,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
                 if (match.length == 2 && Number(match[1]) >= Number(items.SauceNaoSimilarity)) return true;
                 return false;
             });
-            const extprefix = get_extension_prefix();
+            const extprefix = extension_prefix;
             container.forEach(elem => {
                 elem.querySelectorAll("a").forEach(e => {
                     var final_url = e.href.replace(extprefix, "https://");
@@ -1066,7 +1174,7 @@ function get_selection_links_internal(image_mode, callback, filter) {
             container.innerHTML = response.body;
 
             var urls = [];
-            var extprefix = get_extension_prefix();
+            var extprefix = extension_prefix;
             var uuid_regex = new RegExp("^moz-extension://[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}/");
 
             if (image_mode) {
@@ -1314,7 +1422,7 @@ function get_tag_page_data_as_needed(a, callback) {
         AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS
     }, function(opts) {
         if (!opts.AllowInlineTags) a.inline_tags = [];
-        if (true) {//re-enable once vivaldi fixes this bug: get_extension_prefix().startsWith('moz')) {
+        if (true) {//re-enable once vivaldi fixes this bug: extension_prefix.startsWith('moz')) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
             } //fuck you, firefox
@@ -1780,7 +1888,7 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
         active: true,
         currentWindow: true
     }, function(tabs) {
-        var open_page = (mode == 'all' || mode == 'current') && ((action_data.hasOwnProperty('middleClick') && action_data['middleClick']) || (menuData.hasOwnProperty('display_only') && menuData.display_only)) && !get_extension_prefix().startsWith("moz");
+        var open_page = (mode == 'all' || mode == 'current') && ((action_data.hasOwnProperty('middleClick') && action_data['middleClick']) || (menuData.hasOwnProperty('display_only') && menuData.display_only)) && !extension_prefix.startsWith("moz");
         var activeTab = tabs[0];
         var filter = {};
         if (mode == 'autocookies') {
@@ -1914,7 +2022,7 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
                     type: 'text/plain'
                 }));
                 var conflictAction = 'prompt';
-                if (get_extension_prefix().startsWith('moz')) {
+                if (extension_prefix.startsWith('moz')) {
                     conflictAction = 'uniquify';
                 }
                 chrome.downloads.download({
@@ -1929,10 +2037,10 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
                 });
             }
         };
-        if(get_extension_prefix().startsWith("moz")) {
+        if(extension_prefix.startsWith("moz")) {
             filter.firstPartyDomain = null;
         }
-        if(!get_extension_prefix().startsWith("moz") || !items.ContainerTabSupport)
+        if(!extension_prefix.startsWith("moz") || !items.ContainerTabSupport)
         {
             chrome.cookies.getAll(filter, cookies_callback);
         } else
@@ -2034,7 +2142,7 @@ function execute_user_action(action_id, action_data) {
                 } else if (a['action'] == 'send_current_tab') {
                     function wrapper(menuData) {
                         if (action_data.hasOwnProperty('tabId')) {
-                            if (get_extension_prefix().startsWith("moz")) {
+                            if (extension_prefix.startsWith("moz")) {
                                 chrome.tabs.get(action_data.tabId, function(tab) {
                                     download_tabs_action(menuData, [tab], action_data);
                                 });
