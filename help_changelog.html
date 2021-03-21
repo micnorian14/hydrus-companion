@@ -37,6 +37,9 @@
                 <li>Optimization: moved some code around to reduce amount of js code that needs to be loaded</li>
                 <li>Optimization: minified Live2D js files</li>
                 <li>New themes: ariake, le malin, watame1, watame2</li>
+                <li>Reverted the default value of the inline lookup URL blacklist to empty, as the previous default regexes absolutely destroyed
+                performance on some sites (e.g. bitchute.com). If you have performance problems with the inline link lookup, try
+                removing the old default values from the URL blacklist (reset it to empty)</li>
             </ul>
             <h3>2.65</h3>
             <ul>

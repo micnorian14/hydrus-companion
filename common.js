@@ -76,7 +76,9 @@ const DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT = false;
 const DEFAULT_COOKIE_BLACKLIST = '';
 const DEFAULT_COOKIE_WHITELIST = '';
 const DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST = '';
-const DEFAULT_INLINE_LOOKUP_BLACKLIST = '^(https?:\\\/\\\/)?[^\/]*\\.[^\\\/\\?]+\\\/?$\r\n^(https?:\\\/\\\/)?[^\/]*\\.[^\\\/\\?]+\/posts[^\\\/]+$\r\n^(https?:\\\/\\\/)?[^\/]*\\.[^\\\/\\?]+\/[^\\&\\\/]+\\&s\\=list.*\r\n^(https?:\\\/\\\/)?[^\\\/\\.]*\\.?twitter.com\\\/?(([^\\\/]+\\\/?)(?<!status\\\/))+$';
+//Destroys performance !!
+//const DEFAULT_INLINE_LOOKUP_BLACKLIST = '^(https?:\\\/\\\/)?[^\/]*\\.[^\\\/\\?]+\\\/?$\r\n^(https?:\\\/\\\/)?[^\/]*\\.[^\\\/\\?]+\/posts[^\\\/]+$\r\n^(https?:\\\/\\\/)?[^\/]*\\.[^\\\/\\?]+\/[^\\&\\\/]+\\&s\\=list.*\r\n^(https?:\\\/\\\/)?[^\\\/\\.]*\\.?twitter.com\\\/?(([^\\\/]+\\\/?)(?<!status\\\/))+$';
+const DEFAULT_INLINE_LOOKUP_BLACKLIST = '';
 const DEFAULT_INLINE_LOOKUP_PAGE_BLACKLIST = '';
 const DEFAULT_INLINE_LOOKUP_PAGE_WHITELIST = '';
 const DEFAULT_DISABLE_INLINE_LINKS_4CHAN = false;
