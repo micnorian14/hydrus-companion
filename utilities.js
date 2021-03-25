@@ -40,6 +40,18 @@ function refresh_current_urls() {
     });
 }
 
+function refresh_current_titles() {
+    var result = "";
+    chrome.tabs.query({
+        currentWindow: true
+    }, function(tabs) {
+        for (var i = 0; i < tabs.length; ++i) {
+            result += tabs[i].title + "\n";
+        }
+        document.getElementById('CurrentTitles').value = result;
+    });
+}
+
 function html_links() {
     let urls = document.getElementById('CurrentURLs').value.split("\n");
     let urls_html = '';
@@ -214,9 +226,11 @@ function do_seq_tagging() {
 
 document.getElementById('open_urls').addEventListener('click', open_urls);
 document.getElementById('refresh_current_urls').addEventListener('click', refresh_current_urls);
+document.getElementById('refresh_current_titles').addEventListener('click', refresh_current_titles);
 document.getElementById('html_links').addEventListener('click', html_links);
 document.getElementById('do_seq_tagging').addEventListener('click', do_seq_tagging);
 refresh_current_urls();
+refresh_current_titles();
 
 chrome.storage.sync.get({SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER}, (items) => {
     if(items.SaveValuesInSequentialTagger) {
