@@ -2279,6 +2279,8 @@ function execute_user_action(action_id, action_data) {
                         });
                     };
                     wrapper(a);
+                } else if (a['action'] == 'client_management') {
+                    //TODO
                 } else if (a['action'] == 'close_known_tabs') {
                     function wrapper(menuData) {
                         chrome.tabs.query({

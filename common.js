@@ -248,6 +248,7 @@ const SWITCH_CLIENT_CONTEXTS = ["popup", "hidden"];
 const CLOSE_KNOWN_TABS_CONTEXTS = ["popup", "hidden"];
 const TOGGLE_INLINE_CONTEXTS = ["popup", "hidden", "page"];
 const COOKIES_CONTEXTS = ["hidden","popup"];
+const CLIENT_MANAGEMENT_CONTEXTS = ["popup", "hidden"];
 const ALL_CONTEXTS = ["link","image","video","audio","hoverlink","hoverimage","inline_link","inline_link_multiple","page","tab","hidden","popup","selection"];
 const CONTEXTMENU_CONTEXTS = ["link","image","video","audio","page","tab","selection"];
 
@@ -276,7 +277,8 @@ const action_to_contexts = {
     'send_autocookies': COOKIES_CONTEXTS,
     'separator': CONTEXTMENU_CONTEXTS,
     'trigger_shortcut': ALL_CONTEXTS,
-    'none': ALL_CONTEXTS
+    'none': ALL_CONTEXTS,
+    'client_management': CLIENT_MANAGEMENT_CONTEXTS
 };
 
 const extension_prefix = chrome.extension.getURL("/").startsWith("moz") ? "moz-extension://" : "chrome-extension://";

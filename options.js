@@ -491,6 +491,11 @@ function validate_menu_config(raw_text) {
                     menu_error('Missing or invalid client ID in ' + id);
                     return false;
                 }
+            } else if (item.action == 'client_management') { //TODO
+                if (!item.hasOwnProperty('management_action') || typeof item.management_action != 'string') {
+                    menu_error('Missing or invalid management action in ' + id);
+                    return false;
+                }
             } else if (item.action == 'close_known_tabs') {
                 if (item.hasOwnProperty("all_windows")  && typeof item.all_windows != 'boolean') {
                     menu_error('The value of the all_windows property is invalid in ' + id);
