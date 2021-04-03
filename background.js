@@ -739,6 +739,12 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             });
         });
         return true;
+    } else if (request.what == 'needHyDlSubscriptionUpdate') {
+        //TODO
+    } else if (request.what == 'needHyDlDownloadUpdate') {
+        //TODO
+    } else if (request.what == 'needHyDlStatusUpdate') {
+        //TODO
     } else if (request.what == "fileStatusLookup") {
         fileStatusLookup(request.url, request.apiurl, request.apikey, request.timeout, function(response) {
             sendResponse(response);

@@ -38,6 +38,18 @@ function updateClientText(resp) {
     }
 }
 
+function updateHyDownloaderSubscriptionText(resp) {
+    //TODO
+}
+
+function updateHyDownloaderDownloadText(resp) {
+    //TODO
+}
+
+function updateHyDownloaderStatusText(resp) {
+    //TODO
+}
+
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
         console.log(chrome.runtime.lastError.message);
@@ -48,6 +60,18 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     } else
     if (request.what == "updateClient") {
         updateClientText(request);
+        sendResponse({});
+    } else
+    if(request.what == "updateHyDlSubscriptionText") {
+        updateHyDownloaderSubscriptionText(request);
+        sendResponse({});
+    } else
+    if(request.what == "updateHyDlDownloadText") {
+        updateHyDlDownloadText(request);
+        sendResponse({});
+    } else
+    if(request.what == "updateHyDlStatusText") {
+        updateHyDlStatusText(request);
         sendResponse({});
     }
 });
@@ -125,17 +149,26 @@ document.getElementById('queue').classList.add('hidden');
 chrome.runtime.sendMessage({
         'what': 'needQueueUpdate'
     }
-    /*, function(resp) {
-        updateQueueText(resp);
-    }*/
 );
 
 chrome.runtime.sendMessage({
         'what': 'needClientUpdate'
     }
-    /*, function(resp) {
-        updateClientText(resp);
-    }*/
+);
+
+chrome.runtime.sendMessage({
+        'what': 'needHyDlSubscriptionUpdate'
+    }
+);
+
+chrome.runtime.sendMessage({
+        'what': 'needHyDlDownloadUpdate'
+    }
+);
+
+chrome.runtime.sendMessage({
+        'what': 'needHyDlStatusUpdate'
+    }
 );
 
 chrome.storage.sync.get({

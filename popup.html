@@ -119,6 +119,7 @@
         #title,
         #queueTitle,
         #clientTitle,
+        #hydlStatusTitle,
         #currTabTitle {
             text-align: center;
             display: flex;
@@ -130,6 +131,7 @@
 
         #currTabTitle,
         #queueTitle,
+        #hydlStatusTitle,
         #clientTitle {
             font-size: 14px;
         }
@@ -196,6 +198,7 @@
 
         #tabinfo,
         #queue,
+        #hydlStatus,
         #currentClient {
             text-align: center;
             margin-bottom: 6px;
@@ -203,6 +206,10 @@
         #middleclicktext {
             font-size: x-small;
             text-align: center;
+        }
+
+        #hydl_subscription_buttons {
+            white-space: nowrap;
         }
     </style>
 </head>
@@ -222,6 +229,17 @@
     <div id="tabinfo">
         <div id="tabtype">URL type: no information</div>
         <div id="match">Matches: no information</div>
+        <div id="hydl_subscription_info" class="hidden">Not recognized as subscribable by hydownloader</div>
+        <div id="hydl_downloader_info" class="hidden">Not recognized as downloadable by hydownloader</div>
+        <div id="hydl_subscription_buttons" class="hidden">
+            <a href="#" id="hydl_add_sub">Add subscription</a>
+            <a href="#" id="hydl_manage_subs">Manage subscriptions</a>
+            <a href="#" id="hydl_del_sub">Delete subscription</a>
+        </div>
+    </div>
+    <div id="hydlStatus" class="hidden">
+        <div id="hydlStatusTitle" >hydownloader status</div>
+        <div id="hydlStatusText">No information received about hydownloader</div>
     </div>
     <div id="buttons">
     </div>
