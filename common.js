@@ -20,6 +20,8 @@ const DEFAULT_BADGE_TITLE = "Hydrus Companion "+chrome.runtime.getManifest().ver
 
 const DEFAULT_API_URL = 'http://127.0.0.1:45869';
 const DEFAULT_API_KEY = '';
+const DEFAULT_HYDOWNLOADER_URL = 'http://127.0.0.1:53211';
+const DEFAULT_HYDOWNLOADER_ACCESS_KEY = '';
 const DEFAULT_CLIENT_IDS = '';
 const DEFAULT_CURRENT_CLIENT = '';
 const DEFAULT_COLOR_SCHEME = 'default';
@@ -371,7 +373,9 @@ function withCurrentClientCredentials(callback, action = {}) {
             APIKey: DEFAULT_API_KEY,
             ClientIDs: DEFAULT_CLIENT_IDS,
             CurrentClient: DEFAULT_CURRENT_CLIENT,
-            NetworkTimeout: DEFAULT_NETWORK_TIMEOUT
+            NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
+            HyDownloaderURL: DEFAULT_HYDOWNLOADER_URL,
+            HyDownloaderAccessKey: DEFAULT_HYDOWNLOADER_ACCESS_KEY
         }, function(items) {
             var curr_client = items.CurrentClient;
             if(local_items.DoNotSyncCurrentClient) {
@@ -392,6 +396,8 @@ function withCurrentClientCredentials(callback, action = {}) {
             res.APIURL = api_urls[0];
             res.APIKey = api_keys[0];
             res.NetworkTimeout = items.NetworkTimeout;
+            res.HyDownloaderURL = items.HyDownloaderURL;
+            res.HyDownloaderAccessKey = items.HyDownloaderAccessKey;
             for (var i = 0; i < client_ids.length; i++) {
                 if (client_ids[i] == curr_client) {
                     res.APIURL = api_urls[i];

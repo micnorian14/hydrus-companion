@@ -667,6 +667,8 @@ function save_options() {
             chrome.storage.sync.set({
                 APIKey: document.getElementById('APIKey').value,
                 APIURL: document.getElementById('APIURL').value,
+                HyDownloaderURL: document.getElementById('HyDownloaderURL').value,
+                HyDownloaderAccessKey: document.getElementById('HyDownloaderAccessKey').value,
                 ClientIDs: document.getElementById('ClientIDs').value,
                 RandomTheme: document.getElementById('RandomTheme').value,
                 NetworkTimeout: document.getElementById('NetworkTimeout').value,
@@ -760,6 +762,8 @@ function save_options() {
 let opts = {
             APIKey: DEFAULT_API_KEY,
             APIURL: DEFAULT_API_URL,
+            HyDownloaderAccessKey: DEFAULT_HYDOWNLOADER_ACCESS_KEY,
+            HyDownloaderURL: DEFAULT_HYDOWNLOADER_URL,
             ClientIDs: DEFAULT_CLIENT_IDS,
             RandomTheme: DEFAULT_RANDOM_THEME,
             NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
@@ -854,6 +858,8 @@ function get_all_options(callback) {
 function restore_options(items) {
             document.getElementById('APIKey').value = items.APIKey;
             document.getElementById('APIURL').value = items.APIURL;
+            document.getElementById('HyDownloaderAccessKey').value = items.HyDownloaderAccessKey;
+            document.getElementById('HyDownloaderURL').value = items.HyDownloaderURL;
             document.getElementById('ClientIDs').value = items.ClientIDs;
             document.getElementById('RandomTheme').value = items.RandomTheme;
             document.getElementById('NetworkTimeout').value = items.NetworkTimeout;
@@ -1001,6 +1007,7 @@ function test_access() {
     withCurrentClientCredentials(function(items) {
         var apiver = document.getElementById('apiver');
         var apistatus = document.getElementById('apistatus');
+        var hydapiver = document.getElementById('hydapiver');
 
         var api_ver_xhr = new XMLHttpRequest();
         try {
@@ -1045,6 +1052,31 @@ function test_access() {
             api_key_xhr.send();
         } catch (error) {
             apistatus.textContent = 'Error while querying API permissions: ' + error;
+        }
+
+        if(items.HyDownloaderAccessKey.length > 0) {
+            let hyd_ver_xhr = new XMLHttpRequest();
+            try {
+                hyd_ver_xhr.open("GET", items.HyDownloaderURL + '/api_version', true);
+                hyd_ver_xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
+                hyd_ver_xhr.onload = (e) => {
+                    if (hyd_ver_xhr.status == 200) {
+                        hydapiver.textContent = 'hydownloader API version: ' + JSON.parse(hyd_ver_xhr.responseText)["version"];
+                    } else {
+                        hydapiver.textContent = `Something went wrong while querying hydownloader API version (HTTP status code: ${hyd_ver_xhr.status}), check your hydownloader URL and that the hydownloader daemon is running!`;
+                    }
+                };
+                hyd_ver_xhr.onerror = (e) => {
+                    hydapiver.textContent = 'A network error occurred while querying hydownloader API version.'
+                }
+                hyd_ver_xhr.timeout = items.NetworkTimeout;
+                hyd_ver_xhr.ontimeout = (e) => {
+                    hydapiver.textContent = 'Timeout while querying hydownloader API version.'
+                }
+                hyd_ver_xhr.send();
+            } catch (error) {
+            hydapiver.textContent = 'Error while querying hydownloader API version: ' + error;
+            }
         }
     });
 }

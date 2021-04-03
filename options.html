@@ -170,6 +170,10 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div style="font-size:x-small; font-weight:bold;">The maximum time to wait for a network request to complete. Value is in milliseconds. 0 means unlimited. Does NOT apply to reverse image lookups, that timeout is configured separately.
             </div>
             <br>
+            <label>hydownloader URL (with port): <input type="text" id="HyDownloaderURL"></label>
+            <br>
+            <label>hydownloader access key: <input type="text" id="HyDownloaderAccessKey"></label>
+            <br><br>
             <div class="smalltitle"><b>Menus</b> <a href="help_basic.html#menuconfig">[Help]</a></div><br>
             <b>The default menu configuration does not utilize most of the advanced features. You should review and customize it as you see fit after reading the documentation. <a href="help_reference.html">Click here</a> for a complete reference on all configuration options.</b>
             <br>
@@ -419,6 +423,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div><b>API access test results</b></div>
             <div id="apiver"></div>
             <div id="apistatus"></div>
+            <div id="hydapiver"></div>
         </div>
         <div id="right">
         </div>
