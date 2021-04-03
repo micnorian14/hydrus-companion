@@ -1075,7 +1075,7 @@ function test_access() {
                 }
                 hyd_ver_xhr.send();
             } catch (error) {
-            hydapiver.textContent = 'Error while querying hydownloader API version: ' + error;
+                hydapiver.textContent = 'Error while querying hydownloader API version: ' + error;
             }
         }
     });

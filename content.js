@@ -721,10 +721,6 @@ function set_up_inline_links_multiple(id, title) {
     var u = window.location.href;
     if (u.indexOf("boards.4channel.org") != -1 || u.indexOf("boards.4chan.org") != -1) {
         if(!noLinks_4chan) set_up_inline_links_multiple_4chan(id, title);
-    } else if (u.indexOf("8kun.top") != -1) {
-        //TODO
-    } else if (u.indexOf("kohlchan.net") != -1) {
-        //TODO
     } else if (u.indexOf("4plebs.org") != -1 || u.indexOf("desuarchive.org") != -1) {
         if(!noLinks_4chan) set_up_inline_links_4plebs_desuarchive_multiple(id, title);
     }
