@@ -667,6 +667,9 @@ function save_options() {
         } else if (document.getElementById('APIKey').value.split(",").length != document.getElementById('APIURL').value.split(",").length ||
             document.getElementById('APIURL').value.split(",").length != document.getElementById('ClientIDs').value.split(",").length) {
             show_save_error('You must have the same number of entries in each of the API URL, API key and client IDs fields if you want to use multiple clients!');
+        } else if (document.getElementById('HyDownloaderAccessKey').value.split(",").length != document.getElementById('HyDownloaderURL').value.split(",").length ||
+            document.getElementById('HyDownloaderURL').value.split(",").length != document.getElementById('HyDClientIDs').value.split(",").length) {
+            show_save_error('You must have the same number of entries in each of the hydownloader API URL, hydownloader access key and hydownloader client IDs fields if you want to use multiple hydownloader instances!');
         } else {
             if (!setMultiItemConfig(MenuConfigRaw, updateFreeSpaceText)) {
                 show_save_error('The menu configuration text is too long and exceeds the extension API data quota, your settings couldn\'t be saved!');
@@ -682,12 +685,17 @@ function save_options() {
             if (document.getElementById('ClientIDs').value.split(",").length > 0 && currClient == '') {
                 currClient = document.getElementById('ClientIDs').value.split(",")[0];
             }
+            var currHyDClient = document.getElementById('HyDCurrentClient').value;
+            if (document.getElementById('HyDClientIDs').value.split(",").length > 0 && currHyDClient == '') {
+                currHyDClient = document.getElementById('HyDClientIDs').value.split(",")[0];
+            }
             chrome.storage.sync.set({
                 APIKey: document.getElementById('APIKey').value,
                 APIURL: document.getElementById('APIURL').value,
                 HyDownloaderURL: document.getElementById('HyDownloaderURL').value,
                 HyDownloaderAccessKey: document.getElementById('HyDownloaderAccessKey').value,
                 ClientIDs: document.getElementById('ClientIDs').value,
+                HyDClientIDs: document.getElementById('HyDClientIDs').value,
                 RandomTheme: document.getElementById('RandomTheme').value,
                 NetworkTimeout: document.getElementById('NetworkTimeout').value,
                 ContainerTabSupport: document.getElementById('ContainerTabSupport').checked,
@@ -753,7 +761,8 @@ function save_options() {
             }, function() {
                 chrome.storage.local.set({
                     DoNotSyncCurrentClient: document.getElementById('DoNotSyncCurrentClient').checked,
-                    CurrentClient: currClient
+                    CurrentClient: currClient,
+                    HyDCurrentClient: currHyDClient
                 }, function() {
                     var final_callback = function() {
                         menu_error("");
@@ -768,7 +777,8 @@ function save_options() {
                         final_callback();
                     } else {
                         chrome.storage.sync.set({
-                            CurrentClient: currClient
+                            CurrentClient: currClient,
+                            HyDCurrentClient: currHyDClient
                         }, final_callback);
                     }
                 });
@@ -783,6 +793,7 @@ let opts = {
             HyDownloaderAccessKey: DEFAULT_HYDOWNLOADER_ACCESS_KEY,
             HyDownloaderURL: DEFAULT_HYDOWNLOADER_URL,
             ClientIDs: DEFAULT_CLIENT_IDS,
+            HyDClientIDs: DEFAULT_HYDOWNLOADER_CLIENT_IDS,
             RandomTheme: DEFAULT_RANDOM_THEME,
             NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
             ContainerTabSupport: DEFAULT_CONTAINER_TAB_SUPPORT,
@@ -795,6 +806,7 @@ let opts = {
             InlineLookupPageWhitelist: DEFAULT_INLINE_LOOKUP_PAGE_WHITELIST,
             AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP,
             CurrentClient: DEFAULT_CURRENT_CLIENT,
+            HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT,
             IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
             IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
             IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
@@ -850,7 +862,8 @@ let opts = {
 
 let local_opts = {
                 DoNotSyncCurrentClient: DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT,
-                CurrentClient: DEFAULT_CURRENT_CLIENT
+                CurrentClient: DEFAULT_CURRENT_CLIENT,
+                HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT
             }
 
 function get_all_options(callback) {
@@ -861,6 +874,7 @@ function get_all_options(callback) {
                 items.DoNotSyncCurrentClient = local_items.DoNotSyncCurrentClient;
                 if(local_items.DoNotSyncCurrentClient) {
                     items.CurrentClient = local_items.CurrentClient;
+                    items.HyDCurrentClient = local_items.HyDCurrentClient;
                 }
 
                 getMultiItemConfig(config => {
@@ -879,6 +893,7 @@ function restore_options(items) {
             document.getElementById('HyDownloaderAccessKey').value = items.HyDownloaderAccessKey;
             document.getElementById('HyDownloaderURL').value = items.HyDownloaderURL;
             document.getElementById('ClientIDs').value = items.ClientIDs;
+            document.getElementById('HyDClientIDs').value = items.HyDClientIDs;
             document.getElementById('RandomTheme').value = items.RandomTheme;
             document.getElementById('NetworkTimeout').value = items.NetworkTimeout;
             document.getElementById('ContainerTabSupport').checked = items.ContainerTabSupport;
@@ -891,6 +906,7 @@ function restore_options(items) {
             document.getElementById('InlineLookupPageWhitelist').value = items.InlineLookupPageWhitelist;
             document.getElementById('AutoCookiesShutupAfterFailure').checked = items.AutoCookiesShutupAfterFailure;
             document.getElementById('CurrentClient').value = items.CurrentClient;
+            document.getElementById('HyDCurrentClient').value = items.HyDCurrentClient;
             document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
             document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;
             document.getElementById('IQDBSimilarity').value = items.IQDBSimilarity;
@@ -1075,7 +1091,7 @@ function test_access() {
         if(items.HyDownloaderAccessKey.length > 0) {
             let hyd_ver_xhr = new XMLHttpRequest();
             try {
-                hyd_ver_xhr.open("GET", items.HyDownloaderURL + '/api_version', true);
+                hyd_ver_xhr.open("POST", items.HyDownloaderURL + '/api_version', true);
                 hyd_ver_xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
                 hyd_ver_xhr.onload = (e) => {
                     if (hyd_ver_xhr.status == 200) {

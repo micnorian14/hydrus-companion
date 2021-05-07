@@ -24,6 +24,8 @@ const DEFAULT_HYDOWNLOADER_URL = 'http://127.0.0.1:53211';
 const DEFAULT_HYDOWNLOADER_ACCESS_KEY = '';
 const DEFAULT_CLIENT_IDS = '';
 const DEFAULT_CURRENT_CLIENT = '';
+const DEFAULT_HYDOWNLOADER_CURRENT_CLIENT = '';
+const DEFAULT_HYDOWNLOADER_CLIENT_IDS = '';
 const DEFAULT_COLOR_SCHEME = 'default';
 const DEFAULT_AUTOCOOKIES = false;
 const DEFAULT_AUTOCOOKIES_DAYS = 7;
@@ -368,7 +370,8 @@ function urlInfoLookup(url, apiurl, apikey, timeout, callback_succ, callback_alw
 function withCurrentClientCredentials(callback, action = {}) {
     chrome.storage.local.get({
         DoNotSyncCurrentClient: DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT,
-        CurrentClient: DEFAULT_CURRENT_CLIENT
+        CurrentClient: DEFAULT_CURRENT_CLIENT,
+        HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT
     }, function(local_items) {
         chrome.storage.sync.get({
             APIURL: DEFAULT_API_URL,
@@ -377,13 +380,19 @@ function withCurrentClientCredentials(callback, action = {}) {
             CurrentClient: DEFAULT_CURRENT_CLIENT,
             NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
             HyDownloaderURL: DEFAULT_HYDOWNLOADER_URL,
-            HyDownloaderAccessKey: DEFAULT_HYDOWNLOADER_ACCESS_KEY
+            HyDownloaderAccessKey: DEFAULT_HYDOWNLOADER_ACCESS_KEY,
+            HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT,
+            HyDClientIDs: DEFAULT_HYDOWNLOADER_CLIENT_IDS
         }, function(items) {
             var curr_client = items.CurrentClient;
+            var hyd_curr_client = items.HyDCurrentClient;
             if(local_items.DoNotSyncCurrentClient) {
                 curr_client = local_items.CurrentClient;
+                hyd_curr_client = local_items.HyDCurrentClient;
             }
             if (action.hasOwnProperty('client_id')) curr_client = action.client_id;
+            if (action.hasOwnProperty('hydownloader_client_id')) curr_client = action.client_id;
+
             var api_urls = items.APIURL.split(',');
             var api_keys = items.APIKey.split(',');
             var client_ids = items.ClientIDs.split(',');
@@ -392,18 +401,35 @@ function withCurrentClientCredentials(callback, action = {}) {
                 while (api_urls[i].slice(-1) === "/") api_urls[i] = api_urls[i].slice(0, -1);
                 api_keys[i] = api_keys[i].trim();
             }
+
+            var hyd_api_urls = items.HyDownloaderURL.split(',');
+            var hyd_api_keys = items.HyDownloaderAccessKey.split(',');
+            var hyd_client_ids = items.HyDClientIDs.split(',');
+            for (var i = 0; i < hyd_api_urls.length; i++) {
+                hyd_api_urls[i] = hyd_api_urls[i].trim();
+                while (hyd_api_urls[i].slice(-1) === "/") hyd_api_urls[i] = hyd_api_urls[i].slice(0, -1);
+                hyd_api_keys[i] = hyd_api_keys[i].trim();
+            }
+
             var res = {
-                CurrentClient: curr_client
+                CurrentClient: curr_client,
+                HyDCurrentClient: hyd_curr_client
             };
             res.APIURL = api_urls[0];
             res.APIKey = api_keys[0];
+            res.HyDownloaderURL = hyd_api_urls[0];
+            res.HyDownloaderAccessKey = hyd_api_keys[0];
             res.NetworkTimeout = items.NetworkTimeout;
-            res.HyDownloaderURL = items.HyDownloaderURL;
-            res.HyDownloaderAccessKey = items.HyDownloaderAccessKey;
             for (var i = 0; i < client_ids.length; i++) {
                 if (client_ids[i] == curr_client) {
                     res.APIURL = api_urls[i];
                     res.APIKey = api_keys[i];
+                }
+            }
+            for (var i = 0; i < hyd_client_ids.length; i++) {
+                if (hyd_client_ids[i] == hyd_curr_client) {
+                    res.HyDownloaderURL = hyd_api_urls[i];
+                    res.HyDownloaderAccessKey = hyd_api_keys[i];
                 }
             }
             callback(res);

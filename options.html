@@ -162,7 +162,25 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div style="font-size:x-small; font-weight:bold;">This has no effect and can be left empty unless you use multiple clients. You can set the currently active client here.
             </div>
             <br>
-            <label><input type="checkbox" id="DoNotSyncCurrentClient">Do not sync current client ID</label>
+            <br>
+            <label>hydownloader access key: <input type="text" id="HyDownloaderAccessKey"></label>
+            <br>
+            <br>
+            <label>hydownloader URL (with port): <input type="text" id="HyDownloaderURL"></label>
+            <br>
+            <br>
+            <label>hydownloader instance IDs: <input type="text" id="HyDClientIDs"> <a href="help_advanced.html#multipleclients">[Help]</a></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">This has no effect and can be left empty unless you use multiple hydownloader instances. To use multiple hydownloader instances, enter multiple values into the above three fields, separated by commas. Instance IDs will be used to display the active instance and for identifying which instance to use. Each instance must have a unique ID.
+            </div>
+            <br>
+            <label>Current hydownloader instance ID: <input type="text" id="HyDCurrentClient"></label>
+            <br>
+            <div style="font-size:x-small; font-weight:bold;">This has no effect and can be left empty unless you use multiple hydownloader instances. You can set the currently active instance here.
+            </div>
+            <br>
+            <br>
+            <label><input type="checkbox" id="DoNotSyncCurrentClient">Do not sync current client and hydownloader instance IDs</label>
             <div style="font-size:x-small; font-weight:bold;">Only applies if you sync your extension settings across multiple browser installations.
             </div>
             <br>
