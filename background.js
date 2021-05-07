@@ -1464,6 +1464,95 @@ function repeat_item(item, n) {
     return res;
 }
 
+function get_tabs(tab_set, action, action_data, callback)
+{
+    if(tab_set == 'all')
+    {
+        chrome.tabs.query({
+            currentWindow: !(action.hasOwnProperty('all_windows') && action.all_windows == true)
+        }, callback);
+    } else if(tab_set == 'current')
+    {
+        if (action_data.hasOwnProperty('tabId')) {
+            chrome.tabs.get(action_data.tabId, function(tab) {
+                callback([tab])
+            });
+        } else {
+            chrome.tabs.query({
+                currentWindow: true,
+                active: true
+            }, callback);
+        }
+    } else if(tab_set == 'selected')
+    {
+        chrome.tabs.query({
+            currentWindow: !(action.hasOwnProperty('all_windows') && action.all_windows == true),
+            highlighted: true
+        }, callback);
+    } else if(tab_set == 'left')
+    {
+         chrome.tabs.query({
+            currentWindow: true
+        }, function(tabs) {
+            var filtered_tabs = [];
+            var activeIndex = -1;
+            if (action_data.hasOwnProperty('tabId')) {
+                for (var i = 0; i < tabs.length; i++) {
+                    if (tabs[i].id == action_data.tabId) {
+                        activeIndex = tabs[i].index;
+                        break;
+                    }
+                }
+            } else {
+                for (var i = 0; i < tabs.length; i++) {
+                    if (tabs[i].active) {
+                        activeIndex = tabs[i].index;
+                        break;
+                    }
+                }
+            }
+            for (var i = 0; i < tabs.length; i++) {
+                if (tabs[i].index < activeIndex) {
+                    filtered_tabs.push(tabs[i]);
+                }
+            }
+            callback(filtered_tabs);
+        });
+    } else if(tab_set == 'right')
+    {
+        chrome.tabs.query({
+            currentWindow: true
+        }, function(tabs) {
+            var filtered_tabs = [];
+            var activeIndex = -1;
+            if (action_data.hasOwnProperty('tabId')) {
+                for (var i = 0; i < tabs.length; i++) {
+                    if (tabs[i].id == action_data.tabId) {
+                        activeIndex = tabs[i].index;
+                        break;
+                    }
+                }
+            } else {
+                for (var i = 0; i < tabs.length; i++) {
+                    if (tabs[i].active) {
+                        activeIndex = tabs[i].index;
+                        break;
+                    }
+                }
+            }
+            for (var i = 0; i < tabs.length; i++) {
+                if (tabs[i].index > activeIndex) {
+                    filtered_tabs.push(tabs[i]);
+                }
+            }
+            callback(filtered_tabs);
+        });
+    } else
+    {
+        callback([]);
+    }
+}
+
 function get_urls_from_data(action, source_data, callback) {
     var res = [];
     var noCallbackAtEnd = false;
@@ -1475,6 +1564,18 @@ function get_urls_from_data(action, source_data, callback) {
     }
     if (source_data.hasOwnProperty('tabTitle')) {
         tab_url_and_title['tabTitle'] = source_data.tabTitle;
+    }
+
+    if (action.hasOwnProperty('use_tab_urls') && ["simple_lookup", "iqdb", "saucenao", "iqdb_saucenao", "iqdb3d"].indexOf(action.action) != -1)
+    {
+        get_tabs(action.use_tab_urls, action, source_data, function(tabs) {
+            let urls = [];
+            for (let i = 0; i < tabs.length; i++) {
+                urls.push(tabs[i].url);
+            }
+            callback(urls);
+        });
+        return;
     }
 
     const actualContexts = getActualContexts(action);
@@ -2147,103 +2248,35 @@ function execute_user_action(action_id, action_data) {
                     wrapper(a);
                 } else if (a['action'] == 'send_current_tab') {
                     function wrapper(menuData) {
-                        if (action_data.hasOwnProperty('tabId')) {
-                            if (extension_prefix.startsWith("moz")) {
-                                chrome.tabs.get(action_data.tabId, function(tab) {
-                                    download_tabs_action(menuData, [tab], action_data);
-                                });
-                            } else {
-                                chrome.tabs.get(action_data.tabId, function(tab) {
-                                    download_tabs_action(menuData, [tab], action_data);
-                                });
-                            }
-                        } else {
-                            chrome.tabs.query({
-                                currentWindow: true,
-                                active: true
-                            }, function(tabs) {
-                                download_tabs_action(menuData, tabs, action_data);
-                            });
-                        }
+                        get_tabs('current', menuData, action_data, function(tabs){
+                            download_tabs_action(menuData, tabs, action_data);
+                        });
                     };
                     wrapper(menuConfig[i]);
                 } else if (a['action'] == 'send_all_tabs') {
                     function wrapper(menuData) {
-                        chrome.tabs.query({
-                            currentWindow: !(a.hasOwnProperty('all_windows') && a.all_windows == true)
-                        }, function(tabs) {
+                        get_tabs('all', menuData, action_data, function(tabs) {
                             download_tabs_action(menuData, tabs, action_data);
                         });
                     };
                     wrapper(menuConfig[i]);
                 } else if (a['action'] == 'send_tabs_right') {
                     function wrapper(menuData) {
-                        chrome.tabs.query({
-                            currentWindow: true
-                        }, function(tabs) {
-                            var filtered_tabs = [];
-                            var activeIndex = -1;
-                            if (action_data.hasOwnProperty('tabId')) {
-                                for (var i = 0; i < tabs.length; i++) {
-                                    if (tabs[i].id == action_data.tabId) {
-                                        activeIndex = tabs[i].index;
-                                        break;
-                                    }
-                                }
-                            } else {
-                                for (var i = 0; i < tabs.length; i++) {
-                                    if (tabs[i].active) {
-                                        activeIndex = tabs[i].index;
-                                        break;
-                                    }
-                                }
-                            }
-                            for (var i = 0; i < tabs.length; i++) {
-                                if (tabs[i].index > activeIndex) {
-                                    filtered_tabs.push(tabs[i]);
-                                }
-                            }
-                            download_tabs_action(menuData, filtered_tabs, action_data);
+                        get_tabs('right', menuData, action_data, function(tabs) {
+                            download_tabs_action(menuData, tabs, action_data);
                         });
                     };
                     wrapper(menuConfig[i]);
                 } else if (a['action'] == 'send_tabs_left') {
                     function wrapper(menuData) {
-                        chrome.tabs.query({
-                            currentWindow: true
-                        }, function(tabs) {
-                            var filtered_tabs = [];
-                            var activeIndex = -1;
-                            if (action_data.hasOwnProperty('tabId')) {
-                                for (var i = 0; i < tabs.length; i++) {
-                                    if (tabs[i].id == action_data.tabId) {
-                                        activeIndex = tabs[i].index;
-                                        break;
-                                    }
-                                }
-                            } else {
-                                for (var i = 0; i < tabs.length; i++) {
-                                    if (tabs[i].active) {
-                                        activeIndex = tabs[i].index;
-                                        break;
-                                    }
-                                }
-                            }
-                            for (var i = 0; i < tabs.length; i++) {
-                                if (tabs[i].index < activeIndex) {
-                                    filtered_tabs.push(tabs[i]);
-                                }
-                            }
-                            download_tabs_action(menuData, filtered_tabs, action_data);
+                        get_tabs('left', menuData, action_data, function(tabs) {
+                            download_tabs_action(menuData, tabs, action_data)
                         });
                     };
                     wrapper(menuConfig[i]);
                 } else if (a['action'] == 'send_selected_tabs') {
                     function wrapper(menuData) {
-                        chrome.tabs.query({
-                            currentWindow: !(a.hasOwnProperty('all_windows') && a.all_windows == true),
-                            highlighted: true
-                        }, function(tabs) {
+                        get_tabs('selected', menuData, action_data, function(tabs) {
                             download_tabs_action(menuData, tabs, action_data);
                         });
                     };

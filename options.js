@@ -377,6 +377,19 @@ function validate_menu_config(raw_text) {
                 menu_error('Menu item has no action: ' + id);
                 return false;
             }
+            if (item.hasOwnProperty('use_tab_urls'))
+            {
+                if(["iqdb", "iqdb3d", "iqdb_saucenao", "saucenao", "simple_lookup"].indexOf(item.action) == -1)
+                {
+                    menu_error('The use_tab_urls property can only be used with reverse lookup actions, in: ' + id);
+                    return false;
+                }
+                if(["right", "left", "all", "selected", "current"].indexOf(item.use_tab_urls) == -1)
+                {
+                    menu_error('The value of the use_tab_urls property is invalid in ' + id);
+                    return false;
+                }
+            }
             if (item.hasOwnProperty('enabled') && typeof item.enabled != 'boolean') {
                 menu_error('The value of the enabled property is invalid in ' + id);
                 return false;
