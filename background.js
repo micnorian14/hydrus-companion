@@ -1734,6 +1734,18 @@ var lookup_site_to_url_map = {
     ponybooru: "https://ponybooru.org/search/reverse?url=%TARGET_URL%"
 }
 
+function simple_lookup_single_url_with_delay(url_template, url, target, delay)
+{
+    if(delay == 0) {
+        simple_lookup_single_url(url_template, url, target);
+    } else {
+        setTimeout(function() {
+            simple_lookup_single_url(url_template, url, target);
+            decreaseQueueJobCount(1);
+        }, delay);
+    }
+}
+
 function simple_lookup_single_url(url_template, url, target) {
     if(url_template == "twibooru") {
         var final_url = "https://twibooru.org/search/reverse";
@@ -1775,19 +1787,22 @@ function simple_lookup_action(action, urls) {
     var target = 'background_tab';
     if (action.hasOwnProperty('target')) target = action.target;
     if (urls.length > 1 || action.sites.length > 1 || (action.sites.includes("custom") && action.urls.length > 1)) target = 'background_tab';
+    var delay = 0;
+    if (action.hasOwnProperty('delay')) delay = Number(action['delay']) * 1000;
+    if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
     for (var k = 0; k < urls.length; k++) {
         for (var i = 0; i < action.sites.length; i++) {
             if (action.sites[i] == "twibooru") {
-                simple_lookup_single_url("twibooru", urls[k], target);
+                simple_lookup_single_url_with_delay("twibooru", urls[k], target, k*delay);
             }
             else if (action.sites[i] == "kheina") {
-                simple_lookup_single_url("kheina", urls[k], target);
+                simple_lookup_single_url_with_delay("kheina", urls[k], target, k*delay);
             }
             else if (action.sites[i] != "custom") {
-                simple_lookup_single_url(lookup_site_to_url_map[action.sites[i]], urls[k], target);
+                simple_lookup_single_url_with_delay(lookup_site_to_url_map[action.sites[i]], urls[k], target, k*delay);
             } else {
                 for (var j = 0; j < action['urls'].length; j++) {
-                    simple_lookup_single_url(action['urls'][j], urls[k], target);
+                    simple_lookup_single_url_with_delay(action['urls'][j], urls[k], target, k*delay);
                 }
             }
         }
