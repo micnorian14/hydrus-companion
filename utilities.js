@@ -19,7 +19,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 document.querySelectorAll('.expander').forEach(elem => {
     const expandId = elem.dataset.expandId;
     elem.addEventListener('click', function () {
-        console.log('toggle:'+expandId)
         const toggleElem = document.getElementById(expandId)
 
         if (toggleElem) {

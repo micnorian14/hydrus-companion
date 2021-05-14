@@ -404,7 +404,6 @@ function validate_menu_config(raw_text) {
             }
             if(Array.isArray(item['contexts']))
             {
-                console.log("ACTi"+item['action'])
                 if (!arr1_subset_of_arr2(item['contexts'], action_to_contexts[item['action']])) {
                     menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
@@ -642,11 +641,6 @@ function show_save_error(msg) {
     menu_error(msg);
     status.innerHTML = last_menu_error + 'Failed to save settings, try fixing the error(s) above then saving again!';
     menu_error("");
-    /*
-    setTimeout(function() {
-        status.textContent = '';
-    }, 2250);
-    */
 }
 
 function save_options() {
