@@ -31,7 +31,7 @@ I recommend that you use Vivaldi, ungoogled-chromium or another Chrome-based bro
 
 ## ~~Installation on Chrome and derivatives (unofficial version from the Google Web Store)~~
 
-Hydrus Companion can no longer be installed from the Chrome store because Google rejected all further updates without any particular explanation and there is nothing we can do about this since they just send the same 
+Hydrus Companion can no longer be installed from the Chrome store because Google rejected all further updates without any particular explanation and there is nothing we can do about this since they just send the same
 generic reply every time. This means that the version there was outdated and since there is no way to update it, we had to remove it.
 Fuck you Google go die in a fucking fire and rot in hell.
 
@@ -100,13 +100,6 @@ Various status messages may appear on the toolbar icon:
 * Checkmark with green background: there are one or more files in your Hydrus with this URL ("you already have this")
 * X with red background: there are one or more deleted files in your Hydrus with this URL ("you deleted this")
 * Checkmark and X with yellow background: there are both deleted and non-deleted files with this URL in your Hydrus (can happen with e.g. pixiv posts with multiple images, where you keep some but also delete some images from the same post)
-
-## TODO
-
-#### Can be done with current API:
-
-####  Needs extended API:
-* "Create subscription from this page" button
 
 ## License
 
