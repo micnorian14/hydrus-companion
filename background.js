@@ -128,6 +128,24 @@ function setCurrentClient(curr_id, callback) {
     });
 }
 
+function setCurrentInstance(curr_id, callback) {
+    chrome.storage.local.get({
+        DoNotSyncCurrentClient: DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT,
+    }, function(local_items) {
+        chrome.storage.local.set({
+            HyDCurrentClient: curr_id
+        }, function() {
+            if(local_items.DoNotSyncCurrentClient) {
+                callback();
+            } else {
+                chrome.storage.sync.set({
+                    HyDCurrentClient: curr_id
+                }, callback);
+            }
+        });
+    });
+}
+
 function increaseQueueJobCount(n) {
     queueJobCount += n;
     chrome.runtime.sendMessage({
@@ -441,15 +459,15 @@ chrome.contextMenus.onClicked.addListener(onClickHandler);
 
 function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
     withCurrentClientCredentials(function(items) {
-        fileStatusLookup(targetUrl, items.APIURL, items.APIKey, items.NetworkTimeout, function(response) {
-            var inDB = false;
-            var deleted = false;
-            for (var i = 0; i < response.length; i++) {
-                if (response[i]["status"] == 2) inDB = true;
-                if (response[i]["status"] == 3) deleted = true;
-            }
+        fileStatusLookup(targetUrl, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, function(response) {
+            let dbStatus = extractDatabaseStatus(items.PrimaryAPI, response);
+            let inDB = dbStatus[0];
+            let deleted = dbStatus[1];
+            let anchorFound = dbStatus[2];
+            let inHyDownloaderDB = dbStatus[3];
+            if(!inDB && !deleted) inDB = inHyDownloaderDB;
             if (inDB && deleted) {
-                badgeTitle = "There are both deleted and currently in DB files with the current page URL in Hydrus.\n\n"+badgeTitle;
+                badgeTitle = "There are both deleted and currently in DB files with the current page URL in the database.\n\n"+badgeTitle;
                 chrome.browserAction.setBadgeText({
                     text: "✓|🗙",
                     tabId: tabId
@@ -467,7 +485,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                     }
                 });
             } else if (inDB) {
-                badgeTitle = "There are files with the current page URL in Hydrus.\n\n"+badgeTitle;
+                badgeTitle = "There are files with the current page URL in the database.\n\n"+badgeTitle;
                 chrome.browserAction.setBadgeText({
                     text: "✓",
                     tabId: tabId
@@ -485,7 +503,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                     }
                 });
             } else if (deleted) {
-                badgeTitle = "There are deleted files with the current page URL in Hydrus.\n\n"+badgeTitle;
+                badgeTitle = "There are deleted files with the current page URL in the database.\n\n"+badgeTitle;
                 chrome.browserAction.setBadgeText({
                     text: "🗙",
                     tabId: tabId
@@ -496,6 +514,24 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                 });
                 chrome.browserAction.setBadgeBackgroundColor({
                     color: "#ff6961",
+                    tabId: tabId
+                }, function() {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
+                });
+            } else if (anchorFound) {
+                badgeTitle = "The current page URL was not found in the database, but it matches a hydownloader anchor.\n\n"+badgeTitle;
+                chrome.browserAction.setBadgeText({
+                    text: "⚓",
+                    tabId: tabId
+                }, function() {
+                    if (chrome.runtime.lastError) {
+                        console.log(chrome.runtime.lastError.message);
+                    }
+                });
+                chrome.browserAction.setBadgeBackgroundColor({
+                    color: "#5555ff",
                     tabId: tabId
                 }, function() {
                     if (chrome.runtime.lastError) {
@@ -515,7 +551,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                         }
                     });
                 });
-                badgeTitle = "There are no files with the current page URL in Hydrus.\n\n"+badgeTitle;
+                badgeTitle = "There are no files with the current page URL in the database.\n\n"+badgeTitle;
             }
             chrome.browserAction.setTitle({
                 title: badgeTitle,
@@ -531,37 +567,66 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
 
 function updateBadge(tabId, changeInfo, tab) {
     chrome.storage.sync.get({
-        ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR
+        ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
+        PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(opts) {
         let badgeTitle = DEFAULT_BADGE_TITLE;
         if (is_valid_url_for_lookup(tab.url, false)) {
             withCurrentClientCredentials(function(items) {
-                urlInfoLookup(tab.url, items.APIURL, items.APIKey, items.NetworkTimeout, function(resp) {
+                urlInfoLookup(tab.url, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, function(resp) {
                     var badgeText = "???";
-                    switch (resp['url_type']) {
-                        case 0:
-                            badgeTitle = "The current page URL is recognized by Hydrus as a post URL.\n\n"+badgeTitle;
-                            badgeText = "Post";
-                            break;
-                        case 1:
-                            badgeTitle = "What.\n"+badgeTitle;
-                            badgeText = "WTF";
-                            break;
-                        case 2:
-                            badgeTitle = "The current page URL is recognized by Hydrus as a file URL.\n\n"+badgeTitle;
-                            badgeText = "File";
-                            break;
-                        case 3:
-                            badgeTitle = "The current page URL is recognized by Hydrus as a gallery URL.\n\n"+badgeTitle;
-                            badgeText = "Gall";
-                            break;
-                        case 4:
-                            badgeTitle = "The current page URL is recognized by Hydrus as a watcher URL.\n\n"+badgeTitle;
-                            badgeText = "Watch";
-                            break;
-                        default:
-                            badgeTitle = "Hydrus does not recognize the current page URL.\n\n"+badgeTitle;
-                            break;
+                    let skipURLFileInfo = false;
+                    if(items.PrimaryAPI === "hydrus")
+                    {
+                        switch (resp['url_type']) {
+                            case 0:
+                                badgeTitle = "The current page URL is recognized by Hydrus as a post URL.\n\n"+badgeTitle;
+                                badgeText = "Post";
+                                break;
+                            case 1:
+                                badgeTitle = "What.\n"+badgeTitle;
+                                badgeText = "WTF";
+                                break;
+                            case 2:
+                                badgeTitle = "The current page URL is recognized by Hydrus as a file URL.\n\n"+badgeTitle;
+                                badgeText = "File";
+                                break;
+                            case 3:
+                                badgeTitle = "The current page URL is recognized by Hydrus as a gallery URL.\n\n"+badgeTitle;
+                                badgeText = "Gall";
+                                break;
+                            case 4:
+                                badgeTitle = "The current page URL is recognized by Hydrus as a watcher URL.\n\n"+badgeTitle;
+                                badgeText = "Watch";
+                                break;
+                            default:
+                                badgeTitle = "Hydrus does not recognize the current page URL.\n\n"+badgeTitle;
+                                break;
+                        }
+                    } else if(items.PrimaryAPI === "hydownloader")
+                    {
+                        let existingSubCount = resp['existing_subscriptions'].length;
+                        if(resp['sub_downloader'] != '')
+                        {
+                            if(existingSubCount > 0)
+                            {
+                                badgeText = "S✓";
+                                skipURLFileInfo = true;
+                            } else
+                            {
+                                badgeText = "Sub";
+                            }
+                            badgeTitle = `The current page is recognized by hydownloader as subscribable, with downloader ${resp['sub_downloader']} and keyword ${resp['sub_keywords']}. There ${existingSubCount === 1 ? "is" : "are"} ${existingSubCount} existing subscription${existingSubCount === 1 ? "" : "s"} for this downloader and keyword.\n\n`+badgeTitle;
+                        }
+                        else if(resp['gallerydl_downloader'] != '')
+                        {
+                            badgeText = "Dl";
+                            badgeTitle = `The current page is recognized by gallery-dl as downloadable, with downloader ${resp['gallerydl_downloader']}.\n\n`+badgeTitle;
+                        }
+                        else
+                        {
+                            badgeTitle = "hydownloader does not recognize the current page URL.\n\n"+badgeTitle;
+                        }
                     }
                     chrome.browserAction.setBadgeText({
                         text: badgeText,
@@ -572,7 +637,7 @@ function updateBadge(tabId, changeInfo, tab) {
                         }
                     });
                     chrome.browserAction.setBadgeBackgroundColor({
-                        color: "#808080",
+                        color: skipURLFileInfo ? "#77dd77" : "#808080",
                         tabId: tabId
                     }, function() {
                         if (chrome.runtime.lastError) {
@@ -587,11 +652,12 @@ function updateBadge(tabId, changeInfo, tab) {
                             console.log(chrome.runtime.lastError.message);
                         }
                     });
-                    updateBadgeWithURLFileInfo(tab.url, tabId, badgeTitle);
+                    if(!skipURLFileInfo) updateBadgeWithURLFileInfo(tab.url, tabId, badgeTitle);
                 }, function(status) {});
             });
         } else {
-            badgeTitle = "The current page URL is not valid for lookup in Hydrus.\n\n"+badgeTitle;
+            let targetAppName = opts.PrimaryAPI === "hydownloader" ? "hydownloader" : "Hydrus";
+            badgeTitle = `The current page URL is not valid for lookup in ${targetAppName}.\n\n`+badgeTitle;
             chrome.browserAction.setTitle({
                 title: badgeTitle,
                 tabId: tabId
@@ -739,12 +805,14 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             });
         });
         return true;
-    } else if (request.what == 'needHyDlSubscriptionUpdate') {
-        //TODO
-    } else if (request.what == 'needHyDlDownloadUpdate') {
-        //TODO
-    } else if (request.what == 'needHyDlStatusUpdate') {
-        //TODO
+    } else if (request.what == "needInstanceUpdate") {
+        withCurrentClientCredentials(function(items) {
+            chrome.runtime.sendMessage({
+                'what': 'updateInstance',
+                'clientID': items.HyDCurrentClient
+            });
+        });
+        return true;
     } else if (request.what == "fileStatusLookup") {
         fileStatusLookup(request.url, request.apiurl, request.apikey, request.timeout, function(response) {
             sendResponse(response);
@@ -769,6 +837,82 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         removeTagFromService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, request.timeout, function(response) {
             sendResponse(response);
         });
+        return true;
+    } else if(request.what == "deleteSubscriptions") {
+        let subsData = JSON.parse(request.subsData);
+        let ids = [];
+        for(let i = 0; i < subsData["existing_subscriptions"].length; ++i)
+        {
+            ids.push(subsData["existing_subscriptions"][i].id);
+        }
+        withCurrentClientCredentials(function(items) {
+            let xhr = new XMLHttpRequest();
+            xhr.open("POST", items.HyDownloaderURL + '/delete_subscriptions', true);
+            xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.timeout = items.NetworkTimeout;
+            xhr.onload = (e) => {
+                if (chrome.runtime.lastError) {
+                    console.log(chrome.runtime.lastError.message);
+                }
+                chrome.runtime.sendMessage({'what': 'updateTabInfo'});
+                if(xhr.status == 200)
+                {
+                    notify_succ({}, 'delsubs_succ', 'Subscriptions deleted', 'Subscriptions deleted!', '');
+                }
+            }
+            xhr.onerror = (e) => {
+                notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (HTTP status: ${xhr.status})`, '');
+            }
+            xhr.ontimeout = (e) => {
+                notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (network timeout)`, '');
+            }
+            xhr.send(JSON.stringify({'ids': ids}));
+        });
+        sendResponse({});
+        return true;
+    } else if(request.what == "addSubscription") {
+        let subsData = JSON.parse(request.subsData);
+        withCurrentClientCredentials(function(items) {
+            customPrompt('Check interval in hours:', '48', function(result) {
+                let interval = Number(result) * 3600;
+                if(interval !== interval || interval < 0.1) return; //nan
+                customPrompt('Additional tags:', '', function(result) {
+                    let newSub = {
+                        "keywords": subsData["sub_keywords"],
+                        "downloader": subsData["sub_downloader"],
+                        "check_interval": interval,
+                        "paused": true
+                    };
+                    if(typeof result == "string" && result.length > 0) {
+                        newSub["additional_data"] = result;
+                    }
+                    let xhr = new XMLHttpRequest();
+                    xhr.open("POST", items.HyDownloaderURL + '/add_or_update_subscriptions', true);
+                    xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
+                    xhr.setRequestHeader("Content-Type", "application/json");
+                    xhr.timeout = items.NetworkTimeout;
+                    xhr.onload = (e) => {
+                        if (chrome.runtime.lastError) {
+                            console.log(chrome.runtime.lastError.message);
+                        }
+                        chrome.runtime.sendMessage({'what': 'updateTabInfo'});
+                        if(xhr.status == 200)
+                        {
+                            notify_succ({}, 'addsub_succ', 'Subscription added', `Subscription with downloader ${subsData["sub_downloader"]} and keyword ${subsData["sub_keywords"]} added!`, '');
+                        }
+                    }
+                    xhr.onerror = (e) => {
+                        notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (HTTP status: ${xhr.status})`, '');
+                    }
+                    xhr.ontimeout = (e) => {
+                        notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (network timeout)`, '');
+                    }
+                    xhr.send(JSON.stringify([newSub]));
+                });
+            });
+        });
+        sendResponse({});
         return true;
     }
 });
@@ -894,19 +1038,30 @@ function try_sub_template(pattern, tab_url_title) {
 function send_cookies(action, cookies, callback) {
     withCurrentClientCredentials(function(items) {
         var ck_xhr = new XMLHttpRequest();
-        ck_xhr.open("POST", items.APIURL + '/manage_cookies/set_cookies', true);
-        ck_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+        let api = "hydrus";
+        let targetAppName = "Hydrus";
+        if(action.hasOwnProperty("api") && action.api == "hydownloader") api = "hydownloader";
+        if(api === "hydrus")
+        {
+            ck_xhr.open("POST", items.APIURL + '/manage_cookies/set_cookies', true);
+            ck_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+        } else if(api === "hydownloader")
+        {
+            targetAppName = "hydownloader";
+            ck_xhr.open("POST", items.HyDownloaderURL + '/set_cookies', true);
+            ck_xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
+        }
         ck_xhr.setRequestHeader("Content-Type", "application/json");
         ck_xhr.onload = (e) => {
                 if (ck_xhr.status == 200) {
                     if(callback === undefined) {
-                        notify_succ(action, 'cookiesend_succ', 'Cookies sent to Hydrus', 'Cookies were successfully sent to Hydrus.', '');
+                        notify_succ(action, 'cookiesend_succ', `Cookies sent to ${targetAppName}`, `Cookies were successfully sent to ${targetAppName}.`, '');
                     } else {
                         callback(true);
                     }
                 } else {
                     if(callback === undefined) {
-                        notify_error(action, 'cookiesend_fail', 'Failed to send cookies to Hydrus', `Failed to send cookies to Hydrus (status: ${ck_xhr.status}). Is Hydrus running and are the necessary API permissions enabled?`, '');
+                        notify_error(action, 'cookiesend_fail', `Failed to send cookies to ${targetAppName}`, `Failed to send cookies to ${targetAppName} (status: ${ck_xhr.status}). Is ${targetAppName} running and is the API set up correctly?`, '');
                     } else {
                         callback(false);
                     }
@@ -915,14 +1070,14 @@ function send_cookies(action, cookies, callback) {
         ck_xhr.timeout = items.NetworkTimeout;
         ck_xhr.ontimeout = (e) => {
             if(callback === undefined) {
-                notify_error(action, 'cookiesend_fail', 'Failed to send cookies to Hydrus', 'Failed to send cookies to Hydrus due to network timeout. Is Hydrus running and are the necessary API permissions enabled?', '');
+                notify_error(action, 'cookiesend_fail', `Failed to send cookies to ${targetAppName}`, `Failed to send cookies to ${targetAppName} due to network timeout. Is ${targetAppName} running and is the API set up correctly?`, '');
             } else {
                 callback(false);
             }
         }
         ck_xhr.onerror = (e) => {
             if(callback === undefined) {
-                notify_error(action, 'cookiesend_fail', 'Failed to send cookies to Hydrus', 'Failed to send cookies to Hydrus due to a network error. Is Hydrus running and are the necessary API permissions enabled?', '');
+                notify_error(action, 'cookiesend_fail', `Failed to send cookies to ${targetAppName}`, `Failed to send cookies to ${targetAppName} due to a network error. Is ${targetAppName} running and is the API set up correctly?`, '');
             } else {
                 callback(false);
             }
@@ -968,6 +1123,9 @@ function associate_url_with_hashes(credentials, url, hashes, action) {
 
 function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_title = {}, highlight_src_on_page) {
     withCurrentClientCredentials((items) => {
+        let api = "hydrus";
+        if(action.hasOwnProperty("api") && action.api === "hydownloader") api = "hydownloader";
+        let targetAppName = api === "hydownloader" ? "hydownloader" : "Hydrus";
         if(action.hasOwnProperty('rewrite_url')) {
             tab_url_title.url = url_to_dl;
             if (!tab_url_title.hasOwnProperty("tabUrl")) tab_url_title.tabUrl = '';
@@ -983,7 +1141,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
                 } else if(error_policy == "fail_silent") {
                     return;
                 } else if(error_policy == "fail_notify") {
-                    notify_error({}, 'fail_rewrite_url', 'Error: failure in rewrite_url', 'The URL was NOT sent to Hydrus. The URL was: '+url_to_dl+'. The failed rule:\n'+JSON.stringify(action.rewrite_url), '');
+                    notify_error({}, 'fail_rewrite_url', 'Error: failure in rewrite_url', `The URL was NOT sent to ${targetAppName}. The URL was: `+url_to_dl+'. The failed rule:\n'+JSON.stringify(action.rewrite_url), '');
                     return;
                 }
             }
@@ -997,11 +1155,12 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
             var cookie_params = {
                     'keep_session_cookies': !(action.hasOwnProperty('keep_session_cookies') && !action.keep_session_cookies),
                     'ignore_cookie_blacklist': action.hasOwnProperty('ignore_cookie_blacklist') && action.ignore_cookie_blacklist,
-                    'ignore_cookie_whitelist': action.hasOwnProperty('ignore_cookie_whitelist') && action.ignore_cookie_whitelist
+                    'ignore_cookie_whitelist': action.hasOwnProperty('ignore_cookie_whitelist') && action.ignore_cookie_whitelist,
+                    'api': api
             };
             download_or_send_cookies('preemptive', cookie_params, {}, url_to_dl, (succ) => {
                 if(!succ) {
-                    notify_error(action, 'preemptive_cookie_fail', `Failed to preemptively send cookies to Hydrus', 'Failed to preemptively send cookies to Hydrus before sending the URL: ${url_to_dl}. The URL will be sent regardless.`, '');
+                    notify_error(action, 'preemptive_cookie_fail', `Failed to preemptively send cookies to ${targetAppName}`, `Failed to preemptively send cookies to ${targetAppName} before sending the URL: ${url_to_dl}. The URL will be sent regardless.`, '');
                 }
                 download_url_internal(items, url_to_dl, tag_page_data, action, prefix, tab_url_title, highlight_src_on_page);
             });
@@ -1012,10 +1171,13 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
 }
 
 function download_url_internal(credentials, url_to_dl, tag_page_data, action, prefix, tab_url_title, highlight_src_on_page) {
+        let api = "hydrus";
+        let targetAppName = api === "hydrus" ? "Hydrus" : "hydownloader";
+        if(action.hasOwnProperty("api") && action.api === "hydownloader") api = "hydownloader";
         chrome.storage.sync.get({
             GalleryWarning: DEFAULT_GALLERY_WARNING
         }, function(opts) {
-            if (opts.GalleryWarning && url_to_dl.indexOf("pixiv.net") == -1) {
+            if (api === "hydrus" && opts.GalleryWarning && url_to_dl.indexOf("pixiv.net") == -1) {
                 urlInfoLookup(url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout, function(resp) {
                     switch (resp['url_type']) {
                         case 3:
@@ -1026,8 +1188,15 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
             }
         });
         var url_xhr = new XMLHttpRequest();
-        url_xhr.open("POST", credentials.APIURL + '/add_urls/add_url', true);
-        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", credentials.APIKey);
+        if(api === "hydrus")
+        {
+            url_xhr.open("POST", credentials.APIURL + '/add_urls/add_url', true);
+            url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", credentials.APIKey);
+        } else if(api === "hydownloader")
+        {
+            url_xhr.open("POST", credentials.HyDownloaderURL + '/add_or_update_urls', true);
+            url_xhr.setRequestHeader("HyDownloader-Access-Key", credentials.HyDownloaderAccessKey);
+        }
         url_xhr.setRequestHeader("Content-Type", "application/json");
         url_xhr.onload = (e) => {
                 if (url_xhr.status == 500) {
@@ -1049,7 +1218,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
             notify_error(action, 'urlerror', 'Error while adding URL', 'Network timeout, URL was: ' + url_to_dl, prefix);
         }
         url_xhr.onerror = (e) => {
-            notify_error(action, 'urlerror', 'Error while adding URL', 'Network error (maybe Hydrus is not running?), URL was: ' + url_to_dl, prefix);
+            notify_error(action, 'urlerror', 'Error while adding URL', `Network error (maybe ${targetAppName} is not running?), URL was: ` + url_to_dl, prefix);
         }
         var req_data = {
             url: url_to_dl
@@ -1082,12 +1251,12 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
                         if(error_policy == "skip_silent") {
 
                         } else if(error_policy == "skip_notify") {
-                            notify_error({}, 'skip_tags_from_url_match', 'Failure in tags_from_url', 'The URL will still be sent to Hydrus. The URL was: '+url_to_dl+'. The failed rule:\n'+JSON.stringify(items[i]), '');
+                            notify_error({}, 'skip_tags_from_url_match', 'Failure in tags_from_url', `The URL will still be sent to ${targetAppName}. The URL was: `+url_to_dl+'. The failed rule:\n'+JSON.stringify(items[i]), '');
                         } else if(error_policy == "fail_silent") {
                             fail_because_of_non_matching_tags_from_url = true;
                         } else if(error_policy == "fail_notify") {
                             fail_because_of_non_matching_tags_from_url = true;
-                            notify_error({}, 'fail_tags_from_url_match', 'Error: failure in tags_from_url', 'The URL was NOT sent to Hydrus. The URL was: '+url_to_dl+'. The failed rule:\n'+JSON.stringify(items[i]), '');
+                            notify_error({}, 'fail_tags_from_url_match', 'Error: failure in tags_from_url', `The URL was NOT sent to ${targetAppName}. The URL was: `+url_to_dl+'. The failed rule:\n'+JSON.stringify(items[i]), '');
                         }
                     }
                 }
@@ -1103,11 +1272,21 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
         }
 
         //Send the request to download the URL, except if we are only updating existing files with tags.
-        if(!(action.hasOwnProperty('update_existing_files_with_tags') && action.update_existing_files_with_tags == 'only')) {
-            url_xhr.send(JSON.stringify(req_data));
+        if(api !== "hydrus" || !(action.hasOwnProperty('update_existing_files_with_tags') && action.update_existing_files_with_tags == 'only')) {
+            if(api === "hydrus")
+            {
+                url_xhr.send(JSON.stringify(req_data));
+            } else if(api === "hydownloader")
+            {
+                let hydlReqData = [{
+                    'url': url_to_dl,
+                    'additional_data': JSON.stringify(req_data)
+                }];
+                url_xhr.send(JSON.stringify(hydlReqData));
+            }
         }
 
-        if(!action.hasOwnProperty('update_existing_files_with_tags') || action.update_existing_files_with_tags != 'no') {
+        if(api === "hydrus" && (!action.hasOwnProperty('update_existing_files_with_tags') || action.update_existing_files_with_tags != 'no')) {
             fileStatusLookup(url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout,
                             url_file_statuses => {
                                 for(var i = 0; i < url_file_statuses.length; i++) {
@@ -2021,9 +2200,9 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
             filter = {
                 'url': url_or_domain
             };
-        } else if (mode != 'all' && !activeTab.hasOwnProperty('url')) {
+        } else if (mode != 'all' && mode != 'send_all' && !activeTab.hasOwnProperty('url')) {
             return;
-        } else if (mode != 'all') {
+        } else if (mode != 'all' && mode != 'send_all') {
             filter = {
                 'url': activeTab.url
             };
@@ -2181,17 +2360,25 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
 
 function close_known_tabs_action(menuData, tabs, action_data) {
     withCurrentClientCredentials(function(items) {
+        let api = "hydrus";
+        let aURL = items.APIURL;
+        let aKey = items.APIKey;
+        if(menuData.hasOwnProperty("api") && menuData.api == "hydownloader")
+        {
+            api = "hydownloader";
+            aURL = items.HyDownloaderURL;
+            aKey = items.HyDownloaderAccessKey;
+        }
         for(let i = 0; i < tabs.length; ++i) {
             if(tabs[i].hasOwnProperty('url')) {
                 let wrapper = function(tabUrl, tabId) {
-                fileStatusLookup(tabUrl, items.APIURL, items.APIKey, items.NetworkTimeout, function(response) {
-                    var inDB = false;
-                    var deleted = false;
-                    for (var i = 0; i < response.length; i++) {
-                        if (response[i]["status"] == 2) inDB = true;
-                        if (response[i]["status"] == 3) deleted = true;
-                    }
-                    if(inDB || deleted) chrome.tabs.remove(tabId, function() {});
+                fileStatusLookup(tabUrl, aURL, aKey, items.NetworkTimeout, function(response) {
+                    let dbStatus = extractDatabaseStatus(api, response);
+                    let inDB = dbStatus[0];
+                    let deleted = dbStatus[1];
+                    let anchorFound = dbStatus[2];
+                    let inHyDownloaderDB = dbStatus[3];
+                    if(inDB || deleted || anchorFound || inHyDownloaderDB) chrome.tabs.remove(tabId, function() {});
                 }, function(status) {})
                 };
                 wrapper(tabs[i].url, tabs[i].id)
@@ -2317,18 +2504,31 @@ function execute_user_action(action_id, action_data) {
                     };
                     wrapper(menuConfig[i]);
                 } else if (a['action'] == 'switch_client') {
-                    function wrapper(menuData) {
-                        setCurrentClient(menuData['client_id'], function() {
-                            chrome.runtime.sendMessage({
-                                'what': 'updateClient',
-                                'clientID': menuData['client_id']
+                    if(!a.hasOwnProperty('api') || a.api === "hydrus")
+                    {
+                        function wrapper(menuData) {
+                            setCurrentClient(menuData['client_id'], function() {
+                                chrome.runtime.sendMessage({
+                                    'what': 'updateClient',
+                                    'clientID': menuData['client_id']
+                                });
+                                notify_succ({}, 'client_changed', 'Default client changed', 'Default client changed to ' + menuData['client_id']);
                             });
-                            notify_succ({}, 'client_changed', 'Default client changed', 'Default client changed to ' + menuData['client_id']);
-                        });
-                    };
-                    wrapper(a);
-                } else if (a['action'] == 'client_management') {
-                    //TODO
+                        };
+                        wrapper(a);
+                    } else if(a.api === "hydownloader")
+                    {
+                        function wrapper(menuData) {
+                            setCurrentInstance(menuData['client_id'], function() {
+                                chrome.runtime.sendMessage({
+                                    'what': 'updateInstance',
+                                    'instanceID': menuData['client_id']
+                                });
+                                notify_succ({}, 'instance_changed', 'Default instance changed', 'Default hydownloader instance changed to ' + menuData['client_id']);
+                            });
+                        };
+                        wrapper(a);
+                    }
                 } else if (a['action'] == 'close_known_tabs') {
                     function wrapper(menuData) {
                         chrome.tabs.query({
@@ -2417,7 +2617,8 @@ var check_autosend_cookies = function(force = false) {
         AutoCookiesDomains: DEFAULT_AUTOCOOKIES_DOMAINS,
         AutoCookiesDays: DEFAULT_AUTOCOOKIES_DAYS,
         AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
-        AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP
+        AutoCookiesShutupAfterFailure: DEFAULT_AUTOCOOKIES_SHUTUP,
+        PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(items) {
         if(items.AutoCookies || force) {
             var currTime = (+new Date());
@@ -2432,7 +2633,7 @@ var check_autosend_cookies = function(force = false) {
                 autoCookieCounter = final_urls.length;
                 autoCookieOK = true;
                 for(var i = 0; i < final_urls.length; ++i) {
-                    download_or_send_cookies('autocookies', {}, {}, final_urls[i].trim(), function(succ) {
+                    download_or_send_cookies('autocookies', {'api': items.PrimaryAPI}, {}, final_urls[i].trim(), function(succ) {
                         autoCookieCounter = autoCookieCounter - 1;
                         autoCookieOK = autoCookieOK && succ;
                         if(autoCookieCounter == 0) {
@@ -2444,17 +2645,22 @@ var check_autosend_cookies = function(force = false) {
                                     });
                                 }
                                 if(items.AutoCookiesNotify) {
+                                    let targetAppName = items.PrimaryAPI === "hydownloader" ? "hydownloader" : "Hydrus";
                                     if(!force) {
-                                        notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were automatically sent to Hydrus according to schedule.', '');
+                                        notify_succ({notify: 'always'}, 'autocookie_succ', `Cookies sent to ${targetAppName}`, `Cookies were automatically sent to ${targetAppName} according to schedule.`, '');
                                     } else {
-                                        notify_succ({notify: 'always'}, 'autocookie_succ', 'Cookies sent to Hydrus', 'Cookies were sent to Hydrus by manually triggering the automatic cookie sender.', '');
+                                        notify_succ({notify: 'always'}, 'autocookie_succ', `Cookies sent to ${targetAppName}`, `Cookies were sent to ${targetAppName} by manually triggering the automatic cookie sender.`, '');
                                     }
                                 }
                             } else {
                                 if(!autoCookiesFailed)
                                 {
+                                    let errorMsg = 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?';
+                                    if(items.PrimaryAPI === "hydownloader") {
+                                        errorMsg = 'Failed to automatically send cookies to hydownloader. Is hydownloader running and are the necessary API permissions enabled?'
+                                    }
                                     if(!force) autoCookiesFailed = true;
-                                    if(!items.AutoCookiesShutupAfterFailure) notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies to Hydrus', 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?', '');
+                                    if(!items.AutoCookiesShutupAfterFailure) notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies', errorMsg, '');
                                 }
                             }
                         }

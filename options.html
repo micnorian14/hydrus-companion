@@ -144,7 +144,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div class="smalltitle"><b>Configuration storage</b></div><br>
             <div id="config-storage-used" style="font-weight:700"></div>
             <br>
-            <div class="smalltitle"><b>API access options</b> <a href="help_basic.html#connectingtohydrus">[Help]</a></div><br>
+            <div class="smalltitle"><b>Hydrus Client API access options</b> <a href="help_basic.html#connectingtohydrus">[Help]</a></div><br>
             <label>API access key: <input type="text" id="APIKey"></label>
             <br>
             <div style="font-size:x-small; font-weight:bold;">Enable all permissions when setting up the API key in the client.</div>
@@ -163,6 +163,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             </div>
             <br>
             <br>
+            <div class="smalltitle"><b>hydownloader API access options</b></div><br>
             <label>hydownloader access key: <input type="text" id="HyDownloaderAccessKey"></label>
             <br>
             <br>
@@ -180,6 +181,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             </div>
             <br>
             <br>
+            <div class="smalltitle"><b>Common API access options</b></div><br>
             <label><input type="checkbox" id="DoNotSyncCurrentClient">Do not sync current client and hydownloader instance IDs</label>
             <div style="font-size:x-small; font-weight:bold;">Only applies if you sync your extension settings across multiple browser installations.
             </div>
@@ -188,9 +190,15 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div style="font-size:x-small; font-weight:bold;">The maximum time to wait for a network request to complete. Value is in milliseconds. 0 means unlimited. Does NOT apply to reverse image lookups, that timeout is configured separately.
             </div>
             <br>
-            <label>hydownloader URL (with port): <input type="text" id="HyDownloaderURL"></label>
+            <label>Lookup API to use:
+            <select id="PrimaryAPI">
+                <option value="hydrus">Hydrus Client API</option>
+                <option value="hydownloader">hydownloader</option>
+            </select>
+            </label>
             <br>
-            <label>hydownloader access key: <input type="text" id="HyDownloaderAccessKey"></label>
+            <div style="font-size:x-small; font-weight:bold;">The API selected here will be used for all file and URL status lookups (inline link lookup, URL status display on the extension icon, etc.).
+            </div>
             <br><br>
             <div class="smalltitle"><b>Menus</b> <a href="help_basic.html#menuconfig">[Help]</a></div><br>
             <b>The default menu configuration does not utilize most of the advanced features. You should review and customize it as you see fit after reading the documentation. <a href="help_reference.html">Click here</a> for a complete reference on all configuration options.</b>
@@ -264,6 +272,8 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <label>Border color (in CSS-compatible format) for content deleted from Hydrus: <input type="text" id="RedBorderColor"></label>
             <br>
             <label>Border color (in CSS-compatible format) for content with both deleted and non-deleted files: <input type="text" id="YellowBorderColor"></label>
+            <br>
+            <label>Border color (in CSS-compatible format) for content matching a hydownloader anchor: <input type="text" id="BlueBorderColor"></label>
             <br><br>
             <label><input type="checkbox" id="AllowOpacity">Decrease opacity of recognized content</label>
             <br><br>
@@ -276,7 +286,8 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <label>Custom CSS for content deleted from Hydrus: <input type="text" id="InlineLookupCSSDeleted"></label>
             <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
             <label>Custom CSS for content with both deleted and non-deleted files: <input type="text" id="InlineLookupCSSMixed"></label>
-            <br>
+            <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
+            <label>Custom CSS for content matching a hydownloader anchor: <input type="text" id="InlineLookupCSSAnchor"></label>
             <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
             <br>
             <label><input type="checkbox" id="SentURLFeedback">Highlight links and images sent to Hydrus (on the active page)</label>

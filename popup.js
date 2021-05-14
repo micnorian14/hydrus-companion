@@ -38,16 +38,13 @@ function updateClientText(resp) {
     }
 }
 
-function updateHyDownloaderSubscriptionText(resp) {
-    //TODO
-}
-
-function updateHyDownloaderDownloadText(resp) {
-    //TODO
-}
-
-function updateHyDownloaderStatusText(resp) {
-    //TODO
+function updateInstanceText(resp) {
+    if (resp.clientID != '') {
+        document.getElementById('hydClientText').textContent = 'Instance ID: ' + resp.instanceID;
+        document.getElementById('hydCurrentClient').classList.remove('hidden');
+    } else {
+        document.getElementById('hydCurrentClient').classList.add('hidden');
+    }
 }
 
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
@@ -62,6 +59,10 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         updateClientText(request);
         sendResponse({});
     } else
+    if (request.what == "updateInstance") {
+        updateInstanceText(request);
+        sendResponse({});
+    } else
     if(request.what == "updateHyDlSubscriptionText") {
         updateHyDownloaderSubscriptionText(request);
         sendResponse({});
@@ -73,6 +74,12 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if(request.what == "updateHyDlStatusText") {
         updateHyDlStatusText(request);
         sendResponse({});
+    }
+    if(request.what == "updateTabInfo") {
+        chrome.tabs.query({
+            active: true,
+            currentWindow: true
+        }, updateCurrTabInfo);
     }
 });
 
@@ -116,10 +123,49 @@ function updateCurrTabInfo(tabs) {
     var tab = tabs[0];
     var tabtype = document.getElementById("tabtype");
     var match = document.getElementById("match");
+    let subinfo = document.getElementById("hydl_subscription_info");
+    let subbuttons = document.getElementById("hydl_subscription_buttons");
+    let delsubbtn = document.getElementById("hydl_del_sub");
     withCurrentClientCredentials(function(items) {
-        urlInfoLookup(tab.url, items.APIURL, items.APIKey, items.NetworkTimeout, function(resp) {
-            match.textContent = "Matches: " + resp["match_name"];
-            tabtype.textContent = "URL type: " + resp["url_type_string"];
+        if(items.PrimaryAPI == "hydownloader") {
+            match.textContent = "Recognized by gallery-dl: no information";
+            tabtype.textContent = "Recognized for subscription: no information";
+        }
+        urlInfoLookup(tab.url, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, function(resp) {
+            if(items.PrimaryAPI == "hydrus")
+            {
+                match.textContent = "Matches: " + resp["match_name"];
+                tabtype.textContent = "URL type: " + resp["url_type_string"];
+                subinfo.classList.add("hidden");
+                subbuttons.classList.add("hidden");
+            } else if(items.PrimaryAPI == "hydownloader")
+            {
+                let gdl = resp["gallerydl_downloader"];
+                let hdl = resp["sub_downloader"];
+                let existingsubs = resp["existing_subscriptions"].length;
+                if(gdl === "") gdl = "no";
+                if(hdl === "") hdl = "no";
+                match.textContent = "Recognized by gallery-dl: "+gdl;
+                tabtype.textContent = "Recognized for subscription: "+hdl;
+                subinfo.textContent = ``
+                if(hdl === "no")
+                {
+                    subinfo.innerHTML = "Not recognized as subscribable by hydownloader";
+                    subinfo.classList.remove("hidden");
+                    subbuttons.classList.add("hidden");
+                } else
+                {
+                    subinfo.innerHTML = `This page is subscribable by hydownloader using the <b>${hdl}</b> downloader, with keyword <b>${resp["sub_keywords"]}</b>. There ${existingsubs === 1 ? "is" : "are"} <b>${existingsubs}</b> existing subscription${existingsubs === 1 ? "" : "s"} for this downloader and keyword.`
+                    subinfo.classList.remove("hidden");
+                    subbuttons.classList.remove("hidden");
+                    subbuttons.dataset.existingSubData = JSON.stringify(resp);
+                    if(existingsubs > 0) {
+                        delsubbtn.classList.remove("hidden");
+                    } else {
+                        delsubbtn.classList.add("hidden");
+                    }
+                }
+            }
         }, function(status) {});
     });
 }
@@ -141,9 +187,24 @@ chrome.tabs.query({
     currentWindow: true
 }, updateCurrTabInfo);
 
+document.getElementById("hydl_add_sub").addEventListener('click', function(ev) {
+    chrome.runtime.sendMessage({
+        what: "addSubscription",
+        subsData: document.getElementById("hydl_subscription_buttons").dataset.existingSubData
+    });
+});
+
+document.getElementById("hydl_del_sub").addEventListener('click', function(ev) {
+    chrome.runtime.sendMessage({
+        what: "deleteSubscriptions",
+        subsData: document.getElementById("hydl_subscription_buttons").dataset.existingSubData
+    });
+});
+
 generate_buttons();
 
 document.getElementById('currentClient').classList.add('hidden');
+document.getElementById('hydCurrentClient').classList.add('hidden');
 document.getElementById('queue').classList.add('hidden');
 
 chrome.runtime.sendMessage({
@@ -157,17 +218,7 @@ chrome.runtime.sendMessage({
 );
 
 chrome.runtime.sendMessage({
-        'what': 'needHyDlSubscriptionUpdate'
-    }
-);
-
-chrome.runtime.sendMessage({
-        'what': 'needHyDlDownloadUpdate'
-    }
-);
-
-chrome.runtime.sendMessage({
-        'what': 'needHyDlStatusUpdate'
+        'what': 'needInstanceUpdate'
     }
 );
 

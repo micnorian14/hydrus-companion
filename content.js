@@ -60,6 +60,7 @@ let customCSSFound = '';
 let customCSSDeleted = '';
 let customCSSMixed = '';
 let customCSSHighlight = '';
+let customCSSAnchor = '';
 let currentHoveredLink = '';
 let currentHoveredImage = '';
 let sentURLFeedback = false;
@@ -71,6 +72,7 @@ let inlineLookupStrict = false;
 let redBorderColor;
 let greenBorderColor;
 let yellowBorderColor;
+let blueBorderColor;
 let opacity;
 let networkTimeout;
 let inlineLookupTempDisabled = false;
@@ -287,7 +289,7 @@ function tempToggleInlineLookup()
     }
 }
 
-function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
+function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
     if (!is_valid_url_for_lookup(url, inlineLookupStrict)) {
         currReqs--;
         return;
@@ -308,7 +310,7 @@ function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
             let replaced = url.replace(from_, to_);
             if(url != replaced) {
                 currReqs++;
-                hydrus_url_lookup(apiurl, apikey, replaced, element, true);
+                hydrus_url_lookup(api, apiurl, apikey, replaced, element, true);
             }
         }
     }
@@ -321,12 +323,12 @@ function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
             timeout: networkTimeout
         },
         function(response) {
-            var inDB = false;
-            var deleted = false;
-            for (var i = 0; i < response.length; i++) {
-                if (response[i]["status"] == 2) inDB = true;
-                if (response[i]["status"] == 3) deleted = true;
-            }
+            let dbStatus = extractDatabaseStatus(api, response);
+            let inDB = dbStatus[0];
+            let deleted = dbStatus[1];
+            let anchorFound = dbStatus[2];
+            let inHyDownloaderDB = dbStatus[3];
+            if(!inDB && !deleted) inDB = inHyDownloaderDB;
             let noCustomStyling = false;
             if (inDB && !deleted) {
                 if (customCSSFound.length > 0) {
@@ -348,6 +350,13 @@ function hydrus_url_lookup(apiurl, apikey, url, element, norepl = false) {
                 } else {
                     noCustomStyling = true;
                     appendToStyle(element, `border-color:${yellowBorderColor} !important`);
+                }
+            } else if(anchorFound) {
+                if (customCSSAnchor.length > 0) {
+                    appendToStyle(element, customCSSAnchor);
+                } else {
+                    noCustomStyling = true;
+                    appendToStyle(element, `border-color:${blueBorderColor} !important`);
                 }
             }
             if (noCustomStyling) {
@@ -374,7 +383,7 @@ function process_lookup_queue() {
             while (lookupQueue.length > 0 && currReqs < limit) {
                 var currItem = lookupQueue.shift();
                 currReqs++;
-                hydrus_url_lookup(items.APIURL, items.APIKey, currItem[0], currItem[1]);
+                hydrus_url_lookup(items.PrimaryAPI, items.PrimaryURL, items.PrimaryKey, currItem[0], currItem[1]);
             }
         });
     }
@@ -851,12 +860,14 @@ ready(function() {
         RedBorderColor: DEFAULT_RED_BORDER_COLOR,
         GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
         YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR,
+        BlueBorderColor: DEFAULT_BLUE_BORDER_COLOR,
         LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP,
         InlineLookupURLStrictMode: DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE,
         InlineLookupCSSFound: DEFAULT_INLINE_LOOKUP_CSS_FOUND,
         InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
         InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
         InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
+        InlineLookupCSSAnchor: DEFAULT_INLINE_LOOKUP_CSS_ANCHOR,
         NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
         InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS,
         InlineLookupBlacklist: DEFAULT_INLINE_LOOKUP_BLACKLIST,
@@ -867,7 +878,8 @@ ready(function() {
         DisableInlineLinks_kohlchan: DEFAULT_DISABLE_INLINE_LINKS_KOHLCHAN,
         DisableInlineLinks_shamikooo: DEFAULT_DISABLE_INLINE_LINKS_SHAMIKOOO,
         DisableInlineLinks_discord: DEFAULT_DISABLE_INLINE_LINKS_DISCORD,
-        ApiCredAutofill: DEFAULT_API_CRED_AUTOFILL
+        ApiCredAutofill: DEFAULT_API_CRED_AUTOFILL,
+        PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(items) {
         networkTimeout = items.NetworkTimeout;
         if (items.InlineLinkLookup) {
@@ -879,10 +891,12 @@ ready(function() {
             redBorderColor = items.RedBorderColor;
             greenBorderColor = items.GreenBorderColor;
             yellowBorderColor = items.YellowBorderColor;
+            blueBorderColor = items.BlueBorderColor;
             inlineLookupStrict = items.InlineLookupURLStrictMode;
             customCSSFound = items.InlineLookupCSSFound.trim();
             customCSSDeleted = items.InlineLookupCSSDeleted.trim();
             customCSSMixed = items.InlineLookupCSSMixed.trim();
+            customCSSAnchor = items.InlineLookupCSSAnchor.trim();
 
             noLinks_4chan = items.DisableInlineLinks_4chan;
             noLinks_8chan = items.DisableInlineLinks_8chan;
@@ -907,7 +921,7 @@ ready(function() {
             blacklist = splitAndCleanRawRegexList(items.InlineLookupBlacklist)
 
             if (inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineLookupPageBlacklist, items.InlineLookupPageWhitelist)) {
-                if (!items.LimitedInlineLinkLookup) {
+                if (!items.LimitedInlineLinkLookup || items.PrimaryAPI == "hydownloader") {
                     startInlineLookup();
                 } else {
                     if (is_valid_url_for_lookup(window.location.href, false)) {
@@ -915,8 +929,8 @@ ready(function() {
                             chrome.runtime.sendMessage({
                                     what: "urlInfoLookup",
                                     url: window.location.href,
-                                    apiurl: items.APIURL,
-                                    apikey: items.APIKey,
+                                    apiurl: items.PrimaryURL,
+                                    apikey: items.PrimaryKey,
                                     timeout: items.NetworkTimeout
                                 },
                                 function(resp) {

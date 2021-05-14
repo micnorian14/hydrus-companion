@@ -119,7 +119,7 @@
         #title,
         #queueTitle,
         #clientTitle,
-        #hydlStatusTitle,
+        #hydClientTitle,
         #currTabTitle {
             text-align: center;
             display: flex;
@@ -131,7 +131,7 @@
 
         #currTabTitle,
         #queueTitle,
-        #hydlStatusTitle,
+        #hydClientTitle,
         #clientTitle {
             font-size: 14px;
         }
@@ -198,8 +198,8 @@
 
         #tabinfo,
         #queue,
-        #hydlStatus,
-        #currentClient {
+        #currentClient,
+        #hydCurrentClient {
             text-align: center;
             margin-bottom: 6px;
         }
@@ -221,6 +221,10 @@
         <div id="clientTitle">Active client</div>
         <div id="clientText"></div>
     </div>
+    <div id="hydCurrentClient">
+        <div id="hydClientTitle">Active hydownloader instance</div>
+        <div id="hydClientText"></div>
+    </div>
     <div id="queue" class="hidden">
         <div id="queueTitle">Queued jobs</div>
         <div id="queueText"></div>
@@ -230,16 +234,10 @@
         <div id="tabtype">URL type: no information</div>
         <div id="match">Matches: no information</div>
         <div id="hydl_subscription_info" class="hidden">Not recognized as subscribable by hydownloader</div>
-        <div id="hydl_downloader_info" class="hidden">Not recognized as downloadable by hydownloader</div>
         <div id="hydl_subscription_buttons" class="hidden">
             <a href="#" id="hydl_add_sub">Add subscription</a>
-            <a href="#" id="hydl_manage_subs">Manage subscriptions</a>
-            <a href="#" id="hydl_del_sub">Delete subscription</a>
+            <a href="#" id="hydl_del_sub">Delete existing subscriptions</a>
         </div>
-    </div>
-    <div id="hydlStatus" class="hidden">
-        <div id="hydlStatusTitle" >hydownloader status</div>
-        <div id="hydlStatusText">No information received about hydownloader</div>
     </div>
     <div id="buttons">
     </div>

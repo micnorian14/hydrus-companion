@@ -377,6 +377,13 @@ function validate_menu_config(raw_text) {
                 menu_error('Menu item has no action: ' + id);
                 return false;
             }
+            if (item.hasOwnProperty('api')) {
+                if(item.api !== "hydownloader" && item.api !== "hydrus")
+                {
+                    menu_error('Menu item has invalid API: ' + id);
+                    return false;
+                }
+            }
             if (item.hasOwnProperty('use_tab_urls'))
             {
                 if(["iqdb", "iqdb3d", "iqdb_saucenao", "saucenao", "simple_lookup"].indexOf(item.action) == -1)
@@ -501,11 +508,6 @@ function validate_menu_config(raw_text) {
             } else if (item.action == 'switch_client') {
                 if (!item.hasOwnProperty('client_id') || typeof item.client_id != 'string') {
                     menu_error('Missing or invalid client ID in ' + id);
-                    return false;
-                }
-            } else if (item.action == 'client_management') { //TODO
-                if (!item.hasOwnProperty('management_action') || typeof item.management_action != 'string') {
-                    menu_error('Missing or invalid management action in ' + id);
                     return false;
                 }
             } else if (item.action == 'close_known_tabs') {
@@ -711,6 +713,7 @@ function save_options() {
                 SauceNaoSendOriginalNoResult: document.getElementById('SauceNaoSendOriginalNoResult').checked,
                 SauceNaoSimilarity: document.getElementById('SauceNaoSimilarity').value,
                 CompactNotifications: document.getElementById('CompactNotifications').checked,
+                PrimaryAPI: document.getElementById('PrimaryAPI').value,
                 InlineLinkLookup: document.getElementById('InlineLinkLookup').checked,
                 InlineLinkContext: document.getElementById('InlineLinkContext').checked,
                 DisableInlineLinks_4chan: document.getElementById('DisableInlineLinks_4chan').checked,
@@ -748,9 +751,11 @@ function save_options() {
                 RedBorderColor: document.getElementById('RedBorderColor').value,
                 GreenBorderColor: document.getElementById('GreenBorderColor').value,
                 YellowBorderColor: document.getElementById('YellowBorderColor').value,
+                BlueBorderColor: document.getElementById('BlueBorderColor').value,
                 InlineLookupCSSFound: document.getElementById('InlineLookupCSSFound').value,
                 InlineLookupCSSDeleted: document.getElementById('InlineLookupCSSDeleted').value,
                 InlineLookupCSSMixed: document.getElementById('InlineLookupCSSMixed').value,
+                InlineLookupCSSAnchor: document.getElementById('InlineLookupCSSAnchor').value,
                 InlineLookupCSSHighlight: document.getElementById('InlineLookupCSSHighlight').value
             }, function() {
                 chrome.storage.local.set({
@@ -811,6 +816,7 @@ let opts = {
             SauceNaoSendOriginalNoResult: DEFAULT_SAUCENAO_SEND_ORIGINAL_NO_RESULT,
             SauceNaoSimilarity: DEFAULT_SAUCENAO_SIMILARITY,
             CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
+            PrimaryAPI: DEFAULT_PRIMARY_API,
             InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
             InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT,
             DisableInlineLinks_4chan: DEFAULT_DISABLE_INLINE_LINKS_4CHAN,
@@ -848,9 +854,11 @@ let opts = {
             RedBorderColor: DEFAULT_RED_BORDER_COLOR,
             GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
             YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR,
+            BlueBorderColor: DEFAULT_BLUE_BORDER_COLOR,
             InlineLookupCSSFound: DEFAULT_INLINE_LOOKUP_CSS_FOUND,
             InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
             InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
+            InlineLookupCSSAnchor: DEFAULT_INLINE_LOOKUP_CSS_ANCHOR,
             InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT
         }
 
@@ -917,6 +925,7 @@ function restore_options(items) {
             }
             document.getElementById('CompactNotifications').checked = items.CompactNotifications;
             document.getElementById('InlineLinkLookup').checked = items.InlineLinkLookup;
+            document.getElementById('PrimaryAPI').value = items.PrimaryAPI;
             document.getElementById('InlineLinkContext').checked = items.InlineLinkContext;
             document.getElementById('DisableInlineLinks_4chan').checked = items.DisableInlineLinks_4chan;
             document.getElementById('DisableInlineLinks_8chan').checked = items.DisableInlineLinks_8chan;
@@ -955,10 +964,12 @@ function restore_options(items) {
             document.getElementById('RedBorderColor').value = items.RedBorderColor;
             document.getElementById('GreenBorderColor').value = items.GreenBorderColor;
             document.getElementById('YellowBorderColor').value = items.YellowBorderColor;
+            document.getElementById('BlueBorderColor').value = items.BlueBorderColor;
             document.getElementById('InlineLookupCSSDeleted').value = items.InlineLookupCSSDeleted;
             document.getElementById('InlineLookupCSSMixed').value = items.InlineLookupCSSMixed;
             document.getElementById('InlineLookupCSSFound').value = items.InlineLookupCSSFound;
             document.getElementById('InlineLookupCSSHighlight').value = items.InlineLookupCSSHighlight;
+            document.getElementById('InlineLookupCSSAnchor').value = items.InlineLookupCSSAnchor;
 }
 
 function restore_options_from_config() {
