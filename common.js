@@ -276,6 +276,7 @@ const action_to_contexts = {
     'get_all_cookies': COOKIES_CONTEXTS,
     'get_current_cookies': COOKIES_CONTEXTS,
     'send_current_cookies': COOKIES_CONTEXTS,
+    'send_all_cookies': COOKIES_CONTEXTS,
     'send_autocookies': COOKIES_CONTEXTS,
     'separator': CONTEXTMENU_CONTEXTS,
     'trigger_shortcut': ALL_CONTEXTS,

@@ -536,7 +536,7 @@ function validate_menu_config(raw_text) {
                     menu_error('The value of the ignore_cookie_whitelist property is invalid in ' + id);
                     return false;
                 }
-            } else if (item.action == 'send_current_cookies') {
+            } else if (item.action == 'send_current_cookies' || item.action == 'send_all_cookies') {
                 if (item.hasOwnProperty('keep_session_cookies') && typeof item.keep_session_cookies != 'boolean') {
                     menu_error('The value of the keep_session_cookies property is invalid in ' + id);
                     return false;

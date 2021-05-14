@@ -145,6 +145,10 @@
                     <td>Send the cookies matching the current URL to Hydrus via the API.</td>
                 </tr>
                 <tr>
+                    <td>send_all_cookies</td>
+                    <td>Send all of your browser's cookies to Hydrus via the API.</td>
+                </tr>
+                <tr>
                     <td>send_autocookies</td>
                     <td>Manually trigger the automatic cookie sender (configured in the options).</td>
                 </tr>
@@ -316,7 +320,7 @@
             <p>They may have an optional <b>keep_session_cookies</b> property with values true or false (default is true). If it is set to true, the expiration date of session cookies (which are set to expire at the end of the browser session and thus are not imported by Hydrus) is overridden to be one year into the future instead of at the end of session, so Hydrus is tricked into importing them. This may help with some sites which require the presence of such cookies to work correctly.</p>
             <p>They may have the optional <b>ignore_cookie_blacklist</b> and <b>ignore_cookie_whitelist</b> properties, see the description of the send_to_hydrus action for more information.</p>
             <p>They may have an optional <b>display_only</b> property with values true or false (default is false). If it is set to true, the generated txt won't be downloaded but instead it will be opened on a new tab. Middle clicking the pop-up button also achieves the same effect. However, this is only supported on Chrome-based browsers, since Firefox doesn't allow extensions to create tabs with data URLs so on Firefox it always downloads the generated txt (retarded security theatre blocking useful functionality once again, who would have thought!?).</p>
-            <h3>The send_current_cookies action</h3>
+            <h3>The send_current_cookies and send_all_cookies actions</h3>
             <p>Same contexts and properties can be used as with the get_current_cookies action, except the <b>display_only</b> property does not apply here. This action can also use the <b>notify</b>
             property as described above.</p>
             <h3>The send_autocookies action</h3>

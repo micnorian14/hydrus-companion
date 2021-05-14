@@ -2120,7 +2120,7 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
                 text += cookie.name + "\t";
                 text += cookie.value + "\n";
                 allcookies += text;
-                if(mode == 'send' || mode == 'autocookies' || mode == 'preemptive') {
+                if(mode == 'send' || mode == 'send_all' || mode == 'autocookies' || mode == 'preemptive') {
                     allcookies_array.push([cookie.name, cookie.value, cookie.domain, cookie.path, Number(expiration_date)]);
                 }
             }
@@ -2129,7 +2129,7 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
                 console.log(chrome.runtime.lastError.message);
             }
 
-            if (mode == 'send' || mode == 'autocookies' || mode == 'preemptive') {
+            if (mode == 'send' || mode == 'send_all' || mode == 'autocookies' || mode == 'preemptive') {
                 send_cookies(menuData, allcookies_array, autosend_callback);
             } else if (open_page) {
                 chrome.tabs.create({
@@ -2393,6 +2393,11 @@ function execute_user_action(action_id, action_data) {
                 } else if (a['action'] == 'send_current_cookies') {
                     function wrapper(menuData) {
                         download_or_send_cookies('send', menuData, action_data);
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'send_all_cookies') {
+                    function wrapper(menuData) {
+                        download_or_send_cookies('send_all', menuData, action_data);
                     };
                     wrapper(a);
                 } else if (a['action'] == 'send_autocookies') {
