@@ -510,6 +510,11 @@ function validate_menu_config(raw_text) {
                     menu_error('Missing or invalid client ID in ' + id);
                     return false;
                 }
+            } else if (item.action == 'set_user_agent') {
+                if (item.hasOwnProperty('user_agent') && typeof item.user_agent != 'string') {
+                    menu_error('The user agent must be a string in ' + id);
+                    return false;
+                }
             } else if (item.action == 'close_known_tabs') {
                 if (item.hasOwnProperty("all_windows")  && typeof item.all_windows != 'boolean') {
                     menu_error('The value of the all_windows property is invalid in ' + id);

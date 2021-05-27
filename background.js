@@ -1734,6 +1734,36 @@ function get_tabs(tab_set, action, action_data, callback)
     }
 }
 
+function set_user_agent(action) {
+    withCurrentClientCredentials(function(items) {
+        let user_agent = navigator.userAgent;
+        if(action.hasOwnProperty('user_agent')) user_agent = action.user_agent;
+        let ua_xhr = new XMLHttpRequest();
+        ua_xhr.open("POST", items.APIURL + '/manage_headers/set_user_agent', true);
+        ua_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+        ua_xhr.setRequestHeader("Content-Type", "application/json");
+        ua_xhr.timeout = items.NetworkTimeout;
+        ua_xhr.onload = (e) => {
+            if(ua_xhr.status == 200)
+            {
+                if(user_agent.length === 0) user_agent = "<Hydrus default>";
+                notify_succ({}, 'ua_succ', 'User agent updated', 'Hydrus user agent set to: '+user_agent, '');
+            } else {
+                notify_error({}, 'ua_fail', 'Failed to set user agent', `Error: HTTP status code: ${ua_xhr.status}`, '');
+            }
+        }
+        ua_xhr.onerror = (e) => {
+            notify_error({}, 'ua_fail', 'Failed to set user agent', `Error: HTTP status code: ${ua_xhr.status}`, '');
+        }
+        ua_xhr.ontimeout = (e) => {
+            notify_error({}, 'ua_fail', 'Failed to set user agent', 'Error: network timeout', '');
+        }
+        ua_xhr.send(JSON.stringify({
+            "user-agent": user_agent
+        }));
+    }, action);
+}
+
 function get_urls_from_data(action, source_data, callback) {
     var res = [];
     var noCallbackAtEnd = false;
@@ -2538,6 +2568,11 @@ function execute_user_action(action_id, action_data) {
                         }, function(tabs) {
                             close_known_tabs_action(menuData, tabs, action_data);
                         });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'set_user_agent') {
+                    function wrapper(menuData) {
+                        set_user_agent(menuData);
                     };
                     wrapper(a);
                 } else if (a['action'] == 'toggle_inline_link_lookup') {

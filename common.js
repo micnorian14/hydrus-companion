@@ -250,6 +250,7 @@ const SEND_TO_HYDRUS_CONTEXTS = ['link', 'image', 'video', 'audio', 'hoverlink',
 const SIMPLE_LOOKUP_CONTEXTS = ["selection", "hidden", "popup", "tab", "link", "image", "video", "audio", "hoverlink", "hoverimage", "inline_link", "inline_link_multiple", "selection"];
 const IQDB_SAUCENAO_CONTEXTS = ["selection", "hidden", "popup", "tab", "link", "image", "hoverlink", "hoverimage", "inline_link", "inline_link_multiple","selection"];
 const SWITCH_CLIENT_CONTEXTS = ["popup", "hidden"];
+const SET_USER_AGENT_CONTEXTS = ["popup", "hidden"];
 const CLOSE_KNOWN_TABS_CONTEXTS = ["popup", "hidden"];
 const TOGGLE_INLINE_CONTEXTS = ["popup", "hidden", "page"];
 const COOKIES_CONTEXTS = ["hidden","popup"];
@@ -272,6 +273,7 @@ const action_to_contexts = {
     'send_selected_tabs': SEND_TAB_CONTEXTS,
     'send_tabs_url_filter': SEND_TAB_CONTEXTS,
     'switch_client': SWITCH_CLIENT_CONTEXTS,
+    'set_user_agent': SET_USER_AGENT_CONTEXTS,
     'close_known_tabs': CLOSE_KNOWN_TABS_CONTEXTS,
     'toggle_inline_link_lookup': TOGGLE_INLINE_CONTEXTS,
     'refresh_inline_link_lookup': TOGGLE_INLINE_CONTEXTS,

@@ -121,6 +121,10 @@
                     <td>Switch the default client.</td>
                 </tr>
                 <tr>
+                    <td>set_user_agent</td>
+                    <td>Set the default user agent that Hydrus shall use.</td>
+                </tr>
+                <tr>
                     <td>close_known_tabs</td>
                     <td>Close tabs whose URLs have files associated with them in Hydrus.</td>
                 </tr>
@@ -310,6 +314,8 @@
             <p>The same <b>tags_from_url</b> and <b>rewrite_url</b> properties can be used as in the send_to_hydrus action, but in this case the fileUrl and tabUrl values are the same.</p>
             <h3>The switch_client action</h3>
             <p>Valid contexts for this action are hidden and popup. If there are multiple clients specified in the options, this will switch the default to the one with the ID set in the (mandatory) <b>client_id</b> property. It may have shortcuts.</p>
+            <h3>The set_user_agent action</h3>
+            <p>Valid contexts for this action are hidden and popup. It may have the <b>user_agent</b> string-valued property which will be set as the Hydrus user agent when the action is activated. Set this to an empty string to make Hydrus reset its user agent to the default value. If this property is not present, the current browser user agent will be sent. It may have shortcuts.</p>
             <h3>The close_known_tabs action</h3>
             <p>Valid contexts for this action are hidden and popup. It may have shortcuts.</p>
             <p>This action may have the <b>all_windows</b> boolean property. If this is set to true, this action will apply to all browser windows instead of just the current one (defaults to false).</p>
