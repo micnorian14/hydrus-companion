@@ -1049,16 +1049,21 @@ function updateFreeSpaceText() {
 
 function test_access() {
     withCurrentClientCredentials(function(items) {
-        var apiver = document.getElementById('apiver');
-        var apistatus = document.getElementById('apistatus');
-        var hydapiver = document.getElementById('hydapiver');
+        let apiver = document.getElementById('apiver');
+        let apistatus = document.getElementById('apistatus');
+        let hydrusver = document.getElementById('hydrusver');
+        let hydapiver = document.getElementById('hydapiver');
 
         var api_ver_xhr = new XMLHttpRequest();
         try {
             api_ver_xhr.open("GET", items.APIURL + '/api_version', true);
             api_ver_xhr.onload = (e) => {
                     if (api_ver_xhr.status == 200) {
-                        apiver.textContent = 'API version: ' + JSON.parse(api_ver_xhr.responseText)["version"];
+                        let resp = JSON.parse(api_ver_xhr.responseText);
+                        apiver.textContent = 'API version: ' + resp["version"];
+                        if(resp.hasOwnProperty('hydrus_version')) {
+                            hydrusver.textContent = 'Hydrus version: ' + resp["hydrus_version"];
+                        }
                     } else {
                         apiver.textContent = `Something went wrong while querying API version (HTTP status code: ${api_ver_xhr.status}), check your API URL and that Hydrus is running!`;
                     }
@@ -1073,6 +1078,7 @@ function test_access() {
             api_ver_xhr.send();
         } catch (error) {
             apiver.textContent = 'Error while querying API version: ' + error;
+            hydrusver.textContent = '';
         }
 
         var api_key_xhr = new XMLHttpRequest();
