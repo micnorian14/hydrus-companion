@@ -28,6 +28,18 @@
                 </tr>
             </table>
             <h3>2.66</h3>
+            <p><b>IMPORTANT: END OF MAINLINE FIREFOX SUPPORT</b>
+            Due to the declining quality and userbase of Firefox and the various user-hostile acts
+            Mozilla has committed in recent years (forced add-on signing, extreme amount of spyware, ads in the browser,
+            idiotic user interface changes, removal of features/options, support of web censorship, etc. - see <a href="https://digdeeper.neocities.org/ghost/mozilla.html">here</a> for more).
+            I will not waste any more time on this browser and urge all current Firefox users to switch to some other browser.
+            <p>While at this time the code should still be compatible with Firefox,
+            no more signed xpi releases will be made. It is ridiculous having to upload my code to Mozilla servers for signing even if I
+            do not want to use their store or any other of their services, so I will no longer do this. Unsigned xpi files are still available, but Firefox
+            is locked down to only allow installing Mozilla-signed xpis.</p>
+            <b>To keep using Hydrus Companion, current Firefox users should switch either to some alternative browser like Vivaldi, Ungoogled Chromium or Brave,
+            or to a Firefox fork that allows installing unsigned addons (LibreWolf and the unbranded builds of Firefox should work).</b>
+            </p>
             <ul>
                 <li>Added fuzzysearch.net as a reverse image search provider</li>
                 <li>Added some defaults to the inline lookup regex blacklist</li>
@@ -44,6 +56,9 @@
                 <li>Added the new use_tab_urls property to the reverse lookup actions. This allows applying reverse lookup to a set of tabs. See the reference for details</li>
                 <li>Support the delay property for simple URL lookups</li>
                 <li>Added new action: send_all_cookies</li>
+                <li>Added new action: set_user_agent</li>
+                <li>API access test now also displays Hydrus version</li>
+                <li>Experimental hydownloader support (docs later)</li>
             </ul>
             <h3>2.65</h3>
             <ul>
