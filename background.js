@@ -878,37 +878,39 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                 let interval = Number(result) * 3600;
                 if(interval !== interval || interval < 0.1) return; //nan
                 customPrompt('Additional tags:', '', function(result) {
-                    let newSub = {
-                        "keywords": subsData["sub_keywords"],
-                        "downloader": subsData["sub_downloader"],
-                        "check_interval": interval,
-                        "paused": true
-                    };
-                    if(typeof result == "string" && result.length > 0) {
-                        newSub["additional_data"] = result;
-                    }
-                    let xhr = new XMLHttpRequest();
-                    xhr.open("POST", items.HyDownloaderURL + '/add_or_update_subscriptions', true);
-                    xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
-                    xhr.setRequestHeader("Content-Type", "application/json");
-                    xhr.timeout = items.NetworkTimeout;
-                    xhr.onload = (e) => {
-                        if (chrome.runtime.lastError) {
-                            console.log(chrome.runtime.lastError.message);
+                    customConfirm('Start paused?', function(shouldPause) {
+                        let newSub = {
+                            "keywords": subsData["sub_keywords"],
+                            "downloader": subsData["sub_downloader"],
+                            "check_interval": interval,
+                            "paused": shouldPause
+                        };
+                        if(typeof result == "string" && result.length > 0) {
+                            newSub["additional_data"] = result;
                         }
-                        chrome.runtime.sendMessage({'what': 'updateTabInfo'});
-                        if(xhr.status == 200)
-                        {
-                            notify_succ({}, 'addsub_succ', 'Subscription added', `Subscription with downloader ${subsData["sub_downloader"]} and keyword ${subsData["sub_keywords"]} added!`, '');
+                        let xhr = new XMLHttpRequest();
+                        xhr.open("POST", items.HyDownloaderURL + '/add_or_update_subscriptions', true);
+                        xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
+                        xhr.setRequestHeader("Content-Type", "application/json");
+                        xhr.timeout = items.NetworkTimeout;
+                        xhr.onload = (e) => {
+                            if (chrome.runtime.lastError) {
+                                console.log(chrome.runtime.lastError.message);
+                            }
+                            chrome.runtime.sendMessage({'what': 'updateTabInfo'});
+                            if(xhr.status == 200)
+                            {
+                                notify_succ({}, 'addsub_succ', 'Subscription added', `Subscription with downloader ${subsData["sub_downloader"]} and keyword ${subsData["sub_keywords"]} added!`, '');
+                            }
                         }
-                    }
-                    xhr.onerror = (e) => {
-                        notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (HTTP status: ${xhr.status})`, '');
-                    }
-                    xhr.ontimeout = (e) => {
-                        notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (network timeout)`, '');
-                    }
-                    xhr.send(JSON.stringify([newSub]));
+                        xhr.onerror = (e) => {
+                            notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (HTTP status: ${xhr.status})`, '');
+                        }
+                        xhr.ontimeout = (e) => {
+                            notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (network timeout)`, '');
+                        }
+                        xhr.send(JSON.stringify([newSub]));
+                    });
                 });
             });
         });
