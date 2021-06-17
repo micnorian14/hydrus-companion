@@ -61,6 +61,7 @@ let customCSSDeleted = '';
 let customCSSMixed = '';
 let customCSSHighlight = '';
 let customCSSAnchor = '';
+let customCSSSubscribed = '';
 let currentHoveredLink = '';
 let currentHoveredImage = '';
 let sentURLFeedback = false;
@@ -73,6 +74,7 @@ let redBorderColor;
 let greenBorderColor;
 let yellowBorderColor;
 let blueBorderColor;
+let silverBorderColor;
 let opacity;
 let networkTimeout;
 let inlineLookupTempDisabled = false;
@@ -328,9 +330,17 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
             let deleted = dbStatus[1];
             let anchorFound = dbStatus[2];
             let inHyDownloaderDB = dbStatus[3];
+            let subscribed = dbStatus[4];
             if(!inDB && !deleted) inDB = inHyDownloaderDB;
             let noCustomStyling = false;
-            if (inDB && !deleted) {
+            if (subscribed) {
+                if (customCSSSubscribed.length > 0) {
+                    appendToStyle(element, customCSSSubscribed);
+                } else {
+                    noCustomStyling = true;
+                    appendToStyle(element, `border-color:${silverBorderColor} !important`);
+                }
+            } else if (inDB && !deleted) {
                 if (customCSSFound.length > 0) {
                     appendToStyle(element, customCSSFound);
                 } else {
@@ -861,6 +871,7 @@ ready(function() {
         GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
         YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR,
         BlueBorderColor: DEFAULT_BLUE_BORDER_COLOR,
+        SilverBorderColor: DEFAULT_SILVER_BORDER_COLOR,
         LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP,
         InlineLookupURLStrictMode: DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE,
         InlineLookupCSSFound: DEFAULT_INLINE_LOOKUP_CSS_FOUND,
@@ -868,6 +879,7 @@ ready(function() {
         InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
         InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
         InlineLookupCSSAnchor: DEFAULT_INLINE_LOOKUP_CSS_ANCHOR,
+        InlineLookupCSSSubscribed: DEFAULT_INLINE_LOOKUP_CSS_SUBSCRIBED,
         NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
         InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS,
         InlineLookupBlacklist: DEFAULT_INLINE_LOOKUP_BLACKLIST,
@@ -892,11 +904,13 @@ ready(function() {
             greenBorderColor = items.GreenBorderColor;
             yellowBorderColor = items.YellowBorderColor;
             blueBorderColor = items.BlueBorderColor;
+            silverBorderColor = items.SilverBorderColor;
             inlineLookupStrict = items.InlineLookupURLStrictMode;
             customCSSFound = items.InlineLookupCSSFound.trim();
             customCSSDeleted = items.InlineLookupCSSDeleted.trim();
             customCSSMixed = items.InlineLookupCSSMixed.trim();
             customCSSAnchor = items.InlineLookupCSSAnchor.trim();
+            customCSSSubscribed = items.InlineLookupCSSSubscribed.trim();
 
             noLinks_4chan = items.DisableInlineLinks_4chan;
             noLinks_8chan = items.DisableInlineLinks_8chan;

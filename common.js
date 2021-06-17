@@ -65,6 +65,7 @@ const DEFAULT_RED_BORDER_COLOR = "red";
 const DEFAULT_GREEN_BORDER_COLOR = "green";
 const DEFAULT_YELLOW_BORDER_COLOR = "yellow";
 const DEFAULT_BLUE_BORDER_COLOR = "blue";
+const DEFAULT_SILVER_BORDER_COLOR = "silver";
 const DEFAULT_ALLOW_INLINE_TAGS = true;
 const DEFAULT_RANDOMIZE_NOTIFICATION_TITLES = false;
 const DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE = false;
@@ -73,6 +74,7 @@ const DEFAULT_INLINE_LOOKUP_CSS_DELETED = '';
 const DEFAULT_INLINE_LOOKUP_CSS_MIXED = '';
 const DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT = '';
 const DEFAULT_INLINE_LOOKUP_CSS_ANCHOR = '';
+const DEFAULT_INLINE_LOOKUP_CSS_SUBSCRIBED = '';
 const DEFAULT_AUTOCOOKIES_SHUTUP = false;
 const DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER = true;
 const DEFAULT_SNOW = false;
@@ -349,7 +351,7 @@ function fileStatusLookup(url, apiurl, apikey, timeout, callback_succ, callback_
         } else if(items.PrimaryAPI == "hydownloader")
         {
             var url_xhr = new XMLHttpRequest();
-            url_xhr.open("POST", apiurl + '/url_file_info', true);
+            url_xhr.open("POST", apiurl + '/url_info', true);
             url_xhr.setRequestHeader("HyDownloader-Access-Key", apikey);
             url_xhr.setRequestHeader("Content-Type", "application/json");
 
@@ -439,6 +441,7 @@ function extractDatabaseStatus(api, response)
     let deleted = false;
     let anchorFound = false;
     let inHyDownloaderDB = false;
+    let subscribed = false;
     if(api == "hydrus")
     {
         for (let i = 0; i < response.length; ++i) {
@@ -448,6 +451,7 @@ function extractDatabaseStatus(api, response)
     } else if(api == "hydownloader")
     {
         anchorFound = response["anchor_info"];
+        subscribed = response["existing_subscriptions"].length > 0;
         for(let i = 0; i < response["known_url_info"].length; ++i)
         {
             const status = response["known_url_info"][i].status;
@@ -456,7 +460,7 @@ function extractDatabaseStatus(api, response)
             inHyDownloaderDB = inHyDownloaderDB || status === 0;
         }
     }
-    return [inDB, deleted, anchorFound, inHyDownloaderDB];
+    return [inDB, deleted, anchorFound, inHyDownloaderDB, subscribed];
 }
 
 function withCurrentClientCredentials(callback, action = {}) {

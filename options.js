@@ -757,11 +757,13 @@ function save_options() {
                 GreenBorderColor: document.getElementById('GreenBorderColor').value,
                 YellowBorderColor: document.getElementById('YellowBorderColor').value,
                 BlueBorderColor: document.getElementById('BlueBorderColor').value,
+                SilverBorderColor: document.getElementById('SilverBorderColor').value,
                 InlineLookupCSSFound: document.getElementById('InlineLookupCSSFound').value,
                 InlineLookupCSSDeleted: document.getElementById('InlineLookupCSSDeleted').value,
                 InlineLookupCSSMixed: document.getElementById('InlineLookupCSSMixed').value,
                 InlineLookupCSSAnchor: document.getElementById('InlineLookupCSSAnchor').value,
-                InlineLookupCSSHighlight: document.getElementById('InlineLookupCSSHighlight').value
+                InlineLookupCSSHighlight: document.getElementById('InlineLookupCSSHighlight').value,
+                InlineLookupCSSSubscribed: document.getElementById('InlineLookupCSSSubscribed').value
             }, function() {
                 chrome.storage.local.set({
                     DoNotSyncCurrentClient: document.getElementById('DoNotSyncCurrentClient').checked,
@@ -860,11 +862,13 @@ let opts = {
             GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
             YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR,
             BlueBorderColor: DEFAULT_BLUE_BORDER_COLOR,
+            SilverBorderColor: DEFAULT_SILVER_BORDER_COLOR,
             InlineLookupCSSFound: DEFAULT_INLINE_LOOKUP_CSS_FOUND,
             InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
             InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
             InlineLookupCSSAnchor: DEFAULT_INLINE_LOOKUP_CSS_ANCHOR,
-            InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT
+            InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
+            InlineLookupCSSSubscribed: DEFAULT_INLINE_LOOKUP_CSS_SUBSCRIBED
         }
 
 let local_opts = {
@@ -970,11 +974,13 @@ function restore_options(items) {
             document.getElementById('GreenBorderColor').value = items.GreenBorderColor;
             document.getElementById('YellowBorderColor').value = items.YellowBorderColor;
             document.getElementById('BlueBorderColor').value = items.BlueBorderColor;
+            document.getElementById('SilverBorderColor').value = items.SilverBorderColor;
             document.getElementById('InlineLookupCSSDeleted').value = items.InlineLookupCSSDeleted;
             document.getElementById('InlineLookupCSSMixed').value = items.InlineLookupCSSMixed;
             document.getElementById('InlineLookupCSSFound').value = items.InlineLookupCSSFound;
             document.getElementById('InlineLookupCSSHighlight').value = items.InlineLookupCSSHighlight;
             document.getElementById('InlineLookupCSSAnchor').value = items.InlineLookupCSSAnchor;
+            document.getElementById('InlineLookupCSSSubscribed').value = items.InlineLookupCSSSubscribed;
 }
 
 function restore_options_from_config() {
