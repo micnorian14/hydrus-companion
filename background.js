@@ -250,6 +250,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
         failId = 'iqdb3fail';
         succId = 'iqdb3succ';
     }
+    let appName = action.hasOwnProperty("api") && action.api === "hydownloader" ? "hydownloader": "Hydrus";
     url_xhr.open("GET", baseUrl + format_params({
         url: u
     }), true);
@@ -314,7 +315,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
                     notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ' response.', prefix);
                 } else {
                     download_url(u, tags_page_data, action, prefix);
-                    notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ' response. The original URL was sent to Hydrus.', prefix);
+                    notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ` response. The original URL was sent to ${appName}.`, prefix);
                 }
                 continue_callback(false);
             } else {
@@ -327,7 +328,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
                         download_url(urls[i], tags_page_data, action, prefix);
                     }
                 }
-                notify_succ(action, succId, 'Successful IQDB lookup', serviceName + ' lookup successful: ' + urls.length.toString() + (urls.length == 1 ? ' URL was sent to Hydrus.' : ' URLs were sent to Hydrus.'), prefix);
+                notify_succ(action, succId, 'Successful IQDB lookup', serviceName + ' lookup successful: ' + urls.length.toString() + (urls.length == 1 ? ` URL was sent to ${appName}.` : ` URLs were sent to ${appName}.`), prefix);
                 continue_callback(true);
             }
     }
@@ -359,6 +360,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
         db: '999',
         url: u
     }), true);
+    let appName = action.hasOwnProperty("api") && action.api === "hydownloader" ? "hydownloader": "Hydrus";
     url_xhr.onload = (e) => {
             var container = elementFromStr('<div/>');
             container.innerHTML = url_xhr.responseText;
@@ -403,7 +405,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
                     notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response.', prefix);
                 } else {
                     download_url(u, tags_page_data, action, prefix);
-                    notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response. The original URL was sent to Hydrus.', prefix);
+                    notify_error(action, "saucenaofail", 'SauceNao lookup failed!', `No good match found or couldn\'t parse SauceNao response. The original URL was sent to ${appName}.`, prefix);
                 }
                 continue_callback(false);
             } else {
@@ -416,7 +418,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
                         download_url(urls[i], tags_page_data, action, prefix);
                     }
                 }
-                notify_succ(action, "saucenaosucc", 'Successful SauceNao lookup', 'SauceNao lookup successful: ' + urls.length.toString() + (urls.length == 1 ? ' URL was sent to Hydrus.' : ' URLs were sent to Hydrus.'), prefix);
+                notify_succ(action, "saucenaosucc", 'Successful SauceNao lookup', 'SauceNao lookup successful: ' + urls.length.toString() + (urls.length == 1 ? ` URL was sent to ${appName}.` : ` URLs were sent to ${appName}.`), prefix);
                 continue_callback(true);
             }
     }
@@ -1463,6 +1465,7 @@ function download_tabs_filter_action(a, tabs, filterText, action_data) {
     var filter = new RegExp(filterText);
     var filtered_tabs = [];
     var filtered_texts = [];
+    let appName = a.hasOwnProperty("api") && a.api === "hydownloader" ? "hydownloader": "Hydrus";
     for (var i = 0; i < tabs.length; i++) {
         if (a['filter_mode'].endsWith('_url')) {
             if (filter.test(tabs[i].url)) {
@@ -1480,7 +1483,7 @@ function download_tabs_filter_action(a, tabs, filterText, action_data) {
         customAlert('No tabs matched the filter!');
     } else {
         if (a['filter_mode'].startsWith('ask_')) {
-            var result = customConfirm('Do you want to proceed with sending the matched tabs to Hydrus?\nThe following ' + filtered_tabs.length.toString() + ' items matched the filter:\n' + filtered_texts.join('\n'),
+            var result = customConfirm(`Do you want to proceed with sending the matched tabs to ${appName}?\nThe following ` + filtered_tabs.length.toString() + ' items matched the filter:\n' + filtered_texts.join('\n'),
                 function(result) {
                     if (result) download_tabs_action(a, filtered_tabs, action_data);
                 });
@@ -1495,6 +1498,7 @@ function download_tabs_action(a, tabs, action_data) {
         customAlert('There are no tabs to download!');
         return;
     }
+    let appName = a.hasOwnProperty("api") && a.api === "hydownloader" ? "hydownloader": "Hydrus";
     var middleClick = action_data.hasOwnProperty('middleClick') && action_data['middleClick'];
     get_tag_page_data_as_needed(a, function(tag_page_data) {
         if (tag_page_data === null) return null;
@@ -1529,12 +1533,12 @@ function download_tabs_action(a, tabs, action_data) {
             if (close_tabs) chrome.tabs.remove(tabs[j].id, function() {});
         }
         if (tabs.length == 1) {
-            notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", "1 tab was sent to Hydrus!", '');
+            notify_succ(a, "tabsdownloaded", `Tabs sent to ${appName}`, `1 tab was sent to ${appName}!`, '');
         } else {
             if (delay == 0) {
-                notify_succ(a, "tabsdownloaded", "Tabs sent to Hydrus", tabs.length.toString() + " tabs were sent to Hydrus!", '');
+                notify_succ(a, "tabsdownloaded", `Tabs sent to ${appName}`, tabs.length.toString() + ` tabs were sent to ${appName}!`, '');
             } else {
-                notify_succ(a, "tabsdownloaded", "Tabs being sent to Hydrus (with delay)", tabs.length.toString() + " tabs are being sent to Hydrus (with delay)!", '');
+                notify_succ(a, "tabsdownloaded", `Tabs being sent to ${appName} (with delay)`, tabs.length.toString() + ` tabs are being sent to ${appName} (with delay)!`, '');
             }
         }
     });
@@ -2037,17 +2041,18 @@ function highlight_url_on_page(url) {
 
 function send_to_hydrus_action(action, urls, tab_urls_and_titles, highlight_src_on_page) {
     var highlight_src_on_page = highlight_src_on_page || false;
+    let appName = action.hasOwnProperty("api") && action.api === "hydownloader" ? "hydownloader": "Hydrus";
     if (urls.length == 0) {
-        notify_error(action, 'no_urls_to_send', 'No URLs to send', 'There were no URLs found to send to Hydrus!');
+        notify_error(action, 'no_urls_to_send', 'No URLs to send', `There were no URLs found to send to ${appName}!`);
         return;
     }
     get_tag_page_data_as_needed(action, function(tag_page_data) {
         if (tag_page_data === null) return null;
         if (urls.length == 1) {
             download_url(urls[0], tag_page_data, action, '', tab_urls_and_titles.length == 0 ? {} : tab_urls_and_titles[0], highlight_src_on_page);
-            if(!action.hasOwnProperty('associate_with_hashes')) notify_succ(action, 'url_sent', 'URL sent to Hydrus', urls[0]);
+            if(!action.hasOwnProperty('associate_with_hashes')) notify_succ(action, 'url_sent', `URL sent to ${appName}`, urls[0]);
         } else {
-            customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ' URLs to Hydrus?\n' + urls.join('\n'), function(result) {
+            customConfirm('Are you sure you want to send the following ' + urls.length.toString() + ` URLs to ${appName}?\n` + urls.join('\n'), function(result) {
                 if (result) {
                     var delay = 0;
                     if (action.hasOwnProperty('delay')) delay = Number(action['delay']) * 1000;
@@ -2066,9 +2071,9 @@ function send_to_hydrus_action(action, urls, tab_urls_and_titles, highlight_src_
                         }
                     }
                     if (delay == 0) {
-                        notify_succ(action, 'urls_sent', 'URLs sent to Hydrus', urls.length.toString() + ' URLs were sent to Hydrus');
+                        notify_succ(action, 'urls_sent', `URLs sent to ${appName}`, urls.length.toString() + ` URLs were sent to ${appName}.`);
                     } else {
-                        notify_succ(action, 'urls_sent', 'URLs being sent to Hydrus (with delay)', urls.length.toString() + ' URLs are being sent to Hydrus (with delay)');
+                        notify_succ(action, 'urls_sent', `URLs being sent to ${appName} (with delay)`, urls.length.toString() + ` URLs are being sent to ${appName} (with delay).`);
                     }
                 }
             });
@@ -2410,7 +2415,8 @@ function close_known_tabs_action(menuData, tabs, action_data) {
                     let deleted = dbStatus[1];
                     let anchorFound = dbStatus[2];
                     let inHyDownloaderDB = dbStatus[3];
-                    if(inDB || deleted || anchorFound || inHyDownloaderDB) chrome.tabs.remove(tabId, function() {});
+                    let subscribed = dbStatus[4];
+                    if(inDB || deleted || anchorFound || inHyDownloaderDB || subscribed) chrome.tabs.remove(tabId, function() {});
                 }, function(status) {})
                 };
                 wrapper(tabs[i].url, tabs[i].id)
@@ -2694,7 +2700,7 @@ var check_autosend_cookies = function(force = false) {
                                 {
                                     let errorMsg = 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?';
                                     if(items.PrimaryAPI === "hydownloader") {
-                                        errorMsg = 'Failed to automatically send cookies to hydownloader. Is hydownloader running and are the necessary API permissions enabled?'
+                                        errorMsg = 'Failed to automatically send cookies to hydownloader. Is hydownloader running?'
                                     }
                                     if(!force) autoCookiesFailed = true;
                                     if(!items.AutoCookiesShutupAfterFailure) notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies', errorMsg, '');
