@@ -42,6 +42,8 @@
             <p>
                 Items may have a <b>visible</b> property. If this is set to false, the menu item will not be shown on the UI (but it will still be active, so you can trigger it via shortcuts).</p>
             <p>
+                Items may have an <b>api</b> property. If this is not present or set to "hydrus", the action will use the Hydrus API. If this is set to "hydownloader", then the hydownloader API will be used. Note that some operations (currently only <b>set_user_agent</b>) may not be supported by hydownloader. These ignore the <b>api</b> property and always use the Hydrus API.</p>
+            <p>
                 Optionally, items with shortcut-supporting contexts can have a <b>shortcuts</b> property, which is an array of integers between 1 and 16 (inclusive). Each number represents the generic shortcut with the same number, which you can set in your browser's extension shortcuts page. Note that the value of this property is always an array of numbers, not a single number (this way you can have multiple shortcuts for the same action). It has to work this way because browser developers won't allow to define entirely new shortcuts after the extension is installed, so you can't just write the key combination you want in the config here (fuck you google and fuck you mozilla!). See the default configuration for examples.</p>
             <p>
                 The value of the <b>contexts</b> key is usually an array (even if there is only one context listed). You can use the special "any" value which means all compatible contexts. Note that for some actions,

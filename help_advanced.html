@@ -134,6 +134,52 @@ parent_id = "outer"</pre>
                     <p>You can use the separator action to make separator lines appear in context menus (menu items will appear in the order they are defined in the configuration). You still need to set a title (though it won't be used).
                         The contexts property works as usual for separators (but you can only use contexts that create right-click menus).
                     </p>
+                    <h3><a id="hydownloader">hydownloader support</a></h3>
+                    <p>hydownloader is an alternative download system for Hydrus. Hydrus Companion is able to connect to the hydownloader API and
+                    most features will work the same way as with the Hydrus API. hydownloader also provides some additional features compared to the Hydrus API, such as adding and removing
+                    subscriptions.
+                    </p>
+                    <p>
+                    Configuring hydownloader API access works the same way as for the Hydrus API: an API URL and an access key must be set in the options.
+                    Multiple hydownloader instances are also supported, the configuration is the same as when using multiple Hydrus clients.
+                    </p>
+                    <p>
+                    Menu actions can use either the hydownloader or Hydrus APIs. This can be configured separately for each action using the
+                    "api" property. If this is not present or is set to "hydrus", then the action will use the Hydrus API. If this is set to "hydownloader",
+                    the action will use the hydownloader API. This means that it is possible to have both Hydrus and hydownloader API access configured at the same time,
+                    with some actions targeting Hydrus and others targeting hydownloader.
+                    </p>
+                    <p>
+                    Some features, most importantly the inline link lookup, link status lookup (on the popup and extension icon) and the automatic cookie sender can only use one API.
+                    You can select which API to use for these features on the options page (this is called the primary API).
+                    </p>
+                    <p>
+                    When the primary API is set to hydownloader, Hydrus Companion will be able to detect gallery pages which can be subscribed.
+                    Opening the extension popup (by clicking on the extension icon) will display info about whether a subscription can be created
+                    from the current page. If there are already existing subscriptions, that information will be shown too.
+                    For recognized pages, subscriptions can be added (or removed) directly from the extension popup (you will be asked some basic parameters like check interval).
+                    </p>
+                    <p>
+                    The inline link lookup and link status information also works slightly differently with hydownloader.
+                    The inline link lookup will recognize and highlight two more link types:
+                    <ul>
+                    <li>Links that match a hydownloader anchor (meaning the exact raw URL is not in the hydownloader database, but hydownloader has downloaded this page or file before and saved its ID as seen).
+                    By default, these will be highlighted with blue.</li>
+                    <li>Links that lead to a gallery page that has an associated subscription in hydownloader.
+                    By default, these will be highlighted with silver.</li>
+                    </ul>
+                    Highlight color and custom CSS is configurable for all link types in the options.
+                    </p>
+                    <p>
+                    The short URL status marks on the extension icon ("???", "Gall.", "✓", etc., see the <a href="help_basic.html#popupicon">basic help</a> for the full list) can also take additional values when hydownloader is the primary API:
+                    <ul>
+                    <li>S✓ (with green background): this is a gallery page that has an associated subscription in hydownloader</li>
+                    <li>Sub: this is a gallery page that can be subscribed (for example by using the button on the extension popup)</li>
+                    <li>Dl: this page or file is recognized by hydownloader as parseable/downloadable</li>
+                    <li>⚓ (with blue background): this page/file matches a hydownloader anchor. Similar to ✓, it means that the exact raw URL is not in the hydownloader database, but hydownloader has downloaded this page or file before and saved its ID as seen.
+                    </li>
+                    </ul>
+                    </p>
         </div>
     </div>
 </body>
