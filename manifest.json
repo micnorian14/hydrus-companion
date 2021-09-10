@@ -25,6 +25,7 @@
       },
       "manifest_version": 2,
       "web_accessible_resources": [
+           "themes/abercrombielive2d/*",
            "themes/alice-mana/*",
            "themes/aurora/*",
            "themes/ariake/*",
@@ -42,6 +43,7 @@
            "themes/laffeylive2d/*",
            "themes/lemalin/*",
            "themes/mouse/*",
+           "themes/northcarolinalive2d/*",
            "themes/poi/*",
            "themes/pout/*",
            "themes/sandy/*",

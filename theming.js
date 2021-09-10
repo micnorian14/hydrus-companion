@@ -30,6 +30,7 @@ chrome.storage.sync.get({
     var rndThemesClean = [];
     var acceptedThemes = [
       'alice mana',
+      'abercrombielive2d',
       'aurora',
       'ariake',
       'avrora',
@@ -49,6 +50,7 @@ chrome.storage.sync.get({
       'lemalin',
       'mouse',
       'night',
+      'northcarolinalive2d',
       'poi',
       'pout',
       'sandy',
@@ -217,6 +219,28 @@ chrome.storage.sync.get({
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
                     var v = new Viewer('themes/unicornlive2d', 'dujiaoshou_6', 780, 600, 40, -110, -50);
+                } catch(error) {
+                    console.log(error);
+                }
+            }
+    } else if(theme == 'abercrombielive2d') {
+        document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/abercrombielive2d/theme.css' type='text/css' media='screen' />"))
+            if(document.getElementById("L2dCanvas")) {
+                console.log("Initializing Live2D...");
+                //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+                try {
+                    var v = new Viewer('themes/abercrombielive2d', 'abeikelongbi_3', 780, 600, 38, -110, -30);
+                } catch(error) {
+                    console.log(error);
+                }
+            }
+    } else if(theme == 'northcarolinalive2d') {
+        document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/northcarolinalive2d/theme.css' type='text/css' media='screen' />"))
+            if(document.getElementById("L2dCanvas")) {
+                console.log("Initializing Live2D...");
+                //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+                try {
+                    var v = new Viewer('themes/northcarolinalive2d', 'beikaluolaina_2', 780, 600, 40, -110, -10);
                 } catch(error) {
                     console.log(error);
                 }
