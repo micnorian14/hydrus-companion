@@ -63,18 +63,6 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         updateInstanceText(request);
         sendResponse({});
     } else
-    if(request.what == "updateHyDlSubscriptionText") {
-        updateHyDownloaderSubscriptionText(request);
-        sendResponse({});
-    } else
-    if(request.what == "updateHyDlDownloadText") {
-        updateHyDlDownloadText(request);
-        sendResponse({});
-    } else
-    if(request.what == "updateHyDlStatusText") {
-        updateHyDlStatusText(request);
-        sendResponse({});
-    }
     if(request.what == "updateTabInfo") {
         chrome.tabs.query({
             active: true,
