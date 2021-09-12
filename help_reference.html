@@ -159,6 +159,10 @@
                     <td>Manually trigger the automatic cookie sender (configured in the options).</td>
                 </tr>
                 <tr>
+                    <td>add_subscription</td>
+                    <td>Add a subscription for the current page (hydownloader only).</td>
+                </tr>
+                <tr>
                     <td>trigger_shortcut</td>
                     <td>Manually trigger one or more shortcuts.</td>
                 </tr>
@@ -333,6 +337,18 @@
             property as described above.</p>
             <h3>The send_autocookies action</h3>
             <p>Valid contexts for this action are popup and hidden.</p>
+            <h3>The add_subscription action</h3>
+            <p>Valid contexts for this action are page, popup and hidden.</p>
+            <p>This action must have the <b>properties</b> key, which is a JSON object containing the subscription properties to be used for subscriptions added with this action.
+            At the very least, you must set the <b>check_interval</b> (number, in seconds) and <b>paused</b> (boolean) properties.</p>
+            <p>Here is an example:</p>
+            <pre>
+[add_subscription_example]
+title = "Add subscription example"
+action = "add_subscription"
+contexts = ["page","popup","hidden"]
+properties = {"check_interval":48000,"paused":true}
+            </pre>
             <h3>The trigger_shortcut action</h3>
             <p>This action can be used with any context and it will pass down any data to the triggered actions, but make sure you only trigger actions that are compatible with whatever contexts you are using. For example you could use this to trigger a 'send link to Hydrus' type of action from the extension popup page but it will just lead to errors as there is no link to send.</p>
             <p>This must have the <b>target_shortcuts</b> property with the same format as the usual <b>shortcuts</b> property. It contains the shortcuts (as numbers) to be triggered.</p>

@@ -256,6 +256,7 @@ const SET_USER_AGENT_CONTEXTS = ["popup", "hidden"];
 const CLOSE_KNOWN_TABS_CONTEXTS = ["popup", "hidden"];
 const TOGGLE_INLINE_CONTEXTS = ["popup", "hidden", "page"];
 const COOKIES_CONTEXTS = ["hidden","popup"];
+const ADD_SUBSCRIPTION_CONTEXTS = ["hidden", "page", "popup"];
 const ALL_CONTEXTS = ["link","image","video","audio","hoverlink","hoverimage","inline_link","inline_link_multiple","page","tab","hidden","popup","selection"];
 const CONTEXTMENU_CONTEXTS = ["link","image","video","audio","page","tab","selection"];
 
@@ -285,6 +286,7 @@ const action_to_contexts = {
     'send_all_cookies': COOKIES_CONTEXTS,
     'send_autocookies': COOKIES_CONTEXTS,
     'separator': CONTEXTMENU_CONTEXTS,
+    'add_subscription': ADD_SUBSCRIPTION_CONTEXTS,
     'trigger_shortcut': ALL_CONTEXTS,
     'none': ALL_CONTEXTS
 };

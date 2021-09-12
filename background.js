@@ -881,37 +881,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                 if(interval !== interval || interval < 0.1) return; //nan
                 customPrompt('Additional tags:', '', function(result) {
                     customConfirm('Start paused?', function(shouldPause) {
-                        let newSub = {
-                            "keywords": subsData["sub_keywords"],
-                            "downloader": subsData["sub_downloader"],
-                            "check_interval": interval,
-                            "paused": shouldPause
-                        };
-                        if(typeof result == "string" && result.length > 0) {
-                            newSub["additional_data"] = result;
-                        }
-                        let xhr = new XMLHttpRequest();
-                        xhr.open("POST", items.HyDownloaderURL + '/add_or_update_subscriptions', true);
-                        xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
-                        xhr.setRequestHeader("Content-Type", "application/json");
-                        xhr.timeout = items.NetworkTimeout;
-                        xhr.onload = (e) => {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError.message);
-                            }
-                            chrome.runtime.sendMessage({'what': 'updateTabInfo'});
-                            if(xhr.status == 200)
-                            {
-                                notify_succ({}, 'addsub_succ', 'Subscription added', `Subscription with downloader ${subsData["sub_downloader"]} and keyword ${subsData["sub_keywords"]} added!`, '');
-                            }
-                        }
-                        xhr.onerror = (e) => {
-                            notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (HTTP status: ${xhr.status})`, '');
-                        }
-                        xhr.ontimeout = (e) => {
-                            notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (network timeout)`, '');
-                        }
-                        xhr.send(JSON.stringify([newSub]));
+                      add_subscription(subsData["sub_downloader"], subsData["sub_keywords"], {}, interval, shouldPause, result)
                     });
                 });
             });
@@ -920,6 +890,53 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         return true;
     }
 });
+
+function add_subscription(downloader, keywords, dataFromConfig, interval, pause, additional_data) {
+  withCurrentClientCredentials(function(items) {
+    let newSub = {
+      "keywords": keywords,
+      "downloader": downloader
+    };
+    if(interval !== undefined) {
+      newSub['check_interval'] = interval
+    }
+    if(pause !== undefined) {
+      newSub['paused'] = pause
+    }
+    if(typeof additional_data == "string" && result.additional_data > 0) {
+        newSub["additional_data"] = additional_data;
+    }
+    if(dataFromConfig !== undefined) {
+      for(const key in dataFromConfig) {
+        if(!newSub.hasOwnProperty(key)) {
+          newSub[key] = dataFromConfig[key];
+        }
+      }
+    }
+    let xhr = new XMLHttpRequest();
+    xhr.open("POST", items.HyDownloaderURL + '/add_or_update_subscriptions', true);
+    xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.timeout = items.NetworkTimeout;
+    xhr.onload = (e) => {
+        if (chrome.runtime.lastError) {
+            console.log(chrome.runtime.lastError.message);
+        }
+        chrome.runtime.sendMessage({'what': 'updateTabInfo'});
+        if(xhr.status == 200)
+        {
+            notify_succ({}, 'addsub_succ', 'Subscription added', `Subscription with downloader ${downloader} and keyword ${keywords} added!`, '');
+        }
+    }
+    xhr.onerror = (e) => {
+        notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (HTTP status: ${xhr.status})`, '');
+    }
+    xhr.ontimeout = (e) => {
+        notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (network timeout)`, '');
+    }
+    xhr.send(JSON.stringify([newSub]));
+  });
+}
 
 chrome.contextMenus.removeAll(function() {
     recreate_menus();
@@ -2486,6 +2503,25 @@ function execute_user_action(action_id, action_data) {
                         });
                     };
                     wrapper(a);
+                } else if (a['action'] == 'add_subscription') {
+                    function wrapper(menuData) {
+                        chrome.tabs.query({
+                          active: true,
+                          currentWindow: true
+                        }, tabs => {
+                          withCurrentClientCredentials(function(items) {
+                            urlInfoLookup(tabs[0].url, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, function(resp) {
+                              const hdl = resp["sub_downloader"];
+                              if(hdl === "") {
+                                notify_error(menuData, 'sub_not_recognized', 'Failed to add subscription!', 'hydownloader does not recognize this page as subscribable!');
+                                return;
+                              }
+                              add_subscription(hdl, resp["sub_keywords"], menuData["properties"]);
+                            }, function(status) {});
+                          });
+                        });
+                    };
+                    wrapper(menuConfig[i]);
                 } else if (a['action'] == 'send_current_tab') {
                     function wrapper(menuData) {
                         get_tabs('current', menuData, action_data, function(tabs){
