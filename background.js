@@ -1168,7 +1168,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
             }
         }
 
-        if(action.hasOwnProperty('associate_with_hashes')) {
+        if(action.hasOwnProperty('associate_with_hashes') && api === "hydrus") {
             associate_url_with_hashes(items, url_to_dl, action.associate_with_hashes, action);
             return;
         }
