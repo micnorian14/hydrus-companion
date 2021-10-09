@@ -48,6 +48,7 @@ chrome.storage.sync.get({
       'laffey2',
       'laffeylive2d',
       'lemalin',
+      'lemalinlive2d',
       'mouse',
       'night',
       'northcarolinalive2d',
@@ -56,6 +57,7 @@ chrome.storage.sync.get({
       'sandy',
       'sanguinius',
       'senko',
+      'shimakazelive2d',
       'stars',
       'unicorn',
       'unicorn2',
@@ -241,6 +243,28 @@ chrome.storage.sync.get({
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
                     var v = new Viewer('themes/northcarolinalive2d', 'beikaluolaina_2', 780, 600, 40, -110, -10);
+                } catch(error) {
+                    console.log(error);
+                }
+            }
+    } else if(theme == 'lemalinlive2d') {
+        document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/lemalinlive2d/theme.css' type='text/css' media='screen' />"))
+            if(document.getElementById("L2dCanvas")) {
+                console.log("Initializing Live2D...");
+                //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+                try {
+                    var v = new Viewer('themes/lemalinlive2d', 'edu_4', 780, 600, 50, -165, 30);
+                } catch(error) {
+                    console.log(error);
+                }
+            }
+    } else if(theme == 'shimakazelive2d') {
+        document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/shimakazelive2d/theme.css' type='text/css' media='screen' />"))
+            if(document.getElementById("L2dCanvas")) {
+                console.log("Initializing Live2D...");
+                //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+                try {
+                    var v = new Viewer('themes/shimakazelive2d', 'daofeng_4', 780, 600, 45, -225, 75);
                 } catch(error) {
                     console.log(error);
                 }
