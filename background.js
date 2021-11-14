@@ -1303,6 +1303,11 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
                     'url': url_to_dl,
                     'additional_data': JSON.stringify(req_data)
                 }];
+                if(action.hasOwnProperty('hydownloader_properties')) {
+                  for(const key in action['hydownloader_properties']) {
+                    hydlReqData[0][key] = action['hydownloader_properties'][key];
+                  }
+                }
                 url_xhr.send(JSON.stringify(hydlReqData));
             }
         }
