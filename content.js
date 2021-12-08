@@ -457,7 +457,7 @@ function highlight_url(url) {
                         highlight_if_match(href, child, url);
                     } else if (child.tagName == "DIV") {
                         if (pixiv) {
-                            if (!child.matches(':first-child') && !child.classList.contains('page-count')) {
+                            if (child.matches(':first-child') && !child.classList.contains('page-count')) {
                                 children_found = true;
                                 highlight_if_match(href, child, url);
                             }
@@ -505,7 +505,7 @@ function do_inline_link_lookups() {
                         e.dataset.hydrus = 'DONE';
                     } else if (e.tagName == "DIV") {
                         if (pixiv) {
-                            if (e.dataset.hydrus != 'DONE' && !e.matches(':first-child') && !e.classList.contains('page-count')) {
+                            if (e.dataset.hydrus != 'DONE' && e.matches(':first-child') && !e.classList.contains('page-count')) {
                                 children_found = true;
                                 queue_for_lookup(href, e);
                                 e.dataset.hydrus = 'DONE';
