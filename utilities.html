@@ -59,6 +59,14 @@
                 <span>This is just a list of the titles of all the tabs in the current window for easy copying.</span><br>
                 <textarea id="CurrentTitles" rows="30" cols="80"></textarea><br><button id="refresh_current_titles">Refresh list</button>
             </div>
+            <div class="expander smalltitle" data-expand-id="inline-debug"><a href="#inline-debug">Inline lookup debug</a></div>
+            <div id="inline-debug" class="hidden">
+                <span>Inline lookup debug.</span><br>
+                <label>URL: <input id="InlineLookupTestURL" type="text" value=""></input></label><br>
+                <button id="TestInlineLookup">Test lookup</button>
+                <div id="InlineLookupDebugResults"></div>
+            </div>
+            </div>
         </div>
     </div>
     <script src="utilities.js"></script>

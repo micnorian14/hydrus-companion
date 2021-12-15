@@ -223,11 +223,28 @@ function do_seq_tagging() {
     });
 }
 
+function test_lookup() {
+  const url = document.getElementById("InlineLookupTestURL").value;
+  withCurrentClientCredentials(function(items) {
+    chrome.runtime.sendMessage({
+              what: "fileStatusLookup",
+              url: url,
+              apiurl: items.PrimaryURL,
+              apikey: items.PrimaryKey,
+              timeout: 2000
+    },
+    function(response) {
+      document.getElementById('InlineLookupDebugResults').innerText = JSON.stringify(response, null, 4);
+    });
+  });
+}
+
 document.getElementById('open_urls').addEventListener('click', open_urls);
 document.getElementById('refresh_current_urls').addEventListener('click', refresh_current_urls);
 document.getElementById('refresh_current_titles').addEventListener('click', refresh_current_titles);
 document.getElementById('html_links').addEventListener('click', html_links);
 document.getElementById('do_seq_tagging').addEventListener('click', do_seq_tagging);
+document.getElementById('TestInlineLookup').addEventListener('click', test_lookup);
 refresh_current_urls();
 refresh_current_titles();
 
