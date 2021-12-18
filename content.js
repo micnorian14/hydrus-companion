@@ -439,13 +439,23 @@ function highlight_if_match(element_url, element, target_url) {
 }
 
 function highlight_url(url) {
-    var pixiv = window.location.href.indexOf('pixiv.net') != -1;
+    const pixiv = window.location.href.indexOf('pixiv.net') != -1;
+    const deviantart = window.location.href.indexOf('deviantart.com') != -1;
     if(!pixiv) {
         document.querySelectorAll("img").forEach(elem => {
                 if (elem.parentNode.tagName != "A") {
                     highlight_if_match(elem.src, elem, url);
             }
         });
+    }
+    if(deviantart) {
+      document.querySelectorAll("section").forEach(elem => {
+        [...elem.children].forEach(e => {
+          if (e.tagName == "A") {
+            highlight_if_match(e.href, elem, url);
+          }
+        });
+      });
     }
     document.querySelectorAll("a").forEach(elem => {
             var children_found = false;
@@ -481,7 +491,8 @@ function highlight_url(url) {
 
 function do_inline_link_lookups() {
     if(inlineLookupTempDisabled) return;
-    var pixiv = window.location.href.indexOf('pixiv.net') != -1;
+    const pixiv = window.location.href.indexOf('pixiv.net') != -1;
+    const deviantart = window.location.href.indexOf('deviantart.com') != -1;
     if(!pixiv) {
         document.querySelectorAll("img").forEach(elem => {
             if (elem.dataset.hydrus != 'DONE') {
@@ -491,6 +502,17 @@ function do_inline_link_lookups() {
                 }
             }
         });
+    }
+    if(deviantart) {
+      document.querySelectorAll("section").forEach(elem => {
+        if (elem.dataset.hydrus != 'DONE') {
+          [...elem.children].forEach(e => {
+            if (e.tagName == "A") {
+              queue_for_lookup(e.href, elem);
+            }
+          });
+        }
+      });
     }
     document.querySelectorAll("a").forEach(elem => {
         if (elem.dataset.hydrus != 'DONE') {
