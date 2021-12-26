@@ -142,7 +142,7 @@ function do_seq_tagging() {
         var local_tag_services = document.getElementById("HashLocalTagservices").value.split(",");
         var remote_tag_services = document.getElementById("HashRemoteTagservices").value.split(",");
         var start = document.getElementById("HashStart").value;
-        var hashes = document.getElementById("Hashes").value.split("\n");
+        var hashes = document.getElementById("Hashes").value.replace(/^sha256:/gm,"").split("\n");
         var namespace = document.getElementById("HashNamespace").value.trim();
         chrome.storage.sync.set({
             SeqTReplaceExisting: replace_existing,
