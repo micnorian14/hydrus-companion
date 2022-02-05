@@ -591,32 +591,40 @@ function set_up_inline_links_shamiko(id, title) {
 
 function set_up_inline_links_4chan(id, title) {
     document.querySelectorAll(".file-info").forEach(elem => {
-        var u = elem.querySelector("a:first-of-type").href;
-        elem.append(" ");
-        let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
-        linkElem.addEventListener('click', function(ev) {
-            var tags = [];
-            let subj = document.querySelectorAll(".subject")[0].textContent.length;
-            if (subj.length > 0) tags.push('thread:' + subj);
-            inline_link_download(id, u, tags);
-            ev.preventDefault();
-        });
-        elem.append(linkElem);
+      try {
+          var u = elem.querySelector("a:first-of-type").href;
+          elem.append(" ");
+          let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
+          linkElem.addEventListener('click', function(ev) {
+              var tags = [];
+              let subj = document.querySelectorAll(".subject")[0].textContent.length;
+              if (subj.length > 0) tags.push('thread:' + subj);
+              inline_link_download(id, u, tags);
+              ev.preventDefault();
+          });
+          elem.append(linkElem);
+        } catch(e) {
+          console.log("Error while setting up inline links", e)
+        }
     });
     if (document.querySelectorAll(".file-info").length == 0) {
         document.querySelectorAll(".file").forEach(elem => {
-            var u = elem.querySelector("a:first-of-type").href;
-            if (u.startsWith("//")) u = "https:" + u;
-            elem.append(" ");
-            let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
-            linkElem.addEventListener('click', function(ev) {
-                var tags = [];
-                let subj = document.querySelectorAll(".subject")[0].textContent;
-                if (subj.length > 0) tags.push('thread:' + subj);
-                inline_link_download(id, u, tags);
-                ev.preventDefault();
-            }, true);
-            elem.append(linkElem);
+            try {
+              var u = elem.querySelector("a:first-of-type").href;
+              if (u.startsWith("//")) u = "https:" + u;
+              elem.append(" ");
+              let linkElem = elementFromStr('<a href="#">[' + title + ']</a>');
+              linkElem.addEventListener('click', function(ev) {
+                  var tags = [];
+                  let subj = document.querySelectorAll(".subject")[0].textContent;
+                  if (subj.length > 0) tags.push('thread:' + subj);
+                  inline_link_download(id, u, tags);
+                  ev.preventDefault();
+              }, true);
+              elem.append(linkElem);
+            } catch(e) {
+              console.log("Error while setting up inline links", e)
+            }
         });
     }
 }
