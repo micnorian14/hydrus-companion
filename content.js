@@ -716,7 +716,7 @@ function set_up_inline_links_kohl(id, title) {
 }
 
 function set_up_inline_links_discord(ids, titles) {
-    document.querySelectorAll(".container-1ov-mD").forEach(elem => {
+    document.querySelectorAll(".container-2sjPya").forEach(elem => {
         if (elem.dataset.hydrusDiscord == 'DONE') return;
         let rawUrls = [];
         elem.querySelectorAll("video:not(.emoji):not(.embedVideoImageComponentInner-2Ujh_1)").forEach(e => {
