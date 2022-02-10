@@ -444,11 +444,14 @@ function extractDatabaseStatus(api, response)
     let anchorFound = false;
     let inHyDownloaderDB = false;
     let subscribed = false;
+    let deletedDuplicate = false;
     if(api == "hydrus")
     {
         for (let i = 0; i < response.length; ++i) {
             if (response[i]["status"] == 2) inDB = true;
             if (response[i]["status"] == 3) deleted = true;
+            console.log("[HC] file note:"+response[i]["note"])
+            if (response[i]["note"].toLowerCase().includes("deleted in duplicate filter")) deletedDuplicate = true;
         }
     } else if(api == "hydownloader")
     {
@@ -462,7 +465,7 @@ function extractDatabaseStatus(api, response)
             inHyDownloaderDB = inHyDownloaderDB || status === 0;
         }
     }
-    return [inDB, deleted, anchorFound, inHyDownloaderDB, subscribed];
+    return [inDB, deleted, anchorFound, inHyDownloaderDB, subscribed, deletedDuplicate];
 }
 
 function withCurrentClientCredentials(callback, action = {}) {

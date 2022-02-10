@@ -331,6 +331,7 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
             let anchorFound = dbStatus[2];
             let inHyDownloaderDB = dbStatus[3];
             let subscribed = dbStatus[4];
+            let deletedDupe = dbStatus[5];
             if(!inDB && !deleted) inDB = inHyDownloaderDB;
             let noCustomStyling = false;
             if (subscribed) {
@@ -348,6 +349,9 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
                     appendToStyle(element, `border-color:${greenBorderColor} !important`);
                 }
             } else if(!inDB && deleted) {
+                if (deletedDupe) {
+                  appendToStyle(element, `border-color:"blue" !important`);//TODO make it configurable
+                } else
                 if (customCSSDeleted.length > 0) {
                     appendToStyle(element, customCSSDeleted);
                 } else {
@@ -355,6 +359,9 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
                     appendToStyle(element, `border-color:${redBorderColor} !important`);
                 }
             } else if(inDB && deleted) {
+                if (deletedDupe) {
+                  appendToStyle(element, `border-color:"blue" !important`);//TODO make it configurable
+                } else
                 if (customCSSMixed.length > 0) {
                     appendToStyle(element, customCSSMixed);
                 } else {
