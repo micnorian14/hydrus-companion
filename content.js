@@ -350,7 +350,8 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
                 }
             } else if(!inDB && deleted) {
                 if (deletedDupe) {
-                  appendToStyle(element, `border-color:"blue" !important`);//TODO make it configurable
+                    noCustomStyling = true;
+                    appendToStyle(element, `border-color:"blue" !important`);//TODO make it configurable
                 } else
                 if (customCSSDeleted.length > 0) {
                     appendToStyle(element, customCSSDeleted);
@@ -360,7 +361,8 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
                 }
             } else if(inDB && deleted) {
                 if (deletedDupe) {
-                  appendToStyle(element, `border-color:"blue" !important`);//TODO make it configurable
+                    noCustomStyling = true;
+                    appendToStyle(element, `border-color:"blue" !important`);//TODO make it configurable
                 } else
                 if (customCSSMixed.length > 0) {
                     appendToStyle(element, customCSSMixed);
