@@ -2669,6 +2669,22 @@ function execute_user_action(action_id, action_data) {
                         });
                     };
                     wrapper(a);
+                } else if (a['action'] == 'restore_rightclick') {
+                    function wrapper(menuData) {
+                        let filter = {
+                          active: true,
+                          currentWindow: true
+                        }
+                        chrome.tabs.query(filter, tabs => {
+                            if (chrome.runtime.lastError) {
+                                console.log(chrome.runtime.lastError);
+                            } //fuck you, firefox
+                            chrome.tabs.sendMessage(tabs[0].id, {
+                                what: "restoreRightClick"
+                            });
+                        });
+                    };
+                    wrapper(a);
                 } else if (a['action'] == 'get_all_cookies') {
                     function wrapper(menuData) {
                         download_or_send_cookies('all', menuData, action_data);

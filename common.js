@@ -280,6 +280,7 @@ const action_to_contexts = {
     'close_known_tabs': CLOSE_KNOWN_TABS_CONTEXTS,
     'toggle_inline_link_lookup': TOGGLE_INLINE_CONTEXTS,
     'refresh_inline_link_lookup': TOGGLE_INLINE_CONTEXTS,
+    'restore_rightclick': TOGGLE_INLINE_CONTEXTS,
     'get_all_cookies': COOKIES_CONTEXTS,
     'get_current_cookies': COOKIES_CONTEXTS,
     'send_current_cookies': COOKIES_CONTEXTS,

@@ -52,6 +52,18 @@ function getSelectionHTML() {
     }
 }
 
+function bringBackDefault(event) {
+  event.returnValue = true;
+  event.stopPropagation && event.stopPropagation();
+}
+
+function restoreRightClick() {
+  let elements = document.getElementsByTagName("*");
+  for(let id = 0; id < elements.length; ++id) {
+    elements[id].addEventListener("contextmenu", bringBackDefault, true);
+  }
+}
+
 let waitingForCredentialsFillIn = false;
 let fillInDisabled = false;
 let blacklist = [];
@@ -154,6 +166,8 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         if(sentURLFeedback) {
             highlight_url(request.url);
         }
+    } else if (request.what == "restoreRightClick") {
+      restoreRightClick();
     } else if (request.what == "confirm") {
         sendResponse({
             result: window.confirm(request.text)

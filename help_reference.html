@@ -139,6 +139,10 @@
                     <td>Clear and re-do inline link lookup.</td>
                 </tr>
                 <tr>
+                    <td>restore_rightclick</td>
+                    <td>Reset right-click / context menu handlers for the active page, to prevent sites from hijacking right-click.</td>
+                </tr>
+                <tr>
                     <td>get_all_cookies</td>
                     <td>Download (or display) a cookies.txt file with all browser cookies.</td>
                 </tr>
@@ -328,6 +332,8 @@
             <p>This action may have the <b>all_windows</b> boolean property. If this is set to true, this action will apply to all browser windows instead of just the current one (defaults to false).</p>
             <h3>The toggle_inline_link_lookup and refresh_inline_link_lookup actions</h3>
             <p>Valid contexts for these actions are hidden, popup and page. They may have shortcuts. They may have the <b>everywhere</b> property with values true or false (default to false) to toggle or refresh inline link lookup in all tabs instead of just in the active one.</p>
+            <h3>The restore_rightclick action</h3>
+            <p>Valid contexts for this action are hidden, popup and page. It may have shortcuts.</p>
             <h3>The get_all_cookies and get_current_cookies actions</h3>
             <p>Valid contexts for these actions are hidden and popup. They may have shortcuts.</p>
             <p>They may have an optional <b>keep_session_cookies</b> property with values true or false (default is true). If it is set to true, the expiration date of session cookies (which are set to expire at the end of the browser session and thus are not imported by Hydrus) is overridden to be one year into the future instead of at the end of session, so Hydrus is tricked into importing them. This may help with some sites which require the presence of such cookies to work correctly.</p>

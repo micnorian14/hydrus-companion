@@ -561,6 +561,7 @@ function validate_menu_config(raw_text) {
                     return false;
                 }
                 if (!validate_notify(id, item, '')) return false;
+            } else if (item.action == 'restore_rightclick') {
             } else {
                 menu_error('Invalid menu item type: ' + item.type);
                 return false;
