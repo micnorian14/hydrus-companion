@@ -1104,7 +1104,7 @@ function test_access() {
                     }
             };
             api_key_xhr.onerror = (e) => {
-                apistatus.textContent = 'A network error occurred while querying API permissions.'
+                apistatus.textContent = `A network error occurred while querying API permissions. (HTTP status: ${api_key_xhr.status} ${api_key_xhr.statusText})`
             }
             api_key_xhr.timeout = items.NetworkTimeout;
             api_key_xhr.ontimeout = (e) => {
@@ -1128,7 +1128,7 @@ function test_access() {
                     }
                 };
                 hyd_ver_xhr.onerror = (e) => {
-                    hydapiver.textContent = 'A network error occurred while querying hydownloader API version.'
+                    hydapiver.textContent = `A network error occurred while querying hydownloader API version. (HTTP status: ${hyd_ver_xhr.status} ${hyd_ver_xhr.statusText})`
                 }
                 hyd_ver_xhr.timeout = items.NetworkTimeout;
                 hyd_ver_xhr.ontimeout = (e) => {
