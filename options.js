@@ -759,13 +759,17 @@ function save_options() {
                 InlineLookupURLStrictMode: document.getElementById('InlineLookupURLStrictMode').checked,
                 AllowInlineTags: document.getElementById('AllowInlineTags').checked,
                 RedBorderColor: document.getElementById('RedBorderColor').value,
+                RedBorderColorDupe: document.getElementById('RedBorderColorDupe').value,
                 GreenBorderColor: document.getElementById('GreenBorderColor').value,
                 YellowBorderColor: document.getElementById('YellowBorderColor').value,
+                YellowBorderColorDupe: document.getElementById('YellowBorderColorDupe').value,
                 BlueBorderColor: document.getElementById('BlueBorderColor').value,
                 SilverBorderColor: document.getElementById('SilverBorderColor').value,
                 InlineLookupCSSFound: document.getElementById('InlineLookupCSSFound').value,
                 InlineLookupCSSDeleted: document.getElementById('InlineLookupCSSDeleted').value,
                 InlineLookupCSSMixed: document.getElementById('InlineLookupCSSMixed').value,
+                InlineLookupCSSDeletedDupe: document.getElementById('InlineLookupCSSDeletedDupe').value,
+                InlineLookupCSSMixedDupe: document.getElementById('InlineLookupCSSMixedDupe').value,
                 InlineLookupCSSAnchor: document.getElementById('InlineLookupCSSAnchor').value,
                 InlineLookupCSSHighlight: document.getElementById('InlineLookupCSSHighlight').value,
                 InlineLookupCSSSubscribed: document.getElementById('InlineLookupCSSSubscribed').value
@@ -864,13 +868,17 @@ let opts = {
             InlineLookupURLStrictMode: DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE,
             LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP,
             RedBorderColor: DEFAULT_RED_BORDER_COLOR,
+            RedBorderColorDupe: DEFAULT_RED_BORDER_COLOR,
             GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
             YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR,
+            YellowBorderColorDupe: DEFAULT_YELLOW_BORDER_COLOR,
             BlueBorderColor: DEFAULT_BLUE_BORDER_COLOR,
             SilverBorderColor: DEFAULT_SILVER_BORDER_COLOR,
             InlineLookupCSSFound: DEFAULT_INLINE_LOOKUP_CSS_FOUND,
             InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
             InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
+            InlineLookupCSSMixedDupe: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
+            InlineLookupCSSDeletedDupe: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
             InlineLookupCSSAnchor: DEFAULT_INLINE_LOOKUP_CSS_ANCHOR,
             InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
             InlineLookupCSSSubscribed: DEFAULT_INLINE_LOOKUP_CSS_SUBSCRIBED
@@ -976,12 +984,16 @@ function restore_options(items) {
             document.getElementById('LimitedInlineLinkLookup').checked = items.LimitedInlineLinkLookup;
             document.getElementById('AllowInlineTags').checked = items.AllowInlineTags;
             document.getElementById('RedBorderColor').value = items.RedBorderColor;
+            document.getElementById('RedBorderColorDupe').value = items.RedBorderColorDupe;
             document.getElementById('GreenBorderColor').value = items.GreenBorderColor;
             document.getElementById('YellowBorderColor').value = items.YellowBorderColor;
+            document.getElementById('YellowBorderColorDupe').value = items.YellowBorderColorDupe;
             document.getElementById('BlueBorderColor').value = items.BlueBorderColor;
             document.getElementById('SilverBorderColor').value = items.SilverBorderColor;
             document.getElementById('InlineLookupCSSDeleted').value = items.InlineLookupCSSDeleted;
             document.getElementById('InlineLookupCSSMixed').value = items.InlineLookupCSSMixed;
+            document.getElementById('InlineLookupCSSDeletedDupe').value = items.InlineLookupCSSDeletedDupe;
+            document.getElementById('InlineLookupCSSMixedDupe').value = items.InlineLookupCSSMixedDupe;
             document.getElementById('InlineLookupCSSFound').value = items.InlineLookupCSSFound;
             document.getElementById('InlineLookupCSSHighlight').value = items.InlineLookupCSSHighlight;
             document.getElementById('InlineLookupCSSAnchor').value = items.InlineLookupCSSAnchor;

@@ -450,7 +450,6 @@ function extractDatabaseStatus(api, response)
         for (let i = 0; i < response.length; ++i) {
             if (response[i]["status"] == 2) inDB = true;
             if (response[i]["status"] == 3) deleted = true;
-            console.log("[HC] file note:"+response[i]["note"])
             if (response[i]["note"].toLowerCase().includes("deleted in duplicate filter")) deletedDuplicate = true;
         }
     } else if(api == "hydownloader")

@@ -59,6 +59,8 @@ let urlReplacements = [];
 let customCSSFound = '';
 let customCSSDeleted = '';
 let customCSSMixed = '';
+let customCSSDeletedDupe = '';
+let customCSSMixedDupe = '';
 let customCSSHighlight = '';
 let customCSSAnchor = '';
 let customCSSSubscribed = '';
@@ -71,8 +73,10 @@ let allowOpacity = false;
 let allowBorders = false;
 let inlineLookupStrict = false;
 let redBorderColor;
+let redBorderColorDupe;
 let greenBorderColor;
 let yellowBorderColor;
+let yellowBorderColorDupe;
 let blueBorderColor;
 let silverBorderColor;
 let opacity;
@@ -349,26 +353,36 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
                     appendToStyle(element, `border-color:${greenBorderColor} !important`);
                 }
             } else if(!inDB && deleted) {
-                if (deletedDupe) {
-                    noCustomStyling = true;
-                    appendToStyle(element, `border-color:"blue" !important`);//TODO make it configurable
-                } else
-                if (customCSSDeleted.length > 0) {
-                    appendToStyle(element, customCSSDeleted);
+                if(deletedDupe) {
+                  if (customCSSDeletedDupe.length > 0) {
+                      appendToStyle(element, customCSSDeletedDupe);
+                  } else {
+                      noCustomStyling = true;
+                      appendToStyle(element, `border-color:${redBorderColorDupe} !important`);
+                  }
                 } else {
-                    noCustomStyling = true;
-                    appendToStyle(element, `border-color:${redBorderColor} !important`);
+                  if (customCSSDeleted.length > 0) {
+                      appendToStyle(element, customCSSDeleted);
+                  } else {
+                      noCustomStyling = true;
+                      appendToStyle(element, `border-color:${redBorderColor} !important`);
+                  }
                 }
             } else if(inDB && deleted) {
-                if (deletedDupe) {
-                    noCustomStyling = true;
-                    appendToStyle(element, `border-color:"blue" !important`);//TODO make it configurable
-                } else
-                if (customCSSMixed.length > 0) {
-                    appendToStyle(element, customCSSMixed);
+                if(deletedDupe) {
+                  if (customCSSMixedDupe.length > 0) {
+                      appendToStyle(element, customCSSMixedDupe);
+                  } else {
+                      noCustomStyling = true;
+                      appendToStyle(element, `border-color:${yellowBorderColorDupe} !important`);
+                  }
                 } else {
-                    noCustomStyling = true;
-                    appendToStyle(element, `border-color:${yellowBorderColor} !important`);
+                  if (customCSSMixed.length > 0) {
+                      appendToStyle(element, customCSSMixed);
+                  } else {
+                      noCustomStyling = true;
+                      appendToStyle(element, `border-color:${yellowBorderColor} !important`);
+                  }
                 }
             } else if(anchorFound) {
                 if (customCSSAnchor.length > 0) {
@@ -907,8 +921,10 @@ ready(function() {
         AllowOpacity: DEFAULT_ALLOW_OPACITY,
         AllowBorders: DEFAULT_ALLOW_BORDERS,
         RedBorderColor: DEFAULT_RED_BORDER_COLOR,
+        RedBorderColorDupe: DEFAULT_RED_BORDER_COLOR,
         GreenBorderColor: DEFAULT_GREEN_BORDER_COLOR,
         YellowBorderColor: DEFAULT_YELLOW_BORDER_COLOR,
+        YellowBorderColorDupe: DEFAULT_YELLOW_BORDER_COLOR,
         BlueBorderColor: DEFAULT_BLUE_BORDER_COLOR,
         SilverBorderColor: DEFAULT_SILVER_BORDER_COLOR,
         LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP,
@@ -917,6 +933,8 @@ ready(function() {
         InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
         InlineLookupCSSMixed: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
         InlineLookupCSSDeleted: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
+        InlineLookupCSSMixedDupe: DEFAULT_INLINE_LOOKUP_CSS_MIXED,
+        InlineLookupCSSDeletedDupe: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
         InlineLookupCSSAnchor: DEFAULT_INLINE_LOOKUP_CSS_ANCHOR,
         InlineLookupCSSSubscribed: DEFAULT_INLINE_LOOKUP_CSS_SUBSCRIBED,
         NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
@@ -940,14 +958,18 @@ ready(function() {
             allowBorders = items.AllowBorders;
             sentURLFeedback = items.SentURLFeedback;
             redBorderColor = items.RedBorderColor;
+            redBorderColorDupe = items.RedBorderColorDupe;
             greenBorderColor = items.GreenBorderColor;
             yellowBorderColor = items.YellowBorderColor;
+            yellowBorderColorDupe = items.YellowBorderColorDupe;
             blueBorderColor = items.BlueBorderColor;
             silverBorderColor = items.SilverBorderColor;
             inlineLookupStrict = items.InlineLookupURLStrictMode;
             customCSSFound = items.InlineLookupCSSFound.trim();
             customCSSDeleted = items.InlineLookupCSSDeleted.trim();
             customCSSMixed = items.InlineLookupCSSMixed.trim();
+            customCSSDeletedDupe = items.InlineLookupCSSDeletedDupe.trim();
+            customCSSMixedDupe = items.InlineLookupCSSMixedDupe.trim();
             customCSSAnchor = items.InlineLookupCSSAnchor.trim();
             customCSSSubscribed = items.InlineLookupCSSSubscribed.trim();
 

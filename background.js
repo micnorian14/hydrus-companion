@@ -467,9 +467,14 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
             let deleted = dbStatus[1];
             let anchorFound = dbStatus[2];
             let inHyDownloaderDB = dbStatus[3];
+            let deletedDupe = dbStatus[5];
+            let dupeText = '';
+            if(deletedDupe) {
+              dupeText = ' (some of them from the duplicate filter)';
+            }
             if(!inDB && !deleted) inDB = inHyDownloaderDB;
             if (inDB && deleted) {
-                badgeTitle = "There are both deleted and currently in DB files with the current page URL in the database.\n\n"+badgeTitle;
+                badgeTitle = `There are both deleted${dupeText} and currently in DB files with the current page URL in the database.\n\n`+badgeTitle;
                 chrome.browserAction.setBadgeText({
                     text: "✓|🗙",
                     tabId: tabId
@@ -505,7 +510,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                     }
                 });
             } else if (deleted) {
-                badgeTitle = "There are deleted files with the current page URL in the database.\n\n"+badgeTitle;
+                badgeTitle = `There are deleted${dupeText} files with the current page URL in the database.\n\n`+badgeTitle;
                 chrome.browserAction.setBadgeText({
                     text: "🗙",
                     tabId: tabId
