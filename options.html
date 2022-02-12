@@ -145,14 +145,14 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div id="config-storage-used" style="font-weight:700"></div>
             <br>
             <div class="smalltitle"><b>Hydrus Client API access options</b> <a href="help_basic.html#connectingtohydrus">[Help]</a></div><br>
-            <label>API access key: <input type="text" id="APIKey"></label>
+            <label>API access key: <input type="text" id="APIKey" style="width:100%"></label>
             <br>
             <div style="font-size:x-small; font-weight:bold;">Enable all permissions when setting up the API key in the client.</div>
             <br>
-            <label>API URL (with port): <input type="text" id="APIURL"></label>
+            <label>API URL (with port): <input type="text" id="APIURL" style="width:100%"></label>
             <br>
             <br>
-            <label>Client IDs: <input type="text" id="ClientIDs"> <a href="help_advanced.html#multipleclients">[Help]</a></label>
+            <label>Client IDs: <input type="text" id="ClientIDs" style="width:100%"> <a href="help_advanced.html#multipleclients">[Help]</a></label>
             <br>
             <div style="font-size:x-small; font-weight:bold;">This has no effect and can be left empty unless you use multiple clients. To use multiple clients, enter multiple values into the above three fields, separated by commas. Client IDs will be used to display the active client and for identifying which client to use. Each client must have a unique ID.
             </div>
@@ -164,13 +164,13 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <br>
             <div class="smalltitle"><b>hydownloader API access options</b> <a href="help_advanced.html#hydownloader">[Help]</a></div><br>
-            <label>hydownloader access key: <input type="text" id="HyDownloaderAccessKey"></label>
+            <label>hydownloader access key: <input type="text" id="HyDownloaderAccessKey" style="width:100%"></label>
             <br>
             <br>
-            <label>hydownloader URL (with port): <input type="text" id="HyDownloaderURL"></label>
+            <label>hydownloader URL (with port): <input type="text" id="HyDownloaderURL" style="width:100%"></label>
             <br>
             <br>
-            <label>hydownloader instance IDs: <input type="text" id="HyDClientIDs"> <a href="help_advanced.html#multipleclients">[Help]</a></label>
+            <label>hydownloader instance IDs: <input type="text" id="HyDClientIDs" style="width:100%"> <a href="help_advanced.html#multipleclients">[Help]</a></label>
             <br>
             <div style="font-size:x-small; font-weight:bold;">This has no effect and can be left empty unless you use multiple hydownloader instances. To use multiple hydownloader instances, enter multiple values into the above three fields, separated by commas. Instance IDs will be used to display the active instance and for identifying which instance to use. Each instance must have a unique ID.
             </div>
@@ -288,24 +288,29 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <div style="font-size:x-small; font-weight:bold;">A value of 1.0 means no decrease in opacity at all, while 0.0 means complete transparency.</div>
             <br>
-            <label>Custom CSS for content already in Hydrus: <input type="text" id="InlineLookupCSSFound"></label>
+            <label>Custom CSS for content already in Hydrus: <input type="text" id="InlineLookupCSSFound" style="width:100%")></label>
             <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
-            <label>Custom CSS for content deleted from Hydrus: <input type="text" id="InlineLookupCSSDeleted"></label>
+            <label>Custom CSS for content deleted from Hydrus: <input type="text" id="InlineLookupCSSDeleted" style="width:100%"></label>
             <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
-            <label>Custom CSS for content deleted from Hydrus with the duplicate filter: <input type="text" id="InlineLookupCSSDeletedDupe"></label>
+            <label>Custom CSS for content deleted from Hydrus with the duplicate filter: <input type="text" id="InlineLookupCSSDeletedDupe" style="width:100%"></label>
             <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
-            <label>Custom CSS for content with both deleted and non-deleted files: <input type="text" id="InlineLookupCSSMixed"></label>
+            <label>Custom CSS for content with both deleted and non-deleted files: <input type="text" id="InlineLookupCSSMixed" style="width:100%"></label>
             <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
-            <label>Custom CSS for content with both deleted and non-deleted files, where deletion was done in the duplicate filter: <input type="text" id="InlineLookupCSSMixedDupe"></label>
+            <label>Custom CSS for content with both deleted and non-deleted files, where deletion was done in the duplicate filter: <input type="text" id="InlineLookupCSSMixedDupe" style="width:100%"></label>
             <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
-            <label>Custom CSS for content matching a hydownloader anchor: <input type="text" id="InlineLookupCSSAnchor"></label>
+            <label>Custom CSS for content matching a hydownloader anchor: <input type="text" id="InlineLookupCSSAnchor" style="width:100%"></label>
             <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
-            <label>Custom CSS for content matching a hydownloader subscription: <input type="text" id="InlineLookupCSSSubscribed"></label>
+            <label>Custom CSS for content matching a hydownloader subscription: <input type="text" id="InlineLookupCSSSubscribed" style="width:100%"></label>
             <div style="font-size:x-small; font-weight:bold;">If set, the above color and opacity settings will be ignored.</div>
+            <br>
+            <div style="font-size:small; font-weight:bold;">CSS customization tip</div>
+            <div style="font-size:x-small; font-weight:bold;">The color and opacity settings above generate the following default CSS for styling recognized content:
+            <pre>border-color:VALUE !important;opacity:VALUE !important;border-style:dashed !important;border-width:3px !important</pre> with the
+            chosen color and opacity values substituted in place of <em>VALUE</em>. You can use this as a start for defining your own custom CSS style.</div>
             <br>
             <label><input type="checkbox" id="SentURLFeedback">Highlight links and images sent to Hydrus (on the active page)</label>
             <br><br>
-            <label>Custom CSS for highlighting sent links/images: <input type="text" id="InlineLookupCSSHighlight"></label>
+            <label>Custom CSS for highlighting sent links/images: <input type="text" id="InlineLookupCSSHighlight" style="width:100%"></label>
             <br><br>
             <div class="smalltitle"><b>Site-specific integrations</b> <a href="help_advanced.html#sitespecificintegrations">[Help]</a></div><br>
             <label><input type="checkbox" id="InlineLinkContext">Enable the inline_link and inline_link_multiple contexts (EXPERIMENTAL)</label>
@@ -453,7 +458,7 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <label><input type="checkbox" id="SaveValuesInSequentialTagger">Automatically load the last used settings in the sequential image tagger utility</label>
             <br>
             <br>
-            <label>Add these tags to all content sent to Hydrus: <input type="text" id="AlwaysAddTags"></label>
+            <label>Add these tags to all content sent to Hydrus: <input type="text" id="AlwaysAddTags" style="width:100%"></label>
             <br>
             <div style="font-size:x-small; font-weight:bold;">Format: tag service - tag pairs, separated by the tag input separator (set above). Example: my tags,tag,my tags,another tag,custom tag service,tag
             </div><br>
