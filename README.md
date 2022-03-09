@@ -49,7 +49,7 @@ The source code for this unofficial version is [here](https://github.com/mserajn
 
 0. A nightly/developer or unbranded edition of Firefox is required, since otherwise there is no way to install unsigned addons (fuck you, Mozilla!). Unbranded builds are the same as regular Firefox except for the lack of branding and that you can disable the
 extension signing requirement, see [here](https://wiki.mozilla.org/Add-ons/Extension_Signing#Unbranded_Builds)
-1. Download the latest signed .xpi file from the firefox-xpi subfolder of this repository
+1. Download the latest .xpi file from the firefox-xpi subfolder of this repository
 2. Open the extensions page in Firefox, then use the 'Install Add-on From File...' item from the gear menu
 3. Do the basic setup procedure to connect the extension to Hydrus (see below)
 
