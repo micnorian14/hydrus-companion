@@ -39,13 +39,21 @@ Fuck you Google go die in a fucking fire and rot in hell.
 I don't control this version and don't review the code, however the uploader did ask me before publishing and it is being published with my approval. The only change from the original version found in this repo should be the removal of some offensive language to avoid being banned by oversensitive Google reviewers. The version number might also be slightly different due to technical reasons.
 The source code for this unofficial version is [here](https://github.com/mserajnik/hydrus-companion-unofficial).~~
 
-## Installation on Firefox (signed xpi)
+## Firefox (unsupported)
 
-0. Download the latest signed .xpi file from the firefox-xpi subfolder of this repository
-1. Open the extensions page in Firefox, then use the 'Install Add-on From File...' item from the gear menu
-2. Do the basic setup procedure to connect the extension to Hydrus (see below)
+### WARNING
 
-## Installation on Firefox (running from git source)
+**Firefox is no longer officially supported.** Since for now the code still appears to work on Firefox, unsigned xpi files are still provided in this repo, but I do not test them and will not be fixing Firefox-specific bugs (but patches are accepted).
+
+### Installation on Firefox (unsigned xpi)
+
+0. A nightly/developer or unbranded edition of Firefox is required, since otherwise there is no way to install unsigned addons (fuck you, Mozilla!). Unbranded builds are the same as regular Firefox except for the lack of branding and that you can disable the
+extension signing requirement, see [here](https://wiki.mozilla.org/Add-ons/Extension_Signing#Unbranded_Builds)
+1. Download the latest signed .xpi file from the firefox-xpi subfolder of this repository
+2. Open the extensions page in Firefox, then use the 'Install Add-on From File...' item from the gear menu
+3. Do the basic setup procedure to connect the extension to Hydrus (see below)
+
+### Installation on Firefox (running from git source)
 
 0. A nightly/developer or unbranded edition of Firefox is required, since otherwise there is no way to install unsigned addons (fuck you, Mozilla!). Unbranded builds are the same as regular Firefox except for the lack of branding and that you can disable the
 extension signing requirement, see [here](https://wiki.mozilla.org/Add-ons/Extension_Signing#Unbranded_Builds)
