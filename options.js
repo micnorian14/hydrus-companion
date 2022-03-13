@@ -397,6 +397,18 @@ function validate_menu_config(raw_text) {
                     return false;
                 }
             }
+            if (item.hasOwnProperty('prefer_tab_url')) {
+                if(["iqdb", "iqdb3d", "iqdb_saucenao", "saucenao"].indexOf(item.action) == -1)
+                {
+                    menu_error('The prefer_tab_url property can only be used with reverse lookup actions, in: ' + id);
+                    return false;
+                }
+                if(["only", "both", "no"].indexOf(item.prefer_tab_url) == -1)
+                {
+                    menu_error('The value of the prefer_tab_url property is invalid in ' + id);
+                    return false;
+                }
+            }
             if (item.hasOwnProperty('enabled') && typeof item.enabled != 'boolean') {
                 menu_error('The value of the enabled property is invalid in ' + id);
                 return false;

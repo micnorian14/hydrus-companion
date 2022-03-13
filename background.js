@@ -238,7 +238,19 @@ function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl,
     url_xhr.send(JSON.stringify(req_data));
 }
 
-function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable_send_original, continue_callback) {
+function get_final_original_urls(action, url, tab_urls_titles)
+{
+  if(action.hasOwnProperty('prefer_tab_url') && tab_urls_titles.length > 0) {
+    if(action.prefer_tab_url == "only") {
+      return [tab_urls_titles[0].tabUrl];
+    } else if(action.prefer_tab_url == "both") {
+      return [url, tab_urls_titles[0].tabUrl];
+    }
+  }
+  return [url];
+}
+
+function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable_send_original, tab_urls_titles, continue_callback) {
     var url_xhr = new XMLHttpRequest();
     var baseUrl = 'https://iqdb.org/';
     var serviceName = 'IQDB';
@@ -314,7 +326,10 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
                 if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original) {
                     notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ' response.', prefix);
                 } else {
-                    download_url(u, tags_page_data, action, prefix);
+                    const original_urls = get_final_original_urls(action, u, tab_urls_titles);
+                    for(let uu of original_urls) {
+                      download_url(uu, tags_page_data, action, prefix);
+                    }
                     notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ` response. The original URL was sent to ${appName}.`, prefix);
                 }
                 continue_callback(false);
@@ -336,7 +351,10 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
         if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original) {
             notify_error(action, failId, serviceName + ' lookup failed!', 'Network error.', prefix);
         } else {
-            download_url(u, tags_page_data, action, prefix);
+            const original_urls = get_final_original_urls(action, u, tab_urls_titles);
+            for(let uu of original_urls) {
+              download_url(uu, tags_page_data, action, prefix);
+            }
             notify_error(action, failId, serviceName + ' lookup failed!', 'Network error.', prefix);
         }
         continue_callback(false);
@@ -346,7 +364,10 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
         if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original) {
             notify_error(action, failId, serviceName + ' lookup failed!', 'Network timeout.', prefix);
         } else {
-            download_url(u, tags_page_data, action, prefix);
+            const original_urls = get_final_original_urls(action, u, tab_urls_titles);
+            for(let uu of original_urls) {
+              download_url(uu, tags_page_data, action, prefix);
+            }
             notify_error(action, failId, serviceName + ' lookup failed!', 'Network timeout.', prefix);
         }
         continue_callback(false);
@@ -354,7 +375,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
     url_xhr.send();
 }
 
-function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_original, continue_callback) {
+function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_original, tab_urls_titles, continue_callback) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("GET", 'https://saucenao.com/search.php' + format_params({
         db: '999',
@@ -404,7 +425,10 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
                 if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult) || disable_send_original) {
                     notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response.', prefix);
                 } else {
-                    download_url(u, tags_page_data, action, prefix);
+                    const original_urls = get_final_original_urls(action, u, tab_urls_titles);
+                    for(let uu of original_urls) {
+                      download_url(uu, tags_page_data, action, prefix);
+                    }
                     notify_error(action, "saucenaofail", 'SauceNao lookup failed!', `No good match found or couldn\'t parse SauceNao response. The original URL was sent to ${appName}.`, prefix);
                 }
                 continue_callback(false);
@@ -426,7 +450,10 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
         if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult) || disable_send_original) {
             notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'Network error.', prefix);
         } else {
-            download_url(u, tags_page_data, action, prefix);
+            const original_urls = get_final_original_urls(action, u, tab_urls_titles);
+            for(let uu of original_urls) {
+              download_url(uu, tags_page_data, action, prefix);
+            }
             notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'Network error.', prefix);
         }
         continue_callback(false);
@@ -436,7 +463,10 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
         if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult) || disable_send_original) {
             notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'Network timeout.', prefix);
         } else {
-            download_url(u, tags_page_data, action, prefix);
+            const original_urls = get_final_original_urls(action, u, tab_urls_titles);
+            for(let uu of original_urls) {
+              download_url(uu, tags_page_data, action, prefix);
+            }
             notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'Network timeout.', prefix);
         }
         continue_callback(false);
@@ -2185,7 +2215,7 @@ function open_links_with_delay(urls, delay) {
     }
 }
 
-function exec_lookup_action_with_url_timeouts(action, urls, callback) {
+function exec_lookup_action_with_url_timeouts(action, urls, tab_urls_titles, callback) {
     if (urls.length == 0) {
         notify_error(action, 'no_urls_to_look_up', 'No URLs to look up', 'There were no URLs found to look up!');
         return;
@@ -2194,7 +2224,7 @@ function exec_lookup_action_with_url_timeouts(action, urls, callback) {
         get_tag_page_data_as_needed(action, function(tag_page_data) {
             if (tag_page_data === null) return null;
             if (urls.length == 1) {
-                callback(action, tag_page_data, lookup_config, urls[0]);
+                callback(action, tag_page_data, lookup_config, urls[0], tab_urls_titles);
             } else {
                 customConfirm('Are you sure you want to look up the following ' + urls.length.toString() + ' URLs?\n' + urls.join('\n'), function(result) {
                     if (result) {
@@ -2204,7 +2234,7 @@ function exec_lookup_action_with_url_timeouts(action, urls, callback) {
                         for (var i = 0; i < urls.length; i++) {
                             var wrapper = function(action, tag_page_data, lookup_config, url) {
                                 setTimeout(function() {
-                                    callback(action, tag_page_data, lookup_config, url);
+                                    callback(action, tag_page_data, lookup_config, url, tab_urls_titles);
                                     decreaseQueueJobCount(1);
                                 }, delay * i);
                             }
@@ -2217,26 +2247,26 @@ function exec_lookup_action_with_url_timeouts(action, urls, callback) {
     });
 }
 
-function iqdb_action(action, tag_page_data, lookup_config, url) {
-    iqdb_lookup(url, false, action, lookup_config, tag_page_data, '', false, function(res) {});
+function iqdb_action(action, tag_page_data, lookup_config, url, tab_urls_titles) {
+    iqdb_lookup(url, false, action, lookup_config, tag_page_data, '', false, tab_urls_titles, function(res) {});
 }
 
-function iqdb3d_action(action, tag_page_data, lookup_config, url) {
-    iqdb_lookup(url, true, action, lookup_config, tag_page_data, '', false, function(res) {});
+function iqdb3d_action(action, tag_page_data, lookup_config, url, tab_urls_titles) {
+    iqdb_lookup(url, true, action, lookup_config, tag_page_data, '', false, tab_urls_titles, function(res) {});
 }
 
-function saucenao_action(action, tag_page_data, lookup_config, url) {
-    saucenao_lookup(url, action, lookup_config, tag_page_data, '', false, function(res) {});
+function saucenao_action(action, tag_page_data, lookup_config, url, tab_urls_titles) {
+    saucenao_lookup(url, action, lookup_config, tag_page_data, '', false, tab_urls_titles, function(res) {});
 }
 
-function iqdb_saucenao_action(action, tag_page_data, lookup_config, url) {
+function iqdb_saucenao_action(action, tag_page_data, lookup_config, url, tab_urls_titles) {
     if (action['lookup_mode'] == 'iqdb_saucenao') {
-        iqdb_lookup(url, false, action, lookup_config, tag_page_data, 'iqdb_', true, function(res) {
-            if (!res) saucenao_lookup(url, action, lookup_config, tag_page_data, 'saucenao_', false, function(res) {});
+        iqdb_lookup(url, false, action, lookup_config, tag_page_data, 'iqdb_', true, tab_urls_titles, function(res) {
+            if (!res) saucenao_lookup(url, action, lookup_config, tag_page_data, 'saucenao_', false, tab_urls_titles, function(res) {});
         });
     } else {
-        saucenao_lookup(url, action, lookup_config, tag_page_data, 'saucenao_', true, function(res) {
-            if (!res || action['lookup_mode'] == 'both') iqdb_lookup(url, false, action, lookup_config, tag_page_data, 'iqdb_', false, function(res) {});
+        saucenao_lookup(url, action, lookup_config, tag_page_data, 'saucenao_', true, tab_urls_titles, function(res) {
+            if (!res || action['lookup_mode'] == 'both') iqdb_lookup(url, false, action, lookup_config, tag_page_data, 'iqdb_', false, tab_urls_titles, function(res) {});
         });
     }
 }
@@ -2487,29 +2517,29 @@ function execute_user_action(action_id, action_data) {
                     wrapper(a);
                 } else if (a['action'] == 'iqdb') {
                     function wrapper(a_) {
-                        get_urls_from_data(a_, action_data, function(urls) {
-                            exec_lookup_action_with_url_timeouts(a_, urls, iqdb_action);
+                        get_urls_from_data(a_, action_data, function(urls, tab_urls_titles) {
+                            exec_lookup_action_with_url_timeouts(a_, urls, tab_urls_titles, iqdb_action);
                         });
                     };
                     wrapper(a);
                 } else if (a['action'] == 'iqdb3d') {
                     function wrapper(a_) {
-                        get_urls_from_data(a_, action_data, function(urls) {
-                            exec_lookup_action_with_url_timeouts(a_, urls, iqdb3d_action);
+                        get_urls_from_data(a_, action_data, function(urls, tab_urls_titles) {
+                            exec_lookup_action_with_url_timeouts(a_, urls, tab_urls_titles, iqdb3d_action);
                         });
                     };
                     wrapper(a);
                 } else if (a['action'] == 'saucenao') {
                     function wrapper(a_) {
-                        get_urls_from_data(a_, action_data, function(urls) {
-                            exec_lookup_action_with_url_timeouts(a_, urls, saucenao_action);
+                        get_urls_from_data(a_, action_data, function(urls, tab_urls_titles) {
+                            exec_lookup_action_with_url_timeouts(a_, urls, tab_urls_titles, saucenao_action);
                         });
                     };
                     wrapper(a);
                 } else if (a['action'] == 'iqdb_saucenao') {
                     function wrapper(a_) {
-                        get_urls_from_data(a_, action_data, function(urls) {
-                            exec_lookup_action_with_url_timeouts(a_, urls, iqdb_saucenao_action);
+                        get_urls_from_data(a_, action_data, function(urls, tab_urls_titles) {
+                            exec_lookup_action_with_url_timeouts(a_, urls, tab_urls_titles, iqdb_saucenao_action);
                         });
                     };
                     wrapper(a);
