@@ -938,7 +938,7 @@ function add_subscription(downloader, keywords, dataFromConfig, interval, pause,
     if(pause !== undefined) {
       newSub['paused'] = pause
     }
-    if(typeof additional_data == "string" && result.additional_data > 0) {
+    if(typeof additional_data == "string" && additional_data.length > 0) {
         newSub["additional_data"] = additional_data;
     }
     if(dataFromConfig !== undefined) {
