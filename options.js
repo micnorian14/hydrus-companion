@@ -230,6 +230,25 @@ function validate_menu_config(raw_text) {
                 }
             }
         }
+        if (item.hasOwnProperty("ask_tags_defaults"))
+        {
+          if(!item.hasOwnProperty("ask_tags")) {
+            menu_error('The ask_tags_defaults property can only be used together with ask_tags in ' + id);
+            return false;
+          }
+          if (!Array.isArray(item['ask_tags_defaults'])) {
+            menu_error('The value of ask_tags_defaults must be an array in ' + id);
+            return false;
+          }
+          if(item["ask_tags"].length != item["ask_tags_defaults"].length) {
+            menu_error('The ask_tags_defaults array must have the same number of elements as ask_tags in ' + id);
+            return false;
+          }
+          if(!isStringArray(item["ask_tags_defaults"])) {
+            menu_error('The value of ask_tags_defaults should be an array of strings in ' + id);
+            return false;
+          }
+        }
         if (item.hasOwnProperty("target_page")) {
             if (["new", "name", "ask", "default"].includes(item["target_page"])) {
                 if (item["target_page"] == "name" && (!item.hasOwnProperty("target_page_name") || typeof item["target_page_name"] !== 'string')) {

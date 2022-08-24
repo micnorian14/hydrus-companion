@@ -1608,8 +1608,9 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAdd
     if (a.hasOwnProperty('ask_tags')) {
         for (var i = 0; i < a['ask_tags'].length; i++) {
             var services = a['ask_tags'][i].join(", ");
+            const default_str = a.hasOwnProperty('ask_tags_defaults') ? a['ask_tags_defaults'][i] : '';
             var msg = `Tags separated by '${TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;
-            var res_ = window.prompt(msg, "");
+            var res_ = window.prompt(msg, default_str);
             if (res_ !== null && res_ !== undefined) {
                 var tags = res_.split(TagInputSeparator);
                 for (var j = 0; j < a['ask_tags'][i].length; j++) {

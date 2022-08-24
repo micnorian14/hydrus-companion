@@ -193,8 +193,9 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         if (a.hasOwnProperty('ask_tags')) {
             for (var i = 0; i < a['ask_tags'].length; i++) {
                 var services = a['ask_tags'][i].join(", ");
+                const default_str = a.hasOwnProperty('ask_tags_defaults') ? a['ask_tags_defaults'][i] : '';
                 var msg = `Tags separated by '${request.TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;
-                var res_ = window.prompt(msg, "");
+                var res_ = window.prompt(msg, default_str);
                 if (res_ !== null && res_ !== undefined) {
                     var tags = res_.split(request.TagInputSeparator);
                     for (var j = 0; j < a['ask_tags'][i].length; j++) {
