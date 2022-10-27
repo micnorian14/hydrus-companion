@@ -43,6 +43,7 @@ chrome.storage.sync.get({
       'geocities',
       'holo',
       'illustrious',
+      'januslive2d',
       'javelin',
       'l337 h4x0r',
       'laffey',
@@ -278,6 +279,17 @@ chrome.storage.sync.get({
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
                     var v = new Viewer('themes/lemalinlive2d', 'edu_4', 780, 600, 50, -165, 30);
+                } catch(error) {
+                    console.log(error);
+                }
+            }
+    } else if(theme == 'januslive2d') {
+        document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/januslive2d/theme.css' type='text/css' media='screen' />"))
+            if(document.getElementById("L2dCanvas")) {
+                console.log("Initializing Live2D...");
+                //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+                try {
+                    var v = new Viewer('themes/januslive2d', 'yanusi_3', 500, 600, 50, -10, -95);
                 } catch(error) {
                     console.log(error);
                 }
