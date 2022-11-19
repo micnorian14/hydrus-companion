@@ -101,10 +101,21 @@ function updateHashProgress() {
     }
 }
 
+function hasTagServiceWithNameAndCurrentStorageTags(tags_obj, tag_service) {
+  for(const service of tags_obj) {
+    if(service.name === tag_service) {
+      if(service.storage_tags.hasOwnProperty("0")) return true;
+    }
+  }
+  return false;
+}
+
 function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, remove_num, remove_nonnum, apiurl, apikey, timeout, new_tag) {
-    if (file_metadata.hasOwnProperty("service_names_to_statuses_to_tags") &&
+    if ((file_metadata.hasOwnProperty("service_names_to_statuses_to_tags") &&
         file_metadata.service_names_to_statuses_to_tags.hasOwnProperty(tag_service) &&
-        file_metadata.service_names_to_statuses_to_tags[tag_service].hasOwnProperty("0")) {
+        file_metadata.service_names_to_statuses_to_tags[tag_service].hasOwnProperty("0")) ||
+        (file_metadata.hasOwnProperty("tags") && hasTagServiceWithNameAndCurrentStorageTags(file_metadata.tags, tag_service))
+        ) {
         var tags = file_metadata.service_names_to_statuses_to_tags[tag_service]["0"];
         for (var i = 0; i < tags.length; ++i) {
             if (tags[i] != new_tag) {
