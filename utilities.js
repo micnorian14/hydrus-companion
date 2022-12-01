@@ -102,9 +102,9 @@ function updateHashProgress() {
 }
 
 function hasTagServiceWithNameAndCurrentStorageTags(tags_obj, tag_service) {
-  for(const service of tags_obj) {
-    if(service.name === tag_service) {
-      if(service.storage_tags.hasOwnProperty("0")) return true;
+  for(const service of Object.keys(tags_obj)) {
+    if(tags_obj[service].name === tag_service) {
+      if(tags_obj[service].storage_tags.hasOwnProperty("0")) return true;
     }
   }
   return false;
