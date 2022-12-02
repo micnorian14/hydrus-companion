@@ -116,7 +116,13 @@ function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_servic
         file_metadata.service_names_to_statuses_to_tags[tag_service].hasOwnProperty("0")) ||
         (file_metadata.hasOwnProperty("tags") && hasTagServiceWithNameAndCurrentStorageTags(file_metadata.tags, tag_service))
         ) {
-        var tags = file_metadata.service_names_to_statuses_to_tags[tag_service]["0"];
+        if(!file_metadata.hasOwnProperty("tags"))
+        {
+          var tags = file_metadata.tags[tag_service].storage_tags["0"];
+        } else
+        {
+          var tags = file_metadata.service_names_to_statuses_to_tags[tag_service]["0"];
+        }
         for (var i = 0; i < tags.length; ++i) {
             if (tags[i] != new_tag) {
                 let unnamespaced_numeric = namespace == "" && RegExp("^[0-9]+$").test(tags[i]);
