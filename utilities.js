@@ -116,9 +116,17 @@ function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_servic
         file_metadata.service_names_to_statuses_to_tags[tag_service].hasOwnProperty("0")) ||
         (file_metadata.hasOwnProperty("tags") && hasTagServiceWithNameAndCurrentStorageTags(file_metadata.tags, tag_service))
         ) {
-        if(!file_metadata.hasOwnProperty("tags"))
+        console.log(file_metadata)
+        if(file_metadata.hasOwnProperty("tags"))
         {
-          var tags = file_metadata.tags[tag_service].storage_tags["0"];
+          for(const service_key of Object.keys(file_metadata.tags))
+          {
+            if(file_metadata.tags[service_key].name === tag_service)
+            {
+              var tags = file_metadata.tags[service_key].storage_tags["0"];
+              break;
+            }
+          }
         } else
         {
           var tags = file_metadata.service_names_to_statuses_to_tags[tag_service]["0"];
