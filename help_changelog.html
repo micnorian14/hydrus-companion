@@ -29,7 +29,12 @@
             </table>
             <h3>2.70</h3>
             <ul>
+                <li><b>Updated Hydrus API calls to use the new service key-based API. If you are using any non-default tag services in Hydrus with Hydrus Companion, you must set the corresponding service keys in the extension options (in "tag service name/key mappings")! Otherwise any action that references those tag services will be broken. This change also means that the lowest supported Hydrus version is now v514</b></li>
                 <li>Updated the sequential image tagger to work with Hydrus v506+</li>
+                <li>New themes: l'indomptable, shigure</li>
+                <li>Updated the default value of the 'inline lookup URL replacements' list</li>
+                <li>Fixed a bug where the update_existing_files_with_tags option (which defaults to enabled for actions sending stuff to Hydrus) was broken when sending files to Hydrus while the primary lookup API was set to hydownloader</li>
+                <li>The Hydrus/hydownloader API access tests on the options page now do not run if there is no Hydrus/hydownloader access key set (and tell you so), instead of erroring</li>
             </ul>
             <h3>2.69</h3>
             <ul>
