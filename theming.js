@@ -52,6 +52,7 @@ chrome.storage.sync.get({
       'la_galissonnierelive2d',
       'lemalin',
       'lemalinlive2d',
+      'lindomptable',
       'mouse',
       'night',
       'northcarolinalive2d',
@@ -60,6 +61,7 @@ chrome.storage.sync.get({
       'sandy',
       'sanguinius',
       'senko',
+      'shigure',
       'shimakazelive2d',
       'stars',
       'unicorn',
@@ -181,6 +183,10 @@ chrome.storage.sync.get({
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/laffey/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'laffey2') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/laffey2/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'lindomptable') {
+      document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/lindomptable/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'shigure') {
+      document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/shigure/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'unicorn') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/unicorn/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'unicorn2') {
