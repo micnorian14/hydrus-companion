@@ -1129,54 +1129,60 @@ function test_access() {
         let hydrusver = document.getElementById('hydrusver');
         let hydapiver = document.getElementById('hydapiver');
 
-        var api_ver_xhr = new XMLHttpRequest();
-        try {
-            api_ver_xhr.open("GET", items.APIURL + '/api_version', true);
-            api_ver_xhr.onload = (e) => {
-                    if (api_ver_xhr.status == 200) {
-                        let resp = JSON.parse(api_ver_xhr.responseText);
-                        apiver.textContent = 'API version: ' + resp["version"];
-                        if(resp.hasOwnProperty('hydrus_version')) {
-                            hydrusver.textContent = 'Hydrus version: ' + resp["hydrus_version"];
-                        }
-                    } else {
-                        apiver.textContent = `Something went wrong while querying API version (HTTP status code: ${api_ver_xhr.status}), check your API URL and that Hydrus is running!`;
-                    }
-            };
-            api_ver_xhr.onerror = (e) => {
-                apiver.textContent = 'A network error occurred while querying API version.'
-            }
-            api_ver_xhr.timeout = items.NetworkTimeout;
-            api_ver_xhr.ontimeout = (e) => {
-                apiver.textContent = 'Timeout while querying API version.'
-            }
-            api_ver_xhr.send();
-        } catch (error) {
-            apiver.textContent = 'Error while querying API version: ' + error;
-            hydrusver.textContent = '';
-        }
+        if(items.APIKey.length > 0) {
+          let api_ver_xhr = new XMLHttpRequest();
+          try {
+              api_ver_xhr.open("GET", items.APIURL + '/api_version', true);
+              api_ver_xhr.onload = (e) => {
+                      if (api_ver_xhr.status == 200) {
+                          let resp = JSON.parse(api_ver_xhr.responseText);
+                          apiver.textContent = 'Hydrus API version: ' + resp["version"];
+                          if(resp.hasOwnProperty('hydrus_version')) {
+                              hydrusver.textContent = 'Hydrus version: ' + resp["hydrus_version"];
+                          }
+                      } else {
+                          apiver.textContent = `Something went wrong while querying Hydrus API version (HTTP status code: ${api_ver_xhr.status}), check your API URL and that Hydrus is running!`;
+                      }
+              };
+              api_ver_xhr.onerror = (e) => {
+                  apiver.textContent = 'A network error occurred while querying Hydrus API version.'
+              }
+              api_ver_xhr.timeout = items.NetworkTimeout;
+              api_ver_xhr.ontimeout = (e) => {
+                  apiver.textContent = 'Timeout while querying Hydrus API version.'
+              }
+              api_ver_xhr.send();
+          } catch (error) {
+              apiver.textContent = 'Error while querying Hydrus API version: ' + error;
+              hydrusver.textContent = '';
+          }
 
-        var api_key_xhr = new XMLHttpRequest();
-        try {
-            api_key_xhr.open("GET", items.APIURL + '/verify_access_key', true);
-            api_key_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
-            api_key_xhr.onload = (e) => {
-                    if (api_key_xhr.status == 200) {
-                        apistatus.textContent = JSON.parse(api_key_xhr.responseText)['human_description'];
-                    } else {
-                        apistatus.textContent = `Something went wrong while querying API permissions (HTTP status code: ${api_key_xhr.status}), check your settings and that Hydrus is running!`;
-                    }
-            };
-            api_key_xhr.onerror = (e) => {
-                apistatus.textContent = `A network error occurred while querying API permissions. (HTTP status: ${api_key_xhr.status} ${api_key_xhr.statusText})`
-            }
-            api_key_xhr.timeout = items.NetworkTimeout;
-            api_key_xhr.ontimeout = (e) => {
-                apistatus.textContent = 'Timeout while querying API permissions.'
-            }
-            api_key_xhr.send();
-        } catch (error) {
-            apistatus.textContent = 'Error while querying API permissions: ' + error;
+          let api_key_xhr = new XMLHttpRequest();
+          try {
+              api_key_xhr.open("GET", items.APIURL + '/verify_access_key', true);
+              api_key_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
+              api_key_xhr.onload = (e) => {
+                      if (api_key_xhr.status == 200) {
+                          apistatus.textContent = JSON.parse(api_key_xhr.responseText)['human_description'];
+                      } else {
+                          apistatus.textContent = `Something went wrong while querying Hydrus API permissions (HTTP status code: ${api_key_xhr.status}), check your settings and that Hydrus is running!`;
+                      }
+              };
+              api_key_xhr.onerror = (e) => {
+                  apistatus.textContent = `A network error occurred while querying Hydrus API permissions. (HTTP status: ${api_key_xhr.status} ${api_key_xhr.statusText})`
+              }
+              api_key_xhr.timeout = items.NetworkTimeout;
+              api_key_xhr.ontimeout = (e) => {
+                  apistatus.textContent = 'Timeout while querying Hydrus API permissions.'
+              }
+              api_key_xhr.send();
+          } catch (error) {
+              apistatus.textContent = 'Error while querying Hydrus API permissions: ' + error;
+          }
+        } else {
+          apistatus.textContent = 'No Hydrus API access key set, not testing Hydrus API access.';
+          apiver.textContent = '';
+          hydrusver.textContent = '';
         }
 
         if(items.HyDownloaderAccessKey.length > 0) {
@@ -1202,6 +1208,8 @@ function test_access() {
             } catch (error) {
                 hydapiver.textContent = 'Error while querying hydownloader API version: ' + error;
             }
+        } else {
+          hydapiver.textContent = 'No hydownloader access key set, not testing hydownloader API access.';
         }
     });
 }
