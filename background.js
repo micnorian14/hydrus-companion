@@ -163,6 +163,40 @@ function decreaseQueueJobCount(n) {
     });
 }
 
+function parseServiceKeyMappings(mappings) {
+  if(typeof mappings !== 'string') return mappings;
+  let split_lines = mappings.split('\n');
+  let mapping = {};
+  for(line of split_lines) {
+    line = line.trim();
+    if(line.length === 0) continue;
+    if(line.indexOf(":") === -1) continue;
+    let split_line = line.split(":");
+    let key = split_line[split_line.length-1].trim();
+    split_line.pop();
+    let sname =  split_line.join(":").trim();
+    mapping[sname] = key;
+  }
+  return mapping;
+}
+
+function mapNamesToServiceKeys(obj, mappings) {
+  mappings = parseServiceKeyMappings(mappings);
+  newObj = {};
+  for(sname in obj) {
+    newObj[keyForService(sname, mappings)] = obj[sname];
+  }
+  return newObj;
+}
+
+function keyForService(name_str, mappings) {
+  mappings = parseServiceKeyMappings(mappings);
+  if(!mappings.hasOwnProperty(name_str)) {
+    notify_error({}, "missing_mapping_"+name_str, `No service key for tag service ${name_str}!`, `A tag service with name ${name_str} appears in the configuration without a corresponding Hydrus service key! You can set up a mapping for this name in the extension options (see the tag service name/key mappings input field). Whatever operation triggered this error has likely failed.`);
+  }
+  return mappings[name_str];
+}
+
 function fileMetadataLookup(hash, apiurl, apikey, timeout, callback_succ, callback_always) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("GET", apiurl + '/get_files/file_metadata' + format_params({
@@ -189,7 +223,7 @@ function fileMetadataLookup(hash, apiurl, apikey, timeout, callback_succ, callba
     url_xhr.send();
 }
 
-function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apikey, timeout, callback) {
+function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apikey, timeout, serviceKeyMappings, callback) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
@@ -200,13 +234,13 @@ function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apik
     url_xhr.ontimeout = (e) => callback(url_xhr.status);
     var req_data = {
         hash: hash,
-        service_names_to_tags: {}
+        service_keys_to_tags: {}
     };
-    req_data.service_names_to_tags[tag_service] = [tag]
+    req_data.service_keys_to_tags[keyForService(tag_service, serviceKeyMappings)] = [tag]
     url_xhr.send(JSON.stringify(req_data));
 }
 
-function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl, apikey, timeout, callback) {
+function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl, apikey, timeout, serviceKeyMappings, callback) {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
@@ -219,9 +253,9 @@ function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl,
     if (is_remote_service) {
         req_data = {
             hash: hash,
-            service_names_to_actions_to_tags: {}
+            service_keys_to_actions_to_tags: {}
         };
-        req_data.service_names_to_actions_to_tags[tag_service] = {
+        req_data.service_keys_to_actions_to_tags[keyForService(tag_service, serviceKeyMappings)] = {
             "4": [
                 [tag, "Hydrus Companion sequential image tagger (via API)"]
             ]
@@ -229,9 +263,9 @@ function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl,
     } else {
         req_data = {
             hash: hash,
-            service_names_to_actions_to_tags: {}
+            service_keys_to_actions_to_tags: {}
         };
-        req_data.service_names_to_actions_to_tags[tag_service] = {
+        req_data.service_keys_to_actions_to_tags[keyForService(tag_service, serviceKeyMappings)] = {
             "1": [tag]
         }
     }
@@ -491,7 +525,7 @@ chrome.contextMenus.onClicked.addListener(onClickHandler);
 
 function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
     withCurrentClientCredentials(function(items) {
-        fileStatusLookup(targetUrl, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, function(response) {
+        fileStatusLookup(items.PrimaryAPI, targetUrl, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, function(response) {
             let dbStatus = extractDatabaseStatus(items.PrimaryAPI, response);
             let inDB = dbStatus[0];
             let deleted = dbStatus[1];
@@ -851,7 +885,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         });
         return true;
     } else if (request.what == "fileStatusLookup") {
-        fileStatusLookup(request.url, request.apiurl, request.apikey, request.timeout, function(response) {
+        fileStatusLookup(request.api, request.url, request.apiurl, request.apikey, request.timeout, function(response) {
             sendResponse(response);
         }, function() {});
         return true;
@@ -866,12 +900,12 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         }, function(status) {});
         return true;
     } else if (request.what == "addTagToService") {
-        addTagToService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, request.timeout, function(response) {
+        addTagToService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, request.timeout, request.serviceKeyMappings, function(response) {
             sendResponse(response);
         });
         return true;
     } else if (request.what == "removeTagFromService") {
-        removeTagFromService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, request.timeout, function(response) {
+        removeTagFromService(request.hash, request.tag, request.tag_service, request.is_remote_service, request.apiurl, request.apikey, request.timeout, request.serviceKeyMappings, function(response) {
             sendResponse(response);
         });
         return true;
@@ -1283,7 +1317,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
             req_data.destination_page_name = tag_page_data.destination_page_name;
         }
         if (tag_page_data.hasOwnProperty('service_names_to_tags')) {
-            req_data.service_names_to_tags = JSON.parse(JSON.stringify(tag_page_data.service_names_to_tags));
+            req_data.service_keys_to_tags = mapNamesToServiceKeys(JSON.parse(JSON.stringify(tag_page_data.service_names_to_tags)), credentials.ServiceKeyMappings);
         }
 
         let fail_because_of_non_matching_tags_from_url = false;
@@ -1298,10 +1332,11 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
                     let error_policy = "skip_silent";
                     if(items[i].length > 4) error_policy = items[i][4];
                     if (!res.fail) {
-                        if (req_data.service_names_to_tags.hasOwnProperty(tag_service)) {
-                            req_data.service_names_to_tags[tag_service].push(res.result);
+                        const serviceKey = keyForService(tag_service, credentials.ServiceKeyMappings);
+                        if (req_data.service_keys_to_tags.hasOwnProperty(serviceKey)) {
+                            req_data.service_keys_to_tags[serviceKey].push(res.result);
                         } else {
-                            req_data.service_names_to_tags[tag_service] = [res.result];
+                            req_data.service_keys_to_tags[serviceKey] = [res.result];
                         }
                     } else {
                         if(error_policy == "skip_silent") {
@@ -1348,12 +1383,12 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
         }
 
         if(api === "hydrus" && (!action.hasOwnProperty('update_existing_files_with_tags') || action.update_existing_files_with_tags != 'no')) {
-            fileStatusLookup(url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout,
+            fileStatusLookup(api, url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout,
                             url_file_statuses => {
                                 for(var i = 0; i < url_file_statuses.length; i++) {
                                     if(url_file_statuses[i].status == 2) {
-                                        if(req_data.hasOwnProperty('service_names_to_tags')) {
-                                            add_tags_to_hash(action, credentials, req_data.service_names_to_tags, url_file_statuses[i].hash, prefix);
+                                        if(req_data.hasOwnProperty('service_keys_to_tags')) {
+                                            add_tags_to_hash(action, credentials, req_data.service_keys_to_tags, url_file_statuses[i].hash, prefix);
                                         }
                                     }
                                 }
@@ -1367,7 +1402,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
         }
 }
 
-function add_tags_to_hash(action, credentials, service_names_to_tags, hash, prefix = '') {
+function add_tags_to_hash(action, credentials, service_keys_to_tags, hash, prefix = '') {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("POST", credentials.APIURL + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", credentials.APIKey);
@@ -1375,7 +1410,7 @@ function add_tags_to_hash(action, credentials, service_names_to_tags, hash, pref
 
     let req_data = {
         hash: hash,
-        service_names_to_tags: service_names_to_tags
+        service_keys_to_tags: service_keys_to_tags
     };
 
     url_xhr.onload = (e) => {
@@ -2467,7 +2502,7 @@ function close_known_tabs_action(menuData, tabs, action_data) {
         for(let i = 0; i < tabs.length; ++i) {
             if(tabs[i].hasOwnProperty('url')) {
                 let wrapper = function(tabUrl, tabId) {
-                fileStatusLookup(tabUrl, aURL, aKey, items.NetworkTimeout, function(response) {
+                fileStatusLookup(api, tabUrl, aURL, aKey, items.NetworkTimeout, function(response) {
                     let dbStatus = extractDatabaseStatus(api, response);
                     let inDB = dbStatus[0];
                     let deleted = dbStatus[1];

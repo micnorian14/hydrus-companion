@@ -338,6 +338,7 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
 
     chrome.runtime.sendMessage({
             what: "fileStatusLookup",
+            api: api,
             url: url,
             apiurl: apiurl,
             apikey: apikey,

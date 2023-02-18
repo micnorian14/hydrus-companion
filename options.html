@@ -162,6 +162,14 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <div style="font-size:x-small; font-weight:bold;">This has no effect and can be left empty unless you use multiple clients. You can set the currently active client here.
             </div>
             <br>
+            <div>Tag service name/key mappings:</div>
+            <textarea id="ServiceKeyMappings" rows="8" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Hydrus Companion uses names to identify tag services everywhere in its configuration. In Hydrus, each tag service has a unique service key (which you can find in the review services window). When Hydrus Companion communicates with Hydrus, it must use these unique service keys. This text field tells Hydrus Companion which Hydrus service key it should use for the tag service names that appear in its configuration. If you use any non-default tag services, you should add their names and keys here. Each line of this text field should contain a service name, followed by a colon, followed by the Hydrus service key in hex format, which you can copy from the review services window.</div>
+            <br>
+            <label><input type="checkbox" id="DoNotSyncServiceKeyMappings">Do not sync service name mappings</label>
+            <div style="font-size:x-small; font-weight:bold;">Only applies if you sync your extension settings across multiple browser installations.
+            </div>
+            <br>
             <br>
             <div class="smalltitle"><b>hydownloader API access options</b> <a href="help_advanced.html#hydownloader">[Help]</a></div><br>
             <label>hydownloader access key: <input type="text" id="HyDownloaderAccessKey" style="width:100%"></label>

@@ -110,26 +110,20 @@ function hasTagServiceWithNameAndCurrentStorageTags(tags_obj, tag_service) {
   return false;
 }
 
-function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, remove_num, remove_nonnum, apiurl, apikey, timeout, new_tag) {
-    if ((file_metadata.hasOwnProperty("service_names_to_statuses_to_tags") &&
-        file_metadata.service_names_to_statuses_to_tags.hasOwnProperty(tag_service) &&
-        file_metadata.service_names_to_statuses_to_tags[tag_service].hasOwnProperty("0")) ||
-        (file_metadata.hasOwnProperty("tags") && hasTagServiceWithNameAndCurrentStorageTags(file_metadata.tags, tag_service))
-        ) {
-        console.log(file_metadata)
+function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, remove_num, remove_nonnum, apiurl, apikey, timeout, new_tag, serviceKeyMappings) {
+    if (file_metadata.hasOwnProperty("tags") && hasTagServiceWithNameAndCurrentStorageTags(file_metadata.tags, tag_service))
+    {
+        let tags = [];
         if(file_metadata.hasOwnProperty("tags"))
         {
           for(const service_key of Object.keys(file_metadata.tags))
           {
             if(file_metadata.tags[service_key].name === tag_service)
             {
-              var tags = file_metadata.tags[service_key].storage_tags["0"];
+              tags = file_metadata.tags[service_key].storage_tags["0"];
               break;
             }
           }
-        } else
-        {
-          var tags = file_metadata.service_names_to_statuses_to_tags[tag_service]["0"];
         }
         for (var i = 0; i < tags.length; ++i) {
             if (tags[i] != new_tag) {
@@ -147,7 +141,8 @@ function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_servic
                         tag: tags[i],
                         apiurl: apiurl,
                         apikey: apikey,
-                        timeout: timeout
+                        timeout: timeout,
+                        serviceKeyMappings: serviceKeyMappings
                     }, function(res) {
                         hashOperationDone();
                     });
@@ -197,12 +192,12 @@ function do_seq_tagging() {
                             for (var j = 0; j < local_tag_services.length; ++j) {
                                 var tag_service = local_tag_services[j].trim();
                                 if (tag_service == "") continue;
-                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag);
+                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag, items.ServiceKeyMappings);
                             }
                             for (var j = 0; j < remote_tag_services.length; ++j) {
                                 var tag_service = remote_tag_services[j].trim();
                                 if (tag_service == "") continue;
-                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag);
+                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag, items.ServiceKeyMappings);
                             }
                         });
                 }
@@ -220,7 +215,8 @@ function do_seq_tagging() {
                     apiurl: items.APIURL,
                     apikey: items.APIKey,
                     tag_service: tag_service,
-                    timeout: items.NetworkTimeout
+                    timeout: items.NetworkTimeout,
+                    serviceKeyMappings: items.ServiceKeyMappings
                 }, function(res) {
                     hashOperationDone();
                 });
@@ -237,7 +233,8 @@ function do_seq_tagging() {
                     apiurl: items.APIURL,
                     apikey: items.APIKey,
                     tag_service: tag_service,
-                    timeout: items.NetworkTimeout
+                    timeout: items.NetworkTimeout,
+                    serviceKeyMappings: items.ServiceKeyMappings
                 }, function(res) {
                     hashOperationDone();
                 });
@@ -253,6 +250,7 @@ function test_lookup() {
   withCurrentClientCredentials(function(items) {
     chrome.runtime.sendMessage({
               what: "fileStatusLookup",
+              api: items.PrimaryAPI,
               url: url,
               apiurl: items.PrimaryURL,
               apikey: items.PrimaryKey,

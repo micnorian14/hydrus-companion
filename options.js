@@ -22,7 +22,7 @@ function arr1_subset_of_arr2(arr1, arr2) {
     for (var i = 0; i < arr1.length; i++) {
         if (!arr2.includes(arr1[i])) return false;
     }
-        return true;
+    return true;
 }
 
 function getFreeItemSpace(callback) {
@@ -808,10 +808,12 @@ function save_options() {
             }, function() {
                 chrome.storage.local.set({
                     DoNotSyncCurrentClient: document.getElementById('DoNotSyncCurrentClient').checked,
+                    DoNotSyncServiceKeyMappings: document.getElementById('DoNotSyncServiceKeyMappings').checked,
                     CurrentClient: currClient,
-                    HyDCurrentClient: currHyDClient
+                    HyDCurrentClient: currHyDClient,
+                    ServiceKeyMappings: document.getElementById('ServiceKeyMappings').value
                 }, function() {
-                    var final_callback = function() {
+                    let final_callback = function() {
                         menu_error("");
                         recreate_menus();
                         status.textContent = 'Settings saved successfully!';
@@ -820,13 +822,23 @@ function save_options() {
                         }, 2250);
                     };
 
-                    if(document.getElementById('DoNotSyncCurrentClient').checked) {
+                    let saveServiceKeyMappingsCallback = function() {
+                      if(document.getElementById('DoNotSyncServiceKeyMappings').checked) {
                         final_callback();
+                      } else {
+                        chrome.storage.sync.set({
+                            ServiceKeyMappings: document.getElementById('ServiceKeyMappings').value,
+                        }, final_callback);
+                      }
+                    }
+
+                    if(document.getElementById('DoNotSyncCurrentClient').checked) {
+                        saveServiceKeyMappingsCallback();
                     } else {
                         chrome.storage.sync.set({
                             CurrentClient: currClient,
                             HyDCurrentClient: currHyDClient
-                        }, final_callback);
+                        }, saveServiceKeyMappingsCallback);
                     }
                 });
             });
@@ -913,13 +925,16 @@ let opts = {
             InlineLookupCSSDeletedDupe: DEFAULT_INLINE_LOOKUP_CSS_DELETED,
             InlineLookupCSSAnchor: DEFAULT_INLINE_LOOKUP_CSS_ANCHOR,
             InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
-            InlineLookupCSSSubscribed: DEFAULT_INLINE_LOOKUP_CSS_SUBSCRIBED
+            InlineLookupCSSSubscribed: DEFAULT_INLINE_LOOKUP_CSS_SUBSCRIBED,
+            ServiceKeyMappings: DEFAULT_SERVICE_KEY_MAPPINGS
         }
 
 let local_opts = {
                 DoNotSyncCurrentClient: DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT,
+                DoNotSyncServiceKeyMappings: DEFAULT_DO_NOT_SYNC_SERVICE_KEY_MAPPINGS,
                 CurrentClient: DEFAULT_CURRENT_CLIENT,
-                HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT
+                HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT,
+                ServiceKeyMappings: DEFAULT_SERVICE_KEY_MAPPINGS
             }
 
 function get_all_options(callback) {
@@ -931,6 +946,9 @@ function get_all_options(callback) {
                 if(local_items.DoNotSyncCurrentClient) {
                     items.CurrentClient = local_items.CurrentClient;
                     items.HyDCurrentClient = local_items.HyDCurrentClient;
+                }
+                if(local_items.DoNotSyncServiceKeyMappings) {
+                    items.ServiceKeyMappings = local_items.ServiceKeyMappings;
                 }
 
                 getMultiItemConfig(config => {
@@ -962,6 +980,8 @@ function restore_options(items) {
             document.getElementById('InlineLookupPageWhitelist').value = items.InlineLookupPageWhitelist;
             document.getElementById('AutoCookiesShutupAfterFailure').checked = items.AutoCookiesShutupAfterFailure;
             document.getElementById('CurrentClient').value = items.CurrentClient;
+            document.getElementById('ServiceKeyMappings').value = items.ServiceKeyMappings;
+            document.getElementById('DoNotSyncServiceKeyMappings').checked = items.DoNotSyncServiceKeyMappings;
             document.getElementById('HyDCurrentClient').value = items.HyDCurrentClient;
             document.getElementById('IQDBSendOriginalAlways').checked = items.IQDBSendOriginalAlways;
             document.getElementById('IQDBSendOriginalNoResult').checked = items.IQDBSendOriginalNoResult;

@@ -97,6 +97,8 @@ const DEFAULT_DISABLE_INLINE_LINKS_DISCORD = false;
 const DEFAULT_DISABLE_INLINE_LINKS_SHAMIKOOO = false;
 const DEFAULT_DISABLE_THEME_RANDOMIZATION = false;
 const DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS = 'pixiv.net(/en)?/artworks/([0-9]+)\npixiv.net/member_illust.php?mode=medium&illust_id=$2\npixiv.net/artworks/([0-9]+)\npixiv.net/en/artworks/$1\ni-f.pximg.net\ni.pximg.net\ne621.net/posts/([0-9]+)\ne621.net/post/show/$1';
+const DEFAULT_SERVICE_KEY_MAPPINGS = 'my tags: 6c6f63616c2074616773\nlocal tags: 6c6f63616c2074616773\ndownloader tags: 646f776e6c6f616465722074616773'
+const DEFAULT_DO_NOT_SYNC_SERVICE_KEY_MAPPINGS = false;
 const DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
         "id": "send_current_tab",
@@ -322,11 +324,11 @@ function is_valid_url_for_lookup(url, strict) {
     return true;
 }
 
-function fileStatusLookup(url, apiurl, apikey, timeout, callback_succ, callback_always) {
+function fileStatusLookup(api, url, apiurl, apikey, timeout, callback_succ, callback_always) {
     chrome.storage.sync.get({
         PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(items) {
-        if(items.PrimaryAPI == "hydrus") {
+        if(api == "hydrus") {
             var url_xhr = new XMLHttpRequest();
             url_xhr.open("GET", apiurl + '/add_urls/get_url_files' + format_params({
                 url: url
@@ -351,7 +353,7 @@ function fileStatusLookup(url, apiurl, apikey, timeout, callback_succ, callback_
                 callback_always(url_xhr.status);
             }
             url_xhr.send();
-        } else if(items.PrimaryAPI == "hydownloader")
+        } else if(api == "hydownloader")
         {
             var url_xhr = new XMLHttpRequest();
             url_xhr.open("POST", apiurl + '/url_info', true);
@@ -471,8 +473,10 @@ function extractDatabaseStatus(api, response)
 function withCurrentClientCredentials(callback, action = {}) {
     chrome.storage.local.get({
         DoNotSyncCurrentClient: DEFAULT_DO_NOT_SYNC_CURRENT_CLIENT,
+        DoNotSyncServiceKeyMappings: DEFAULT_DO_NOT_SYNC_SERVICE_KEY_MAPPINGS,
         CurrentClient: DEFAULT_CURRENT_CLIENT,
-        HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT
+        HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT,
+        ServiceKeyMappings: DEFAULT_SERVICE_KEY_MAPPINGS
     }, function(local_items) {
         chrome.storage.sync.get({
             APIURL: DEFAULT_API_URL,
@@ -484,13 +488,18 @@ function withCurrentClientCredentials(callback, action = {}) {
             HyDownloaderAccessKey: DEFAULT_HYDOWNLOADER_ACCESS_KEY,
             HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT,
             HyDClientIDs: DEFAULT_HYDOWNLOADER_CLIENT_IDS,
-            PrimaryAPI: DEFAULT_PRIMARY_API
+            PrimaryAPI: DEFAULT_PRIMARY_API,
+            ServiceKeyMappings: DEFAULT_SERVICE_KEY_MAPPINGS
         }, function(items) {
             var curr_client = items.CurrentClient;
             var hyd_curr_client = items.HyDCurrentClient;
+            var serviceKeyMappings = items.ServiceKeyMappings;
             if(local_items.DoNotSyncCurrentClient) {
                 curr_client = local_items.CurrentClient;
                 hyd_curr_client = local_items.HyDCurrentClient;
+            }
+            if(local_items.DoNotSyncServiceKeyMappings) {
+              serviceKeyMappings = local_items.ServiceKeyMappings;
             }
             if (action.hasOwnProperty('client_id')) curr_client = action.client_id;
             if (action.hasOwnProperty('hydownloader_client_id')) curr_client = action.client_id;
@@ -515,7 +524,8 @@ function withCurrentClientCredentials(callback, action = {}) {
 
             var res = {
                 CurrentClient: curr_client,
-                HyDCurrentClient: hyd_curr_client
+                HyDCurrentClient: hyd_curr_client,
+                ServiceKeyMappings: serviceKeyMappings
             };
             res.APIURL = api_urls[0];
             res.APIKey = api_keys[0];
