@@ -234,9 +234,9 @@ function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apik
     url_xhr.ontimeout = (e) => callback(url_xhr.status);
     var req_data = {
         hash: hash,
-        service_keys_to_tags: {}
+        service_keys_to_additional_tags: {}
     };
-    req_data.service_keys_to_tags[keyForService(tag_service, serviceKeyMappings)] = [tag]
+    req_data.service_keys_to_additional_tags[keyForService(tag_service, serviceKeyMappings)] = [tag]
     url_xhr.send(JSON.stringify(req_data));
 }
 
@@ -1317,7 +1317,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
             req_data.destination_page_name = tag_page_data.destination_page_name;
         }
         if (tag_page_data.hasOwnProperty('service_names_to_tags')) {
-            req_data.service_keys_to_tags = mapNamesToServiceKeys(JSON.parse(JSON.stringify(tag_page_data.service_names_to_tags)), credentials.ServiceKeyMappings);
+            req_data.service_keys_to_additional_tags = mapNamesToServiceKeys(JSON.parse(JSON.stringify(tag_page_data.service_names_to_tags)), credentials.ServiceKeyMappings);
         }
 
         let fail_because_of_non_matching_tags_from_url = false;
@@ -1333,10 +1333,10 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
                     if(items[i].length > 4) error_policy = items[i][4];
                     if (!res.fail) {
                         const serviceKey = keyForService(tag_service, credentials.ServiceKeyMappings);
-                        if (req_data.service_keys_to_tags.hasOwnProperty(serviceKey)) {
-                            req_data.service_keys_to_tags[serviceKey].push(res.result);
+                        if (req_data.service_keys_to_additional_tags.hasOwnProperty(serviceKey)) {
+                            req_data.service_keys_to_additional_tags[serviceKey].push(res.result);
                         } else {
-                            req_data.service_keys_to_tags[serviceKey] = [res.result];
+                            req_data.service_keys_to_additional_tags[serviceKey] = [res.result];
                         }
                     } else {
                         if(error_policy == "skip_silent") {
@@ -1387,8 +1387,8 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
                             url_file_statuses => {
                                 for(var i = 0; i < url_file_statuses.length; i++) {
                                     if(url_file_statuses[i].status == 2) {
-                                        if(req_data.hasOwnProperty('service_keys_to_tags')) {
-                                            add_tags_to_hash(action, credentials, req_data.service_keys_to_tags, url_file_statuses[i].hash, prefix);
+                                        if(req_data.hasOwnProperty('service_keys_to_additional_tags')) {
+                                            add_tags_to_hash(action, credentials, req_data.service_keys_to_additional_tags, url_file_statuses[i].hash, prefix);
                                         }
                                     }
                                 }
@@ -1402,7 +1402,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
         }
 }
 
-function add_tags_to_hash(action, credentials, service_keys_to_tags, hash, prefix = '') {
+function add_tags_to_hash(action, credentials, service_keys_to_additional_tags, hash, prefix = '') {
     var url_xhr = new XMLHttpRequest();
     url_xhr.open("POST", credentials.APIURL + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", credentials.APIKey);
@@ -1410,7 +1410,7 @@ function add_tags_to_hash(action, credentials, service_keys_to_tags, hash, prefi
 
     let req_data = {
         hash: hash,
-        service_keys_to_tags: service_keys_to_tags
+        service_keys_to_additional_tags: service_keys_to_additional_tags
     };
 
     url_xhr.onload = (e) => {
