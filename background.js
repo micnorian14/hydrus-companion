@@ -948,10 +948,14 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             customPrompt('Check interval in hours:', '48', function(result) {
                 let interval = Number(result) * 3600;
                 if(interval !== interval || interval < 0.1) return; //nan
-                customPrompt('Additional tags:', '', function(result) {
+                customPrompt('Additional tags:', '', function(additional_tags_result) {
+                  customPrompt('Stop after this many already seen files:', '25', function(abort_after_result) {
+                    let abort_after = Number(abort_after_result);
+                    if(abort_after !== abort_after || abort_after < 1) return;
                     customConfirm('Start paused?', function(shouldPause) {
-                      add_subscription(subsData["sub_downloader"], subsData["sub_keywords"], {}, interval, shouldPause, result)
+                      add_subscription(subsData["sub_downloader"], subsData["sub_keywords"], {}, interval, shouldPause, additional_tags_result, abort_after)
                     });
+                  });
                 });
             });
         });
@@ -960,7 +964,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     }
 });
 
-function add_subscription(downloader, keywords, dataFromConfig, interval, pause, additional_data) {
+function add_subscription(downloader, keywords, dataFromConfig, interval, pause, additional_data, abort_after) {
   withCurrentClientCredentials(function(items) {
     let newSub = {
       "keywords": keywords,
@@ -968,6 +972,9 @@ function add_subscription(downloader, keywords, dataFromConfig, interval, pause,
     };
     if(interval !== undefined) {
       newSub['check_interval'] = interval
+    }
+    if(abort_after !== undefined) {
+      newSub['abort_after'] = abort_after
     }
     if(pause !== undefined) {
       newSub['paused'] = pause
