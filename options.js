@@ -469,9 +469,17 @@ function validate_menu_config(raw_text) {
                 if (!validate_delay(id, item)) {
                     return false;
                 }
-            } else if (item.action == 'send_to_hydrus') {
+            } else if (item.action == 'send_to_hydrus' || item.action == 'send_urls_from_current_page') {
+                if (item.hasOwnProperty('force_media_src') && item.action == 'send_urls_from_current_page') {
+                    menu_error('The force_media_src property is not supported in ' + id);
+                    return false;
+                }
                 if (item.hasOwnProperty('force_media_src') && !(typeof item.force_media_src === 'boolean')) {
                     menu_error('The value of the force_media_src property is invalid in ' + id);
+                    return false;
+                }
+                if (item.action == 'send_urls_from_current_page' && item.hasOwnProperty('regex') && !(typeof item.regex === 'string')) {
+                    menu_error('The value of the regex property is invalid in ' + id);
                     return false;
                 }
                 if (!validate_tags_and_pages(id, item)) return false;

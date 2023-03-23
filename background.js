@@ -1885,6 +1885,29 @@ function set_user_agent(action) {
     }, action);
 }
 
+function get_urls_from_current_page(action, source_data, callback) {
+    chrome.tabs.query({
+      active: true,
+      currentWindow: true
+    }, function(tabs) {
+        let tab_url_and_title = {
+          'tabUrl': tabs[0].url,
+          'tabTitle': tabs[0].title
+        };
+
+        if (chrome.runtime.lastError) {
+            console.log(chrome.runtime.lastError);
+        } //fuck you, firefox
+
+        chrome.tabs.sendMessage(tabs[0].id, {
+            what: "urlsFromPageSource",
+            regex: action.hasOwnProperty("regex") ? action.regex : ".*"
+        }, function(response) {
+          callback(response.urls, tab_url_and_title);
+        });
+    });
+}
+
 function get_urls_from_data(action, source_data, callback) {
     var res = [];
     var noCallbackAtEnd = false;
@@ -2565,6 +2588,13 @@ function execute_user_action(action_id, action_data) {
                     function wrapper(a_) {
                         get_urls_from_data(a_, action_data, function(urls, tab_urls_titles, highlight_src_on_page) {
                             send_to_hydrus_action(a_, urls, tab_urls_titles, highlight_src_on_page);
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'send_urls_from_current_page') {
+                    function wrapper(a_) {
+                        get_urls_from_current_page(a_, action_data, function(urls, tab_urls_titles) {
+                            send_to_hydrus_action(a_, urls, tab_urls_titles, false);
                         });
                     };
                     wrapper(a);

@@ -75,6 +75,10 @@
                     <td>Send the current item (link, image, video, etc.) to Hydrus.</td>
                 </tr>
                 <tr>
+                    <td>send_urls_from_current_page</td>
+                    <td>Extract URLs from the current page, filter them with a regex, then send to Hydrus.</td>
+                </tr>
+                <tr>
                     <td>simple_lookup</td>
                     <td>Look up the current item (usually an image) on some reverse search services. Does not send to Hydrus.</td>
                 </tr>
@@ -291,6 +295,10 @@
             sends the original URL if the substitution fails. The "fail_silent" policy causes the URL sending to fail (no URL will be sent to Hydrus) while "fail_notify" also displays a notification about the failure.
             <p>This action may have the optional <b>associate_with_hashes</b> property which is an array of sha-256 hashes. If this property is present, the URL will be associated to the specified hashes but will NOT be sent for downloading. This is likely not the property you are looking for.</p>
             <p>This action may have the optional <b>hydownloader_properties</b> key, which is a JSON object containing URL properties to be passed to the hydownloader API (e.g. priority, ignore_anchor, etc.). This only has effect if the target of the action is hydownloader (not Hydrus).</p>
+            <h3>The send_urls_from_current_page action</h3>
+            <p>Valid contexts for this action are popup and hidden.</p>
+            <p>This action can use the same properties as the send_to_hydrus action, with the exception of <b>force_media_src</b> which is not applicable here.</p>
+            <p>This action may have the <b>regex</b> property, which is used to filter URLs. Only URLs matching this regex will be sent. Candidate URLs will be extracted automatically both from the HTML elements (a, img tags) in the page source, and also from the actual text appearing on the page. The <b>regex</b> property is used to further filter these candidates. If this property is not present, all URLs will be accepted.</p>
             <h3>The simple_lookup action</h3>
             <p>Valid contexts for this action are link, image, video, audio, hoverlink, hoverimage, selection, inline_link and inline_link_multiple.</p><p>The selection, hidden, popup and tab contexts are also accepted, but these only make sense if the <b>use_tab_urls</b> property is used with this action.</p>
             <p>It must have a <b>sites</b> property, which is a string array with some of the following values: iqdb, iqdb3d, saucenao, tineye, google, yandex, tracedotmoe, ascii2d, derpi, furbooru, ponybooru, twibooru, kheina, fuzzysearch, custom. If the <b>sites</b> property includes custom, it must have an <b>urls</b> property with the URLs of the lookup sites to use as a string array. Use %TARGET_URL% in the custom lookup URLs as a placeholder for the URL being looked up.</p>

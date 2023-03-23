@@ -269,6 +269,7 @@ const COOKIES_CONTEXTS = ["hidden","popup"];
 const ADD_SUBSCRIPTION_CONTEXTS = ["hidden", "page", "popup"];
 const ALL_CONTEXTS = ["link","image","video","audio","hoverlink","hoverimage","inline_link","inline_link_multiple","page","tab","hidden","popup","selection"];
 const CONTEXTMENU_CONTEXTS = ["link","image","video","audio","page","tab","selection"];
+const SEND_URLS_FROM_CURRENT_PAGE_CONTEXTS = ["popup", "hidden"];
 
 const action_to_contexts = {
     'open_links': OPEN_LINKS_CONTEXTS,
@@ -299,7 +300,8 @@ const action_to_contexts = {
     'separator': CONTEXTMENU_CONTEXTS,
     'add_subscription': ADD_SUBSCRIPTION_CONTEXTS,
     'trigger_shortcut': ALL_CONTEXTS,
-    'none': ALL_CONTEXTS
+    'none': ALL_CONTEXTS,
+    'send_urls_from_current_page': SEND_URLS_FROM_CURRENT_PAGE_CONTEXTS
 };
 
 const extension_prefix = chrome.extension.getURL("/").startsWith("moz") ? "moz-extension://" : "chrome-extension://";

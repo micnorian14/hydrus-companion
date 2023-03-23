@@ -176,6 +176,11 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         sendResponse({
             result: window.prompt(request.text, request.defaultText)
         });
+    } else if (request.what == "urlsFromPageSource") {
+        sendResponse({
+            urls: urls_from_page_source(request.regex)
+        });
+        return true;
     } else if (request.what == "toggleInlineLookup") {
         inlineLookupTempDisabled = !inlineLookupTempDisabled;
         tempToggleInlineLookup();
@@ -1150,4 +1155,32 @@ function do_kheina_search(url) {
     script.textContent = injectedCode;
     (document.head||document.documentElement).appendChild(script);
     script.remove();
+}
+
+function urls_from_page_source(regex) {
+  const urlRegex = /((([A-Za-z]{3,9}:(?:\/\/)?)(?:[\-;:&=\+\$,\w]+@)?[A-Za-z0-9\.\-]+|(?:www\.|[\-;:&=\+\$,\w]+@)[A-Za-z0-9\.\-]+)((?:\/[\+~%\/\.\w\-_]*)?\??(?:[\-\+=&;%@\.\w_]*)#?(?:[\.\!\/\\\w]*))?)/g;
+  let htmlStr = new XMLSerializer().serializeToString(document);
+  //fixup html string
+  //fucking retard 4chan inserts <wbr> tags into the middle of the text
+  htmlStr = htmlStr.replaceAll(/<wbr\s*\/?\s*>/g, "");
+  htmlStr = htmlStr.replaceAll(/litter\s+catbox/g,"litter.catbox")
+  htmlStr = htmlStr.replaceAll(/files\s+catbox/g,"files.catbox")
+  htmlStr = htmlStr.replaceAll(/catbox\s+moe/g,"catbox.moe")
+  let userRegex = new RegExp(regex);
+  let htmlUrls = [];
+  document.querySelectorAll("img").forEach(function(e) {htmlUrls.push(e.src); });
+  document.querySelectorAll("a").forEach(function(e) {htmlUrls.push(e.href); });
+  let urls = [];
+  for(urlIterable of [htmlUrls, htmlStr.matchAll(urlRegex)])
+  {
+    for(url of urlIterable) {
+      let fullUrl = url;
+      if(typeof url !== 'string') fullUrl = url[0];
+      if(userRegex.test(fullUrl)) {
+        urls.push(fullUrl);
+      }
+    }
+  }
+  let uniqueUrls = [...new Set(urls)];
+  return Array.from(uniqueUrls);
 }
