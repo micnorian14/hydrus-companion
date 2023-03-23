@@ -804,7 +804,15 @@ function save_options() {
                 InlineLookupCSSMixedDupe: document.getElementById('InlineLookupCSSMixedDupe').value,
                 InlineLookupCSSAnchor: document.getElementById('InlineLookupCSSAnchor').value,
                 InlineLookupCSSHighlight: document.getElementById('InlineLookupCSSHighlight').value,
-                InlineLookupCSSSubscribed: document.getElementById('InlineLookupCSSSubscribed').value
+                InlineLookupCSSSubscribed: document.getElementById('InlineLookupCSSSubscribed').value,
+                SubAskForStartPaused: document.getElementById('SubAskForStartPaused').checked,
+                SubAskForCheckInterval: document.getElementById('SubAskForCheckInterval').checked,
+                SubAskForAdditionalTags: document.getElementById('SubAskForAdditionalTags').checked,
+                SubAskForAbortAfter: document.getElementById('SubAskForAbortAfter').checked,
+                SubDefaultStartPaused: document.getElementById('SubDefaultStartPaused').checked,
+                SubDefaultCheckInterval: document.getElementById('SubDefaultCheckInterval').value,
+                SubDefaultAdditionalTags: document.getElementById('SubDefaultAdditionalTags').value,
+                SubDefaultAbortAfter: document.getElementById('SubDefaultAbortAfter').value
             }, function() {
                 chrome.storage.local.set({
                     DoNotSyncCurrentClient: document.getElementById('DoNotSyncCurrentClient').checked,
@@ -926,7 +934,15 @@ let opts = {
             InlineLookupCSSAnchor: DEFAULT_INLINE_LOOKUP_CSS_ANCHOR,
             InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
             InlineLookupCSSSubscribed: DEFAULT_INLINE_LOOKUP_CSS_SUBSCRIBED,
-            ServiceKeyMappings: DEFAULT_SERVICE_KEY_MAPPINGS
+            ServiceKeyMappings: DEFAULT_SERVICE_KEY_MAPPINGS,
+            SubAskForStartPaused: DEFAULT_SUB_ASK_FOR_START_PAUSED,
+            SubAskForCheckInterval: DEFAULT_SUB_ASK_FOR_CHECK_INTERVAL,
+            SubAskForAdditionalTags: DEFAULT_SUB_ASK_FOR_ADDITIONAL_TAGS,
+            SubAskForAbortAfter: DEFAULT_SUB_ASK_FOR_ABORT_AFTER,
+            SubDefaultStartPaused: DEFAULT_SUB_DEFAULT_START_PAUSED,
+            SubDefaultCheckInterval: DEFAULT_SUB_DEFAULT_CHECK_INTERVAL,
+            SubDefaultAdditionalTags: DEFAULT_SUB_DEFAULT_ADDITIONAL_TAGS,
+            SubDefaultAbortAfter: DEFAULT_SUB_DEFAULT_ABORT_AFTER
         }
 
 let local_opts = {
@@ -1050,6 +1066,14 @@ function restore_options(items) {
             document.getElementById('InlineLookupCSSHighlight').value = items.InlineLookupCSSHighlight;
             document.getElementById('InlineLookupCSSAnchor').value = items.InlineLookupCSSAnchor;
             document.getElementById('InlineLookupCSSSubscribed').value = items.InlineLookupCSSSubscribed;
+            document.getElementById('SubAskForStartPaused').checked = items.SubAskForStartPaused;
+            document.getElementById('SubAskForCheckInterval').checked = items.SubAskForCheckInterval;
+            document.getElementById('SubAskForAdditionalTags').checked = items.SubAskForAdditionalTags;
+            document.getElementById('SubAskForAbortAfter').checked = items.SubAskForAbortAfter;
+            document.getElementById('SubDefaultStartPaused').checked = items.SubDefaultStartPaused;
+            document.getElementById('SubDefaultCheckInterval').value = items.SubDefaultCheckInterval;
+            document.getElementById('SubDefaultAdditionalTags').value = items.SubDefaultAdditionalTags;
+            document.getElementById('SubDefaultAbortAfter').value = items.SubDefaultAbortAfter;
 }
 
 function restore_options_from_config() {

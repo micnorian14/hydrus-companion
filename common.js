@@ -99,6 +99,14 @@ const DEFAULT_DISABLE_THEME_RANDOMIZATION = false;
 const DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS = 'pixiv.net(/en)?/artworks/([0-9]+)\npixiv.net/member_illust.php?mode=medium&illust_id=$2\npixiv.net/artworks/([0-9]+)\npixiv.net/en/artworks/$1\npixiv.net/en/artworks/([0-9]+)\npixiv.net/artworks/$1\ni-f.pximg.net\ni.pximg.net\nimg2.gelbooru.com//?(.*)\nimg2.gelbooru.com/$1\nimg1.gelbooru.com//?(.*)\nimg1.gelbooru.com/$1\nimg1.gelbooru.com//?(.*)\nimg2.gelbooru.com/$1\nimg2.gelbooru.com//?(.*)\nimg1.gelbooru.com/$1\ni.4cdn.org/(\w+)/([0-9]+)s\.(\w+)\ni.4cdn.org/$1/$2.$3';
 const DEFAULT_SERVICE_KEY_MAPPINGS = 'my tags: 6c6f63616c2074616773\nlocal tags: 6c6f63616c2074616773\ndownloader tags: 646f776e6c6f616465722074616773'
 const DEFAULT_DO_NOT_SYNC_SERVICE_KEY_MAPPINGS = false;
+const DEFAULT_SUB_ASK_FOR_START_PAUSED = true;
+const DEFAULT_SUB_ASK_FOR_CHECK_INTERVAL = true;
+const DEFAULT_SUB_ASK_FOR_ADDITIONAL_TAGS = true;
+const DEFAULT_SUB_ASK_FOR_ABORT_AFTER = true;
+const DEFAULT_SUB_DEFAULT_START_PAUSED = true;
+const DEFAULT_SUB_DEFAULT_CHECK_INTERVAL = 48;
+const DEFAULT_SUB_DEFAULT_ADDITIONAL_TAGS = '';
+const DEFAULT_SUB_DEFAULT_ABORT_AFTER = 25;
 const DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
         "id": "send_current_tab",
