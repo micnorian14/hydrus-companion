@@ -234,9 +234,9 @@ function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apik
     url_xhr.ontimeout = (e) => callback(url_xhr.status);
     var req_data = {
         hash: hash,
-        service_keys_to_additional_tags: {}
+        service_keys_to_tags: {}
     };
-    req_data.service_keys_to_additional_tags[keyForService(tag_service, serviceKeyMappings)] = [tag]
+    req_data.service_keys_to_tags[keyForService(tag_service, serviceKeyMappings)] = [tag]
     url_xhr.send(JSON.stringify(req_data));
 }
 
