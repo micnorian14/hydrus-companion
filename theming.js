@@ -41,6 +41,7 @@ chrome.storage.sync.get({
       'facebook',
       'gacchi',
       'geocities',
+      'groznylive2d',
       'holo',
       'illustrious',
       'januslive2d',
@@ -307,6 +308,17 @@ chrome.storage.sync.get({
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
                     var v = new Viewer('themes/shimakazelive2d', 'daofeng_4', 780, 600, 45, -225, 75);
+                } catch(error) {
+                    console.log(error);
+                }
+            }
+    } else if(theme == 'groznylive2d') {
+        document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/groznylive2d/theme.css' type='text/css' media='screen' />"))
+            if(document.getElementById("L2dCanvas")) {
+                console.log("Initializing Live2D...");
+                //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+                try {
+                    var v = new Viewer('themes/groznylive2d', 'weiyan_6', 780, 600, 45, -250, 75);
                 } catch(error) {
                     console.log(error);
                 }

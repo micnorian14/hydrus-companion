@@ -1,0 +1,156 @@
+/* Popup */
+
+.popup {
+  background-attachment: fixed;
+  background: rgba(175,128,112,1);
+  background: linear-gradient(0deg, rgba(235,233,234,1) 0%, rgba(245,243,244,1) 100%);
+  background-position: left top;
+  background-repeat: no-repeat, no-repeat;
+  background-size: auto 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  min-height: 600px;
+  width: 780px;
+}
+
+#L2dCanvas {
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.popup #title {
+  color: rgba(105,65,42,1);
+  padding: 6px 0 10px;
+  margin-left: 500px;
+  z-index: 50;
+}
+
+.popup #title img {
+  display: none;
+}
+
+.popup #currentClient,
+.popup #queue {
+  color: rgba(105,65,42,1);
+  margin: 0 10px 6px 500px;
+  z-index: 50;
+}
+
+.popup #currTabTitle {
+  color: rgba(105,65,42,1);
+  margin: 0 10px 0 500px;
+  z-index: 50;
+}
+
+.popup #tabinfo {
+  color: rgba(105,65,42,1);
+  margin: 0 10px 6px 500px;
+  z-index: 50;
+}
+
+.popup #currentClient a,
+.popup #queue a,
+.popup #tabinfo a {
+  color: inherit;
+}
+
+.popup #buttons {
+  padding: 0 10px 0 500px;
+  margin-bottom: auto;
+}
+
+.popup #buttons button {
+  color:white !important;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 1) !important;
+  background-color: rgba(125,85,72,1);
+  border-radius: 3px;
+  font-size: 14px;
+  height: auto;
+  margin-bottom: 2px;
+  padding: 8px 10px;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.popup #buttons button::before,
+.popup #buttons button::after {
+  content: none;
+}
+
+.popup #buttons button:last-of-type {
+  margin-bottom: 0;
+}
+
+.popup #buttons button:hover {
+  background-color: rgba(175,128,112,0.9);
+  color: white;
+}
+
+.popup #buttons + table {
+  margin-top: 2px;
+  background-color: rgba(0,0,0,0);
+  border-collapse: collapse;
+}
+
+.popup #buttons + table tr td {
+  padding: 6px 10px;
+}
+
+.popup #buttons + table tr td a {
+  background: rgba(0, 0, 0, 0);
+  padding: 8px;
+  border-radius: 3px;
+  color:white !important;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 1) !important;
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+  transition:
+      color 200ms ease,
+      background-color 200ms ease;
+}
+
+.popup #buttons + table tr td a::after {
+  display:none;
+}
+
+.popup #buttons + table tr td a:hover::after {
+  display:none;
+}
+
+.popup #buttons + table tr td a:hover {
+    background-color: rgba(175,128,112,0.9);
+    color: white;
+}
+
+/* Options and manual */
+
+.page {
+ background-repeat: no-repeat;
+ background-size: cover;
+ min-height: 100vh;
+ background: rgba(235,233,234,1);
+ background: linear-gradient(0deg, rgba(235,233,234,1) 0%, rgba(245,243,244,1) 100%);
+}
+
+.page #title img {
+  display: none;
+}
+
+.page #main {
+  color: rgba(105,65,42,1);
+  background: rgba(235,233,234,1);
+  background: linear-gradient(0deg, rgba(235,233,234,1) 0%, rgba(245,243,244,1) 100%);
+}
+
+.page #main a {
+  color: inherit;
+}
