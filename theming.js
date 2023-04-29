@@ -18,7 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //Apply theming
 ready(function() {
-chrome.storage.sync.get({
+hc_storage_get({
     ColorScheme: DEFAULT_COLOR_SCHEME,
     Snow: DEFAULT_SNOW,
     Sakura: DEFAULT_SAKURA,

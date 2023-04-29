@@ -164,7 +164,7 @@ function do_seq_tagging() {
         var start = document.getElementById("HashStart").value;
         var hashes = document.getElementById("Hashes").value.replace(/^sha256:/gm,"").split("\n");
         var namespace = document.getElementById("HashNamespace").value.trim();
-        chrome.storage.sync.set({
+        hc_storage_set({
             SeqTReplaceExisting: replace_existing,
             SeqTReplaceExistingNonNumeric: replace_existing_non_numeric,
             SeqTLocalTagServices: document.getElementById("HashLocalTagservices").value,
@@ -271,9 +271,9 @@ document.getElementById('TestInlineLookup').addEventListener('click', test_looku
 refresh_current_urls();
 refresh_current_titles();
 
-chrome.storage.sync.get({SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER}, (items) => {
+hc_storage_get({SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER}, (items) => {
     if(items.SaveValuesInSequentialTagger) {
-        chrome.storage.sync.get({
+        hc_storage_get({
             SeqTReplaceExisting: true,
             SeqTReplaceExistingNonNumeric: false,
             SeqTLocalTagServices: "my tags",

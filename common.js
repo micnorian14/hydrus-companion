@@ -107,6 +107,7 @@ const DEFAULT_SUB_DEFAULT_START_PAUSED = true;
 const DEFAULT_SUB_DEFAULT_CHECK_INTERVAL = 48;
 const DEFAULT_SUB_DEFAULT_ADDITIONAL_TAGS = '';
 const DEFAULT_SUB_DEFAULT_ABORT_AFTER = 25;
+const DEFAULT_DO_NOT_SYNC = false;
 const DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
         "id": "send_current_tab",
@@ -334,8 +335,32 @@ function is_valid_url_for_lookup(url, strict) {
     return true;
 }
 
+function hc_storage_get(opts, callback) {
+  chrome.storage.local.get({
+    DoNotSync: false,
+  }, function(localOpts){
+    if(localOpts.DoNotSync) {
+      chrome.storage.local.get(opts, callback);
+    } else {
+      chrome.storage.sync.get(opts, callback);
+    }
+  });
+}
+
+function hc_storage_set(opts, callback) {
+  chrome.storage.local.get({
+    DoNotSync: false,
+  }, function(localOpts){
+    if(localOpts.DoNotSync) {
+      chrome.storage.local.set(opts, callback);
+    } else {
+      chrome.storage.sync.set(opts, callback);
+    }
+  });
+}
+
 function fileStatusLookup(api, url, apiurl, apikey, timeout, callback_succ, callback_always) {
-    chrome.storage.sync.get({
+    hc_storage_get({
         PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(items) {
         if(api == "hydrus") {
@@ -393,7 +418,7 @@ function fileStatusLookup(api, url, apiurl, apikey, timeout, callback_succ, call
 }
 
 function urlInfoLookup(url, apiurl, apikey, timeout, callback_succ, callback_always) {
-    chrome.storage.sync.get({
+    hc_storage_get({
         PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(items) {
         if(items.PrimaryAPI == "hydrus") {
@@ -488,7 +513,7 @@ function withCurrentClientCredentials(callback, action = {}) {
         HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT,
         ServiceKeyMappings: DEFAULT_SERVICE_KEY_MAPPINGS
     }, function(local_items) {
-        chrome.storage.sync.get({
+        hc_storage_get({
             APIURL: DEFAULT_API_URL,
             APIKey: DEFAULT_API_KEY,
             ClientIDs: DEFAULT_CLIENT_IDS,
@@ -646,7 +671,7 @@ function isMenuHidden(menuItem) {
 
 //To work around 8192 byte quote per storage item (fuck you google)
 function getMultiItemConfig(callback, configName = 'MenuConfig') {
-    chrome.storage.sync.get({
+    hc_storage_get({
         [`${configName}0`]: '*INVALID*',
         [`${configName}1`]: '',
         [`${configName}2`]: '',

@@ -933,7 +933,7 @@ function isPixivWorkDiscoveryQueue(url) {
 }
 
 ready(function() {
-    chrome.storage.sync.get({
+    hc_storage_get({
         InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT,
         InlineLinkLookup: DEFAULT_INLINE_LINK_LOOKUP,
         InlineLinkContext: DEFAULT_INLINE_LINK_CONTEXT,

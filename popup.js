@@ -210,7 +210,7 @@ chrome.runtime.sendMessage({
     }
 );
 
-chrome.storage.sync.get({
+hc_storage_get({
     SmolPopup: DEFAULT_SMOL_POPUP
 }, function(items) {
     if (items.SmolPopup) {

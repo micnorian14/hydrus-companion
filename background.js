@@ -120,7 +120,7 @@ function setCurrentClient(curr_id, callback) {
             if(local_items.DoNotSyncCurrentClient) {
                 callback();
             } else {
-                chrome.storage.sync.set({
+                hc_storage_set({
                     CurrentClient: curr_id
                 }, callback);
             }
@@ -138,7 +138,7 @@ function setCurrentInstance(curr_id, callback) {
             if(local_items.DoNotSyncCurrentClient) {
                 callback();
             } else {
-                chrome.storage.sync.set({
+                hc_storage_set({
                     HyDCurrentClient: curr_id
                 }, callback);
             }
@@ -610,7 +610,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                     }
                 });
             } else {
-                chrome.storage.sync.get({
+                hc_storage_get({
                     ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR
                 }, function(opts) {
                     chrome.browserAction.setBadgeBackgroundColor({
@@ -637,7 +637,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
 }
 
 function updateBadge(tabId, changeInfo, tab) {
-    chrome.storage.sync.get({
+    hc_storage_get({
         ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
         PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(opts) {
@@ -945,7 +945,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     } else if(request.what == "addSubscription") {
         let subsData = JSON.parse(request.subsData);
         withCurrentClientCredentials(function(items) {
-          chrome.storage.sync.get({
+          hc_storage_get({
             SubAskForStartPaused: DEFAULT_SUB_ASK_FOR_START_PAUSED,
             SubAskForCheckInterval: DEFAULT_SUB_ASK_FOR_CHECK_INTERVAL,
             SubAskForAdditionalTags: DEFAULT_SUB_ASK_FOR_ADDITIONAL_TAGS,
@@ -1036,7 +1036,7 @@ chrome.contextMenus.removeAll(function() {
 });
 
 function notify_internal(a, id, title, text, prefix, error) {
-    chrome.storage.sync.get({
+    hc_storage_get({
         CompactNotifications: DEFAULT_COMPACT_NOTIFICATIONS,
         RandomizeNotificationTitles: DEFAULT_RANDOMIZE_NOTIFICATION_TITLES
     }, function(items) {
@@ -1288,7 +1288,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
         let api = "hydrus";
         let targetAppName = api === "hydrus" ? "Hydrus" : "hydownloader";
         if(action.hasOwnProperty("api") && action.api === "hydownloader") api = "hydownloader";
-        chrome.storage.sync.get({
+        hc_storage_get({
             GalleryWarning: DEFAULT_GALLERY_WARNING
         }, function(opts) {
             if (api === "hydrus" && opts.GalleryWarning && url_to_dl.indexOf("pixiv.net") == -1) {
@@ -1723,7 +1723,7 @@ function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAdd
 }
 
 function get_tag_page_data_as_needed(a, callback) {
-    chrome.storage.sync.get({
+    hc_storage_get({
         TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
         AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
         DefaultPage: DEFAULT_DEFAULT_PAGE,
@@ -2222,7 +2222,7 @@ function send_to_hydrus_action(action, urls, tab_urls_and_titles, highlight_src_
 }
 
 function create_reverse_lookup_config(action, iqdb3d, callback) {
-    chrome.storage.sync.get({
+    hc_storage_get({
         IQDBSendOriginalAlways: DEFAULT_IQDB_SEND_ORIGINAL_ALWAYS,
         IQDBSendOriginalNoResult: DEFAULT_IQDB_SEND_ORIGINAL_NO_RESULT,
         IQDBSimilarity: DEFAULT_IQDB_SIMILARITY,
@@ -2355,7 +2355,7 @@ function iqdb_saucenao_action(action, tag_page_data, lookup_config, url, tab_url
 }
 
 function download_or_send_cookies(mode, menuData, action_data, url_or_domain, autosend_callback) {
-    chrome.storage.sync.get({
+    hc_storage_get({
         AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
         CookieBlacklist: DEFAULT_COOKIE_BLACKLIST,
         CookieWhitelist: DEFAULT_COOKIE_WHITELIST,
@@ -2836,7 +2836,7 @@ function execute_user_action(action_id, action_data) {
 let autoCookiesFailed = false;
 
 var check_autosend_cookies = function(force = false) {
-    chrome.storage.sync.get({
+    hc_storage_get({
         AutoCookies: DEFAULT_AUTOCOOKIES,
         AutoCookiesLastTime: 0,
         AutoCookiesDomains: DEFAULT_AUTOCOOKIES_DOMAINS,
@@ -2865,7 +2865,7 @@ var check_autosend_cookies = function(force = false) {
                             if(autoCookieOK) {
                                 if(!force) {
                                     autoCookiesFailed = false;
-                                    chrome.storage.sync.set({
+                                    hc_storage_set({
                                         AutoCookiesLastTime: currTime
                                     });
                                 }

@@ -64,7 +64,7 @@ function setMultiItemConfig(objectToStore, callback, configName = 'MenuConfig') 
         objectToStore = objectToStore.substr(counter);
     }
 
-        chrome.storage.sync.set({
+        hc_storage_set({
             [`${configName}0`]: '*INVALID*',
             [`${configName}1`]: '',
             [`${configName}2`]: '',
@@ -79,7 +79,7 @@ function setMultiItemConfig(objectToStore, callback, configName = 'MenuConfig') 
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
-                    chrome.storage.sync.set(storageObj, function() {
+                    hc_storage_set(storageObj, function() {
                         if (chrome.runtime.lastError) {
                             console.log(chrome.runtime.lastError.message);
                         }
@@ -696,9 +696,12 @@ function show_save_error(msg) {
 }
 
 function save_options() {
-    chrome.storage.sync.get({
+    hc_storage_get({
         RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG
     }, function(current_config) {
+    chrome.storage.local.set({
+      DoNotSync: document.getElementById('DoNotSync').checked
+    }, function() {
         var MenuConfigRaw = document.getElementById('MenuConfig').value;
         var status = document.getElementById('status');
         if (!current_config.RawJSONMenuConfig) {
@@ -735,7 +738,7 @@ function save_options() {
             if (document.getElementById('HyDClientIDs').value.split(",").length > 0 && currHyDClient == '') {
                 currHyDClient = document.getElementById('HyDClientIDs').value.split(",")[0];
             }
-            chrome.storage.sync.set({
+            hc_storage_set({
                 APIKey: document.getElementById('APIKey').value,
                 APIURL: document.getElementById('APIURL').value,
                 HyDownloaderURL: document.getElementById('HyDownloaderURL').value,
@@ -842,7 +845,7 @@ function save_options() {
                       if(document.getElementById('DoNotSyncServiceKeyMappings').checked) {
                         final_callback();
                       } else {
-                        chrome.storage.sync.set({
+                        hc_storage_set({
                             ServiceKeyMappings: document.getElementById('ServiceKeyMappings').value,
                         }, final_callback);
                       }
@@ -851,7 +854,7 @@ function save_options() {
                     if(document.getElementById('DoNotSyncCurrentClient').checked) {
                         saveServiceKeyMappingsCallback();
                     } else {
-                        chrome.storage.sync.set({
+                        hc_storage_set({
                             CurrentClient: currClient,
                             HyDCurrentClient: currHyDClient
                         }, saveServiceKeyMappingsCallback);
@@ -859,6 +862,7 @@ function save_options() {
                 });
             });
         }
+    });
     });
 }
 
@@ -958,12 +962,13 @@ let local_opts = {
                 DoNotSyncServiceKeyMappings: DEFAULT_DO_NOT_SYNC_SERVICE_KEY_MAPPINGS,
                 CurrentClient: DEFAULT_CURRENT_CLIENT,
                 HyDCurrentClient: DEFAULT_HYDOWNLOADER_CURRENT_CLIENT,
-                ServiceKeyMappings: DEFAULT_SERVICE_KEY_MAPPINGS
+                ServiceKeyMappings: DEFAULT_SERVICE_KEY_MAPPINGS,
+                DoNotSync: DEFAULT_DO_NOT_SYNC
             }
 
 function get_all_options(callback) {
     getMultiItemConfig(function(MenuConfigRaw) {
-        chrome.storage.sync.get(opts, function(items) {
+        hc_storage_get(opts, function(items) {
             chrome.storage.local.get(local_opts, function(local_items) {
                 items['MenuConfigRaw'] = MenuConfigRaw;
                 items.DoNotSyncCurrentClient = local_items.DoNotSyncCurrentClient;
@@ -974,6 +979,7 @@ function get_all_options(callback) {
                 if(local_items.DoNotSyncServiceKeyMappings) {
                     items.ServiceKeyMappings = local_items.ServiceKeyMappings;
                 }
+                items.DoNotSync = local_items.DoNotSync;
 
                 getMultiItemConfig(config => {
                     items.PixivWorkDiscoveryQueueArtistBlacklist = config;
@@ -1082,6 +1088,7 @@ function restore_options(items) {
             document.getElementById('SubDefaultCheckInterval').value = items.SubDefaultCheckInterval;
             document.getElementById('SubDefaultAdditionalTags').value = items.SubDefaultAdditionalTags;
             document.getElementById('SubDefaultAbortAfter').value = items.SubDefaultAbortAfter;
+            document.getElementById('DoNotSync').checked = items.DoNotSync;
 }
 
 function restore_options_from_config() {
@@ -1256,7 +1263,7 @@ document.getElementById('export').addEventListener('click', export_options);
 document.getElementById('file').addEventListener('change', import_options);
 
 document.getElementById('menu-help-default').addEventListener("click", function() {
-    chrome.storage.sync.get({
+    hc_storage_get({
         RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG
     }, function(conf) {
         if (conf.RawJSONMenuConfig) {
