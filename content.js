@@ -1165,6 +1165,7 @@ function urls_from_page_source(regex) {
   htmlStr = htmlStr.replaceAll(/<wbr\s*\/?\s*>/g, "");
   htmlStr = htmlStr.replaceAll(/litter\s+catbox/g,"litter.catbox")
   htmlStr = htmlStr.replaceAll(/files\s+catbox/g,"files.catbox")
+  htmlStr = htmlStr.replaceAll(/catbox.moe\/\s+c\//g,"catbox.moe/c/")
   htmlStr = htmlStr.replaceAll(/catbox\s+moe/g,"catbox.moe")
   let userRegex = new RegExp(regex);
   let htmlUrls = [];
