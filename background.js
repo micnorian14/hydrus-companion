@@ -1856,19 +1856,36 @@ function get_tabs(tab_set, action, action_data, callback)
 }
 
 function set_user_agent(action) {
+    chrome.tabs.query({
+      active: true,
+      currentWindow: true
+    }, function(tabs) {
     withCurrentClientCredentials(function(items) {
         let user_agent = navigator.userAgent;
         if(action.hasOwnProperty('user_agent')) user_agent = action.user_agent;
+        const hydrusDefault = "Mozilla/5.0 (compatible; Hydrus Client)";
+        let domain = null;
+        if(action.hasOwnProperty('domain')) {
+          if(action.domain === 'all') {
+            //default, null
+          } else if(action.domain === 'current') {
+            domain = (new URL(tabs[0].url)).hostname;
+          } else {
+            domain = action.domain;
+          }
+        }
+        if(user_agent.length === 0) user_agent = hydrusDefault;
         let ua_xhr = new XMLHttpRequest();
-        ua_xhr.open("POST", items.APIURL + '/manage_headers/set_user_agent', true);
+        ua_xhr.open("POST", items.APIURL + '/manage_headers/set_headers', true);
         ua_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
         ua_xhr.setRequestHeader("Content-Type", "application/json");
         ua_xhr.timeout = items.NetworkTimeout;
         ua_xhr.onload = (e) => {
             if(ua_xhr.status == 200)
             {
-                if(user_agent.length === 0) user_agent = "<Hydrus default>";
-                notify_succ({}, 'ua_succ', 'User agent updated', 'Hydrus user agent set to: '+user_agent, '');
+                if(user_agent === hydrusDefault) user_agent = "<Hydrus default>";
+                const domain_readable = domain === null ? 'all sites (fallback)' : domain;
+                notify_succ({}, 'ua_succ', 'User agent updated', 'Hydrus user agent for ' + domain_readable + ' set to: '+user_agent, '');
             } else {
                 notify_error({}, 'ua_fail', 'Failed to set user agent', `Error: HTTP status code: ${ua_xhr.status}`, '');
             }
@@ -1880,9 +1897,15 @@ function set_user_agent(action) {
             notify_error({}, 'ua_fail', 'Failed to set user agent', 'Error: network timeout', '');
         }
         ua_xhr.send(JSON.stringify({
-            "user-agent": user_agent
+          "domain": domain,
+          "headers": {
+            "User-Agent" : {
+              "value" : user_agent
+            }
+          }
         }));
     }, action);
+    });
 }
 
 function get_urls_from_current_page(action, source_data, callback) {
