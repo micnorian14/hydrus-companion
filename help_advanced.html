@@ -149,6 +149,13 @@ parent_id = "outer"</pre>
                     the action will use the hydownloader API. This means that it is possible to have both Hydrus and hydownloader API access configured at the same time,
                     with some actions targeting Hydrus and others targeting hydownloader.
                     </p>
+                    <p>The following example shows how to set the "api" property on a menu action (in this case sending cookies to hydownloader instead of Hydrus):
+                    <pre>[send_all_cookies]
+title = "Send all cookies"
+action = "send_all_cookies"
+contexts = ["popup"]
+api = "hydownloader"</pre>
+                    </p>
                     <p>
                     Some features, most importantly the inline link lookup, link status lookup (on the popup and extension icon) and the automatic cookie sender can only use one API.
                     You can select which API to use for these features on the options page (this is called the primary API).
