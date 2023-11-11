@@ -61,128 +61,162 @@
                 <tr>
                     <th>Action name</th>
                     <th>Description</th>
+                    <th>API selection*</th>
                 </tr>
                 <tr>
                     <td>open_links</td>
                     <td>Opens all links in the selection (in the current tab) on separate browser tabs. This does not send anything to Hydrus and exists so I don't have to use a separate extension for this.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>copy_links</td>
                     <td>Copies all links in the selection (in the current tab) to the clipboard. This does not send anything to Hydrus and exists so I don't have to use a separate extension for this.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>send_to_hydrus</td>
                     <td>Send the current item (link, image, video, etc.) to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>send_urls_from_current_page</td>
                     <td>Extract URLs from the current page, filter them with a regex, then send to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>simple_lookup</td>
                     <td>Look up the current item (usually an image) on some reverse search services. Does not send to Hydrus.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>iqdb</td>
                     <td>Look up image on IQDB, send results to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>iqdb3d</td>
                     <td>Look up image on IQDB 3D, send results to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>saucenao</td>
                     <td>Look up image on SauceNao, send results to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>iqdb_saucenao</td>
                     <td>Look up image on both SauceNao and IQDB, send results to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>send_current_tab</td>
                     <td>Send the current tab to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>send_all_tabs</td>
                     <td>Send all tabs in the window to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>send_tabs_right</td>
                     <td>Send tabs right of the current tab to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>send_tabs_left</td>
                     <td>Send tabs left of the current tab to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>send_selected_tabs</td>
                     <td>Send selected tabs to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>send_tabs_url_filter</td>
                     <td>Send tabs from the current window matching an URL or title filter regex to Hydrus.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>switch_client</td>
                     <td>Switch the default client.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>set_user_agent</td>
                     <td>Set the user agent (globally or for specific domains) that Hydrus shall use.</td>
+                    <td>No (Hydrus only)</td>
                 </tr>
                 <tr>
                     <td>close_known_tabs</td>
                     <td>Close tabs whose URLs have files associated with them in Hydrus.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>toggle_inline_link_lookup</td>
                     <td>Temporarily disable inline link lookup.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>refresh_inline_link_lookup</td>
                     <td>Clear and re-do inline link lookup.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>restore_rightclick</td>
                     <td>Reset right-click / context menu handlers for the active page, to prevent sites from hijacking right-click.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>get_all_cookies</td>
                     <td>Download (or display) a cookies.txt file with all browser cookies.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>get_current_cookies</td>
                     <td>Download (or display) a cookies.txt file with the cookies matching the current URL.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>send_current_cookies</td>
                     <td>Send the cookies matching the current URL to Hydrus via the API.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>send_all_cookies</td>
                     <td>Send all of your browser's cookies to Hydrus via the API.</td>
+                    <td>Yes</td>
                 </tr>
                 <tr>
                     <td>send_autocookies</td>
                     <td>Manually trigger the automatic cookie sender (configured in the options).</td>
+                    <td>No (uses the primary API)</td>
                 </tr>
                 <tr>
                     <td>add_subscription</td>
                     <td>Add a subscription for the current page (hydownloader only).</td>
+                    <td>No (hydownloader only)</td>
                 </tr>
                 <tr>
                     <td>trigger_shortcut</td>
                     <td>Manually trigger one or more shortcuts.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>separator</td>
                     <td>Adds a separator in context menus.</td>
+                    <td>N/A</td>
                 </tr>
                 <tr>
                     <td>none</td>
                     <td>Does nothing (except displaying a menu item).</td>
+                    <td>N/A</td>
                 </tr>
             </table>
+            *Where API selection is supported you can set the <b>api</b> property to either "hydrus" or "hydownloader" to select which API the action targets.
+            <br>
+            <br>
             Scroll down for the detailed requirements of each action.
             <br>
             <br> The following contexts are supported (not all contexts can be used for all actions!):
