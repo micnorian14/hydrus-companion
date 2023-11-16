@@ -37,6 +37,7 @@ hc_storage_get({
       'captain shinobu',
       'cheshirelive2d',
       'crow',
+      'enterprise',
       'default',
       'facebook',
       'gacchi',
@@ -213,6 +214,8 @@ hc_storage_get({
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/holo/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'javelin') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/javelin/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'enterprise') {
+      document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/enterprise/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'laffeylive2d') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/laffeylive2d/theme.css' type='text/css' media='screen' />"))
         if(document.getElementById("L2dCanvas")) {
