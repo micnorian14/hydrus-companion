@@ -131,6 +131,13 @@ function updateCurrTabInfo(tabs) {
                 let gdl = resp["gallerydl_downloader"];
                 let hdl = resp["sub_downloader"];
                 let existingsubs = resp["existing_subscriptions"].length;
+                let archivedSubCount = 0;
+                for(let i = 0; i < resp["existing_subscriptions"].length; ++i) {
+                  if(resp["existing_subscriptions"][i].hasOwnProperty("archived") && resp["existing_subscriptions"][i]["archived"] == 1)
+                  {
+                    ++archivedSubCount;
+                  }
+                }
                 if(gdl === "") gdl = "no";
                 if(hdl === "") hdl = "no";
                 match.textContent = "Recognized by gallery-dl: "+gdl;
@@ -143,7 +150,7 @@ function updateCurrTabInfo(tabs) {
                     subbuttons.classList.add("hidden");
                 } else
                 {
-                    subinfo.innerHTML = `This page is subscribable by hydownloader using the <b>${hdl}</b> downloader, with keyword <b>${resp["sub_keywords"]}</b>. There ${existingsubs === 1 ? "is" : "are"} <b>${existingsubs}</b> existing subscription${existingsubs === 1 ? "" : "s"} for this downloader and keyword.`
+                    subinfo.innerHTML = `This page is subscribable by hydownloader using the <b>${hdl}</b> downloader, with keyword <b>${resp["sub_keywords"]}</b>. There ${existingsubs === 1 ? "is" : "are"} <b>${existingsubs}</b> existing subscription${existingsubs === 1 ? "" : "s"} ${archivedSubCount > 0 ? "(" + archivedSubCount + " archived) " : ""}for this downloader and keyword.`
                     subinfo.classList.remove("hidden");
                     subbuttons.classList.remove("hidden");
                     subbuttons.dataset.existingSubData = JSON.stringify(resp);

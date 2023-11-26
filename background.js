@@ -677,6 +677,13 @@ function updateBadge(tabId, changeInfo, tab) {
                     } else if(items.PrimaryAPI === "hydownloader")
                     {
                         let existingSubCount = resp['existing_subscriptions'].length;
+                        let archivedSubCount = 0;
+                        for(let i = 0; i < resp["existing_subscriptions"].length; ++i) {
+                          if(resp["existing_subscriptions"][i].hasOwnProperty("archived") && resp["existing_subscriptions"][i]["archived"] == 1)
+                          {
+                            ++archivedSubCount;
+                          }
+                        }
                         if(resp['sub_downloader'] != '')
                         {
                             if(existingSubCount > 0)
@@ -687,7 +694,7 @@ function updateBadge(tabId, changeInfo, tab) {
                             {
                                 badgeText = "Sub";
                             }
-                            badgeTitle = `The current page is recognized by hydownloader as subscribable, with downloader ${resp['sub_downloader']} and keyword ${resp['sub_keywords']}. There ${existingSubCount === 1 ? "is" : "are"} ${existingSubCount} existing subscription${existingSubCount === 1 ? "" : "s"} for this downloader and keyword.\n\n`+badgeTitle;
+                            badgeTitle = `The current page is recognized by hydownloader as subscribable, with downloader ${resp['sub_downloader']} and keyword ${resp['sub_keywords']}. There ${existingSubCount === 1 ? "is" : "are"} ${existingSubCount} existing subscription${existingSubCount === 1 ? "" : "s"} ${archivedSubCount > 0 ? "(" + archivedSubCount + " archived) " : ""}for this downloader and keyword.\n\n`+badgeTitle;
                         }
                         else if(resp['gallerydl_downloader'] != '')
                         {
