@@ -794,6 +794,7 @@ function save_options() {
                 AutoCookiesNotify: document.getElementById('AutoCookiesNotify').checked,
                 Snow: document.getElementById('Snow').checked,
                 Sakura: document.getElementById('Sakura').checked,
+                Live2DInteraction: document.getElementById('Live2DInteraction').checked,
                 TagInputSeparator: document.getElementById('TagInputSeparator').value,
                 AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
                 InlineLookupLimit: document.getElementById('InlineLookupLimit').value,
@@ -924,6 +925,7 @@ let opts = {
             AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
             Snow: DEFAULT_SNOW,
             Sakura: DEFAULT_SAKURA,
+            Live2DInteraction: DEFAULT_LIVE2D_INTERACTION,
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
             DefaultPage: DEFAULT_DEFAULT_PAGE,
@@ -1058,6 +1060,7 @@ function restore_options(items) {
             document.getElementById('PixivWorkDiscoveryQueueArtistBlacklist').value = items.PixivWorkDiscoveryQueueArtistBlacklist || DEFAULT_PIXIV_WORK_DISCOVERY_QUEUE_ARTIST_BLACKLIST;
             document.getElementById('Snow').checked = items.Snow;
             document.getElementById('Sakura').checked = items.Sakura;
+            document.getElementById('Live2DInteraction').checked = items.Live2DInteraction;
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
             document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
             document.getElementById('DefaultPage').value = items.DefaultPage;

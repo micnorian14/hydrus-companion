@@ -1,0 +1,153 @@
+/* Popup */
+
+.popup {
+  background-attachment: fixed;
+  background: rgb(178,184,178);
+  background:  linear-gradient(0deg, #7e8696 0%, #f3f5f7 100%);
+  background-position: left top;
+  background-repeat: no-repeat, no-repeat;
+  background-size: auto 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  min-height: 600px;
+  width: 780px;
+}
+
+#L2dCanvas {
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  transform: scaleX(-1);
+}
+
+.popup #title {
+  color: #32373a;
+  padding: 6px 0 10px;
+  margin-left: 500px;
+}
+
+.popup #title img {
+  display: none;
+}
+
+.popup #currentClient,
+.popup #queue {
+  color: #32373a;
+  margin: 0 10px 6px 500px;
+}
+
+.popup #currTabTitle {
+  color: #32373a;
+  margin: 0 10px 0 500px;
+}
+
+.popup #tabinfo {
+  color: #32373a;
+  margin: 0 10px 6px 500px;
+}
+
+.popup #currentClient a,
+.popup #queue a,
+.popup #tabinfo a {
+  color: inherit;
+}
+
+.popup #buttons {
+  padding: 0 10px 0 500px;
+  margin-bottom: auto;
+}
+
+.popup #buttons button {
+  color:white;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 1) !important;
+  background-color:
+  border-radius: 6px;
+  font-size: 14px;
+  height: auto;
+  margin-bottom: 2px;
+  padding: 8px 10px;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.popup #buttons button::before,
+.popup #buttons button::after {
+  content: none;
+}
+
+.popup #buttons button:last-of-type {
+  margin-bottom: 0;
+}
+
+.popup #buttons button:hover {
+  background-color: #253342;
+  color: #f3f0d2;
+}
+
+.popup #buttons + table {
+  margin-top: 2px;
+  background-color: rgba(0,0,0,0);
+  border-collapse: collapse;
+}
+
+.popup #buttons + table tr td {
+  padding: 6px 10px;
+}
+
+.popup #buttons + table tr td a {
+  color:#723744 !important;
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.popup #buttons + table tr td a::after {
+  background-color:#a4545b;
+  bottom: 0;
+  content: '';
+  height: 1px;
+  left: 50%;
+  position: absolute;
+  transition:
+    left 200ms ease,
+    width 200ms ease;
+  width: 0;
+  font-weight: bold;
+}
+
+.popup #buttons + table tr td a:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+/* Options and manual */
+
+.page {
+ background-repeat: no-repeat;
+ background-size: cover;
+ min-height: 100vh;
+ background: #242224;
+ background: linear-gradient(0deg, #242224 0%, #2f2f30 100%);
+}
+
+.page #title img {
+  display: none;
+}
+
+.page #main {
+  color: #ebefef;
+  background: #242224;
+  background: linear-gradient(0deg, #242224 0%, #2f2f30 100%);
+}
+
+.page #main a {
+  color: inherit;
+}

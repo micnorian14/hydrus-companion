@@ -16,12 +16,94 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+function isHit(model, id, posX, posY) {
+  let ids = model.internalModel.coreModel._model.drawables.ids;
+  let idx = 0;
+  for(i of ids) {
+    if(i == id) {
+      break;
+    }
+    ++idx;
+  }
+
+  const bounds = model.internalModel.getDrawableBounds(idx);
+
+  let x = bounds.x*model.worldTransform.a + model.worldTransform.tx;
+  let width = bounds.width*model.worldTransform.a;
+  let y = bounds.y*model.worldTransform.d + model.worldTransform.ty;
+  let height = bounds.height*model.worldTransform.d;
+
+  return ((x <= posX) && (posX <= x + width) && (y <= posY) && (posY <= y + height));
+}
+
+async function loadLive2d(path, width, height, scale, horizontalOffset, verticalOffset, autoInteract)
+{
+  const response = await fetch(path);
+  const jsonData = await response.json();
+  jsonData['url'] = path;
+  let idleMotions = [];
+  let specialTouchMotions = [];
+  let headTouchMotions = [];
+  let otherTouchMotions = [];
+  for(motionGroupName of Object.keys(jsonData['FileReferences']['Motions'])) {
+    for(motionObj of jsonData['FileReferences']['Motions'][motionGroupName])
+    {
+      if((motionObj.hasOwnProperty("File") && motionObj["File"].toLowerCase().indexOf("idle") != -1) || motionGroupName.toLowerCase().indexOf("idle") != -1) {
+        idleMotions.push(motionObj);
+      }
+      if(motionObj.hasOwnProperty("File") && motionObj["File"].toLowerCase().indexOf("special") != -1) {
+        specialTouchMotions.push(motionObj);
+      }
+      if(motionObj.hasOwnProperty("File") && motionObj["File"].toLowerCase().indexOf("head") != -1) {
+        headTouchMotions.push(motionObj);
+      }
+      if(motionObj.hasOwnProperty("File") && (motionObj["File"].toLowerCase().indexOf("main") != -1 || motionObj["File"].toLowerCase().indexOf("body") != -1)) {
+        otherTouchMotions.push(motionObj);
+      }
+    }
+  }
+  jsonData['FileReferences']['Motions']['Idle'] = idleMotions;
+  jsonData['FileReferences']['Motions']['SpecialTouch'] = specialTouchMotions;
+  jsonData['FileReferences']['Motions']['HeadTouch'] = headTouchMotions;
+  jsonData['FileReferences']['Motions']['OtherTouch'] = otherTouchMotions;
+  const app = new PIXI.Application({
+    view: document.getElementById("L2dCanvas"),
+    width: width,
+    height: height,
+    autoStart: true,
+    transparent: true
+  });
+  PIXI.live2d.config.idleMotionFadingDuration = 0;
+  const modelSettings = new PIXI.live2d.Cubism4ModelSettings(jsonData);
+  const model4 = await PIXI.live2d.Live2DModel.from(modelSettings, {autoInteract: autoInteract, motionPreload: "ALL"});
+  app.view.style.width = width + "px";
+  app.view.style.height = height + "px";
+  app.view.style.display = "inline";
+  app.renderer.resize(width, height);
+  model4.scale.set(scale);
+  model4.x = 0.5 * width + horizontalOffset;
+  model4.y = 0.5 * height + verticalOffset;
+  model4.anchor.set(0.5,0.5);
+  app.renderer.view.addEventListener('click', function(event) {
+    if (isHit(model4, 'TouchHead', event.offsetX, event.offsetY)) {
+        model4.internalModel.motionManager.startRandomMotion("HeadTouch");
+    } else if (isHit(model4, 'TouchSpecial', event.offsetX, event.offsetY)) {
+        model4.internalModel.motionManager.startRandomMotion("SpecialTouch");
+    } else {
+        model4.internalModel.motionManager.startRandomMotion("OtherTouch");
+    }
+  });
+  app.stage.addChild(model4);
+  window.l2dmodel = model4;
+}
+
 //Apply theming
 ready(function() {
 hc_storage_get({
     ColorScheme: DEFAULT_COLOR_SCHEME,
     Snow: DEFAULT_SNOW,
     Sakura: DEFAULT_SAKURA,
+    Live2DInteraction: DEFAULT_LIVE2D_INTERACTION,
     RandomTheme: DEFAULT_RANDOM_THEME,
     DisableThemeRandomization: DEFAULT_DISABLE_THEME_RANDOMIZATION
 }, function(items) {
@@ -51,6 +133,7 @@ hc_storage_get({
       'laffey',
       'laffey2',
       'laffeylive2d',
+      'gorizialive2d',
       'la_galissonnierelive2d',
       'lemalin',
       'lemalinlive2d',
@@ -219,10 +302,19 @@ hc_storage_get({
     } else if(theme == 'laffeylive2d') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/laffeylive2d/theme.css' type='text/css' media='screen' />"))
         if(document.getElementById("L2dCanvas")) {
-            console.log("Initializing Live2D...");
             //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
             try {
-                var v = new Viewer('themes/laffeylive2d', 'lafei_4', 600, 600, 45, 0, 45);
+                loadLive2d('themes/laffeylive2d/lafei_4/lafei_4.model3.json', 600, 600, 0.1, 0, 45, items.Live2DInteraction);
+            } catch(error) {
+                console.log(error);
+            }
+        }
+    } else if(theme == 'gorizialive2d') {
+      document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/gorizialive2d/theme.css' type='text/css' media='screen' />"))
+        if(document.getElementById("L2dCanvas")) {
+            //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+            try {
+                loadLive2d('themes/gorizialive2d/geliqiya_2/geliqiya_2.model3.json', 780, 600, 0.075, 175, -40, items.Live2DInteraction);
             } catch(error) {
                 console.log(error);
             }
@@ -230,10 +322,9 @@ hc_storage_get({
     } else if(theme == 'cheshirelive2d') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/cheshirelive2d/theme.css' type='text/css' media='screen' />"))
         if(document.getElementById("L2dCanvas")) {
-            console.log("Initializing Live2D...");
             //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
             try {
-                var v = new Viewer('themes/cheshirelive2d', 'chaijun_4', 600, 600, 45, -35, -65);
+                loadLive2d('themes/cheshirelive2d/chaijun_4/chaijun_4.model3.json', 600, 600, 0.098, -35, -65, items.Live2DInteraction);
             } catch(error) {
                 console.log(error);
             }
@@ -241,10 +332,9 @@ hc_storage_get({
     } else if(theme == 'la_galissonnierelive2d') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/la_galissonnierelive2d/theme.css' type='text/css' media='screen' />"))
         if(document.getElementById("L2dCanvas")) {
-            console.log("Initializing Live2D...");
             //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
             try {
-                var v = new Viewer('themes/la_galissonnierelive2d', 'jialisuoniye_3', 600, 600, 32, -80, 45);
+                loadLive2d('themes/la_galissonnierelive2d/jialisuoniye_3/jialisuoniye_3.model3.json', 600, 600, 0.104, -80, 45, items.Live2DInteraction);
             } catch(error) {
                 console.log(error);
             }
@@ -252,10 +342,9 @@ hc_storage_get({
     } else if(theme == 'unicornlive2d') {
         document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/unicornlive2d/theme.css' type='text/css' media='screen' />"))
             if(document.getElementById("L2dCanvas")) {
-                console.log("Initializing Live2D...");
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
-                    var v = new Viewer('themes/unicornlive2d', 'dujiaoshou_6', 780, 600, 40, -110, -50);
+                    loadLive2d('themes/unicornlive2d/dujiaoshou_6/dujiaoshou_6.model3.json', 780, 600, 0.115, -110, -50, items.Live2DInteraction);
                 } catch(error) {
                     console.log(error);
                 }
@@ -263,10 +352,9 @@ hc_storage_get({
     } else if(theme == 'abercrombielive2d') {
         document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/abercrombielive2d/theme.css' type='text/css' media='screen' />"))
             if(document.getElementById("L2dCanvas")) {
-                console.log("Initializing Live2D...");
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
-                    var v = new Viewer('themes/abercrombielive2d', 'abeikelongbi_3', 780, 600, 38, -110, -30);
+                    loadLive2d('themes/abercrombielive2d/abeikelongbi_3/abeikelongbi_3.model3.json', 780, 600, 0.0885, -110, -30, items.Live2DInteraction);
                 } catch(error) {
                     console.log(error);
                 }
@@ -274,10 +362,9 @@ hc_storage_get({
     } else if(theme == 'northcarolinalive2d') {
         document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/northcarolinalive2d/theme.css' type='text/css' media='screen' />"))
             if(document.getElementById("L2dCanvas")) {
-                console.log("Initializing Live2D...");
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
-                    var v = new Viewer('themes/northcarolinalive2d', 'beikaluolaina_2', 780, 600, 40, -110, -10);
+                    loadLive2d('themes/northcarolinalive2d/beikaluolaina_2/beikaluolaina_2.model3.json', 780, 600, 0.13, -110, -10, items.Live2DInteraction);
                 } catch(error) {
                     console.log(error);
                 }
@@ -285,10 +372,9 @@ hc_storage_get({
     } else if(theme == 'lemalinlive2d') {
         document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/lemalinlive2d/theme.css' type='text/css' media='screen' />"))
             if(document.getElementById("L2dCanvas")) {
-                console.log("Initializing Live2D...");
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
-                    var v = new Viewer('themes/lemalinlive2d', 'edu_4', 780, 600, 50, -165, 30);
+                    loadLive2d('themes/lemalinlive2d/edu_4/edu_4.model3.json', 780, 600, 0.13, -165, 30, items.Live2DInteraction);
                 } catch(error) {
                     console.log(error);
                 }
@@ -296,10 +382,9 @@ hc_storage_get({
     } else if(theme == 'januslive2d') {
         document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/januslive2d/theme.css' type='text/css' media='screen' />"))
             if(document.getElementById("L2dCanvas")) {
-                console.log("Initializing Live2D...");
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
-                    var v = new Viewer('themes/januslive2d', 'yanusi_3', 500, 600, 50, -10, -95);
+                    loadLive2d('themes/januslive2d/yanusi_3/yanusi_3.model3.json', 500, 600, 0.2, -10, -95, items.Live2DInteraction);
                 } catch(error) {
                     console.log(error);
                 }
@@ -307,10 +392,9 @@ hc_storage_get({
     } else if(theme == 'shimakazelive2d') {
         document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/shimakazelive2d/theme.css' type='text/css' media='screen' />"))
             if(document.getElementById("L2dCanvas")) {
-                console.log("Initializing Live2D...");
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
-                    var v = new Viewer('themes/shimakazelive2d', 'daofeng_4', 780, 600, 45, -225, 75);
+                    loadLive2d('themes/shimakazelive2d/daofeng_4/daofeng_4.model3.json', 780, 600, 0.232, -225, 75, items.Live2DInteraction);
                 } catch(error) {
                     console.log(error);
                 }
@@ -321,7 +405,7 @@ hc_storage_get({
                 console.log("Initializing Live2D...");
                 //PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
                 try {
-                    var v = new Viewer('themes/groznylive2d', 'weiyan_6', 780, 600, 45, -250, 75);
+                    loadLive2d('themes/groznylive2d/weiyan_6/weiyan_6.model3.json', 780, 600, 0.129, -250, 75, items.Live2DInteraction);
                 } catch(error) {
                     console.log(error);
                 }

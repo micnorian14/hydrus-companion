@@ -49,6 +49,9 @@
         },
         {
           "File": "motions/mission.motion3.json"
+        },
+        {
+          "File": "motions/touch_body.motion3.json"
         }
       ]
     }

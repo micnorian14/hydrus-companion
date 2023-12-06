@@ -127,6 +127,7 @@
             justify-content: center;
             font-weight: bold;
             font-size: 16px;
+            z-index: 10000;
         }
 
         #currTabTitle,
@@ -202,6 +203,7 @@
         #hydCurrentClient {
             text-align: center;
             margin-bottom: 6px;
+            z-index: 10000;
         }
         #middleclicktext {
             font-size: x-small;
@@ -211,11 +213,14 @@
         #hydl_subscription_buttons {
             white-space: nowrap;
         }
+        #L2dCanvas {
+            display:none;
+        }
     </style>
 </head>
 
 <body class="popup">
-<div id="L2dCanvas"></div>
+<canvas id="L2dCanvas"></canvas>
     <div id="title"><img src="icon200.png" width=30 style="margin:4px;">Hydrus Companion</div>
     <div id="currentClient">
         <div id="clientTitle">Active client</div>
@@ -248,11 +253,11 @@
             <td align="center" width=33%><a target="_new" class="close-window-action" href="help_basic.html" style="color:black;">Help</a></td>
         </tr>
     </table>
+
     <script src='live2dcubismcore.min.js'></script>
     <script src='pixi.min.js'></script>
-    <script src='live2dcubismframework.js'></script>
-    <script src='live2dcubismpixi.js'></script>
-    <script src='l2d.js'></script>
+    <script src='unsafe-eval.min.js'></script>
+    <script src='cubism4.min.js'></script>
     <script src="sakura.js"></script>
     <script src="common.js"></script>
     <script src='snowstorm.js'></script>

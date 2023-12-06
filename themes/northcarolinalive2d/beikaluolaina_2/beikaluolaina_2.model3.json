@@ -36,6 +36,9 @@
           "File": "motions/touch_head.motion3.json"
         },
         {
+          "File": "motions/touch_special.motion3.json"
+        },
+        {
           "File": "motions/main_3.motion3.json"
         },
         {
