@@ -364,14 +364,14 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
                     appendToStyle(element, customCSSSubscribed);
                 } else {
                     noCustomStyling = true;
-                    appendToStyle(element, `border-color:${silverBorderColor} !important`);
+                    if (allowBorders) appendToStyle(element, `border-color:${silverBorderColor} !important`);
                 }
             } else if (inDB && !deleted) {
                 if (customCSSFound.length > 0) {
                     appendToStyle(element, customCSSFound);
                 } else {
                     noCustomStyling = true;
-                    appendToStyle(element, `border-color:${greenBorderColor} !important`);
+                    if (allowBorders) appendToStyle(element, `border-color:${greenBorderColor} !important`);
                 }
             } else if(!inDB && deleted) {
                 if(deletedDupe) {
@@ -379,14 +379,14 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
                       appendToStyle(element, customCSSDeletedDupe);
                   } else {
                       noCustomStyling = true;
-                      appendToStyle(element, `border-color:${redBorderColorDupe} !important`);
+                      if (allowBorders) appendToStyle(element, `border-color:${redBorderColorDupe} !important`);
                   }
                 } else {
                   if (customCSSDeleted.length > 0) {
                       appendToStyle(element, customCSSDeleted);
                   } else {
                       noCustomStyling = true;
-                      appendToStyle(element, `border-color:${redBorderColor} !important`);
+                      if (allowBorders) appendToStyle(element, `border-color:${redBorderColor} !important`);
                   }
                 }
             } else if(inDB && deleted) {
@@ -395,14 +395,14 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
                       appendToStyle(element, customCSSMixedDupe);
                   } else {
                       noCustomStyling = true;
-                      appendToStyle(element, `border-color:${yellowBorderColorDupe} !important`);
+                      if (allowBorders) appendToStyle(element, `border-color:${yellowBorderColorDupe} !important`);
                   }
                 } else {
                   if (customCSSMixed.length > 0) {
                       appendToStyle(element, customCSSMixed);
                   } else {
                       noCustomStyling = true;
-                      appendToStyle(element, `border-color:${yellowBorderColor} !important`);
+                      if (allowBorders) appendToStyle(element, `border-color:${yellowBorderColor} !important`);
                   }
                 }
             } else if(anchorFound) {
@@ -410,7 +410,7 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
                     appendToStyle(element, customCSSAnchor);
                 } else {
                     noCustomStyling = true;
-                    appendToStyle(element, `border-color:${blueBorderColor} !important`);
+                    if (allowBorders) appendToStyle(element, `border-color:${blueBorderColor} !important`);
                 }
             }
             if (noCustomStyling) {
