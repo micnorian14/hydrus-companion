@@ -100,7 +100,6 @@ let pixivWorkDiscoveryQueueArtistIds,
 let noLinks_4chan = false;
 let noLinks_kohlchan = false;
 let noLinks_8chan = false;
-let noLinks_discord = false;
 let noLinks_shamikooo = false;
 
 const pixivWorkDiscoveryQueueWorkNodeObserverCallback = (mutationsList, observer) => {
@@ -767,34 +766,6 @@ function set_up_inline_links_kohl(id, title) {
     });
 }
 
-function set_up_inline_links_discord(ids, titles) {
-    document.querySelectorAll(".container-2sjPya").forEach(elem => {
-        if (elem.dataset.hydrusDiscord == 'DONE') return;
-        let rawUrls = [];
-        elem.querySelectorAll("video:not(.emoji):not(.embedVideoImageComponentInner-2Ujh_1)").forEach(e => {
-            if(!e.closest(".embedFull-2tM8--")) rawUrls.push(e.src)
-        });
-        elem.querySelectorAll("img:not(.emoji):not(.embedVideoImageComponentInner-2Ujh_1)").forEach(e => {
-            if(!e.closest(".embedFull-2tM8--")) rawUrls.push(e.src)
-        });
-        if(rawUrls.length == 0) return;
-        elem.dataset.hydrusDiscord = 'DONE';
-        for(urlRaw of rawUrls) {
-            let url = urlRaw.split('?')[0];
-            let div = document.createElement("div");
-            for(let i = 0; i < ids.length; ++i) {
-                let linkElem = elementFromStr('<a style="font-size:11pt;margin-right:2px" href="#">[' + titles[i] + ']</a>');
-                linkElem.addEventListener('click', function(ev) {
-                    inline_link_download(ids[i], url, []);
-                    ev.preventDefault();
-                });
-                div.append(linkElem);
-            }
-            elem.append(div);
-        }
-    });
-}
-
 function set_up_inline_links(id, title) {
     var u = window.location.href;
     if (u.indexOf("boards.4channel.org") != -1 || u.indexOf("boards.4chan.org") != -1) {
@@ -823,13 +794,6 @@ function startInlineLookup() {
     do_inline_link_lookups();
     setInterval(function() {
         if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') do_inline_link_lookups();
-    }, 1250);
-}
-
-function startDiscordIntegrations(ids, titles) {
-    set_up_inline_links_discord(ids, titles);
-    setInterval(function() {
-        set_up_inline_links_discord(ids, titles);
     }, 1250);
 }
 
@@ -967,7 +931,6 @@ ready(function() {
         DisableInlineLinks_8chan: DEFAULT_DISABLE_INLINE_LINKS_8CHAN,
         DisableInlineLinks_kohlchan: DEFAULT_DISABLE_INLINE_LINKS_KOHLCHAN,
         DisableInlineLinks_shamikooo: DEFAULT_DISABLE_INLINE_LINKS_SHAMIKOOO,
-        DisableInlineLinks_discord: DEFAULT_DISABLE_INLINE_LINKS_DISCORD,
         ApiCredAutofill: DEFAULT_API_CRED_AUTOFILL,
         PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(items) {
@@ -996,7 +959,6 @@ ready(function() {
 
             noLinks_4chan = items.DisableInlineLinks_4chan;
             noLinks_8chan = items.DisableInlineLinks_8chan;
-            noLinks_discord = items.DisableInlineLinks_discord;
             noLinks_kohlchan = items.DisableInlineLinks_kohlchan;
             noLinks_shamikooo = items.DisableInlineLinks_shamikooo;
 
@@ -1066,10 +1028,6 @@ ready(function() {
                             set_up_inline_links_multiple(menuConfig[i]['id'], menuConfig[i]['title']);
                         }
                     }
-                }
-                let u = window.location.href;
-                if (u.indexOf("discord.com") != -1) {
-                    if(!noLinks_discord) startDiscordIntegrations(allIDs, allTitles)
                 }
             });
         }

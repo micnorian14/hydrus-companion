@@ -777,7 +777,6 @@ function save_options() {
                 DisableInlineLinks_8chan: document.getElementById('DisableInlineLinks_8chan').checked,
                 DisableInlineLinks_kohlchan: document.getElementById('DisableInlineLinks_kohlchan').checked,
                 DisableInlineLinks_shamikooo: document.getElementById('DisableInlineLinks_shamikooo').checked,
-                DisableInlineLinks_discord: document.getElementById('DisableInlineLinks_discord').checked,
                 GalleryWarning: document.getElementById('GalleryWarning').checked,
                 RandomizeNotificationTitles: document.getElementById('RandomizeNotificationTitles').checked,
                 RawJSONMenuConfig: document.getElementById('RawJSONMenuConfig').checked,
@@ -908,7 +907,6 @@ let opts = {
             DisableInlineLinks_8chan: DEFAULT_DISABLE_INLINE_LINKS_8CHAN,
             DisableInlineLinks_kohlchan: DEFAULT_DISABLE_INLINE_LINKS_KOHLCHAN,
             DisableInlineLinks_shamikooo: DEFAULT_DISABLE_INLINE_LINKS_SHAMIKOOO,
-            DisableInlineLinks_discord: DEFAULT_DISABLE_INLINE_LINKS_DISCORD,
             GalleryWarning: DEFAULT_GALLERY_WARNING,
             RandomizeNotificationTitles: DEFAULT_RANDOMIZE_NOTIFICATION_TITLES,
             RawJSONMenuConfig: DEFAULT_RAW_JSON_MENU_CONFIG,
@@ -1041,7 +1039,6 @@ function restore_options(items) {
             document.getElementById('DisableInlineLinks_8chan').checked = items.DisableInlineLinks_8chan;
             document.getElementById('DisableInlineLinks_kohlchan').checked = items.DisableInlineLinks_kohlchan;
             document.getElementById('DisableInlineLinks_shamikooo').checked = items.DisableInlineLinks_shamikooo;
-            document.getElementById('DisableInlineLinks_discord').checked = items.DisableInlineLinks_discord;
             document.getElementById('GalleryWarning').checked = items.GalleryWarning;
             document.getElementById('RandomizeNotificationTitles').checked = items.RandomizeNotificationTitles;
             document.getElementById('RawJSONMenuConfig').checked = items.RawJSONMenuConfig;

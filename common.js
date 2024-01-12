@@ -94,7 +94,6 @@ const DEFAULT_INLINE_LOOKUP_PAGE_WHITELIST = '';
 const DEFAULT_DISABLE_INLINE_LINKS_4CHAN = false;
 const DEFAULT_DISABLE_INLINE_LINKS_KOHLCHAN = false;
 const DEFAULT_DISABLE_INLINE_LINKS_8CHAN = false;
-const DEFAULT_DISABLE_INLINE_LINKS_DISCORD = false;
 const DEFAULT_DISABLE_INLINE_LINKS_SHAMIKOOO = false;
 const DEFAULT_DISABLE_THEME_RANDOMIZATION = false;
 const DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS = 'pixiv.net(/en)?/artworks/([0-9]+)\npixiv.net/member_illust.php?mode=medium&illust_id=$2\npixiv.net/artworks/([0-9]+)\npixiv.net/en/artworks/$1\npixiv.net/en/artworks/([0-9]+)\npixiv.net/artworks/$1\ni-f.pximg.net\ni.pximg.net\nimg2.gelbooru.com//?(.*)\nimg2.gelbooru.com/$1\nimg1.gelbooru.com//?(.*)\nimg1.gelbooru.com/$1\nimg1.gelbooru.com//?(.*)\nimg2.gelbooru.com/$1\nimg2.gelbooru.com//?(.*)\nimg1.gelbooru.com/$1\ni.4cdn.org/(\w+)/([0-9]+)s\.(\w+)\ni.4cdn.org/$1/$2.$3';
