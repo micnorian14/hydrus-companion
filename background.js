@@ -74,7 +74,7 @@ function remove_arr_dupes(a) {
 }
 
 function isImageURL(str) {
-    return /.*\.(jpg|png|jpeg|bmp|gif|flif|heif|heic|webp|djvu|tiff|tif)$/.test(str.toLowerCase());
+    return /.*\.(jpg|png|jpeg|bmp|gif|flif|heif|heic|webp|djvu|tiff|tif|jxl|avif)$/.test(str.toLowerCase());
 }
 
 function containsSelector(element, selector, text) {
