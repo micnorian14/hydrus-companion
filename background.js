@@ -177,7 +177,7 @@ function keyForService(name_str, mappings) {
 }
 
 function fileMetadataLookup(hash, apiurl, apikey, timeout, callback_succ, callback_always) {
-    var url_xhr = new XMLHttpRequest();
+    var url_xhr = new FetchXMLHttpRequest();
     url_xhr.open("GET", apiurl + '/get_files/file_metadata' + format_params({
         hashes: '["' + hash + '"]'
     }), true);
@@ -203,7 +203,7 @@ function fileMetadataLookup(hash, apiurl, apikey, timeout, callback_succ, callba
 }
 
 function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apikey, timeout, serviceKeyMappings, callback) {
-    var url_xhr = new XMLHttpRequest();
+    var url_xhr = new FetchXMLHttpRequest();
     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
     url_xhr.setRequestHeader("Content-Type", "application/json");
@@ -220,7 +220,7 @@ function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apik
 }
 
 function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl, apikey, timeout, serviceKeyMappings, callback) {
-    var url_xhr = new XMLHttpRequest();
+    var url_xhr = new FetchXMLHttpRequest();
     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
     url_xhr.setRequestHeader("Content-Type", "application/json");
@@ -264,7 +264,7 @@ function get_final_original_urls(action, url, tab_urls_titles)
 }
 
 function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable_send_original, tab_urls_titles, continue_callback) {
-    var url_xhr = new XMLHttpRequest();
+    var url_xhr = new FetchXMLHttpRequest();
     var baseUrl = 'https://iqdb.org/';
     var serviceName = 'IQDB';
     var failId = 'iqdbfail';
@@ -389,7 +389,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
 }
 
 function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_original, tab_urls_titles, continue_callback) {
-    var url_xhr = new XMLHttpRequest();
+    var url_xhr = new FetchXMLHttpRequest();
     url_xhr.open("GET", 'https://saucenao.com/search.php' + format_params({
         db: '999',
         url: u
@@ -898,7 +898,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             ids.push(subsData["existing_subscriptions"][i].id);
         }
         withCurrentClientCredentials(function(items) {
-            let xhr = new XMLHttpRequest();
+            let xhr = new FetchXMLHttpRequest();
             xhr.open("POST", items.HyDownloaderURL + '/delete_subscriptions', true);
             xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
             xhr.setRequestHeader("Content-Type", "application/json");
@@ -987,7 +987,7 @@ function add_subscription(downloader, keywords, dataFromConfig, interval, pause,
         }
       }
     }
-    let xhr = new XMLHttpRequest();
+    let xhr = new FetchXMLHttpRequest();
     xhr.open("POST", items.HyDownloaderURL + '/add_or_update_subscriptions', true);
     xhr.setRequestHeader("HyDownloader-Access-Key", items.HyDownloaderAccessKey);
     xhr.setRequestHeader("Content-Type", "application/json");
@@ -1054,7 +1054,7 @@ function notify_succ(a, id, title, text, prefix = '') {
 }
 
 function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, timeout, prefix = '') {
-    var req = new XMLHttpRequest();
+    var req = new FetchXMLHttpRequest();
     req.onload = (e) => download_url(req.responseURL, tag_page_data, action, prefix);
     req.timeout = timeout;
     req.ontimeout = (e) => notify_error(action, "resolve_redirect_timeout", "Failed to resolve redirect", "Network timeout. URL was: "+url_to_dl, prefix);
@@ -1132,7 +1132,7 @@ function try_sub_template(pattern, tab_url_title) {
 
 function send_cookies(action, cookies, callback) {
     withCurrentClientCredentials(function(items) {
-        var ck_xhr = new XMLHttpRequest();
+        var ck_xhr = new FetchXMLHttpRequest();
         let api = "hydrus";
         let targetAppName = "Hydrus";
         if(action.hasOwnProperty("api") && action.api == "hydownloader") api = "hydownloader";
@@ -1185,7 +1185,7 @@ function send_cookies(action, cookies, callback) {
 }
 
 function associate_url_with_hashes(credentials, url, hashes, action) {
-    var url_xhr = new XMLHttpRequest();
+    var url_xhr = new FetchXMLHttpRequest();
     url_xhr.open("POST", credentials.APIURL + '/add_urls/associate_url', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", credentials.APIKey);
     url_xhr.setRequestHeader("Content-Type", "application/json");
@@ -1282,7 +1282,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
                 }, function(status) {});
             }
         });
-        var url_xhr = new XMLHttpRequest();
+        var url_xhr = new FetchXMLHttpRequest();
         if(api === "hydrus")
         {
             url_xhr.open("POST", credentials.APIURL + '/add_urls/add_url', true);
@@ -1408,7 +1408,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
 }
 
 function add_tags_to_hash(action, credentials, service_keys_to_additional_tags, hash, prefix = '') {
-    var url_xhr = new XMLHttpRequest();
+    var url_xhr = new FetchXMLHttpRequest();
     url_xhr.open("POST", credentials.APIURL + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", credentials.APIKey);
     url_xhr.setRequestHeader("Content-Type", "application/json");
@@ -1855,7 +1855,7 @@ function set_user_agent(action) {
           }
         }
         if(user_agent.length === 0) user_agent = hydrusDefault;
-        let ua_xhr = new XMLHttpRequest();
+        let ua_xhr = new FetchXMLHttpRequest();
         ua_xhr.open("POST", items.APIURL + '/manage_headers/set_headers', true);
         ua_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", items.APIKey);
         ua_xhr.setRequestHeader("Content-Type", "application/json");
