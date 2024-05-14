@@ -94,8 +94,8 @@ function menu_error(msg) {
         last_menu_error = "";
     } else {
         last_menu_error += msg + "<br>";
-        if (!extension_prefix.startsWith("moz")) { //alert from background page only works on chrome
-            chrome.extension.getBackgroundPage().alert(msg);
+        if (!extension_prefix.startsWith("moz")) { // only works on chrome
+            alert(msg);
         }
     }
 }
