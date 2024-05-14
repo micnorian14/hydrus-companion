@@ -64,8 +64,7 @@
   display: none;
 }
 
-.popup #currentClient,
-.popup #queue {
+.popup #currentClient {
   color: #fff;
   margin: 0 10px 6px 250px;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.75);
@@ -84,7 +83,6 @@
 }
 
 .popup #currentClient a,
-.popup #queue a,
 .popup #tabinfo a {
   color: inherit;
 }

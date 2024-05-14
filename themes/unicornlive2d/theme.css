@@ -37,8 +37,7 @@
   display: none;
 }
 
-.popup #currentClient,
-.popup #queue {
+.popup #currentClient {
   color: white;
   margin: 0 10px 6px 500px;
   z-index: 50;
@@ -60,7 +59,6 @@
 }
 
 .popup #currentClient a,
-.popup #queue a,
 .popup #tabinfo a {
   color: inherit;
   text-shadow: 0px 0px 5px rgba(255, 0, 255, 1) !important;

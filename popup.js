@@ -16,19 +16,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-function updateQueueText(resp) {
-    if (resp.jobCount > 0) {
-        if (resp.jobCount == 1) {
-            document.getElementById('queueText').textContent = 'Currently there is 1 job in the queue.';
-        } else {
-            document.getElementById('queueText').textContent = 'Currently there are ' + resp.jobCount.toString() + ' jobs in the queue.';
-        }
-        document.getElementById('queue').classList.remove('hidden');
-    } else {
-        document.getElementById('queue').classList.add('hidden');
-    }
-}
-
 function updateClientText(resp) {
     if (resp.clientID != '') {
         document.getElementById('clientText').textContent = 'Client ID: ' + resp.clientID;
@@ -51,10 +38,6 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
         console.log(chrome.runtime.lastError.message);
     }
-    if (request.what == "updateQueue") {
-        updateQueueText(request);
-        sendResponse({});
-    } else
     if (request.what == "updateClient") {
         updateClientText(request);
         sendResponse({});
@@ -200,12 +183,6 @@ generate_buttons();
 
 document.getElementById('currentClient').classList.add('hidden');
 document.getElementById('hydCurrentClient').classList.add('hidden');
-document.getElementById('queue').classList.add('hidden');
-
-chrome.runtime.sendMessage({
-        'what': 'needQueueUpdate'
-    }
-);
 
 chrome.runtime.sendMessage({
         'what': 'needClientUpdate'

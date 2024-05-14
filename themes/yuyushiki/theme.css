@@ -23,7 +23,6 @@
 
 .popup #title,
 .popup #currentClient,
-.popup #queue,
 .popup #currTabTitle,
 .popup #tabinfo {
   color: #8972B3;
@@ -31,7 +30,6 @@
 }
 
 .popup #currentClient a,
-.popup #queue a,
 .popup #tabinfo a {
   color: inherit;
 }
