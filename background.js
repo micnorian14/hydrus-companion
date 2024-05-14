@@ -1618,68 +1618,6 @@ function download_tabs_action(a, tabs, action_data) {
     });
 }
 
-function get_tag_page_data_as_needed_chrome_only(a, TagInputSeparator, AlwaysAddTags, DefaultPage) {
-    var res = {};
-    var service_names_to_tags = {};
-    if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
-    if (a.hasOwnProperty('ask_tags')) {
-        for (var i = 0; i < a['ask_tags'].length; i++) {
-            var services = a['ask_tags'][i].join(", ");
-            const default_str = a.hasOwnProperty('ask_tags_defaults') ? a['ask_tags_defaults'][i] : '';
-            var msg = `Tags separated by '${TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;
-            var res_ = window.prompt(msg, default_str);
-            if (res_ !== null && res_ !== undefined) {
-                var tags = res_.split(TagInputSeparator);
-                for (var j = 0; j < a['ask_tags'][i].length; j++) {
-                    if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
-                    for (var k = 0; k < tags.length; k++) {
-                        service_names_to_tags[a['ask_tags'][i][j]].push(tags[k].trim());
-                    }
-                }
-            } else {
-                return null;
-            };
-        }
-    }
-    var always_add_tags = AlwaysAddTags.split(TagInputSeparator);
-    if (always_add_tags.length > 0 && always_add_tags.length % 2 == 0) {
-        for (var i = 0; i < always_add_tags.length; i++) {
-            if (!service_names_to_tags.hasOwnProperty(always_add_tags[i])) service_names_to_tags[always_add_tags[i]] = [];
-            service_names_to_tags[always_add_tags[i]].push(always_add_tags[i + 1]);
-            i++;
-        }
-    }
-    if (a.hasOwnProperty('inline_tags')) {
-        for (var tservice in service_names_to_tags) {
-            if (service_names_to_tags.hasOwnProperty(tservice) && Array.isArray(service_names_to_tags[tservice])) {
-                for (var j = 0; j < a['inline_tags'].length; j++) service_names_to_tags[tservice].push(a['inline_tags'][j]);
-            }
-        }
-    }
-    res.service_names_to_tags = service_names_to_tags;
-    if (a.hasOwnProperty('target_page')) {
-        if (a.target_page == "new") {
-            res.destination_page_name = "HC-" + get_random_id(false);
-        } else if (a.target_page == "ask") {
-            var default_prompt_val = '';
-            if (a.hasOwnProperty('target_page_name')) default_prompt_val = a.target_page_name;
-            var res_ = window.prompt('Destination page:', default_prompt_val);
-            if (res_ !== null && res_ !== undefined) {
-                res.destination_page_name = res_;
-            } else {
-                return null;
-            }
-        } else if (a.target_page == "name") {
-            res.destination_page_name = a.target_page_name;
-        }
-    } else if (DefaultPage != "") {
-        res.destination_page_name = DefaultPage;
-    }
-    if (a.hasOwnProperty('show_destination_page')) res.show_destination_page = a.show_destination_page;
-    if (a.hasOwnProperty('add_siblings_and_parents')) res.add_siblings_and_parents = a.add_siblings_and_parents;
-    return res;
-}
-
 function get_tag_page_data_as_needed(a, callback) {
     hc_storage_get({
         TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
@@ -1688,33 +1626,29 @@ function get_tag_page_data_as_needed(a, callback) {
         AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS
     }, function(opts) {
         if (!opts.AllowInlineTags) a.inline_tags = [];
-        if (true) {//re-enable once vivaldi fixes this bug: extension_prefix.startsWith('moz')) {
+        if (chrome.runtime.lastError) {
+            console.log(chrome.runtime.lastError);
+        } //fuck you, firefox
+        chrome.tabs.query({
+            active: true,
+            currentWindow: true
+        }, function(tabs) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
             } //fuck you, firefox
-            chrome.tabs.query({
-                active: true,
-                currentWindow: true
-            }, function(tabs) {
+            chrome.tabs.sendMessage(tabs[0].id, {
+                what: "getTagPageData",
+                TagInputSeparator: opts.TagInputSeparator,
+                AlwaysAddTags: opts.AlwaysAddTags,
+                DefaultPage: opts.DefaultPage,
+                action: a
+            }, function(response) {
                 if (chrome.runtime.lastError) {
-                    console.log(chrome.runtime.lastError);
-                } //fuck you, firefox
-                chrome.tabs.sendMessage(tabs[0].id, {
-                    what: "getTagPageData",
-                    TagInputSeparator: opts.TagInputSeparator,
-                    AlwaysAddTags: opts.AlwaysAddTags,
-                    DefaultPage: opts.DefaultPage,
-                    action: a
-                }, function(response) {
-                    if (chrome.runtime.lastError) {
-                        console.log(chrome.runtime.lastError.message);
-                    }
-                    callback(response.res);
-                });
+                    console.log(chrome.runtime.lastError.message);
+                }
+                callback(response.res);
             });
-        } else {
-            callback(get_tag_page_data_as_needed_chrome_only(a, opts.TagInputSeparator, opts.AlwaysAddTags, opts.DefaultPage));
-        }
+        });
     });
 }
 
