@@ -2740,8 +2740,6 @@ function execute_user_action(action_id, action_data) {
     });
 }
 
-let autoCookiesFailed = false;
-
 var check_autosend_cookies = function(force = false) {
     hc_storage_get({
         AutoCookies: DEFAULT_AUTOCOOKIES,
@@ -2762,6 +2760,7 @@ var check_autosend_cookies = function(force = false) {
                         final_urls.push(urls[i].trim());
                     }
                 }
+                let autoCookiesFailed = false;
                 for(var i = 0; i < final_urls.length; ++i) {
                     ((isLast) => {
                     download_or_send_cookies('autocookies', {'api': items.PrimaryAPI}, {}, final_urls[i].trim(), function(succ) {
@@ -2800,5 +2799,12 @@ var check_autosend_cookies = function(force = false) {
     });
 }
 
+chrome.alarms.get("hc-cookie-alarm", (cookieAlarm) => {
+  if (!cookieAlarm) {
+    chrome.alarms.create("hc-cookie-alarm", { periodInMinutes: 5 });
+  }
+});
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if(alarm.name === "hc-cookie-alarm") check_autosend_cookies();
+});
 check_autosend_cookies();
-setInterval(check_autosend_cookies, 1000 * 5 * 60);

@@ -305,7 +305,7 @@ const action_to_contexts = {
     'send_urls_from_current_page': SEND_URLS_FROM_CURRENT_PAGE_CONTEXTS
 };
 
-const extension_prefix = chrome.extension.getURL("/").startsWith("moz") ? "moz-extension://" : "chrome-extension://";
+const extension_prefix = chrome.runtime.getURL("/").startsWith("moz") ? "moz-extension://" : "chrome-extension://";
 
 function elementFromStr(str) {
     let wrapper = document.createElement('div');
@@ -716,7 +716,7 @@ function recreate_menus() {
                 if (isMenuDisabled(menuConfig[i]) || isMenuHidden(menuConfig[i])) continue;
                 const is_separator = menuConfig[i]['action'] == 'separator';
                 var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
-                if (menuConfig[i]['contexts'].includes('tab') && chrome.extension.getURL("/").startsWith("moz")) { //Tab context is not supported on chrome
+                if (menuConfig[i]['contexts'].includes('tab') && chrome.runtime.getURL("/").startsWith("moz")) { //Tab context is not supported on chrome
                     intersection.push("tab");
                 }
                 let menuData = {
