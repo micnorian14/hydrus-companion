@@ -307,6 +307,38 @@ const action_to_contexts = {
 
 const extension_prefix = chrome.runtime.getURL("/").startsWith("moz") ? "moz-extension://" : "chrome-extension://";
 
+function processUrlReplacements(replacements)
+{
+  let urlReplacements = replacements.split("\n");
+  let finalURLReplacements = [];
+  for(var i = 0; i < urlReplacements.length; i++) {
+      let trimmed = urlReplacements[i].trim();
+      if(trimmed.length > 0) {
+          if(finalURLReplacements.length % 2 == 0) {
+              finalURLReplacements.push(new RegExp(trimmed));
+          } else {
+              finalURLReplacements.push(trimmed);
+          }
+      }
+  }
+  return finalURLReplacements;
+}
+
+function getUrlsWithReplacements(origUrl, urlReplacements)
+{
+  let res = [origUrl];
+  for(var i = 0; i < urlReplacements.length; i+=2) {
+      if(i+1 >= urlReplacements.length) break;
+      let from_ = urlReplacements[i];
+      let to_ = urlReplacements[i+1];
+      let replaced = origUrl.replace(from_, to_);
+      if(origUrl != replaced) {
+          res.push(replaced);
+      }
+  }
+  return res;
+}
+
 function elementFromStr(str) {
     let wrapper = document.createElement('div');
     wrapper.innerHTML= str;
@@ -439,14 +471,44 @@ class FetchXMLHttpRequest {
     }
 }
 
-function fileStatusLookup(api, url, apiurl, apikey, timeout, callback_succ, callback_always) {
+function mergeHydownloaderFileStatusResults(results) {
+  let result = results[0];
+  for(let i = 1; i < results.length; ++i) {
+    result.queue_info = result.queue_info.concat(results[i].queue_info);
+    result.anchor_info |= results[i].anchor_info;
+    result.known_url_info = result.known_url_info.concat(results[i].known_url_info);
+    result.existing_subscriptions = result.existing_subscriptions.concat(results[i].existing_subscriptions);
+    if(result.gallerydl_downloader === '') result.gallerydl_downloader = results[i].gallerydl_downloader;
+    if(result.sub_downloader === '') {
+      result.sub_downloader = results[i].sub_downloader;
+      result.sub_keywords = results[i].sub_keywords;
+    }
+    if(result.gallerydl_downloader === '') result.gallerydl_downloader = results[i].gallerydl_downloader;
+  }
+  return result;
+}
+
+function fileStatusLookup(api, url, apiurl, apikey, timeout, no_replacements, callback_succ, callback_always) {
+  if(no_replacements) {
+    fileStatusLookupWithMultipleUrls(api, [url], apiurl, apikey, timeout, callback_succ, callback_always);
+  } else {
+    hc_storage_get({
+      InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS
+    }, function(items) {
+      let allUrls = getUrlsWithReplacements(url, processUrlReplacements(items.InlineLookupURLReplacements));
+      fileStatusLookupWithMultipleUrls(api, allUrls, apiurl, apikey, timeout, callback_succ, callback_always);
+    });
+  }
+}
+
+function fileStatusLookupWithMultipleUrls(api, urls, apiurl, apikey, timeout, callback_succ, callback_always) {
     hc_storage_get({
         PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(items) {
         if(api == "hydrus") {
             var url_xhr = new FetchXMLHttpRequest();
             url_xhr.open("GET", apiurl + '/add_urls/get_url_files' + format_params({
-                url: url
+                url: urls[0]
             }), true);
             url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
 
@@ -456,9 +518,19 @@ function fileStatusLookup(api, url, apiurl, apikey, timeout, callback_succ, call
                 }
                 if (url_xhr.status == 200) {
                     var response = JSON.parse(url_xhr.responseText)["url_file_statuses"];
-                    callback_succ(response);
+                    if(response.length == 0 && urls.length > 1) {
+                      fileStatusLookupWithMultipleUrls(api, urls.slice(1), apiurl, apikey, timeout, callback_succ, callback_always);
+                    } else {
+                      callback_succ(response);
+                      callback_always(url_xhr.status);
+                    }
+                } else {
+                  if(urls.length > 1) {
+                    fileStatusLookupWithMultipleUrls(api, urls.slice(1), apiurl, apikey, timeout, callback_succ, callback_always);
+                  } else {
+                    callback_always(url_xhr.status);
+                  }
                 }
-                callback_always(url_xhr.status);
             }
             url_xhr.onerror = (e) => {
                 callback_always(url_xhr.status);
@@ -480,7 +552,7 @@ function fileStatusLookup(api, url, apiurl, apikey, timeout, callback_succ, call
                     console.log(chrome.runtime.lastError.message);
                 }
                 if (url_xhr.status == 200) {
-                    var response = JSON.parse(url_xhr.responseText)[0];
+                    var response = mergeHydownloaderFileStatusResults(JSON.parse(url_xhr.responseText));
                     callback_succ(response);
                 }
                 callback_always(url_xhr.status);
@@ -492,19 +564,32 @@ function fileStatusLookup(api, url, apiurl, apikey, timeout, callback_succ, call
             url_xhr.ontimeout = (e) => {
                 callback_always(url_xhr.status);
             }
-            url_xhr.send(JSON.stringify({'urls': [url]}));
+            url_xhr.send(JSON.stringify({'urls': urls}));
         }
     });
 }
 
-function urlInfoLookup(url, apiurl, apikey, timeout, callback_succ, callback_always) {
+function urlInfoLookup(url, apiurl, apikey, timeout, no_replacements, callback_succ, callback_always) {
+  if(no_replacements) {
+    urlInfoLookupWithMultipleUrls(url, apiurl, apikey, timeout, callback_succ, callback_always);
+  } else {
+    hc_storage_get({
+      InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS
+    }, function(items) {
+      let allUrls = getUrlsWithReplacements(url, processUrlReplacements(items.InlineLookupURLReplacements));
+      urlInfoLookupWithMultipleUrls(allUrls, apiurl, apikey, timeout, callback_succ, callback_always);
+    });
+  }
+}
+
+function urlInfoLookupWithMultipleUrls(urls, apiurl, apikey, timeout, callback_succ, callback_always) {
     hc_storage_get({
         PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(items) {
         if(items.PrimaryAPI == "hydrus") {
             var url_xhr = new FetchXMLHttpRequest();
             url_xhr.open("GET", apiurl + '/add_urls/get_url_info' + format_params({
-                url: url
+                url: urls[0]
             }), true);
             url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
 
@@ -514,9 +599,19 @@ function urlInfoLookup(url, apiurl, apikey, timeout, callback_succ, callback_alw
                     }
                     if (url_xhr.status == 200) {
                         var response = JSON.parse(url_xhr.responseText);
-                        callback_succ(response);
+                        if(response.url_type === 5 && urls.length > 1) {
+                          urlInfoLookupWithMultipleUrls(urls.slice(1), apiurl, apikey, timeout, callback_succ, callback_always);
+                        } else {
+                          callback_succ(response);
+                          callback_always(url_xhr.status);
+                        }
+                    } else {
+                      if(urls.length > 1) {
+                        urlInfoLookupWithMultipleUrls(urls.slice(1), apiurl, apikey, timeout, callback_succ, callback_always);
+                      } else {
+                        callback_always(url_xhr.status);
+                      }
                     }
-                    callback_always(url_xhr.status);
             }
             url_xhr.onerror = (e) => {
                 callback_always(url_xhr.status);
@@ -538,8 +633,8 @@ function urlInfoLookup(url, apiurl, apikey, timeout, callback_succ, callback_alw
                         console.log(chrome.runtime.lastError.message);
                     }
                     if (url_xhr.status == 200) {
-                        var response = JSON.parse(url_xhr.responseText);
-                        callback_succ(response[0]);
+                        var response = mergeHydownloaderFileStatusResults(JSON.parse(url_xhr.responseText));
+                        callback_succ(response);
                     }
                     callback_always(url_xhr.status);
             }
@@ -550,7 +645,7 @@ function urlInfoLookup(url, apiurl, apikey, timeout, callback_succ, callback_alw
             url_xhr.ontimeout = (e) => {
                 callback_always(url_xhr.status);
             }
-            url_xhr.send(JSON.stringify({'urls': [url]}));
+            url_xhr.send(JSON.stringify({'urls': urls}));
         }
     });
 }

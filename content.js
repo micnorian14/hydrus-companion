@@ -328,15 +328,10 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
     }
 
     if(!norepl) {
-        for(var i = 0; i < urlReplacements.length; i+=2) {
-            if(i+1 >= urlReplacements.length) break;
-            let from_ = urlReplacements[i];
-            let to_ = urlReplacements[i+1];
-            let replaced = url.replace(from_, to_);
-            if(url != replaced) {
-                currReqs++;
-                hydrus_url_lookup(api, apiurl, apikey, replaced, element, true);
-            }
+        let replacedUrls = getUrlsWithReplacements(url, urlReplacements);
+        for(let i = 1; i < replacedUrls.length; ++i) {
+          currReqs++;
+          hydrus_url_lookup(api, apiurl, apikey, replacedUrls[i], element, true);
         }
     }
 
@@ -346,7 +341,8 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
             url: url,
             apiurl: apiurl,
             apikey: apikey,
-            timeout: networkTimeout
+            timeout: networkTimeout,
+            no_replacements: true
         },
         function(response) {
             let dbStatus = extractDatabaseStatus(api, response);
@@ -962,19 +958,7 @@ ready(function() {
             noLinks_kohlchan = items.DisableInlineLinks_kohlchan;
             noLinks_shamikooo = items.DisableInlineLinks_shamikooo;
 
-            urlReplacements = items.InlineLookupURLReplacements.split("\n");
-            let finalURLReplacements = []
-            for(var i = 0; i < urlReplacements.length; i++) {
-                let trimmed = urlReplacements[i].trim();
-                if(trimmed.length > 0) {
-                    if(finalURLReplacements.length % 2 == 0) {
-                        finalURLReplacements.push(new RegExp(trimmed));
-                    } else {
-                        finalURLReplacements.push(trimmed);
-                    }
-                }
-            }
-            urlReplacements = finalURLReplacements;
+            urlReplacements = processUrlReplacements(items.InlineLookupURLReplacements);
 
             blacklist = splitAndCleanRawRegexList(items.InlineLookupBlacklist)
 
@@ -989,7 +973,8 @@ ready(function() {
                                     url: window.location.href,
                                     apiurl: items.PrimaryURL,
                                     apikey: items.PrimaryKey,
-                                    timeout: items.NetworkTimeout
+                                    timeout: items.NetworkTimeout,
+                                    no_replacements: false
                                 },
                                 function(resp) {
                                     if (resp['url_type'] != 5) startInlineLookup();

@@ -482,7 +482,7 @@ chrome.contextMenus.onClicked.addListener(onClickHandler);
 
 function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
     withCurrentClientCredentials(function(items) {
-        fileStatusLookup(items.PrimaryAPI, targetUrl, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, function(response) {
+        fileStatusLookup(items.PrimaryAPI, targetUrl, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, false, function(response) {
             let dbStatus = extractDatabaseStatus(items.PrimaryAPI, response);
             let inDB = dbStatus[0];
             let deleted = dbStatus[1];
@@ -601,7 +601,7 @@ function updateBadge(tabId, changeInfo, tab) {
         let badgeTitle = DEFAULT_BADGE_TITLE;
         if (is_valid_url_for_lookup(tab.url, false)) {
             withCurrentClientCredentials(function(items) {
-                urlInfoLookup(tab.url, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, function(resp) {
+                urlInfoLookup(tab.url, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, false, function(resp) {
                     var badgeText = "???";
                     let skipURLFileInfo = false;
                     if(items.PrimaryAPI === "hydrus")
@@ -844,12 +844,12 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         });
         return true;
     } else if (request.what == "fileStatusLookup") {
-        fileStatusLookup(request.api, request.url, request.apiurl, request.apikey, request.timeout, function(response) {
+        fileStatusLookup(request.api, request.url, request.apiurl, request.apikey, request.timeout, request.no_replacements, function(response) {
             sendResponse(response);
         }, function() {});
         return true;
     } else if (request.what == "urlInfoLookup") {
-        urlInfoLookup(request.url, request.apiurl, request.apikey, request.timeout, function(response) {
+        urlInfoLookup(request.url, request.apiurl, request.apikey, request.timeout, request.no_replacements, function(response) {
             sendResponse(response);
         }, function(status) {});
         return true;
@@ -1251,7 +1251,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
             GalleryWarning: DEFAULT_GALLERY_WARNING
         }, function(opts) {
             if (api === "hydrus" && opts.GalleryWarning && url_to_dl.indexOf("pixiv.net") == -1) {
-                urlInfoLookup(url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout, function(resp) {
+                urlInfoLookup(url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout, true, function(resp) {
                     switch (resp['url_type']) {
                         case 3:
                             customAlert("The URL you are sending to Hydrus (" + url_to_dl + ") is recognized by Hydrus as a gallery URL. Due to a limitation in the Hydrus API, it is possible that instead of the entire gallery, only one page will be downloaded. To get the entire gallery, open a gallery downloader page in Hydrus and add your query there manually. You can turn this warning off in the extension options.");
@@ -1366,7 +1366,7 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
         }
 
         if(api === "hydrus" && (!action.hasOwnProperty('update_existing_files_with_tags') || action.update_existing_files_with_tags != 'no')) {
-            fileStatusLookup(api, url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout,
+            fileStatusLookup(api, url_to_dl, credentials.APIURL, credentials.APIKey, credentials.NetworkTimeout, true,
                             url_file_statuses => {
                                 for(var i = 0; i < url_file_statuses.length; i++) {
                                     if(url_file_statuses[i].status == 2) {
@@ -2456,7 +2456,7 @@ function close_known_tabs_action(menuData, tabs, action_data) {
         for(let i = 0; i < tabs.length; ++i) {
             if(tabs[i].hasOwnProperty('url')) {
                 let wrapper = function(tabUrl, tabId) {
-                fileStatusLookup(api, tabUrl, aURL, aKey, items.NetworkTimeout, function(response) {
+                fileStatusLookup(api, tabUrl, aURL, aKey, items.NetworkTimeout, false, function(response) {
                     let dbStatus = extractDatabaseStatus(api, response);
                     let inDB = dbStatus[0];
                     let deleted = dbStatus[1];
@@ -2547,7 +2547,7 @@ function execute_user_action(action_id, action_data) {
                           currentWindow: true
                         }, tabs => {
                           withCurrentClientCredentials(function(items) {
-                            urlInfoLookup(tabs[0].url, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, function(resp) {
+                            urlInfoLookup(tabs[0].url, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, false, function(resp) {
                               const hdl = resp["sub_downloader"];
                               if(hdl === "") {
                                 notify_error(menuData, 'sub_not_recognized', 'Failed to add subscription!', 'hydownloader does not recognize this page as subscribable!');

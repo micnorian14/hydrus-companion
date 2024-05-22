@@ -254,7 +254,8 @@ function test_lookup() {
               url: url,
               apiurl: items.PrimaryURL,
               apikey: items.PrimaryKey,
-              timeout: 2000
+              timeout: 2000,
+              no_replacements: false
     },
     function(response) {
       document.getElementById('InlineLookupDebugResults').innerText = JSON.stringify(response, null, 4);

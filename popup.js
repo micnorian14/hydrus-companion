@@ -102,7 +102,7 @@ function updateCurrTabInfo(tabs) {
             match.textContent = "Recognized by gallery-dl: no information";
             tabtype.textContent = "Recognized for subscription: no information";
         }
-        urlInfoLookup(tab.url, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, function(resp) {
+        urlInfoLookup(tab.url, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, false, function(resp) {
             if(items.PrimaryAPI == "hydrus")
             {
                 match.textContent = "Matches: " + resp["match_name"];
