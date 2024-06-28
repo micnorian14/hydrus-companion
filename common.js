@@ -402,6 +402,7 @@ class FetchXMLHttpRequest {
         this.timeout = 0;
         this.status = 0;
         this.statusText = '';
+        this.timeoutId = 0;
 
         // Event handlers
         this.onload = null;
@@ -437,7 +438,7 @@ class FetchXMLHttpRequest {
         };
 
         if (this.timeout > 0) {
-            setTimeout(() => {
+            this.timeoutId = setTimeout(() => {
                 if (!this.aborted) {
                     controller.abort();
                     if (this.ontimeout) this.ontimeout(new Event('timeout'));
@@ -449,6 +450,7 @@ class FetchXMLHttpRequest {
             .then(response => {
                 if (this.onload) {
                     response.text().then(text => {
+                        clearTimeout(this.timeoutId);
                         this.responseText = text;
                         this.status = response.status;
                         this.statusText = response.statusText;
@@ -458,6 +460,7 @@ class FetchXMLHttpRequest {
                 }
             })
             .catch(error => {
+                clearTimeout(this.timeoutId);
                 if (this.aborted) return; // Ignore errors from aborted requests
                 if (this.onerror) this.onerror(new Event('error'));
             });
