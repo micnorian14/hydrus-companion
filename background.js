@@ -2275,20 +2275,23 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
     }, function(tabs) {
         var open_page = (mode == 'all' || mode == 'current') && ((action_data.hasOwnProperty('middleClick') && action_data['middleClick']) || (menuData.hasOwnProperty('display_only') && menuData.display_only)) && !extension_prefix.startsWith("moz");
         var activeTab = tabs[0];
-        var filter = {};
+        var filter = {partitionKey: {}};
         if (mode == 'autocookies') {
             filter = {
-                'domain': url_or_domain
+                'domain': url_or_domain,
+                partitionKey: {}
             };
         } else if (mode == 'preemptive') {
             filter = {
-                'url': url_or_domain
+                'url': url_or_domain,
+                partitionKey: {}
             };
         } else if (mode != 'all' && mode != 'send_all' && !activeTab.hasOwnProperty('url')) {
             return;
         } else if (mode != 'all' && mode != 'send_all') {
             filter = {
-                'url': activeTab.url
+                'url': activeTab.url,
+                partitionKey: {}
             };
         }
 
