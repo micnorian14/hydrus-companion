@@ -2028,6 +2028,9 @@ function simple_lookup_single_url(url_template, url, target) {
         currentWindow: true,
         active: true
     }, function(tabs) {
+      /*
+      The position the tab should take in the window. The provided value is clamped to between zero and the number of tabs in the window.
+      */
         if (target == "current_tab") {
             chrome.tabs.update(tabs[0].id, {
                 url: final_url
@@ -2036,11 +2039,15 @@ function simple_lookup_single_url(url_template, url, target) {
                 if(url_template == "kheina") start_kheina_search(tab.id, url);
             });
         } else {
-            chrome.tabs.create({
+            let newTabCfg = {
                 url: final_url,
-                active: target != "background_tab",
+                active: target != "background_tab" && target != "nearby_background_tab",
                 openerTabId: tabs[0].id
-            }, function(tab) {
+            };
+            if(target === "nearby_new_tab" || target === "nearby_background_tab") {
+              newTabCfg["index"] = tabs[0].index + 1;
+            }
+            chrome.tabs.create(newTabCfg, function(tab) {
                 if(url_template == "twibooru") start_philomena_search(tab.id, url);
                 if(url_template == "kheina") start_kheina_search(tab.id, url);
             });

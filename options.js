@@ -497,7 +497,7 @@ function validate_menu_config(raw_text) {
                     menu_error('Missing urls property in ' + id);
                     return false;
                 }
-                if (item.hasOwnProperty('target') && !["new_tab", "current_tab", "background_tab"].includes(item['target'])) {
+                if (item.hasOwnProperty('target') && !["new_tab", "current_tab", "background_tab", "nearby_new_tab", "nearby_background_tab"].includes(item['target'])) {
                     menu_error('Invalid target property in ' + id);
                     return false;
                 }
