@@ -35,7 +35,7 @@ Not supported. I recommend using Brave or Vivaldi.
 
 ## Basic setup - connecting the extension to Hydrus
 
-1. Enable the client API in Hydrus under services > manage services > client api: the 'do not run client api service' needs to be UNTICKED
+1. Enable the client API in Hydrus under services > manage services > client api: the 'run the client api?' needs to be ticked
 2. Navigate to your client API under services > review services
 2. Click add > manually on the client API
 3. Tick all the boxes (or at least the 'add urls for processing' permission for basic functionality)
