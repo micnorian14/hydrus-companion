@@ -16,6 +16,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+importScripts("common.js")
+
 function customAlert(text) {
     chrome.tabs.query({
         active: true,
@@ -72,17 +74,6 @@ function remove_arr_dupes(a) {
     for (var i = 0; i < a.length; i++) temp[a[i]] = true;
     return Object.keys(temp);
 }
-
-function isImageURL(str) {
-    return /.*\.(jpg|png|jpeg|bmp|gif|flif|heif|heic|webp|djvu|tiff|tif|jxl|avif)$/.test(str.toLowerCase());
-}
-
-function containsSelector(element, selector, text) {
-    var elements = element.querySelectorAll(selector);
-    return Array.from(elements).filter(function(element) {
-        return RegExp(text).test(element.textContent);
-    });
-};
 
 function setCurrentClient(curr_id, callback) {
     chrome.storage.local.get({
@@ -258,85 +249,55 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
         url: u
     }), true);
     url_xhr.onload = (e) => {
-            var container = document.createElement('div');
-            container.innerHTML = url_xhr.responseText;
-            var similarity_regex = new RegExp("[^0-9]([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)% similarity");
-            var urls = [];
-            var extprefix = extension_prefix;
-            container_best = [...containsSelector(container, "table", 'Best match')].filter(function(e) {
-                var match = similarity_regex.exec(e.textContent);
-                if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
-                return false;
-            });
-            if(container_best.length > 0)
-            {
-                container_best[0].querySelectorAll("a").forEach(function(e) {
-                    var final_url = e.href.replace(extprefix, "https://");
-                    urls.push(final_url);
-                });
-            }
-            container_additional = [...containsSelector(container, "table", 'Additional match')].filter(function(e) {
-                var match = similarity_regex.exec(e.textContent);
-                if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
-                return false;
-            });
-            container_additional.forEach(function(elem) {
-                elem.querySelectorAll("a").forEach(function(e) {
-                    var final_url = e.href.replace(extprefix, "https://");
-                    urls.push(final_url);
-                });
-            });
-            container_possible = [...containsSelector(container, "table", 'Possible match')].filter(function(e) {
-                var match = similarity_regex.exec(e.textContent);
-                if (match.length == 2 && Number(match[1]) >= Number(items.IQDBSimilarity)) return true;
-                return false;
-            });
-            container_possible.forEach(function(elem) {
-                elem.querySelectorAll("a").forEach(function(e) {
-                    var final_url = e.href.replace(extprefix, "https://");
-                    urls.push(final_url);
-                });
-            });
+        withOffscreenDocument(() => {
+            chrome.runtime.sendMessage({
+                'what': 'parseIQDB',
+                'responseText': url_xhr.responseText,
+                'extprefix': extension_prefix,
+                'IQDBSimilarity': items.IQDBSimilarity
+            }, (response) => {
+                let urls = response.urls;
+                if (items.IQDBRegexFilters.length > 0) {
+                    var url_list_filtered = [];
 
-            if (items.IQDBRegexFilters.length > 0) {
-                var url_list_filtered = [];
-
-                for (var i = 0; i < items.IQDBRegexFilters.length; i++) {
-                    for (var j = 0; j < urls.length; j++) {
-                        if (RegExp(items.IQDBRegexFilters[i]).test(urls[j])) url_list_filtered.push(urls[j]);
+                    for (var i = 0; i < items.IQDBRegexFilters.length; i++) {
+                        for (var j = 0; j < urls.length; j++) {
+                            if (RegExp(items.IQDBRegexFilters[i]).test(urls[j])) url_list_filtered.push(urls[j]);
+                        }
+                        if (url_list_filtered.length > 0) break;
                     }
-                    if (url_list_filtered.length > 0) break;
+
+                    urls = url_list_filtered;
                 }
 
-                urls = url_list_filtered;
-            }
+                urls = remove_arr_dupes(urls);
 
-            urls = remove_arr_dupes(urls);
-
-            if (urls.length == 0) {
-                if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original) {
-                    notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ' response.', prefix);
-                } else {
-                    const original_urls = get_final_original_urls(action, u, tab_urls_titles);
-                    for(let uu of original_urls) {
-                      download_url(uu, tags_page_data, action, prefix);
-                    }
-                    notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ` response. The original URL was sent to ${appName}.`, prefix);
-                }
-                continue_callback(false);
-            } else {
-                if (items.IQDBSendOriginalAlways && !disable_send_original) urls.push(u);
-                for (var i = 0; i < urls.length; i++) {
-                    if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
-                    {
-                        resolve_redirect_and_download_url(urls[i], tags_page_data, action, items.LookupNetworkTimeout, prefix);
+                if (urls.length == 0) {
+                    if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original) {
+                        notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ' response.', prefix);
                     } else {
-                        download_url(urls[i], tags_page_data, action, prefix);
+                        const original_urls = get_final_original_urls(action, u, tab_urls_titles);
+                        for(let uu of original_urls) {
+                          download_url(uu, tags_page_data, action, prefix);
+                        }
+                        notify_error(action, failId, serviceName + ' lookup failed!', 'No good match found or couldn\'t parse ' + serviceName + ` response. The original URL was sent to ${appName}.`, prefix);
                     }
+                    continue_callback(false);
+                } else {
+                    if (items.IQDBSendOriginalAlways && !disable_send_original) urls.push(u);
+                    for (var i = 0; i < urls.length; i++) {
+                        if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
+                        {
+                            resolve_redirect_and_download_url(urls[i], tags_page_data, action, items.LookupNetworkTimeout, prefix);
+                        } else {
+                            download_url(urls[i], tags_page_data, action, prefix);
+                        }
+                    }
+                    notify_succ(action, succId, 'Successful IQDB lookup', serviceName + ' lookup successful: ' + urls.length.toString() + (urls.length == 1 ? ` URL was sent to ${appName}.` : ` URLs were sent to ${appName}.`), prefix);
+                    continue_callback(true);
                 }
-                notify_succ(action, succId, 'Successful IQDB lookup', serviceName + ' lookup successful: ' + urls.length.toString() + (urls.length == 1 ? ` URL was sent to ${appName}.` : ` URLs were sent to ${appName}.`), prefix);
-                continue_callback(true);
-            }
+            });
+        });
     }
     url_xhr.onerror = (e) => {
         if ((!items.IQDBSendOriginalAlways && !items.IQDBSendOriginalNoResult) || disable_send_original) {
@@ -374,68 +335,54 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
     }), true);
     let appName = action.hasOwnProperty("api") && action.api === "hydownloader" ? "hydownloader": "Hydrus";
     url_xhr.onload = (e) => {
-            var container = elementFromStr('<div/>');
-            container.innerHTML = url_xhr.responseText;
-            var similarity_regex = new RegExp("^([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)%");
+        withOffscreenDocument(() => {
+            chrome.runtime.sendMessage({
+              what: "parseSauceNao",
+              responseText: url_xhr.responseText,
+              SauceNaoSimilarity: items.SauceNaoSimilarity,
+              extprefix: extension_prefix
+            }, (response) => {
+                let urls = response.urls;
+                if (items.SauceNaoRegexFilters.length > 0) {
+                    let url_list_filtered = [];
 
-            var urls = [];
-            const resulttablecontent = container.querySelectorAll(".resulttablecontent");
-            container = [...resulttablecontent].filter(e => {
-                let first_sim = e.querySelector(".resultsimilarityinfo").textContent;
-                let match = similarity_regex.exec(first_sim);
-                if (match.length == 2 && Number(match[1]) >= Number(items.SauceNaoSimilarity)) return true;
-                return false;
-            });
-            const extprefix = extension_prefix;
-            container.forEach(elem => {
-                elem.querySelectorAll("a").forEach(e => {
-                    var final_url = e.href.replace(extprefix, "https://");
-                    //filter out URLS we don't want
-                    if (final_url.indexOf("pixiv.net/en/users/") == -1 && final_url.indexOf("pixiv.net/users/") == -1 && final_url.indexOf("pixiv.net/member.php?") == -1 && final_url.indexOf("saucenao.com") == -1 && final_url.indexOf("seiga.nicovideo.jp/user/illust/") == -1 && final_url.indexOf("nijie.info/members.php") == -1) {
-                        urls.push(final_url);
+                    for (let i = 0; i < items.SauceNaoRegexFilters.length; i++) {
+                        for (let j = 0; j < urls.length; j++) {
+                            if (RegExp(items.SauceNaoRegexFilters[i]).test(urls[j])) url_list_filtered.push(urls[j]);
+                        }
+                        if (url_list_filtered.length > 0) break;
                     }
-                });
-            });
 
-            if (items.SauceNaoRegexFilters.length > 0) {
-                var url_list_filtered = [];
-
-                for (var i = 0; i < items.SauceNaoRegexFilters.length; i++) {
-                    for (var j = 0; j < urls.length; j++) {
-                        if (RegExp(items.SauceNaoRegexFilters[i]).test(urls[j])) url_list_filtered.push(urls[j]);
-                    }
-                    if (url_list_filtered.length > 0) break;
+                    urls = url_list_filtered;
                 }
+                urls = remove_arr_dupes(urls);
 
-                urls = url_list_filtered;
-            }
-
-            urls = remove_arr_dupes(urls);
-
-            if (urls.length == 0) {
-                if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult) || disable_send_original) {
-                    notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response.', prefix);
-                } else {
-                    const original_urls = get_final_original_urls(action, u, tab_urls_titles);
-                    for(let uu of original_urls) {
-                      download_url(uu, tags_page_data, action, prefix);
-                    }
-                    notify_error(action, "saucenaofail", 'SauceNao lookup failed!', `No good match found or couldn\'t parse SauceNao response. The original URL was sent to ${appName}.`, prefix);
-                }
-                continue_callback(false);
-            } else {
-                if (items.SauceNaoSendOriginalAlways && !disable_send_original) urls.push(u);
-                for (var i = 0; i < urls.length; i++) {
-                    if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
-                    {
-                        resolve_redirect_and_download_url(urls[i], tags_page_data, action, items.LookupNetworkTimeout, prefix);
+                if (urls.length == 0) {
+                    if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult) || disable_send_original) {
+                        notify_error(action, "saucenaofail", 'SauceNao lookup failed!', 'No good match found or couldn\'t parse SauceNao response.', prefix);
                     } else {
-                        download_url(urls[i], tags_page_data, action, prefix);
+                        const original_urls = get_final_original_urls(action, u, tab_urls_titles);
+                        for(let uu of original_urls) {
+                          download_url(uu, tags_page_data, action, prefix);
+                        }
+                        notify_error(action, "saucenaofail", 'SauceNao lookup failed!', `No good match found or couldn\'t parse SauceNao response. The original URL was sent to ${appName}.`, prefix);
                     }
+                    continue_callback(false);
+                } else {
+                    if (items.SauceNaoSendOriginalAlways && !disable_send_original) urls.push(u);
+                    for (var i = 0; i < urls.length; i++) {
+                        if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
+                        {
+                            resolve_redirect_and_download_url(urls[i], tags_page_data, action, items.LookupNetworkTimeout, prefix);
+                        } else {
+                            download_url(urls[i], tags_page_data, action, prefix);
+                        }
+                    }
+                    notify_succ(action, "saucenaosucc", 'Successful SauceNao lookup', 'SauceNao lookup successful: ' + urls.length.toString() + (urls.length == 1 ? ` URL was sent to ${appName}.` : ` URLs were sent to ${appName}.`), prefix);
+                    continue_callback(true);
                 }
-                notify_succ(action, "saucenaosucc", 'Successful SauceNao lookup', 'SauceNao lookup successful: ' + urls.length.toString() + (urls.length == 1 ? ` URL was sent to ${appName}.` : ` URLs were sent to ${appName}.`), prefix);
-                continue_callback(true);
-            }
+            });
+        });
     }
     url_xhr.onerror = (e) => {
         if ((!items.SauceNaoSendOriginalAlways && !items.SauceNaoSendOriginalNoResult) || disable_send_original) {
@@ -496,7 +443,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
             if(!inDB && !deleted) inDB = inHyDownloaderDB;
             if (inDB && deleted) {
                 badgeTitle = `There are both deleted${dupeText} and currently in DB files with the current page URL in the database.\n\n`+badgeTitle;
-                chrome.browserAction.setBadgeText({
+                chrome.action.setBadgeText({
                     text: "✓|🗙",
                     tabId: tabId
                 }, function() {
@@ -504,7 +451,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                         console.log(chrome.runtime.lastError.message);
                     }
                 });
-                chrome.browserAction.setBadgeBackgroundColor({
+                chrome.action.setBadgeBackgroundColor({
                     color: "#fdfd96",
                     tabId: tabId
                 }, function() {
@@ -514,7 +461,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                 });
             } else if (inDB) {
                 badgeTitle = "There are files with the current page URL in the database.\n\n"+badgeTitle;
-                chrome.browserAction.setBadgeText({
+                chrome.action.setBadgeText({
                     text: "✓",
                     tabId: tabId
                 }, function() {
@@ -522,7 +469,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                         console.log(chrome.runtime.lastError.message);
                     }
                 });
-                chrome.browserAction.setBadgeBackgroundColor({
+                chrome.action.setBadgeBackgroundColor({
                     color: "#77dd77",
                     tabId: tabId
                 }, function() {
@@ -532,7 +479,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                 });
             } else if (deleted) {
                 badgeTitle = `There are deleted${dupeText} files with the current page URL in the database.\n\n`+badgeTitle;
-                chrome.browserAction.setBadgeText({
+                chrome.action.setBadgeText({
                     text: "🗙",
                     tabId: tabId
                 }, function() {
@@ -540,7 +487,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                         console.log(chrome.runtime.lastError.message);
                     }
                 });
-                chrome.browserAction.setBadgeBackgroundColor({
+                chrome.action.setBadgeBackgroundColor({
                     color: "#ff6961",
                     tabId: tabId
                 }, function() {
@@ -550,7 +497,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                 });
             } else if (anchorFound) {
                 badgeTitle = "The current page URL was not found in the database, but it matches a hydownloader anchor.\n\n"+badgeTitle;
-                chrome.browserAction.setBadgeText({
+                chrome.action.setBadgeText({
                     text: "⚓",
                     tabId: tabId
                 }, function() {
@@ -558,7 +505,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                         console.log(chrome.runtime.lastError.message);
                     }
                 });
-                chrome.browserAction.setBadgeBackgroundColor({
+                chrome.action.setBadgeBackgroundColor({
                     color: "#5555ff",
                     tabId: tabId
                 }, function() {
@@ -570,7 +517,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                 hc_storage_get({
                     ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR
                 }, function(opts) {
-                    chrome.browserAction.setBadgeBackgroundColor({
+                    chrome.action.setBadgeBackgroundColor({
                         color: opts.ExtensionBadgeColor,
                         tabId: tabId
                     }, function() {
@@ -581,7 +528,7 @@ function updateBadgeWithURLFileInfo(targetUrl, tabId, badgeTitle) {
                 });
                 badgeTitle = "There are no files with the current page URL in the database.\n\n"+badgeTitle;
             }
-            chrome.browserAction.setTitle({
+            chrome.action.setTitle({
                 title: badgeTitle,
                 tabId: tabId
             }, function() {
@@ -663,7 +610,7 @@ function updateBadge(tabId, changeInfo, tab) {
                             badgeTitle = "hydownloader does not recognize the current page URL.\n\n"+badgeTitle;
                         }
                     }
-                    chrome.browserAction.setBadgeText({
+                    chrome.action.setBadgeText({
                         text: badgeText,
                         tabId: tabId
                     }, function() {
@@ -671,7 +618,7 @@ function updateBadge(tabId, changeInfo, tab) {
                             console.log(chrome.runtime.lastError.message);
                         }
                     });
-                    chrome.browserAction.setBadgeBackgroundColor({
+                    chrome.action.setBadgeBackgroundColor({
                         color: skipURLFileInfo ? "#77dd77" : "#808080",
                         tabId: tabId
                     }, function() {
@@ -679,7 +626,7 @@ function updateBadge(tabId, changeInfo, tab) {
                             console.log(chrome.runtime.lastError.message);
                         }
                     });
-                    chrome.browserAction.setTitle({
+                    chrome.action.setTitle({
                         title: badgeTitle,
                         tabId: tabId
                     }, function() {
@@ -693,7 +640,7 @@ function updateBadge(tabId, changeInfo, tab) {
         } else {
             let targetAppName = opts.PrimaryAPI === "hydownloader" ? "hydownloader" : "Hydrus";
             badgeTitle = `The current page URL is not valid for lookup in ${targetAppName}.\n\n`+badgeTitle;
-            chrome.browserAction.setTitle({
+            chrome.action.setTitle({
                 title: badgeTitle,
                 tabId: tabId
             }, function() {
@@ -701,7 +648,7 @@ function updateBadge(tabId, changeInfo, tab) {
                     console.log(chrome.runtime.lastError.message);
                 }
             });
-            chrome.browserAction.setBadgeText({
+            chrome.action.setBadgeText({
                 text: "???",
                 tabId: tabId
             }, function() {
@@ -709,7 +656,7 @@ function updateBadge(tabId, changeInfo, tab) {
                     console.log(chrome.runtime.lastError.message);
                 }
             });
-            chrome.browserAction.setBadgeBackgroundColor({
+            chrome.action.setBadgeBackgroundColor({
                 color: opts.ExtensionBadgeColor,
                 tabId: tabId
             }, function() {
@@ -1431,57 +1378,31 @@ function get_selection_links_internal(image_mode, callback, filter) {
             url = url.substring(0, url.lastIndexOf(pathname));
             if (!url.endsWith("/")) url = url + "/";
 
-            var subject = response.subject;
-            var body = response.body;
+            withOffscreenDocument(()=>{
+                chrome.runtime.sendMessage({
+                    what: "parseLinks",
+                    extprefix: extension_prefix,
+                    subject: response.subject,
+                    body: response.body,
+                    image_mode: image_mode,
+                    runtimeid: chrome.runtime.id,
+                    url: url
+                }, (response) => {
+                    let urls = response.urls;
+                    urls = remove_arr_dupes(urls);
 
-            var container = document.createElement('div');
-            container.innerHTML = response.body;
-
-            var urls = [];
-            var extprefix = extension_prefix;
-            var uuid_regex = new RegExp("^moz-extension://[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}/");
-
-            if (image_mode) {
-                var tmp_urls = [];
-                container.querySelectorAll("img").forEach(function(e) {
-                    tmp_urls.push(e.src);
-                });
-                container.querySelectorAll("a").forEach(function(e) {
-                    if (isImageURL(e.href)) tmp_urls.push(e.href);
-                    [...e.children].forEach(function(elem) {
-                        if (elem.tagName == "DIV") {
-                            var bkgname = get_div_bkg_image(elem);
-                            if (bkgname != "") tmp_urls.push(bkgname);
+                    if(filter !== undefined) {
+                        var filtered_urls = [];
+                        var re = RegExp(filter);
+                        for(var i = 0; i < urls.length; i++) {
+                            if(re.test(urls[i])) filtered_urls.push(urls[i]);
                         }
-                    });
+                        urls = filtered_urls;
+                    }
+
+                    callback(urls);
                 });
-                for (var i = 0; i < tmp_urls.length; i++) {
-                    var final_url = tmp_urls[i].replace(extprefix + chrome.runtime.id + "/", url);
-                    if (extprefix.startsWith("moz")) final_url = final_url.replace(uuid_regex, url);
-                    if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
-                        urls.push(final_url);
-                }
-            } else {
-                container.querySelectorAll("a").forEach(function(e) {
-                    var final_url = e.href.replace(extprefix + chrome.runtime.id + "/", url);
-                    if (extprefix.startsWith("moz")) final_url = final_url.replace(uuid_regex, url);
-                    if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
-                        urls.push(final_url);
-                });
-            }
-
-            urls = remove_arr_dupes(urls);
-
-            if(filter !== undefined) {
-                var filtered_urls = [];
-                var re = RegExp(filter);
-                for(var i = 0; i < urls.length; i++) {
-                    if(re.test(urls[i])) filtered_urls.push(urls[i]);
-                }
-                urls = filtered_urls;
-            }
-
-            callback(urls);
+            });
         })
     })
 }
@@ -1512,13 +1433,34 @@ function open_links_action(a) {
     });
 }
 
-const copyToClipboard = str => {
-  const el = document.createElement('textarea');
-  el.value = str;
-  document.body.appendChild(el);
-  el.select();
-  document.execCommand('copy');
-  document.body.removeChild(el);
+function withOffscreenDocument(callback) {
+  const path = 'offscreen.html';
+  const offscreenUrl = chrome.runtime.getURL(path);
+  chrome.runtime.getContexts({
+    contextTypes: ['OFFSCREEN_DOCUMENT'],
+    documentUrls: [offscreenUrl]
+  }, existingContexts => {
+      if (existingContexts.length > 0) {
+        callback();
+        return;
+      }
+      chrome.offscreen.createDocument({
+          url: path,
+          reasons: ['CLIPBOARD'],
+          justification: 'manifest v3 is retarded garbage, fuck you google',
+      }, () => {
+          callback();
+      });
+  });
+}
+
+function copyToClipboard(str) {
+    withOffscreenDocument(() => {
+        chrome.runtime.sendMessage({
+            'what': 'copyToClipboard',
+            'text': str
+        });
+    });
 };
 
 function copy_links_action(a) {

@@ -341,7 +341,7 @@ function getUrlsWithReplacements(origUrl, urlReplacements)
 
 function elementFromStr(str) {
     let wrapper = document.createElement('div');
-    wrapper.innerHTML= str;
+    wrapper.innerHTML = str;
     return wrapper.firstChild;
 }
 
