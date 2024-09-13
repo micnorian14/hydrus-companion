@@ -115,7 +115,9 @@ hc_storage_get({
       'abercrombielive2d',
       'aurora',
       'ariake',
+      'arkroyal-oath',
       'avrora',
+      'blue-archive',
       'captain shinobu',
       'cheshirelive2d',
       'crow',
@@ -262,6 +264,10 @@ hc_storage_get({
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/aurora/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'ariake') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/ariake/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'arkroyal-oath') {
+      document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/arkroyal-oath/theme.css' type='text/css' media='screen' />"))
+    } else if(theme == 'blue-archive') {
+      document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/blue-archive/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'le malin') {
       document.head.appendChild(elementFromStr("<link rel='stylesheet' href='themes/lemalin/theme.css' type='text/css' media='screen' />"))
     } else if(theme == 'laffey') {
