@@ -2355,15 +2355,14 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
                     }
                 });
             } else {
-                var obj = URL.createObjectURL(new Blob([allcookies], {
-                    type: 'text/plain'
-                }));
+                const data = btoa(allcookies);
+                const url = `data:text/plain;base64,${data}`;
                 var conflictAction = 'prompt';
                 if (extension_prefix.startsWith('moz')) {
                     conflictAction = 'uniquify';
                 }
                 chrome.downloads.download({
-                    url: obj,
+                    url: url,
                     filename: 'cookies.txt',
                     conflictAction: conflictAction,
                     saveAs: true
