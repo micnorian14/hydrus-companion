@@ -1,0 +1,192 @@
+/* Popup */
+
+:root {
+  --main-color1: rgba(62, 42, 39, 1);
+  --main-color2: rgba(61, 57, 68, 1);
+  --popup-button-hover-color: rgba(37, 33, 44, 0.9);
+  --popup-button-color: rgba(37, 33, 44, 0.9);
+  --popup-button-text-color: #e5dcc7;
+  --popup-button-text-hover-color: rgba(236, 226, 221, 0.9);
+  --text-color: #ded9e3;
+  --popup-bottom-text-color: #201721;
+}
+
+.popup {
+  background-attachment: fixed;
+  background: var(--main-color1);
+  background: url("chrome-extension://__MSG_@@extension_id__/themes/arkroyal-oath/bg-ark.png"),
+    url("moz-extension://__MSG_@@extension_id__/themes/arkroyal-oath/bg-ark.png");
+  background-position: left top;
+  background-repeat: no-repeat, no-repeat;
+  background-size: auto 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  height: 600px;
+  width: 700px;
+}
+
+.popup #title {
+  color: var(--text-color);
+  padding: 6px 0 20px;
+  margin-left: 430px;
+  font-family: Archivo, sans-serif;
+  font-weight: 600;
+}
+
+.popup #title img {
+  display: none;
+}
+
+.popup #currentClient,
+.popup #queue {
+  color: var(--text-color);
+  margin: 6px 10px 6px 430px;
+  font-family: Rubik, sans-serif;
+  font-weight: 400;
+}
+
+.popup #currTabTitle {
+  color: var(--text-color);
+  margin: 6px 10px 6px 430px;
+  font-family: Archivo, sans-serif;
+  font-weight: 600;
+}
+
+.popup #tabinfo {
+  color: var(--text-color);
+  margin: 0 10px 6px 430px;
+  font-family: Rubik, sans-serif;
+  font-weight: 400;
+}
+
+.popup #currentClient a,
+.popup #queue a,
+.popup #tabinfo a {
+  color: inherit;
+}
+
+.popup #buttons {
+  padding: 0 10px 0 430px;
+  margin-bottom: auto;
+}
+
+.popup #buttons button {
+  color: var(--popup-button-text-color);
+  background-color: var(--popup-button-color);
+  border-radius: 8px 0px 0px 8px;
+  font-family: Archivo, sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  height: 35px;
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.popup #buttons button::before,
+.popup #buttons button::after {
+  content: none;
+}
+
+.popup #buttons button:last-of-type {
+  margin-bottom: 0;
+}
+
+.popup #buttons button:hover {
+  border: 1px solid #7476f4;
+  background-color: var(--popup-button-color);
+  color: var(--popup-button-text-hover-color);
+}
+
+.popup #buttons + table {
+  margin-top: 2px;
+  background-color: rgba(236, 226, 221, 0.7);
+  border-collapse: collapse;
+}
+
+.popup #buttons + table tr td {
+  padding: 6px 10px;
+  width: 25% !important;
+}
+
+.popup #buttons + table tr td a {
+  color: var(--popup-bottom-text-color) !important;
+  text-shadow: 2px 2px 4px rgba(42, 39, 61, 24) !important;
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+  font-family: Archivo, sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.popup #buttons + table tr td a::after {
+  background-color: var(--popup-bottom-text-color);
+  text-shadow: 1px 1px 4px rgba(42, 39, 61, 24);
+  bottom: 0;
+  content: "";
+  height: 1px;
+  left: 50%;
+  position: absolute;
+  transition: left 200ms ease, width 200ms ease;
+  width: 0;
+  font-family: Archivo, sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.popup #buttons + table tr td a:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+/* Options and manual */
+
+.page {
+  background-repeat: no-repeat;
+  background-size: cover;
+  min-height: 100vh;
+  background: var(--main-color1);
+  background: linear-gradient(
+    0deg,
+    var(--main-color1) 0%,
+    var(--main-color2) 100%
+  );
+}
+
+.page #title::before {
+  background-image:
+    url('chrome-extension://__MSG_@@extension_id__/themes/arkroyal-oath/icon-ark.png'),
+    url('moz-extension://__MSG_@@extension_id__/themes/arkroyal-oath/icon-ark.png');
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border: 1px solid #7476F4;
+  content: '';
+  height: 60px;
+  margin-right: 10px;
+  width: 60px;
+}
+
+
+.page #title img {
+  display: none;
+}
+
+.page #main {
+  color: var(--text-color);
+  font-family: Rubik, sans-serif;
+  font-weight: 400;
+  background: var(--main-color1);
+  background: linear-gradient(
+    0deg,
+    var(--main-color1) 0%,
+    var(--main-color2) 100%
+  );
+}
+
+.page #main a {
+  color: inherit;
+}

@@ -1,0 +1,197 @@
+/* Popup */
+
+:root {
+  --main-color1: rgba(28, 43, 75, 1);
+  --main-color2: rgba(91, 141, 195, 1);
+  --popup-button-hover-color: rgba(37, 33, 44, 0.9);
+  --popup-button-color: rgba(37, 33, 44, 0.9);
+  --popup-button-text-color: #f0eff4;
+  --popup-button-text-hover-color: rgba(174, 171, 186, 1);
+  --text-color: #f5fdff;
+  --popup-bottom-text-color: #101528;
+}
+
+.popup {
+  background-attachment: fixed;
+  background: var(--main-color1);
+  background: url("chrome-extension://__MSG_@@extension_id__/themes/blue-archive/bg-1.png"),
+    url("moz-extension://__MSG_@@extension_id__/themes/blue-archive/bg-1.png");
+  background-position: left top;
+  background-repeat: no-repeat, no-repeat;
+  background-size: auto 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  height: 600px;
+  width: 700px;
+  transition: all 100ms, ease-in-out 600ms;
+}
+
+.popup:hover {
+  background-attachment: fixed;
+  background: var(--main-color1);
+  background: url("chrome-extension://__MSG_@@extension_id__/themes/blue-archive/bg-2.png"),
+    url("moz-extension://__MSG_@@extension_id__/themes/blue-archive/bg-2.png");
+  background-position: left top;
+  background-repeat: no-repeat, no-repeat;
+  background-size: auto 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  height: 600px;
+  width: 700px;
+  transition: all 100ms, ease-in-out 600ms;
+}
+
+.popup #title {
+  color: transparent;
+  background-image: url("chrome-extension://__MSG_@@extension_id__/themes/blue-archive/hc-banner.png"),
+    url("moz-extension://__MSG_@@extension_id__/themes/blue-archive/hc-banner.png");
+  background-position: left top;
+  background-size: full;
+  content: "";
+  height: 82px;
+  width: 700px;
+}
+
+.popup #title img {
+  display: none;
+}
+
+.popup #currentClient,
+.popup #queue {
+  color: var(--text-color);
+  margin: 6px 420px 6px 20px;
+  font-family: Rubik, sans-serif;
+  font-weight: 400;
+}
+
+.popup #currTabTitle {
+  color: var(--text-color);
+  margin: 6px 420px 6px 20px;
+  font-family: Archivo, sans-serif;
+  font-weight: 700;
+}
+
+.popup #tabinfo {
+  color: var(--text-color);
+  margin: 0 420px 6px 20px;
+  font-family: Rubik, sans-serif;
+  font-weight: 500;
+}
+
+.popup #currentClient a,
+.popup #queue a,
+.popup #tabinfo a {
+  color: inherit;
+}
+
+.popup #buttons {
+  padding: 0 420px 0 20px;
+  margin-bottom: auto;
+}
+
+.popup #buttons button {
+  background: rgba(0, 28, 34, 0.9);
+  border-radius: 12px 4px;
+  font-family: Archivo, sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  height: 35px;
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.popup #buttons button::before,
+.popup #buttons button::after {
+  content: none;
+}
+
+.popup #buttons button:last-of-type {
+  margin-bottom: 0;
+}
+
+.popup #buttons button:hover {
+  color: var(--popup-button-text-hover-color);
+  background: rgba(0, 28, 34, 0.9);
+  border: 2px solid #00d2ff;
+}
+
+.popup #buttons + table {
+  margin-top: 2px;
+  background-color: transparent;
+  border-collapse: collapse;
+}
+
+.popup #buttons + table tr td {
+  padding: 6px 10px;
+  width: 25% !important;
+}
+
+.popup #buttons + table tr td a {
+  color: var(--popup-bottom-text-color) !important;
+  text-shadow: 2px 2px 4px rgba(42, 39, 61, 24) !important;
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+  font-family: Archivo, sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.popup #buttons + table tr td a::after {
+  background-color: var(--popup-bottom-text-color);
+  text-shadow: 1px 1px 4px rgba(42, 39, 61, 24);
+  bottom: 0;
+  content: "";
+  height: 1px;
+  left: 50%;
+  position: absolute;
+  transition: left 200ms ease, width 200ms ease;
+  width: 0;
+  font-family: Archivo, sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.popup #buttons + table tr td a:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+/* Options and manual */
+
+.page {
+  background-repeat: no-repeat;
+  background-size: cover;
+  min-height: 100vh;
+  background: var(--main-color1);
+  background: linear-gradient(
+    0deg,
+    var(--main-color1) 0%,
+    var(--main-color2) 100%
+  );
+}
+
+.page #title img {
+  display: none;
+}
+
+.page #main {
+  color: var(--text-color);
+  font-family: Rubik, sans-serif;
+  font-weight: 500;
+  background: var(--main-color1);
+  background: linear-gradient(
+    0deg,
+    var(--main-color1) 0%,
+    var(--main-color2) 100%
+  );
+}
+
+.page #main a {
+  color: inherit;
+}
