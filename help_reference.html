@@ -144,6 +144,11 @@
                     <td>Yes</td>
                 </tr>
                 <tr>
+                    <td>switch_lookup_api</td>
+                    <td>Toggles the main lookup API between Hydrus and hydownloader.</td>
+                    <td>No</td>
+                </tr>
+                <tr>
                     <td>set_user_agent</td>
                     <td>Set the user agent (globally or for specific domains) that Hydrus shall use.</td>
                     <td>No (Hydrus only)</td>
@@ -370,6 +375,8 @@
             <p>The same <b>tags_from_url</b> and <b>rewrite_url</b> properties can be used as in the send_to_hydrus action, but in this case the fileUrl and tabUrl values are the same.</p>
             <h3>The switch_client action</h3>
             <p>Valid contexts for this action are hidden and popup. If there are multiple clients specified in the options, this will switch the default to the one with the ID set in the (mandatory) <b>client_id</b> property. It may have shortcuts.</p>
+            <h3>The switch_lookup_api action</h3>
+            <p>Valid contexts for this action are hidden and popup. It may have shortcuts.</p>
             <h3>The set_user_agent action</h3>
             <p>Valid contexts for this action are hidden and popup. It may have the <b>domain</b> string-valued property which determines where the new user agent will apply. If this is set to "all", then the action will set the global default/fallback user agent. If this is set to "current", then it will apply to the domain of the currently active tab. If set to anything else, it will use that value as the domain. This action may have the <b>user_agent</b> string-valued property which will be set as the Hydrus user agent when the action is activated. Set this to an empty string to make Hydrus reset its user agent to the default value. If this property is not present, the current browser user agent will be sent. It may have shortcuts.</p>
             <h3>The close_known_tabs action</h3>

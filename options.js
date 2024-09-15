@@ -605,6 +605,7 @@ function validate_menu_config(raw_text) {
                 }
                 if (!validate_notify(id, item, '')) return false;
             } else if (item.action == 'restore_rightclick') {
+            } else if (item.action == 'switch_lookup_api') {
             } else {
                 menu_error('Invalid menu item type: ' + item.type);
                 return false;

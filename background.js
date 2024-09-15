@@ -2423,6 +2423,16 @@ function close_known_tabs_action(menuData, tabs, action_data) {
     }, menuData);
 }
 
+function switch_lookup_api() {
+  hc_storage_get({
+    PrimaryAPI: DEFAULT_PRIMARY_API
+  }, function(items) {
+    hc_storage_set({
+      PrimaryAPI: items.PrimaryAPI === "hydrus" ? "hydownloader" : "hydrus"
+    });
+  });
+}
+
 function execute_user_action(action_id, action_data) {
     getMultiItemConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);
@@ -2685,6 +2695,8 @@ function execute_user_action(action_id, action_data) {
                     wrapper(a);
                 } else if (a['action'] == 'send_autocookies') {
                     check_autosend_cookies(true);
+                } else if (a['action'] == 'switch_lookup_api') {
+                    switch_lookup_api();
                 }
             }
         }
