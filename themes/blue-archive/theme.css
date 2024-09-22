@@ -8,7 +8,7 @@
   --popup-button-text-color: #f0eff4;
   --popup-button-text-hover-color: rgba(174, 171, 186, 1);
   --text-color: #f5fdff;
-  --popup-bottom-text-color: #101528;
+  --popup-bottom-text-color: rgba(173, 234, 230, 1);
 }
 
 .popup {
@@ -25,7 +25,7 @@
   margin: 0;
   height: 600px;
   width: 700px;
-  transition: all 100ms, ease-in-out 600ms;
+  transition: all 100ms, ease-in-out 300ms;
 }
 
 .popup:hover {
@@ -98,7 +98,7 @@
   border-radius: 12px 4px;
   font-family: Archivo, sans-serif;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 0.90rem;
   height: 35px;
   margin-bottom: 6px;
   padding: 8px 10px;
@@ -118,6 +118,7 @@
   color: var(--popup-button-text-hover-color);
   background: rgba(0, 28, 34, 0.9);
   border: 2px solid #00d2ff;
+  font-size: 0.80rem;
 }
 
 .popup #buttons + table {
@@ -133,18 +134,18 @@
 
 .popup #buttons + table tr td a {
   color: var(--popup-bottom-text-color) !important;
-  text-shadow: 2px 2px 4px rgba(42, 39, 61, 24) !important;
+  text-shadow: 2px 2px 4px 0 rgba(28, 43, 75, 0.25) !important;
   display: inline-block;
   position: relative;
   text-decoration: none;
   font-family: Archivo, sans-serif;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 0.80rem;
 }
 
 .popup #buttons + table tr td a::after {
   background-color: var(--popup-bottom-text-color);
-  text-shadow: 1px 1px 4px rgba(42, 39, 61, 24);
+  text-shadow: 1px 1px 4px 0 rgba(28, 43, 75, 0.25);
   bottom: 0;
   content: "";
   height: 1px;
@@ -154,7 +155,7 @@
   width: 0;
   font-family: Archivo, sans-serif;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 0.80em;
 }
 
 .popup #buttons + table tr td a:hover::after {
