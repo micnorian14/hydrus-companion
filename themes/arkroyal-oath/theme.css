@@ -32,7 +32,7 @@
   padding: 6px 0 20px;
   margin-left: 430px;
   font-family: Archivo, sans-serif;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .popup #title img {
@@ -51,14 +51,14 @@
   color: var(--text-color);
   margin: 6px 10px 6px 430px;
   font-family: Archivo, sans-serif;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .popup #tabinfo {
   color: var(--text-color);
   margin: 0 10px 6px 430px;
   font-family: Rubik, sans-serif;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .popup #currentClient a,
@@ -78,7 +78,7 @@
   border-radius: 8px 0px 0px 8px;
   font-family: Archivo, sans-serif;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 0.90rem;
   height: 35px;
   margin-bottom: 6px;
   padding: 8px 10px;
@@ -98,6 +98,7 @@
   border: 1px solid #7476f4;
   background-color: var(--popup-button-color);
   color: var(--popup-button-text-hover-color);
+    font-size: 0.80rem;
 }
 
 .popup #buttons + table {
@@ -113,18 +114,18 @@
 
 .popup #buttons + table tr td a {
   color: var(--popup-bottom-text-color) !important;
-  text-shadow: 2px 2px 4px rgba(42, 39, 61, 24) !important;
+  text-shadow: 2px 2px 4px 0 rgba(42, 39, 61, 0.25) !important;
   display: inline-block;
   position: relative;
   text-decoration: none;
   font-family: Archivo, sans-serif;
-  font-weight: 600;
-  font-size: 12px;
+  font-weight: 700;
+  font-size: 0.80rem;
 }
 
 .popup #buttons + table tr td a::after {
   background-color: var(--popup-bottom-text-color);
-  text-shadow: 1px 1px 4px rgba(42, 39, 61, 24);
+  text-shadow: 1px 1px 4px 0 rgba(42, 39, 61, 0.25);
   bottom: 0;
   content: "";
   height: 1px;
@@ -133,8 +134,8 @@
   transition: left 200ms ease, width 200ms ease;
   width: 0;
   font-family: Archivo, sans-serif;
-  font-weight: 600;
-  font-size: 12px;
+  font-weight: 700;
+  font-size: 0.80rem;
 }
 
 .popup #buttons + table tr td a:hover::after {
@@ -150,9 +151,10 @@
   min-height: 100vh;
   background: var(--main-color1);
   background: linear-gradient(
-    0deg,
+    90deg,
     var(--main-color1) 0%,
-    var(--main-color2) 100%
+    var(--main-color2) 40%,
+    var(--main-color1) 100%
   );
 }
 
@@ -178,13 +180,8 @@
 .page #main {
   color: var(--text-color);
   font-family: Rubik, sans-serif;
-  font-weight: 400;
-  background: var(--main-color1);
-  background: linear-gradient(
-    0deg,
-    var(--main-color1) 0%,
-    var(--main-color2) 100%
-  );
+  font-weight: 500;
+  background: var(--main-color2);
 }
 
 .page #main a {
