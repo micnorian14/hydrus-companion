@@ -1,21 +1,21 @@
 /* Popup */
 
 :root {
-  --main-color1: rgba(28, 43, 75, 1);
-  --main-color2: rgba(91, 141, 195, 1);
+  --main-color1: rgba(66, 214, 214, 1);
+  --main-color2: rgba(23, 187, 187, 1);
   --popup-button-hover-color: rgba(37, 33, 44, 0.9);
   --popup-button-color: rgba(37, 33, 44, 0.9);
-  --popup-button-text-color: #f0eff4;
-  --popup-button-text-hover-color: rgba(174, 171, 186, 1);
-  --text-color: #f5fdff;
-  --popup-bottom-text-color: #101528;
+  --popup-button-text-color: #FFFDFB;
+  --popup-button-text-hover-color: #FFFDFB;
+  --text-color: #FFFDFB;
+  --popup-bottom-text-color: #FFFDFB;
 }
 
 .popup {
   background-attachment: fixed;
   background: var(--main-color1);
-  background: url("chrome-extension://__MSG_@@extension_id__/themes/gatari/bg-1.png"),
-    url("moz-extension://__MSG_@@extension_id__/themes/gatari/bg-1.png");
+  background: url("chrome-extension://__MSG_@@extension_id__/themes/ungatari/bg-1.png"),
+    url("moz-extension://__MSG_@@extension_id__/themes/ungatari/bg-1.png");
   background-position: left top;
   background-repeat: no-repeat, no-repeat;
   background-size: auto 100%;
@@ -25,14 +25,14 @@
   margin: 0;
   height: 600px;
   width: 700px;
-  transition: all 100ms, ease-in-out 600ms;
+  transition: all 100ms, ease-in-out 300ms;
 }
 
 .popup:hover {
   background-attachment: fixed;
   background: var(--main-color1);
-  background: url("chrome-extension://__MSG_@@extension_id__/themes/gatari/bg-2.png"),
-    url("moz-extension://__MSG_@@extension_id__/themes/gatari/bg-2.png");
+  background: url("chrome-extension://__MSG_@@extension_id__/themes/ungatari/bg-2.png"),
+    url("moz-extension://__MSG_@@extension_id__/themes/ungatari/bg-2.png");
   background-position: left top;
   background-repeat: no-repeat, no-repeat;
   background-size: auto 100%;
@@ -47,8 +47,8 @@
 
 .popup #title {
   color: transparent;
-  background-image: url("chrome-extension://__MSG_@@extension_id__/themes/gatari/hc-banner.png"),
-    url("moz-extension://__MSG_@@extension_id__/themes/gatari/hc-banner.png");
+  background-image: url("chrome-extension://__MSG_@@extension_id__/themes/ungatari/banner.png"),
+    url("moz-extension://__MSG_@@extension_id__/themes/ungatari/banner.png");
   background-position: left top;
   background-size: full;
   content: "";
@@ -94,11 +94,12 @@
 }
 
 .popup #buttons button {
-  background: rgba(0, 28, 34, 0.9);
-  border-radius: 12px 4px;
+  background: url("chrome-extension://__MSG_@@extension_id__/themes/ungatari/hate-css-button.png"),
+  url("moz-extension://__MSG_@@extension_id__/themes/ungatari/hate-css-button.png");
+  border-radius: 6px 30px 30px 6px;
   font-family: Archivo, sans-serif;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 0.90rem;
   height: 35px;
   margin-bottom: 6px;
   padding: 8px 10px;
@@ -116,13 +117,15 @@
 
 .popup #buttons button:hover {
   color: var(--popup-button-text-hover-color);
-  background: rgba(0, 28, 34, 0.9);
-  border: 2px solid #00d2ff;
+  background: url("chrome-extension://__MSG_@@extension_id__/themes/ungatari/hate-css-button.png"),
+  url("moz-extension://__MSG_@@extension_id__/themes/ungatari/hate-css-button.png");
+  border: 2px solid #f1900d;
+  font-size: 0.80rem;
 }
 
 .popup #buttons + table {
   margin-top: 2px;
-  background-color: transparent;
+  background-color: rgba(241, 144, 13, 0.9);
   border-collapse: collapse;
 }
 
@@ -133,18 +136,18 @@
 
 .popup #buttons + table tr td a {
   color: var(--popup-bottom-text-color) !important;
-  text-shadow: 2px 2px 4px rgba(42, 39, 61, 24) !important;
+  text-shadow: 2px 2px 4px 0 rgba(55, 57, 46, 0.25) !important;
   display: inline-block;
   position: relative;
   text-decoration: none;
   font-family: Archivo, sans-serif;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 0.80rem;
 }
 
 .popup #buttons + table tr td a::after {
   background-color: var(--popup-bottom-text-color);
-  text-shadow: 1px 1px 4px rgba(42, 39, 61, 24);
+  text-shadow: 1px 1px 4px 0 rgba(55, 57, 46, 0.25);
   bottom: 0;
   content: "";
   height: 1px;
@@ -154,7 +157,7 @@
   width: 0;
   font-family: Archivo, sans-serif;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 0.80em;
 }
 
 .popup #buttons + table tr td a:hover::after {
@@ -165,15 +168,15 @@
 /* Options and manual */
 
 .page {
-  background-repeat: no-repeat;
-  background-size: cover;
   min-height: 100vh;
-  background: var(--main-color1);
-  background: linear-gradient(
-    0deg,
-    var(--main-color1) 0%,
-    var(--main-color2) 100%
-  );
+  background:
+    radial-gradient(rgba(28, 43, 75, 1) 15%, transparent 16%) 0 0,
+    radial-gradient(rgba(28, 43, 75, 1) 15%, transparent 16%) 8px 8px,
+    radial-gradient(rgba(91, 141, 195, .1) 15%, transparent 20%) 0 1px,
+    radial-gradient(rgba(91, 141, 195, .1) 15%, transparent 20%) 8px 9px;
+    background-color:rgba(28, 43, 75, .9);
+    background-size:16px 16px;
+
 }
 
 .page #title img {
@@ -184,12 +187,7 @@
   color: var(--text-color);
   font-family: Rubik, sans-serif;
   font-weight: 500;
-  background: var(--main-color1);
-  background: linear-gradient(
-    0deg,
-    var(--main-color1) 0%,
-    var(--main-color2) 100%
-  );
+  background: var(--main-color2);
 }
 
 .page #main a {
