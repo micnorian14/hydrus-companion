@@ -3,11 +3,12 @@
 :root {
   --main-color1: rgba(66, 214, 214, 1);
   --main-color2: rgba(23, 187, 187, 1);
-  --popup-button-hover-color: rgba(37, 33, 44, 0.9);
-  --popup-button-color: rgba(37, 33, 44, 0.9);
+  --main-color3: rgba(105, 242, 243, 1);
+  --accent-color: rgba(241, 144, 13, 1);
   --popup-button-text-color: #FFFDFB;
   --popup-button-text-hover-color: #FFFDFB;
   --text-color: #FFFDFB;
+  --text-color2: #37392E;
   --popup-bottom-text-color: #FFFDFB;
 }
 
@@ -62,21 +63,21 @@
 
 .popup #currentClient,
 .popup #queue {
-  color: var(--text-color);
+  color: var(--text-color2);
   margin: 6px 420px 6px 20px;
   font-family: Rubik, sans-serif;
   font-weight: 400;
 }
 
 .popup #currTabTitle {
-  color: var(--text-color);
+  color: var(--text-color2);
   margin: 6px 420px 6px 20px;
   font-family: Archivo, sans-serif;
   font-weight: 700;
 }
 
 .popup #tabinfo {
-  color: var(--text-color);
+  color: var(--text-color2);
   margin: 0 420px 6px 20px;
   font-family: Rubik, sans-serif;
   font-weight: 500;
@@ -170,12 +171,12 @@
 .page {
   min-height: 100vh;
   background:
-    radial-gradient(rgba(28, 43, 75, 1) 15%, transparent 16%) 0 0,
-    radial-gradient(rgba(28, 43, 75, 1) 15%, transparent 16%) 8px 8px,
-    radial-gradient(rgba(91, 141, 195, .1) 15%, transparent 20%) 0 1px,
-    radial-gradient(rgba(91, 141, 195, .1) 15%, transparent 20%) 8px 9px;
-    background-color:rgba(28, 43, 75, .9);
-    background-size:16px 16px;
+    radial-gradient(circle, transparent 20%, var(--main-color1) 20%, var(--main-color1) 80%, transparent 80%, transparent),
+    radial-gradient(circle, transparent 20%, var(--main-color1) 20%, var(--main-color1) 80%, transparent 80%, transparent) 50px 50px,
+    linear-gradient(var(--main-color3) 8px, transparent 8px) 0 -4px,
+    linear-gradient(90deg, var(--main-color3) 8px, transparent 8px) -4px 0;
+    background-color: var(--main-color1);
+    background-size:100px 100px, 100px 100px, 50px 50px, 50px 50px;
 
 }
 
