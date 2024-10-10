@@ -575,7 +575,7 @@ function fileStatusLookupWithMultipleUrls(api, urls, apiurl, apikey, timeout, ca
 
 function urlInfoLookup(url, apiurl, apikey, timeout, no_replacements, callback_succ, callback_always) {
   if(no_replacements) {
-    urlInfoLookupWithMultipleUrls(url, apiurl, apikey, timeout, callback_succ, callback_always);
+    urlInfoLookupWithMultipleUrls([url], apiurl, apikey, timeout, callback_succ, callback_always);
   } else {
     hc_storage_get({
       InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS
