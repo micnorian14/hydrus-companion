@@ -2,7 +2,7 @@
       "name": "Hydrus Companion",
       "version": "3.0",
       "description": "The ride never ends.",
-      "permissions": ["storage", "contextMenus", "tabs", "notifications", "downloads", "cookies", "alarms", "offscreen", "clipboardWrite"],
+      "permissions": ["storage", "contextMenus", "tabs", "notifications", "downloads", "cookies", "alarms", "clipboardWrite"],
       "host_permissions": ["<all_urls>"],
       "content_scripts": [{
           "matches": ["<all_urls>"],
@@ -12,11 +12,12 @@
       "browser_specific_settings": {
           "gecko": {
               "id": "hydruscompanion@hydruscompanion.hydruscompanion",
-              "strict_min_version": "57.0"
+              "strict_min_version": "131.0"
           }
       },
       "background": {
-          "service_worker": "background.js"
+          "service_worker": "background.js",
+		  "scripts": ["common.js", "background.js", "offscreen.js"]
       },
       "action": {
           "default_popup": "popup.html",
