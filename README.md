@@ -33,7 +33,7 @@ I recommend that you use Brave, ungoogled-chromium or another Chrome-based brows
 
 > :warning: Firefox version of extension is not officially supported or tested! And can break after any update to the repo! :warning:
 
-:red_exclamation_mark: Currently **downloading** cookies doesn't work, but sending cookies via API to Hydrus or Hydownloader works.
+❗ Currently **downloading** cookies doesn't work, but sending cookies via API to Hydrus or Hydownloader works.
 
 For this method to work, you will need a Firefox version 131+ that support use of unsigned extensions:
 - Firefox Developer Edition [here](https://www.mozilla.org/en-US/firefox/all/desktop-developer/)
