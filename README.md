@@ -29,9 +29,21 @@ If you use Chrome, it will probably nag you about using an unpacked extension no
 way to get on the store involves having a Google account and sharing your personal data (payment details) with Google, which I refuse to do.
 I recommend that you use Brave, ungoogled-chromium or another Chrome-based browser which is less of a locked down spyware than Chrome itself.
 
-## Installation on Firefox
+## Installation on Firefox (making an xpi from git source)
 
-Not supported. I recommend using Brave or Vivaldi.
+> :warning: Firefox version of extension is not officially supported or tested! And can break after any update to the repo! :warning:
+
+For this method to work, you will need a Firefox version 131+ that support use of unsigned extensions:
+- Firefox Developer Edition [here](https://www.mozilla.org/en-US/firefox/all/desktop-developer/)
+- Firefox Nightly [here](https://www.mozilla.org/en-US/firefox/all/desktop-nightly/)
+
+After getting an appropriate version, follow the next steps:
+1. Clone this repo
+2. Delete `manifest.json` (it's for Chrome), then rename `firefox-manifest.json` to `manifest.json`
+3. Zip the contents of the hydrus-companion directory (but not the directory itself!) **excluding hidden .git folder** and change the extension of the zip file to xpi
+4. Open `about:config` in Firefox and set `xpinstall.signatures.required` to `false` in Firefox 
+5. Go to the extensions page and use the 'load extension from file' option to load the xpi
+6. Do the basic setup procedure to connect the extension to Hydrus (see below)
 
 ## Basic setup - connecting the extension to Hydrus
 
