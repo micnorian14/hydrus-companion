@@ -43,7 +43,7 @@ After getting an appropriate version, follow the next steps:
 1. Clone this repo
 2. Delete `manifest.json` (it's for Chrome), then rename `firefox-manifest.json` to `manifest.json`
 3. Zip the contents of the hydrus-companion directory (but not the directory itself!) **excluding hidden .git folder** and change the extension of the zip file to xpi
-4. Open `about:config` in Firefox and set `xpinstall.signatures.required` to `false` in Firefox 
+4. Open `about:config` in Firefox and set `xpinstall.signatures.required` to `false`
 5. Go to the extensions page and use the 'load extension from file' option to load the xpi
 6. Do the basic setup procedure to connect the extension to Hydrus (see below)
 
