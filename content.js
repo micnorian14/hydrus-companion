@@ -249,6 +249,8 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                 }
             } else if (a.target_page == "name") {
                 res.destination_page_name = a.target_page_name;
+            } else if (a.target_page == "template") {
+                res.destination_page_name = a.target_page_name.replaceAll("[%hostname%]", window.location.hostname);
             }
         } else if (request.DefaultPage != "") {
             res.destination_page_name = request.DefaultPage;

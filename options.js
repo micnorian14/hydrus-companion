@@ -250,8 +250,8 @@ function validate_menu_config(raw_text) {
           }
         }
         if (item.hasOwnProperty("target_page")) {
-            if (["new", "name", "ask", "default"].includes(item["target_page"])) {
-                if (item["target_page"] == "name" && (!item.hasOwnProperty("target_page_name") || typeof item["target_page_name"] !== 'string')) {
+            if (["new", "name", "ask", "default", "template"].includes(item["target_page"])) {
+                if ((item["target_page"] == "name" || item["target_page"] == "template") && (!item.hasOwnProperty("target_page_name") || typeof item["target_page_name"] !== 'string')) {
                     menu_error('Invalid or missing target_page_name in ' + id);
                     return false;
                 }
