@@ -1180,7 +1180,7 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
                     'ignore_cookie_whitelist': action.hasOwnProperty('ignore_cookie_whitelist') && action.ignore_cookie_whitelist,
                     'api': api
             };
-            download_or_send_cookies('preemptive', cookie_params, {}, url_to_dl, (succ) => {
+            download_or_send_cookies('preemptive', cookie_params, {}, [url_to_dl], (succ) => {
                 if(!succ) {
                     notify_error(action, 'preemptive_cookie_fail', `Failed to preemptively send cookies to ${targetAppName}`, `Failed to preemptively send cookies to ${targetAppName} before sending the URL: ${url_to_dl}. The URL will be sent regardless.`, '');
                 }
@@ -2260,24 +2260,30 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
     }, function(tabs) {
         var open_page = (mode == 'all' || mode == 'current') && ((action_data.hasOwnProperty('middleClick') && action_data['middleClick']) || (menuData.hasOwnProperty('display_only') && menuData.display_only)) && !extension_prefix.startsWith("moz");
         var activeTab = tabs[0];
-        var filter = {partitionKey: {}};
+        var filters = [];//{partitionKey: {}};
         if (mode == 'autocookies') {
-            filter = {
-                'domain': url_or_domain,
-                partitionKey: {}
-            };
+            for(let i = 0; i < urls_or_domains.length; ++i) {
+                filters.push({
+                    'domain': urls_or_domains[i],
+                    partitionKey: {}
+                });
+            }
         } else if (mode == 'preemptive') {
-            filter = {
-                'url': url_or_domain,
-                partitionKey: {}
-            };
+            for(let i = 0; i < urls_or_domains.length; ++i) {
+                filters.push({
+                    'url': urls_or_domains[i],
+                    partitionKey: {}
+                });
+            }
         } else if (mode != 'all' && mode != 'send_all' && !activeTab.hasOwnProperty('url')) {
             return;
         } else if (mode != 'all' && mode != 'send_all') {
-            filter = {
+            filters.push({
                 'url': activeTab.url,
                 partitionKey: {}
-            };
+            });
+        } else {
+            filters.push({partitionKey: {}});
         }
 
         let blacklist = items.CookieBlacklist.split("\n");
@@ -2410,19 +2416,23 @@ function download_or_send_cookies(mode, menuData, action_data, url_or_domain, au
             }
         };
         if(extension_prefix.startsWith("moz")) {
-            filter.firstPartyDomain = null;
+            for(let i = 0; i < filters.length; ++i) {
+                filters[i].firstPartyDomain = null;
+            }
         }
         if(!extension_prefix.startsWith("moz") || !items.ContainerTabSupport)
         {
-            chrome.cookies.getAll(filter, cookies_callback);
+            getCookiesWithFilters(filters, cookies_callback);
         } else
         {
             chrome.tabs.query({
                 active: true,
                 currentWindow: true
             }, (tabs) => {
-                filter.storeId = tabs[0].cookieStoreId;
-                chrome.cookies.getAll(filter, cookies_callback);
+                for(let i = 0; i < filters.length; ++i) {
+                    filters[i].storeId = tabs[0].cookieStoreId;
+                }
+                getCookiesWithFilters(filters, cookies_callback);
             });
         }
     });
@@ -2759,40 +2769,29 @@ var check_autosend_cookies = function(force = false) {
                         final_urls.push(urls[i].trim());
                     }
                 }
-                let autoCookiesFailed = false;
-                for(var i = 0; i < final_urls.length; ++i) {
-                    ((isLast) => {
-                    download_or_send_cookies('autocookies', {'api': items.PrimaryAPI}, {}, final_urls[i].trim(), function(succ) {
-                        if(succ && !isLast) return;
-                        if(succ) {
+                download_or_send_cookies('autocookies', {'api': items.PrimaryAPI}, {}, final_urls, function(succ) {
+                    if(succ) {
+                        if(!force) {
+                            hc_storage_set({
+                                AutoCookiesLastTime: currTime
+                            });
+                        }
+                        if(items.AutoCookiesNotify) {
+                            let targetAppName = items.PrimaryAPI === "hydownloader" ? "hydownloader" : "Hydrus";
                             if(!force) {
-                                autoCookiesFailed = false;
-                                hc_storage_set({
-                                    AutoCookiesLastTime: currTime
-                                });
-                            }
-                            if(items.AutoCookiesNotify) {
-                                let targetAppName = items.PrimaryAPI === "hydownloader" ? "hydownloader" : "Hydrus";
-                                if(!force) {
-                                    notify_succ({notify: 'always'}, 'autocookie_succ', `Cookies sent to ${targetAppName}`, `Cookies were automatically sent to ${targetAppName} according to schedule.`, '');
-                                } else {
-                                    notify_succ({notify: 'always'}, 'autocookie_succ', `Cookies sent to ${targetAppName}`, `Cookies were sent to ${targetAppName} by manually triggering the automatic cookie sender.`, '');
-                                }
-                            }
-                        } else {
-                            if(!autoCookiesFailed)
-                            {
-                                let errorMsg = 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?';
-                                if(items.PrimaryAPI === "hydownloader") {
-                                    errorMsg = 'Failed to automatically send cookies to hydownloader. Is hydownloader running?'
-                                }
-                                if(!force) autoCookiesFailed = true;
-                                if(!items.AutoCookiesShutupAfterFailure) notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies', errorMsg, '');
+                                notify_succ({notify: 'always'}, 'autocookie_succ', `Cookies sent to ${targetAppName}`, `Cookies were automatically sent to ${targetAppName} according to schedule.`, '');
+                            } else {
+                                notify_succ({notify: 'always'}, 'autocookie_succ', `Cookies sent to ${targetAppName}`, `Cookies were sent to ${targetAppName} by manually triggering the automatic cookie sender.`, '');
                             }
                         }
-                    });
-                  })(i + 1 == final_urls.length);
-                }
+                    } else {
+                        let errorMsg = 'Failed to automatically send cookies to Hydrus. Is Hydrus running and are the necessary API permissions enabled?';
+                        if(items.PrimaryAPI === "hydownloader") {
+                            errorMsg = 'Failed to automatically send cookies to hydownloader. Is hydownloader running?'
+                        }
+                        if(!items.AutoCookiesShutupAfterFailure) notify_error({notify: 'always'}, 'autocookie_fail', 'Failed to send cookies', errorMsg, '');
+                    }
+                });
             }
         }
     });
