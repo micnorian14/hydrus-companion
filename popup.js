@@ -98,9 +98,12 @@ function updateCurrTabInfo(tabs) {
     let subbuttons = document.getElementById("hydl_subscription_buttons");
     let delsubbtn = document.getElementById("hydl_del_sub");
     withCurrentClientCredentials(function(items) {
+        subinfo.classList.add("hidden");
         if(items.PrimaryAPI == "hydownloader") {
             match.textContent = "Recognized by gallery-dl: no information";
             tabtype.textContent = "Recognized for subscription: no information";
+            subinfo.innerHTML = "Looking up subscription information...";
+            subinfo.classList.remove("hidden");
         }
         urlInfoLookup(tab.url, items.PrimaryURL, items.PrimaryKey, items.NetworkTimeout, false, function(resp) {
             if(items.PrimaryAPI == "hydrus")
