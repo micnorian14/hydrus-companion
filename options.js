@@ -1174,6 +1174,9 @@ function test_access() {
         let hydapiver = document.getElementById('hydapiver');
 
         if(items.APIKey.length > 0) {
+          apistatus.textContent = 'Waiting for response from Hydrus...';
+          apiver.textContent = '';
+          hydrusver.textContent = '';
           let api_ver_xhr = new FetchXMLHttpRequest();
           try {
               api_ver_xhr.open("GET", items.APIURL + '/api_version', true);
@@ -1230,6 +1233,7 @@ function test_access() {
         }
 
         if(items.HyDownloaderAccessKey.length > 0) {
+            hydapiver.textContent = 'Waiting for response from hydownloader...';
             let hyd_ver_xhr = new FetchXMLHttpRequest();
             try {
                 hyd_ver_xhr.open("POST", items.HyDownloaderURL + '/api_version', true);
