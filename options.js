@@ -106,7 +106,7 @@ function validate_menu_config(raw_text) {
         if (item.hasOwnProperty(propname)) {
             if (Array.isArray(item[propname])) {
                 for (var i = 0; i < item[propname].length; i++) {
-                    if (!Number.isInteger(item[propname][i]) || item[propname][i] < 1 || item[propname][i] > 16) ok = false;
+                    if (!Number.isInteger(item[propname][i]) || item[propname][i] < 1 || item[propname][i] > 32) ok = false;
                 }
             } else ok = false;
             if (!ok) menu_error('Invalid shortcuts in ' + id);
