@@ -1940,6 +1940,7 @@ var lookup_site_to_url_map = {
     tineye: "http://tineye.com/search/?url=%TARGET_URL%",
     google: "http://www.google.com/searchbyimage?image_url=%TARGET_URL%",
     yandex: "https://yandex.com/images/search?source=collections&&url=%TARGET_URL%&rpt=imageview",
+    yandexeu: "https://yandex.eu/images/search?source=collections&&url=%TARGET_URL%&rpt=imageview",
     tracedotmoe: "https://trace.moe/?url=%TARGET_URL%",
     ascii2d: "https://ascii2d.net/search/url/%TARGET_URL%",
     derpi: "https://derpibooru.org/search/reverse?url=%TARGET_URL%",
