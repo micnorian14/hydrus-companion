@@ -498,7 +498,9 @@ function validate_menu_config(raw_text) {
                     return false;
                 }
             } else if (item.action == 'simple_lookup') {
-                if (!item.hasOwnProperty('sites') || !isStringArray(item['sites']) || !arr1_subset_of_arr2(item['sites'], ["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "tracedotmoe", "custom", "ascii2d", "derpi", "fuzzysearch", "furbooru", "ponybooru", "twibooru", "kheina"])) {
+                if (!item.hasOwnProperty('sites')
+                    || !isStringArray(item['sites'])
+                    || !arr1_subset_of_arr2(item['sites'], ["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "yandexeu", "tracedotmoe", "custom", "ascii2d", "derpi", "fuzzysearch", "furbooru", "ponybooru", "twibooru", "kheina"])) {
                     menu_error('Missing sites property in ' + id);
                     return false;
                 }
