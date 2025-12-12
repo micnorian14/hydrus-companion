@@ -260,6 +260,7 @@ const SEND_TAB_CONTEXTS = ["tab", "hidden", "page", "popup"];
 const COPY_LINKS_CONTEXTS = ["selection", "hidden"];
 const OPEN_LINKS_CONTEXTS = ["selection", "hidden", "popup", "inline_link_multiple"];
 const SEND_TO_HYDRUS_CONTEXTS = ['link', 'image', 'video', 'audio', 'hoverlink', 'hoverimage', 'inline_link', 'inline_link_multiple', 'page', 'selection'];
+const REGULAR_DOWNLOAD_CONTEXTS = ['link', 'image', 'video', 'audio', 'hoverlink', 'hoverimage', 'inline_link', 'inline_link_multiple'];
 const SIMPLE_LOOKUP_CONTEXTS = ["selection", "hidden", "popup", "tab", "link", "image", "video", "audio", "hoverlink", "hoverimage", "inline_link", "inline_link_multiple", "selection"];
 const IQDB_SAUCENAO_CONTEXTS = ["selection", "hidden", "popup", "tab", "link", "image", "hoverlink", "hoverimage", "inline_link", "inline_link_multiple","selection"];
 const SWITCH_CLIENT_CONTEXTS = ["popup", "hidden"];
@@ -303,7 +304,8 @@ const action_to_contexts = {
     'add_subscription': ADD_SUBSCRIPTION_CONTEXTS,
     'trigger_shortcut': ALL_CONTEXTS,
     'none': ALL_CONTEXTS,
-    'send_urls_from_current_page': SEND_URLS_FROM_CURRENT_PAGE_CONTEXTS
+    'send_urls_from_current_page': SEND_URLS_FROM_CURRENT_PAGE_CONTEXTS,
+    'regular_download': REGULAR_DOWNLOAD_CONTEXTS,
 };
 
 const extension_prefix = chrome.runtime.getURL("/").startsWith("moz") ? "moz-extension://" : "chrome-extension://";

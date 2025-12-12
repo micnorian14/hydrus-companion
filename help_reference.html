@@ -209,6 +209,11 @@
                     <td>N/A</td>
                 </tr>
                 <tr>
+                    <td>regular_download</td>
+                    <td>Starts a regular (browser) download.</td>
+                    <td>N/A</td>
+                </tr>
+                <tr>
                     <td>separator</td>
                     <td>Adds a separator in context menus.</td>
                     <td>N/A</td>
@@ -408,6 +413,11 @@ action = "add_subscription"
 contexts = ["page","popup","hidden"]
 properties = {"check_interval":48000,"paused":true}
             </pre>
+            <h3>The regular_download action</h3>
+            <p>Valid contexts for this action are link, image, video, audio, hoverlink, hoverimage, inline_link and inline_link_multiple.</p>
+            <p>If the <b>force_media_src</b> property is present and set to true, it will prefer to download the source URLs of media files instead of the link destination on media files that are also links.</p>
+            <p>This action may have the <b>rewrite_url</b> property, which can be used to convert URLs to some other format before downloading. This works the same way as in the send_to_hydrus action, see there for details.
+            <p>This action may have the optional <b>save_as</b> property with value true or false. If set to true, a file dialog will open where the download location (and filename) can be selected. Defaults to false.</p>
             <h3>The trigger_shortcut action</h3>
             <p>This action can be used with any context and it will pass down any data to the triggered actions, but make sure you only trigger actions that are compatible with whatever contexts you are using. For example you could use this to trigger a 'send link to Hydrus' type of action from the extension popup page but it will just lead to errors as there is no link to send.</p>
             <p>This must have the <b>target_shortcuts</b> property with the same format as the usual <b>shortcuts</b> property. It contains the shortcuts (as numbers) to be triggered.</p>

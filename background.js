@@ -1812,7 +1812,7 @@ function get_urls_from_data(action, source_data, callback) {
             break;
         } else if (['image', 'audio', 'video'].includes(actualContexts[i])) {
             highlight_src_on_page = true;
-            if (action['action'] == 'send_to_hydrus' && (!action.hasOwnProperty('force_media_src') || !action.force_media_src)) {
+            if ((action['action'] === 'send_to_hydrus' || action['action'] === 'regular_download') && (!action.hasOwnProperty('force_media_src') || !action.force_media_src)) {
                 if (source_data.hasOwnProperty('linkUrl')) {
                     res.push(source_data.linkUrl);
                     break;
@@ -2081,6 +2081,40 @@ function send_to_hydrus_action(action, urls, tab_urls_and_titles, highlight_src_
             });
         }
     });
+}
+
+function regular_download_action(action, urls, tab_urls_and_titles) {
+    if (urls.length == 0) {
+        notify_error(action, 'no_urls_to_download', 'No URLs to download', `There were no URLs found to download!`);
+        return;
+    }
+    for (var j = 0; j < urls.length; j++) {
+        download_url_regular(urls[j], action, tab_urls_and_titles.length < j + 1 ? {} : tab_urls_and_titles[j]);
+    }
+}
+
+function download_url_regular(url_to_dl, action, tab_url_title = {}) {
+    if(action.hasOwnProperty('rewrite_url')) {
+        tab_url_title.url = url_to_dl;
+        if (!tab_url_title.hasOwnProperty("tabUrl")) tab_url_title.tabUrl = '';
+        if (!tab_url_title.hasOwnProperty("tabTitle")) tab_url_title.tabTitle = '';
+        let res = try_sub_template(action.rewrite_url, tab_url_title);
+        let error_policy = "continue";
+        if(action.rewrite_url.length > 4) error_policy = action.rewrite_url[4];
+        if (!res.fail || (res.fail && error_policy == "continue")) {
+            url_to_dl = res.result;
+        } else {
+            if(error_policy == "continue_original") {
+
+            } else if(error_policy == "fail_silent") {
+                return;
+            } else if(error_policy == "fail_notify") {
+                notify_error({}, 'fail_rewrite_url', 'Error: failure in rewrite_url', `The URL was NOT sent to ${targetAppName}. The URL was: `+url_to_dl+'. The failed rule:\n'+JSON.stringify(action.rewrite_url), '');
+                return;
+            }
+        }
+    }
+    chrome.downloads.download({'url': url_to_dl, 'saveAs': action.hasOwnProperty('save_as') && action.save_as});
 }
 
 function create_reverse_lookup_config(action, iqdb3d, callback) {
