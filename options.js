@@ -488,6 +488,15 @@ function validate_menu_config(raw_text) {
                 if (!validate_delay(id, item)) {
                     return false;
                 }
+            } else if(item.action == 'regular_download') {
+                if (item.hasOwnProperty('force_media_src') && !(typeof item.force_media_src === 'boolean')) {
+                    menu_error('The value of the force_media_src property is invalid in ' + id);
+                    return false;
+                }
+                if (item.hasOwnProperty('save_as') && !(typeof item.save_as === 'boolean')) {
+                    menu_error('The value of the save_as property is invalid in ' + id);
+                    return false;
+                }
             } else if (item.action == 'simple_lookup') {
                 if (!item.hasOwnProperty('sites') || !isStringArray(item['sites']) || !arr1_subset_of_arr2(item['sites'], ["iqdb", "iqdb3d", "saucenao", "tineye", "google", "yandex", "tracedotmoe", "custom", "ascii2d", "derpi", "fuzzysearch", "furbooru", "ponybooru", "twibooru", "kheina"])) {
                     menu_error('Missing sites property in ' + id);
