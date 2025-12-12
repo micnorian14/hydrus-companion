@@ -2246,7 +2246,21 @@ function iqdb_saucenao_action(action, tag_page_data, lookup_config, url, tab_url
     }
 }
 
-function download_or_send_cookies(mode, menuData, action_data, url_or_domain, autosend_callback) {
+function getCookiesWithFilters(filters, final_callback) {
+  let pending = filters.length;
+  let results = [];
+
+  filters.forEach(filter => {
+    chrome.cookies.getAll(filter, cookies => {
+      results = results.concat(cookies);
+      if (--pending === 0) {
+        final_callback(results);
+      }
+    });
+  });
+}
+
+function download_or_send_cookies(mode, menuData, action_data, urls_or_domains, autosend_callback) {
     hc_storage_get({
         AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
         CookieBlacklist: DEFAULT_COOKIE_BLACKLIST,
