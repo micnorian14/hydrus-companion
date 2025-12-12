@@ -839,7 +839,8 @@ function save_options() {
                 SubDefaultStartPaused: document.getElementById('SubDefaultStartPaused').checked,
                 SubDefaultCheckInterval: document.getElementById('SubDefaultCheckInterval').value,
                 SubDefaultAdditionalTags: document.getElementById('SubDefaultAdditionalTags').value,
-                SubDefaultAbortAfter: document.getElementById('SubDefaultAbortAfter').value
+                SubDefaultAbortAfter: document.getElementById('SubDefaultAbortAfter').value,
+                MyTagList: document.getElementById('MyTagList').value.split("\n").filter(line => line.trim() !== '')
             }, function() {
                 chrome.storage.local.set({
                     DoNotSyncCurrentClient: document.getElementById('DoNotSyncCurrentClient').checked,
@@ -970,7 +971,8 @@ let opts = {
             SubDefaultStartPaused: DEFAULT_SUB_DEFAULT_START_PAUSED,
             SubDefaultCheckInterval: DEFAULT_SUB_DEFAULT_CHECK_INTERVAL,
             SubDefaultAdditionalTags: DEFAULT_SUB_DEFAULT_ADDITIONAL_TAGS,
-            SubDefaultAbortAfter: DEFAULT_SUB_DEFAULT_ABORT_AFTER
+            SubDefaultAbortAfter: DEFAULT_SUB_DEFAULT_ABORT_AFTER,
+            MyTagList: DEFAULT_MY_TAGS
         }
 
 let local_opts = {
@@ -1105,6 +1107,7 @@ function restore_options(items) {
             document.getElementById('SubDefaultAdditionalTags').value = items.SubDefaultAdditionalTags;
             document.getElementById('SubDefaultAbortAfter').value = items.SubDefaultAbortAfter;
             document.getElementById('DoNotSync').checked = items.DoNotSync;
+            document.getElementById('MyTagList').value = Array.isArray(items.MyTagList) ? items.MyTagList.filter(line => line.trim() !== '').join('\n') : DEFAULT_MY_TAGS.join('\n');
 }
 
 function restore_options_from_config() {

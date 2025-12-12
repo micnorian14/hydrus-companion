@@ -218,6 +218,12 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br>
             <textarea id="MenuConfig" rows="30" cols="80"></textarea>
             <br><br>
+            <div class="smalltitle"><b>Tag Shorthands</b></div><br>
+            <b>Here you can define a list of tag abbreviations that Hydrus Companion will replace with their full form in the list of inputted tags when sending URLs for download (i.e. in prompts triggered by <code>ask_tags</code> in any of the URL sending actions).</b>
+            <br><br>
+            <b>Each line should contain a <code>shorthand,full tag</code> pair separated by a comma. Hydrus Companion will automatically replace the shorthand with the corresponding full tag. Empty lines will be ignored. You can add separators using <code>---</code> to organize your tags.</b>
+            <textarea id="MyTagList" rows="10" cols="80"></textarea>
+            <br><br>
             <div class="smalltitle"><b>Reverse lookup options</b> <a href="help_basic.html#reverselookup">[Help]</a></div><br>
             <label>Network timeout (ms): <input style="width: 60px" id="LookupNetworkTimeout" type="number" min="0" max="1000000000000" value="0" step=1000></input></label>
             <div style="font-size:x-small; font-weight:bold;">The maximum time to wait for a network request to complete. Value is in milliseconds. 0 means unlimited. Only applies to reverse image lookup requests.

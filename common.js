@@ -255,6 +255,14 @@ const DEFAULT_MENU_CONFIG = JSON.stringify(
         "contexts": ["popup"]
     }
     ], null, 2);
+const TAG_SHORTHAND_SEPARATOR = '---';
+const DEFAULT_MY_TAGS = [
+    "t,tagme",
+    "ai,ai generated",
+    TAG_SHORTHAND_SEPARATOR,
+    "m,meme",
+    "ref,reference"
+];
 
 const SEND_TAB_CONTEXTS = ["tab", "hidden", "page", "popup"];
 const COPY_LINKS_CONTEXTS = ["selection", "hidden"];

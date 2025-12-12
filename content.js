@@ -195,17 +195,53 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         var service_names_to_tags = {};
         if (a.hasOwnProperty('tags')) service_names_to_tags = a.tags;
         if (a.hasOwnProperty('ask_tags')) {
+            let myTags = request.MyTagList;
+            let tagShorthands = {};
+            myTags.forEach(tag => {
+                if (tag === TAG_SHORTHAND_SEPARATOR) return;
+                let parts = tag.split(',', 2);
+                if (parts.length === 2) {
+                    let shorthand = parts[0].trim();
+                    let fullTag = parts[1].trim();
+                    tagShorthands[shorthand] = fullTag;
+                }
+            });
             for (var i = 0; i < a['ask_tags'].length; i++) {
                 var services = a['ask_tags'][i].join(", ");
                 const default_str = a.hasOwnProperty('ask_tags_defaults') ? a['ask_tags_defaults'][i] : '';
-                var msg = `Tags separated by '${request.TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} ${services}:`;
+                let tagsDisplayText = '. Shorthands:\n' + myTags.map((tag) => {
+                    if (tag === TAG_SHORTHAND_SEPARATOR) {
+                        return '─────────────────────────────────────';
+                    }
+                    let parts = tag.split(',', 2);
+                    if (parts.length === 2) {
+                        let shorthand = parts[0].trim();
+                        let fullTag = parts[1].trim();
+                        return `${shorthand} → ${fullTag}`;
+                    }
+                    return tag.trim();
+                }).join('\n');
+                if(Object.keys(tagShorthands).length == 0) {
+                    tagsDisplayText = ':'
+                }
+                var msg = `Tags separated by '${request.TagInputSeparator}' for service${a['ask_tags'][i].length < 2 ? "" : "s"} '${services}'` + tagsDisplayText;
                 var res_ = window.prompt(msg, default_str);
                 if (res_ !== null && res_ !== undefined) {
-                    var tags = res_.split(request.TagInputSeparator);
+                    let inputTags = res_.split(request.TagInputSeparator);
+                    let processedTags = [];
+                    for (let k = 0; k < inputTags.length; k++) {
+                        let inputTag = inputTags[k].trim();
+                        if (inputTag === '') continue;
+                        if (tagShorthands.hasOwnProperty(inputTag)) {
+                            processedTags.push(tagShorthands[inputTag]);
+                        } else {
+                            processedTags.push(inputTag);
+                        }
+                    }
                     for (var j = 0; j < a['ask_tags'][i].length; j++) {
                         if (!service_names_to_tags.hasOwnProperty(a['ask_tags'][i][j])) service_names_to_tags[a['ask_tags'][i][j]] = [];
-                        for (var k = 0; k < tags.length; k++) {
-                            service_names_to_tags[a['ask_tags'][i][j]].push(tags[k].trim());
+                        for (let k = 0; k < processedTags.length; k++) {
+                            service_names_to_tags[a['ask_tags'][i][j]].push(processedTags[k].trim());
                         }
                     }
                 } else {

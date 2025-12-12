@@ -1567,7 +1567,8 @@ function get_tag_page_data_as_needed(a, callback) {
         TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
         AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
         DefaultPage: DEFAULT_DEFAULT_PAGE,
-        AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS
+        AllowInlineTags: DEFAULT_ALLOW_INLINE_TAGS,
+        MyTagList: DEFAULT_MY_TAGS
     }, function(opts) {
         if (!opts.AllowInlineTags) a.inline_tags = [];
         if (chrome.runtime.lastError) {
@@ -1585,6 +1586,7 @@ function get_tag_page_data_as_needed(a, callback) {
                 TagInputSeparator: opts.TagInputSeparator,
                 AlwaysAddTags: opts.AlwaysAddTags,
                 DefaultPage: opts.DefaultPage,
+                MyTagList: opts.MyTagList,
                 action: a
             }, function(response) {
                 if (chrome.runtime.lastError) {
