@@ -2519,6 +2519,13 @@ function execute_user_action(action_id, action_data) {
                         });
                     };
                     wrapper(a);
+                } else if (a['action'] == 'regular_download') {
+                    function wrapper(a_) {
+                        get_urls_from_data(a_, action_data, function(urls, tab_urls_titles, highlight_src_on_page) {
+                            regular_download_action(a_, urls, tab_urls_titles);
+                        });
+                    };
+                    wrapper(a);
                 } else if (a['action'] == 'send_urls_from_current_page') {
                     function wrapper(a_) {
                         get_urls_from_current_page(a_, action_data, function(urls, tab_urls_titles) {
