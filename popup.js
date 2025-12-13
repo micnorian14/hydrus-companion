@@ -64,18 +64,18 @@ function getGroupName(id) {
 function createGroupContainer(items) {
     const container = document.createElement('div');
     container.style.display = 'flex';
-    container.style.gap = '2px'; // Space between buttons.
+    //container.style.gap = '2px'; // Space between buttons.
     container.style.width = '100%';
     //container.style.marginTop = '2px'; // !NOTICE: Some theme requred to add this. but working without problem in default theme and some other theme. idk why that others not follow the default theme.
 
-    const margin = 2; // margin between buttons.
-    const totalMargin = (items.length - 1) * margin;
-    const buttonWidth = `calc((100% - ${totalMargin}px) / ${items.length})`;
+    //const margin = 2; // margin between buttons.
+    //const totalMargin = (items.length - 1) * margin;
+    //const buttonWidth = `calc((100% - ${totalMargin}px) / ${items.length})`;
 
     items.forEach(item => {
-        const button = elementFromStr(`<button id="${item.id}" style="
-            width: ${buttonWidth};`
-            /*+`font-size: 1.2em;
+        const button = elementFromStr(`<button id="${item.id}" style="height: auto;`
+            /*+`width: ${buttonWidth};
+            font-size: 1.2em;
             line-height: 1.2;
             height: auto;
             min-height: 60px;
@@ -95,7 +95,16 @@ function generate_buttons() {
 
         function processGroup() {
             if (currentGroup.length > 0) {
-                document.getElementById('buttons').appendChild(createGroupContainer(currentGroup));
+                let container = createGroupContainer(currentGroup);
+                document.getElementById('buttons').appendChild(container);
+                const firstButton = container.querySelector('button');
+                if (firstButton) {
+                    const styles = getComputedStyle(firstButton);
+                    const marginTop = parseFloat(styles.marginTop);
+                    const marginBottom = parseFloat(styles.marginBottom);
+                    const totalMargin = marginTop + marginBottom;
+                    container.style.gap = `${totalMargin}px`;
+                }
                 currentGroup = [];
             }
         }
