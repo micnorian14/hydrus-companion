@@ -76,6 +76,9 @@ contexts = ["image","video","audio","link"]
 </pre>
             <p>This will add an item titled "Send to Hydrus" (with the ID send_to_hydrus_example) to the right-click context menus of images, videos, audio files and links, which, when activated, will send the file or link to Hydrus for downloading.</p>
             <p>The default configuration has several examples of commonly used menu items. You can use the default as a starting place to define your own menus.</p>
+            <p><b>Button grouping</b></p>
+            <p>You can make a button group by using '#' as the first character in the item ID, continued with a group name, then a '_', then the rest of the ID. For instance <code>#cookiegroup_current_site_cookies</code> means the group name is "cookiegroup". When there are 2 or more menu items with the same group name, they will be grouped together on the extension popup (buttons will be displayed beside eachother). Menu items belonging to the same group must be written in the menu configuration directly beside eachother (no other unrelated menu items in between them).</p>
+            <p>However, note that this feature only works on the extension popup (i.e. <code>contexts = ["popup"]</code>).</p>
             <h3><a id="sendingfilestabs">Overview of available contexts</a></h3>
             <p>
                 As described in the previous section, menu items can appear in many different places. Some places also support shortcuts.

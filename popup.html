@@ -110,6 +110,18 @@
             padding: 0px;
             margin: 1px;
             background-color: #F6F6F6;
+            overflow-x: hidden;
+            overflow-y: auto;
+            box-sizing: content-box;
+            max-height: 600px;
+            padding-right: 0;
+            scrollbar-gutter: stable;
+        }
+
+        @-moz-document url-prefix() {
+            body.has-scroll {
+                padding-right: 18px;
+            }
         }
 
         #buttons {

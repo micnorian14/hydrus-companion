@@ -242,14 +242,14 @@ const DEFAULT_MENU_CONFIG = JSON.stringify(
         "contexts": ["selection"]
     },
     {
-        "id": "current_site_cookies",
+        "id": "#cookiegroup_current_site_cookies",
         "title": "Download cookies for this site",
         "action": "get_current_cookies",
         "contexts": ["popup"],
         "display_only": false
     },
     {
-        "id": "current_site_cookies_send",
+        "id": "#cookiegroup_current_site_cookies_send",
         "title": "Send cookies from this site to Hydrus",
         "action": "send_current_cookies",
         "contexts": ["popup"]

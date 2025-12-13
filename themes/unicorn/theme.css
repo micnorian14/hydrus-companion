@@ -70,7 +70,7 @@
   content: none;
 }
 
-.popup #buttons button:last-of-type {
+.popup #buttons > button:last-of-type {
   margin-bottom: 0;
 }
 

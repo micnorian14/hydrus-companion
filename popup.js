@@ -54,37 +54,108 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     }
 });
 
+function getGroupName(id) {
+    if (id.startsWith('#')) {
+        return id.split('_')[0].substring(1);
+    }
+    return null;
+}
+
+function createGroupContainer(items) {
+    const container = document.createElement('div');
+    container.style.display = 'flex';
+    container.style.gap = '2px'; // Space between buttons.
+    container.style.width = '100%';
+    //container.style.marginTop = '2px'; // !NOTICE: Some theme requred to add this. but working without problem in default theme and some other theme. idk why that others not follow the default theme.
+
+    const margin = 2; // margin between buttons.
+    const totalMargin = (items.length - 1) * margin;
+    const buttonWidth = `calc((100% - ${totalMargin}px) / ${items.length})`;
+
+    items.forEach(item => {
+        const button = elementFromStr(`<button id="${item.id}" style="
+            width: ${buttonWidth};`
+            /*+`font-size: 1.2em;
+            line-height: 1.2;
+            height: auto;
+            min-height: 60px;
+            padding: 4px;`*/
+        +`">${item.title}</button>`);
+        container.appendChild(button);
+    });
+
+    return container;
+}
+
 function generate_buttons() {
     getMultiItemConfig(function(MenuConfigRaw) {
         var menuConfig = JSON.parse(MenuConfigRaw);
-        var menuItems = 0;
+        let currentGroup = [];
+        let currentGroupName = null;
+
+        function processGroup() {
+            if (currentGroup.length > 0) {
+                document.getElementById('buttons').appendChild(createGroupContainer(currentGroup));
+                currentGroup = [];
+            }
+        }
+
+        for (var i = 0; i < menuConfig.length; i++) {
+            if (isMenuDisabled(menuConfig[i]) || isMenuHidden(menuConfig[i])) continue;
+            if (getActualContexts(menuConfig[i]).includes('popup')) {
+                const groupName = getGroupName(menuConfig[i].id);
+
+                if (!groupName) {
+                    // Process any existing group before adding non-grouped item
+                    processGroup();
+                    /*// Add regular button with break and same styling as grouped buttons
+                    document.getElementById('buttons').appendChild(
+                        elementFromStr(`<button id="${menuConfig[i].id}" style="
+                            width: 100%;
+                            line-height: 1.2;
+                            height: auto;
+                            min-height: 60px;
+                            padding: 4px;
+                        ">${menuConfig[i].title}</button><br>`)
+                    );*/
+                    document.getElementById('buttons').appendChild(elementFromStr('<button id="' + menuConfig[i]['id'] + '">' + menuConfig[i]['title'] + '</button><br>'));
+                } else {
+                    if (groupName !== currentGroupName) {
+                        processGroup();
+                        currentGroupName = groupName;
+                    }
+                    currentGroup.push(menuConfig[i]);
+                }
+            }
+        }
+        // Process any remaining group
+        processGroup();
         for (var i = 0; i < menuConfig.length; i++) {
             if (isMenuDisabled(menuConfig[i]) || isMenuHidden(menuConfig[i])) continue;
             if (getActualContexts(menuConfig[i]).includes('popup')) {
                 function outer(j) {
-                    document.getElementById('buttons').appendChild(elementFromStr('<button id="' + menuConfig[j]['id'] + '">' + menuConfig[j]['title'] + '</button><br>'));
-                    document.getElementById(menuConfig[j]['id']).addEventListener('click', function(ev) {
+                    const element = document.getElementById(menuConfig[j].id);
+                    element.addEventListener('click', function(ev) {
                         chrome.runtime.sendMessage({
                             what: "popupButtonClicked",
-                            id: menuConfig[j]['id'],
+                            id: menuConfig[j].id,
                             middleClick: false
                         });
                         window.close();
                     });
-                    document.getElementById(menuConfig[j]['id']).addEventListener('auxclick', function(ev) {
+                    element.addEventListener('auxclick', function(ev) {
                         if (ev.button == 1) {
                             ev.preventDefault();
                         }
                         chrome.runtime.sendMessage({
                             what: "popupButtonClicked",
-                            id: menuConfig[j]['id'],
+                            id: menuConfig[j].id,
                             middleClick: ev.button == 1
                         });
                         window.close();
                     });
                 };
                 outer(i);
-                menuItems++;
             }
         }
     });
