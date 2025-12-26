@@ -102,6 +102,28 @@ let noLinks_kohlchan = false;
 let noLinks_8chan = false;
 let noLinks_shamikooo = false;
 
+const INLINE_LOOKUP_CACHE_TTL_MINUTES = 5;
+const inlineLookupCache = Object.create(null);
+
+function addToInlineLookupCache(key, value) {
+  inlineLookupCache[key] = {
+    value,
+    expiresAt: Date.now() + INLINE_LOOKUP_CACHE_TTL_MINUTES * 60 * 1000
+  };
+}
+
+function checkInlineLookupCache(key) {
+  const entry = inlineLookupCache[key];
+  if (!entry) return null;
+
+  if (Date.now() > entry.expiresAt) {
+    delete inlineLookupCache[key];
+    return null;
+  }
+
+  return entry.value;
+}
+
 const pixivWorkDiscoveryQueueWorkNodeObserverCallback = (mutationsList, observer) => {
     for (const mutation of mutationsList) {
         if (mutation.type === 'childList') {
@@ -352,6 +374,77 @@ function tempToggleInlineLookup()
     }
 }
 
+function applyInlineLookupResult(dbStatus, element) {
+    let inDB = dbStatus[0];
+    let deleted = dbStatus[1];
+    let anchorFound = dbStatus[2];
+    let inHyDownloaderDB = dbStatus[3];
+    let subscribed = dbStatus[4];
+    let deletedDupe = dbStatus[5];
+    if(!inDB && !deleted) inDB = inHyDownloaderDB;
+    let noCustomStyling = false;
+    if (subscribed) {
+        if (customCSSSubscribed.length > 0) {
+            appendToStyle(element, customCSSSubscribed);
+        } else {
+            noCustomStyling = true;
+            if (allowBorders) appendToStyle(element, `border-color:${silverBorderColor} !important`);
+        }
+    } else if (inDB && !deleted) {
+        if (customCSSFound.length > 0) {
+            appendToStyle(element, customCSSFound);
+        } else {
+            noCustomStyling = true;
+            if (allowBorders) appendToStyle(element, `border-color:${greenBorderColor} !important`);
+        }
+    } else if(!inDB && deleted) {
+        if(deletedDupe) {
+          if (customCSSDeletedDupe.length > 0) {
+              appendToStyle(element, customCSSDeletedDupe);
+          } else {
+              noCustomStyling = true;
+              if (allowBorders) appendToStyle(element, `border-color:${redBorderColorDupe} !important`);
+          }
+        } else {
+          if (customCSSDeleted.length > 0) {
+              appendToStyle(element, customCSSDeleted);
+          } else {
+              noCustomStyling = true;
+              if (allowBorders) appendToStyle(element, `border-color:${redBorderColor} !important`);
+          }
+        }
+    } else if(inDB && deleted) {
+        if(deletedDupe) {
+          if (customCSSMixedDupe.length > 0) {
+              appendToStyle(element, customCSSMixedDupe);
+          } else {
+              noCustomStyling = true;
+              if (allowBorders) appendToStyle(element, `border-color:${yellowBorderColorDupe} !important`);
+          }
+        } else {
+          if (customCSSMixed.length > 0) {
+              appendToStyle(element, customCSSMixed);
+          } else {
+              noCustomStyling = true;
+              if (allowBorders) appendToStyle(element, `border-color:${yellowBorderColor} !important`);
+          }
+        }
+    } else if(anchorFound) {
+        if (customCSSAnchor.length > 0) {
+            appendToStyle(element, customCSSAnchor);
+        } else {
+            noCustomStyling = true;
+            if (allowBorders) appendToStyle(element, `border-color:${blueBorderColor} !important`);
+        }
+    }
+    if (noCustomStyling) {
+        if (allowOpacity) appendToStyle(element, `opacity:${opacity} !important`);
+        if (allowBorders) {
+            appendToStyle(element, `border-style:dashed !important;border-width:3px !important`);
+        }
+    }
+}
+
 function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
     if (!is_valid_url_for_lookup(url, inlineLookupStrict)) {
         currReqs--;
@@ -373,86 +466,25 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
         }
     }
 
-    chrome.runtime.sendMessage({
-            what: "fileStatusLookup",
-            api: api,
-            url: url,
-            apiurl: apiurl,
-            apikey: apikey,
-            timeout: networkTimeout,
-            no_replacements: true
-        },
-        function(response) {
-            let dbStatus = extractDatabaseStatus(api, response);
-            let inDB = dbStatus[0];
-            let deleted = dbStatus[1];
-            let anchorFound = dbStatus[2];
-            let inHyDownloaderDB = dbStatus[3];
-            let subscribed = dbStatus[4];
-            let deletedDupe = dbStatus[5];
-            if(!inDB && !deleted) inDB = inHyDownloaderDB;
-            let noCustomStyling = false;
-            if (subscribed) {
-                if (customCSSSubscribed.length > 0) {
-                    appendToStyle(element, customCSSSubscribed);
-                } else {
-                    noCustomStyling = true;
-                    if (allowBorders) appendToStyle(element, `border-color:${silverBorderColor} !important`);
-                }
-            } else if (inDB && !deleted) {
-                if (customCSSFound.length > 0) {
-                    appendToStyle(element, customCSSFound);
-                } else {
-                    noCustomStyling = true;
-                    if (allowBorders) appendToStyle(element, `border-color:${greenBorderColor} !important`);
-                }
-            } else if(!inDB && deleted) {
-                if(deletedDupe) {
-                  if (customCSSDeletedDupe.length > 0) {
-                      appendToStyle(element, customCSSDeletedDupe);
-                  } else {
-                      noCustomStyling = true;
-                      if (allowBorders) appendToStyle(element, `border-color:${redBorderColorDupe} !important`);
-                  }
-                } else {
-                  if (customCSSDeleted.length > 0) {
-                      appendToStyle(element, customCSSDeleted);
-                  } else {
-                      noCustomStyling = true;
-                      if (allowBorders) appendToStyle(element, `border-color:${redBorderColor} !important`);
-                  }
-                }
-            } else if(inDB && deleted) {
-                if(deletedDupe) {
-                  if (customCSSMixedDupe.length > 0) {
-                      appendToStyle(element, customCSSMixedDupe);
-                  } else {
-                      noCustomStyling = true;
-                      if (allowBorders) appendToStyle(element, `border-color:${yellowBorderColorDupe} !important`);
-                  }
-                } else {
-                  if (customCSSMixed.length > 0) {
-                      appendToStyle(element, customCSSMixed);
-                  } else {
-                      noCustomStyling = true;
-                      if (allowBorders) appendToStyle(element, `border-color:${yellowBorderColor} !important`);
-                  }
-                }
-            } else if(anchorFound) {
-                if (customCSSAnchor.length > 0) {
-                    appendToStyle(element, customCSSAnchor);
-                } else {
-                    noCustomStyling = true;
-                    if (allowBorders) appendToStyle(element, `border-color:${blueBorderColor} !important`);
-                }
-            }
-            if (noCustomStyling) {
-                if (allowOpacity) appendToStyle(element, `opacity:${opacity} !important`);
-                if (allowBorders) {
-                    appendToStyle(element, `border-style:dashed !important;border-width:3px !important`);
-                }
-            }
-        });
+    let cachedDbStatus = checkInlineLookupCache(url);
+    if(cachedDbStatus !== null) {
+        applyInlineLookupResult(cachedDbStatus, element);
+    } else {
+        chrome.runtime.sendMessage({
+                what: "fileStatusLookup",
+                api: api,
+                url: url,
+                apiurl: apiurl,
+                apikey: apikey,
+                timeout: networkTimeout,
+                no_replacements: true
+            },
+            function(response) {
+                let dbStatus = extractDatabaseStatus(api, response);
+                addToInlineLookupCache(url, dbStatus);
+                applyInlineLookupResult(dbStatus, element);
+            });
+    }
     element.dataset.hydrus = 'DONE';
     currReqs--;
 }
