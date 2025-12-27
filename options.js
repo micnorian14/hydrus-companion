@@ -442,12 +442,23 @@ function validate_menu_config(raw_text) {
             }
             if(Array.isArray(item['contexts']))
             {
+                if(!action_to_contexts.hasOwnProperty(item['action'])) {
+                    menu_error('Invalid action in ' + id);
+                    return false;
+                }
                 if (!arr1_subset_of_arr2(item['contexts'], action_to_contexts[item['action']])) {
                     menu_error('Invalid or unsupported contexts in ' + id);
                     return false;
                 }
                 if ([...new Set(item['contexts'])].length != item['contexts'].length) {
                     menu_error('Menu item has repeated contexts: ' + id);
+                    return false;
+                }
+            }
+            if(item.hasOwnProperty('show_icon')) {
+                if(["link", "non_link", "all"].indexOf(item.show_icon) == -1)
+                {
+                    menu_error('The value of the show_icon property is invalid in ' + id);
                     return false;
                 }
             }
@@ -579,7 +590,7 @@ function validate_menu_config(raw_text) {
                     menu_error('The value of the all_windows property is invalid in ' + id);
                     return false;
                 }
-            } else if (item.action == 'toggle_inline_link_lookup' || item.action == 'refresh_inline_link_lookup') {
+            } else if (item.action == 'toggle_inline_link_lookup' || item.action == 'refresh_inline_link_lookup' || item.action == 'toggle_inline_icons' || item.action == 'refresh_inline_icons') {
                 if (item.hasOwnProperty('everywhere') && typeof item.everywhere != 'boolean') {
                     menu_error('The value of the everywhere property is invalid in ' + id);
                     return false;
@@ -840,7 +851,16 @@ function save_options() {
                 SubDefaultCheckInterval: document.getElementById('SubDefaultCheckInterval').value,
                 SubDefaultAdditionalTags: document.getElementById('SubDefaultAdditionalTags').value,
                 SubDefaultAbortAfter: document.getElementById('SubDefaultAbortAfter').value,
-                MyTagList: document.getElementById('MyTagList').value.split("\n").filter(line => line.trim() !== '')
+                MyTagList: document.getElementById('MyTagList').value.split("\n").filter(line => line.trim() !== ''),
+                InlineIcons: document.getElementById('InlineIcons').checked,
+                LimitedInlineIcons: document.getElementById('LimitedInlineIcons').checked,
+                InlineIconsPageWhitelist: document.getElementById('InlineIconsPageWhitelist').value,
+                InlineIconsPageBlacklist: document.getElementById('InlineIconsPageBlacklist').value,
+                InlineIconsWhitelist: document.getElementById('InlineIconsWhitelist').value,
+                InlineIconsBlacklist: document.getElementById('InlineIconsBlacklist').value,
+                InlineIconsStylesheet: document.getElementById('InlineIconsStylesheet').value,
+                InlineIconsMinWidth: document.getElementById('InlineIconsMinWidth').value,
+                InlineIconsMinHeight: document.getElementById('InlineIconsMinHeight').value
             }, function() {
                 chrome.storage.local.set({
                     DoNotSyncCurrentClient: document.getElementById('DoNotSyncCurrentClient').checked,
@@ -972,7 +992,16 @@ let opts = {
             SubDefaultCheckInterval: DEFAULT_SUB_DEFAULT_CHECK_INTERVAL,
             SubDefaultAdditionalTags: DEFAULT_SUB_DEFAULT_ADDITIONAL_TAGS,
             SubDefaultAbortAfter: DEFAULT_SUB_DEFAULT_ABORT_AFTER,
-            MyTagList: DEFAULT_MY_TAGS
+            MyTagList: DEFAULT_MY_TAGS,
+            InlineIcons: DEFAULT_INLINE_ICONS,
+            LimitedInlineIcons: DEFAULT_LIMITED_INLINE_ICONS,
+            InlineIconsPageWhitelist: DEFAULT_INLINE_ICONS_PAGE_WHITELIST,
+            InlineIconsPageBlacklist: DEFAULT_INLINE_ICONS_PAGE_BLACKLIST,
+            InlineIconsWhitelist: DEFAULT_INLINE_ICONS_WHITELIST,
+            InlineIconsBlacklist: DEFAULT_INLINE_ICONS_BLACKLIST,
+            InlineIconsStylesheet: DEFAULT_INLINE_ICONS_STYLESHEET,
+            InlineIconsMinWidth: DEFAULT_INLINE_ICONS_MIN_WIDTH,
+            InlineIconsMinHeight: DEFAULT_INLINE_ICONS_MIN_HEIGHT
         }
 
 let local_opts = {
@@ -1108,6 +1137,15 @@ function restore_options(items) {
             document.getElementById('SubDefaultAbortAfter').value = items.SubDefaultAbortAfter;
             document.getElementById('DoNotSync').checked = items.DoNotSync;
             document.getElementById('MyTagList').value = Array.isArray(items.MyTagList) ? items.MyTagList.filter(line => line.trim() !== '').join('\n') : DEFAULT_MY_TAGS.join('\n');
+            document.getElementById('InlineIcons').checked = items.InlineIcons;
+            document.getElementById('LimitedInlineIcons').checked = items.LimitedInlineIcons;
+            document.getElementById('InlineIconsPageWhitelist').value = items.InlineIconsPageWhitelist;
+            document.getElementById('InlineIconsPageBlacklist').value = items.InlineIconsPageBlacklist;
+            document.getElementById('InlineIconsWhitelist').value = items.InlineIconsWhitelist;
+            document.getElementById('InlineIconsBlacklist').value = items.InlineIconsBlacklist;
+            document.getElementById('InlineIconsStylesheet').value = items.InlineIconsStylesheet;
+            document.getElementById('InlineIconsMinWidth').value = items.InlineIconsMinWidth;
+            document.getElementById('InlineIconsMinHeight').value = items.InlineIconsMinHeight;
 }
 
 function restore_options_from_config() {

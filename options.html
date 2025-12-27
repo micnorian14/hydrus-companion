@@ -326,6 +326,33 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <br><br>
             <label>Custom CSS for highlighting sent links/images: <input type="text" id="InlineLookupCSSHighlight" style="width:100%"></label>
             <br><br>
+            <div class="smalltitle"><b>Inline icons</b> <a href="help_basic.html#inlineicons">[Help]</a></div><br>
+            <label><input type="checkbox" id="InlineIcons">Display inline icons</label>
+            <br>
+            <label><input type="checkbox" id="LimitedInlineIcons">Limit inline icons to pages that Hydrus recognizes</label>
+            <br><br>
+            <div>Inline icons page whitelist:</div>
+            <textarea id="InlineIconsPageWhitelist" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Each line should contain a regular expression. If not empty, inline icons will only be displayed on pages with urls matching any of these regexes.</div>
+            <br>
+            <div>Inline icons page blacklist:</div>
+            <textarea id="InlineIconsPageBlacklist" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Each line should contain a regular expression. Inline icons will not be displayed on any page whose URL matches any of these regexes.</div>
+            <br>
+            <div>Inline icons URL whitelist:</div>
+            <textarea id="InlineIconsWhitelist" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Each line should contain a regular expression. If not empty, only URLs matching any of the regexes will get inline icons.</div>
+            <br>
+            <div>Inline icons URL blacklist:</div>
+            <textarea id="InlineIconsBlacklist" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Each line should contain a regular expression. URLs matching any of the regexes will not get inline icons.</div>
+            <br>
+            <div>Inline icons stylesheet:</div>
+            <textarea id="InlineIconsStylesheet" rows="10" cols="80"></textarea>
+            <div style="font-size:x-small; font-weight:bold;">Stylesheet to be applied to inline icons. Be careful to use correct CSS syntax here or inline icons will be broken!</div>
+            <br>
+            <label>Ignore content with width less than <input style="width: 60px" id="InlineIconsMinWidth" type="number" min="0" max="99999" value="36" step=1></input> or height less than <input style="width: 60px" id="InlineIconsMinHeight" type="number" min="0" max="99999" value="36" step=1></input> pixels.</label>
+            <br><br>
             <div class="smalltitle"><b>Site-specific integrations</b> <a href="help_advanced.html#sitespecificintegrations">[Help]</a></div><br>
             <label><input type="checkbox" id="InlineLinkContext">Enable the inline_link and inline_link_multiple contexts (EXPERIMENTAL)</label>
             <br>

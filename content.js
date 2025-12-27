@@ -67,6 +67,8 @@ function restoreRightClick() {
 let waitingForCredentialsFillIn = false;
 let fillInDisabled = false;
 let blacklist = [];
+let iconBlacklist = [];
+let iconWhitelist = [];
 let urlReplacements = [];
 let customCSSFound = '';
 let customCSSDeleted = '';
@@ -80,6 +82,8 @@ let currentHoveredLink = '';
 let currentHoveredImage = '';
 let sentURLFeedback = false;
 let currReqs = 0;
+let iconMinWidth = 36;
+let iconMinHeight = 36;
 let limit = 50;
 let allowOpacity = false;
 let allowBorders = false;
@@ -94,6 +98,7 @@ let silverBorderColor;
 let opacity;
 let networkTimeout;
 let inlineLookupTempDisabled = false;
+let inlineIconsTempDisabled = false;
 let pixivWorkDiscoveryQueueArtistIds,
     pixivWorkDiscoveryQueueRootNodeObserver,
     pixivWorkDiscoveryQueueWorkNodeObserver
@@ -101,6 +106,7 @@ let noLinks_4chan = false;
 let noLinks_kohlchan = false;
 let noLinks_8chan = false;
 let noLinks_shamikooo = false;
+let inlineIconData = [];
 
 const INLINE_LOOKUP_CACHE_TTL_MINUTES = 5;
 const inlineLookupCache = Object.create(null);
@@ -205,12 +211,18 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     } else if (request.what == "toggleInlineLookup") {
         inlineLookupTempDisabled = !inlineLookupTempDisabled;
         tempToggleInlineLookup();
+    } else if (request.what == "toggleInlineIcons") {
+        inlineIconsTempDisabled = !inlineIconsTempDisabled;
+        tempToggleInlineIcons();
     } else if (request.what == "refreshInlineLookup") {
         document.querySelectorAll("[data-hydrus-orig-style]").forEach(elem => {
             elem.style.cssText = elem.dataset.hydrusOrigStyle
         });
         document.querySelectorAll("[data-hydrus]").forEach(elem => elem.removeAttribute("data-hydrus"));
         document.querySelectorAll("[data-hydrus-inline-lookup-style]").forEach(elem => elem.removeAttribute("data-hydrus-inline-lookup-style"));
+    } else if (request.what == "refreshInlineIcons") {
+        removeAllActionIcons();
+        do_inline_icons();
     } else if (request.what == "getTagPageData") { //The proper place of this code would be in the background script but retarded mozilla devs won't support calling prompt/confirm from there
         var a = request.action;
         var res = {};
@@ -371,6 +383,16 @@ function tempToggleInlineLookup()
         document.querySelectorAll("[data-hydrus-inline-lookup-style]").forEach(elem => {
             elem.style.cssText = elem.style.cssText+';'+elem.dataset.hydrusInlineLookupStyle;
         });
+    }
+}
+
+function tempToggleInlineIcons()
+{
+    if(inlineIconsTempDisabled) {
+        removeAllActionIcons();
+    }
+    else {
+        do_inline_icons();
     }
 }
 
@@ -595,6 +617,127 @@ function highlight_url(url) {
     });
     if (chrome.runtime.lastError) {
         console.log(chrome.runtime.lastError);
+    }
+}
+
+function removeAllActionIcons() {
+    const elements = document.querySelectorAll(`.hydrus-icon-wrapper`);
+    elements.forEach(el => {
+    const firstChild = el.firstElementChild;
+    if (!firstChild) return;
+    el.replaceWith(firstChild);
+    });
+    const attrName = "data-hydrus-icons";
+    document.querySelectorAll(`[${attrName}]`).forEach(el => { el.removeAttribute(attrName); });
+}
+
+// return false if element is not yet ready for processing
+function addActionIcons(href, element, non_link_media) {
+    if(href === null || href === undefined || href === '') return true;
+
+    if(iconWhitelist.length > 0) {
+        let matched = false;
+        for(let i = 0; i < iconWhitelist.length; i++) {
+            if(iconWhitelist[i].test(url)) {
+                matched = true;
+                break;
+            }
+        }
+        if(!matched) return true;
+    }
+    for(let i = 0; i < iconBlacklist.length; i++) {
+        if(iconBlacklist[i].test(url)) {
+            return true;
+        }
+    }
+
+    let rect = element.getBoundingClientRect();
+    if(rect.width == 0 && rect.height == 0) return false; // image not yet loaded, process later!
+    if(rect.width < iconMinWidth || rect.height < iconMinHeight) return true;
+
+    const wrapper = document.createElement("div");
+    wrapper.classList.add("hydrus-icon-wrapper");
+    wrapper.dataset.hydrusIcons = 'DONE';
+    wrapper.dataset.hydrus = 'DONE';
+
+    // Insert the wrapper before the element in the DOM
+    element.parentNode.insertBefore(wrapper, element);
+    wrapper.appendChild(element);  // Move element inside wrapper
+
+    const iconContainer = document.createElement("div");
+    iconContainer.classList.add("hydrus-icon-container");
+
+    for(const data of inlineIconData) {
+        if(non_link_media && data.where == 'link' || !non_link_media && data.where == 'non_link') continue;
+        const icon = document.createElement("div");
+        icon.innerText = data.title;
+        ((id, href) => {
+            icon.addEventListener("click", (event) => {
+                event.stopPropagation();
+                event.preventDefault();
+                inline_link_download(id, href, []);
+            });
+        })(data.id, href);
+        icon.classList.add('hydrus-action-icon');
+        iconContainer.appendChild(icon);
+    }
+
+    wrapper.appendChild(iconContainer);
+
+    return true;
+}
+
+function do_inline_icons() {
+    if(inlineIconsTempDisabled) return;
+    const pixiv = window.location.href.indexOf('pixiv.net') != -1;
+    document.querySelectorAll("a").forEach(elem => {
+      if (elem.dataset.hydrusIcons != 'DONE') {
+            var children_found = false;
+            var href = elem.href;
+            [...elem.children].forEach(e => {
+                if (e.dataset.hydrusIcons != 'DONE') {
+                    if (e.tagName == "IMG") {
+                        children_found = true;
+                        if(addActionIcons(href, e, false)) e.dataset.hydrusIcons = 'DONE';
+                    } else if (e.tagName == "VIDEO") {
+                        children_found = true;
+                        if(addActionIcons(href, e, false)) e.dataset.hydrusIcons = 'DONE';
+                    } else if (e.tagName == "DIV") {
+                        if (pixiv) {
+                            if (e.dataset.hydrusIcons != 'DONE' && e.matches(':first-child') && !e.classList.contains('page-count')) {
+                                children_found = true;
+                                if(addActionIcons(href, e, false)) e.dataset.hydrusIcons = 'DONE';
+                            }
+                        }
+                        var bkgname = get_div_bkg_image(e);
+                        if (bkgname != "") {
+                            children_found = true;
+                            if(addActionIcons(href, e, false)) e.dataset.hydrusIcons = 'DONE';
+                        }
+                    }
+                } else children_found = true;
+            });
+            if (!children_found) {
+                elem.dataset.hydrusIcons = 'DONE';
+            }
+        }
+    });
+    if(!pixiv)
+    {
+        document.querySelectorAll("img").forEach(elem => {
+            if (elem.dataset.hydrusIcons != 'DONE') {
+                if (elem.parentNode.tagName != "A") {
+                    if(addActionIcons(elem.src, elem, true)) elem.dataset.hydrusIcons = 'DONE';
+                }
+            }
+        });
+        document.querySelectorAll("video").forEach(elem => {
+            if (elem.dataset.hydrusIcons != 'DONE') {
+                if (elem.parentNode.tagName != "A") {
+                    if(addActionIcons(elem.src, elem, true)) elem.dataset.hydrusIcons = 'DONE';
+                }
+            }
+        });
     }
 }
 
@@ -863,6 +1006,32 @@ function startInlineLookup() {
     }, 1250);
 }
 
+function startInlineIcons() {
+    getMultiItemConfig(function(MenuConfigRaw) {
+        inlineIconData = [];
+        let menuConfig = JSON.parse(MenuConfigRaw);
+        for (let i = 0; i < menuConfig.length; i++) {
+            if (isMenuDisabled(menuConfig[i])) continue;
+            if (getActualContexts(menuConfig[i]).includes('inline_icon')) {
+                let showWhere = 'all';
+                if(menuConfig[i].hasOwnProperty('show_icon')) {
+                    showWhere = menuConfig[i]['show_icon'];
+                }
+                if (menuConfig[i].hasOwnProperty('inline_title')) {
+                    inlineIconData.push({'id': menuConfig[i]['id'], 'title': menuConfig[i]['inline_title'], 'where': showWhere});
+                } else {
+                    inlineIconData.push({'id': menuConfig[i]['id'], 'title': menuConfig[i]['title'], 'where': showWhere});
+                }
+            }
+        }
+
+        do_inline_icons();
+        setInterval(function() {
+            if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') do_inline_icons();
+        }, 1250);
+    });
+}
+
 function startPixivWorkDiscoveryQueueBlacklisting(artistIds) {
     pixivWorkDiscoveryQueueArtistIds = artistIds.trim() !== ''
         ? artistIds.split('\n').map(artistId => artistId.trim())
@@ -979,6 +1148,7 @@ ready(function() {
         BlueBorderColor: DEFAULT_BLUE_BORDER_COLOR,
         SilverBorderColor: DEFAULT_SILVER_BORDER_COLOR,
         LimitedInlineLinkLookup: DEFAULT_LIMITED_INLINE_LINK_LOOKUP,
+        LimitedInlineIcons: DEFAULT_LIMITED_INLINE_ICONS,
         InlineLookupURLStrictMode: DEFAULT_INLINE_LOOKUP_URL_STRICT_MODE,
         InlineLookupCSSFound: DEFAULT_INLINE_LOOKUP_CSS_FOUND,
         InlineLookupCSSHighlight: DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT,
@@ -993,6 +1163,14 @@ ready(function() {
         InlineLookupBlacklist: DEFAULT_INLINE_LOOKUP_BLACKLIST,
         InlineLookupPageBlacklist: DEFAULT_INLINE_LOOKUP_PAGE_BLACKLIST,
         InlineLookupPageWhitelist: DEFAULT_INLINE_LOOKUP_PAGE_WHITELIST,
+        InlineIconsBlacklist: DEFAULT_INLINE_ICONS_BLACKLIST,
+        InlineIconsWhitelist: DEFAULT_INLINE_ICONS_WHITELIST,
+        InlineIconsPageBlacklist: DEFAULT_INLINE_ICONS_PAGE_BLACKLIST,
+        InlineIconsPageWhitelist: DEFAULT_INLINE_ICONS_PAGE_WHITELIST,
+        InlineIcons: DEFAULT_INLINE_ICONS,
+        InlineIconsStylesheet: DEFAULT_INLINE_ICONS_STYLESHEET,
+        InlineIconsMinWidth: DEFAULT_INLINE_ICONS_MIN_WIDTH,
+        InlineIconsMinHeight: DEFAULT_INLINE_ICONS_MIN_HEIGHT,
         DisableInlineLinks_4chan: DEFAULT_DISABLE_INLINE_LINKS_4CHAN,
         DisableInlineLinks_8chan: DEFAULT_DISABLE_INLINE_LINKS_8CHAN,
         DisableInlineLinks_kohlchan: DEFAULT_DISABLE_INLINE_LINKS_KOHLCHAN,
@@ -1001,7 +1179,7 @@ ready(function() {
         PrimaryAPI: DEFAULT_PRIMARY_API
     }, function(items) {
         networkTimeout = items.NetworkTimeout;
-        if (items.InlineLinkLookup) {
+        if (items.InlineLinkLookup || items.InlineIcons) {
             limit = items.InlineLookupLimit;
             opacity = items.InlineLinkOpacity;
             allowOpacity = items.AllowOpacity;
@@ -1030,7 +1208,15 @@ ready(function() {
 
             urlReplacements = processUrlReplacements(items.InlineLookupURLReplacements);
 
-            blacklist = splitAndCleanRawRegexList(items.InlineLookupBlacklist)
+            blacklist = splitAndCleanRawRegexList(items.InlineLookupBlacklist);
+            iconBlacklist = splitAndCleanRawRegexList(items.InlineIconsBlacklist);
+            iconWhitelist = splitAndCleanRawRegexList(items.InlineIconsWhitelist);
+            iconMinWidth = items.InlineIconsMinWidth;
+            iconMinHeight = items.InlineIconsMinHeight;
+
+            const iconStyle = document.createElement('style');
+            iconStyle.innerHTML = items.InlineIconsStylesheet.trim();
+            document.head.appendChild(iconStyle);
 
             if (inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineLookupPageBlacklist, items.InlineLookupPageWhitelist)) {
                 if (!items.LimitedInlineLinkLookup || items.PrimaryAPI == "hydownloader") {
@@ -1052,29 +1238,45 @@ ready(function() {
                         });
                     }
                 }
-                    setInterval(function() {
-                if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') process_lookup_queue();
+                setInterval(function() {
+                    if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') process_lookup_queue();
                 }, 100);
-        }
+            }
+            if (inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineIconsPageBlacklist, items.InlineIconsPageWhitelist)) {
+                if (!items.LimitedInlineIcons || items.PrimaryAPI == "hydownloader") {
+                    startInlineIcons();
+                } else {
+                    if (is_valid_url_for_lookup(window.location.href, false)) {
+                        withCurrentClientCredentials(function(items) {
+                            chrome.runtime.sendMessage({
+                                    what: "urlInfoLookup",
+                                    url: window.location.href,
+                                    apiurl: items.PrimaryURL,
+                                    apikey: items.PrimaryKey,
+                                    timeout: items.NetworkTimeout,
+                                    no_replacements: false
+                                },
+                                function(resp) {
+                                    if (resp['url_type'] != 5) startInlineIcons();
+                                });
+                        });
+                    }
+                }
+            }
         }
         customCSSHighlight = items.InlineLookupCSSHighlight.trim();
 
         if (items.InlineLinkContext) {
             getMultiItemConfig(function(MenuConfigRaw) {
-                var menuConfig = JSON.parse(MenuConfigRaw);
-                var allIDs = [];
-                var allTitles = [];
-                for (var i = 0; i < menuConfig.length; i++) {
+                let menuConfig = JSON.parse(MenuConfigRaw);
+                for (let i = 0; i < menuConfig.length; i++) {
                     if (isMenuDisabled(menuConfig[i])) continue;
                     if (getActualContexts(menuConfig[i]).includes('inline_link')) {
                         if (menuConfig[i].hasOwnProperty('inline_title')) {
                             set_up_inline_links(menuConfig[i]['id'], menuConfig[i]['inline_title']);
-                            allTitles.push(menuConfig[i]['inline_title'])
                         } else {
                             set_up_inline_links(menuConfig[i]['id'], menuConfig[i]['title']);
-                            allTitles.push(menuConfig[i]['title'])
                         }
-                        allIDs.push(menuConfig[i]['id'])
                     }
                     if (getActualContexts(menuConfig[i]).includes('inline_link_multiple')) {
                         if (menuConfig[i].hasOwnProperty('inline_title')) {

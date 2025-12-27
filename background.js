@@ -1831,7 +1831,7 @@ function get_urls_from_data(action, source_data, callback) {
                     break;
                 }
             }
-        } else if (actualContexts[i] == 'link' || actualContexts[i] == 'inline_link') {
+        } else if (actualContexts[i] == 'link' || actualContexts[i] == 'inline_link' || actualContexts[i] == 'inline_icon') {
             if (source_data.hasOwnProperty('linkUrl')) {
                 res.push(source_data.linkUrl);
                 break;
@@ -2722,6 +2722,48 @@ function execute_user_action(action_id, action_data) {
                             for(var i = 0; i < tabs.length; i++) {
                                 chrome.tabs.sendMessage(tabs[i].id, {
                                     what: "refreshInlineLookup"
+                                });
+                            }
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'toggle_inline_icons') {
+                    function wrapper(menuData) {
+                        let filter = {};
+                        if(!menuData.hasOwnProperty('everywhere') || !menuData.everywhere) {
+                            filter = {
+                                active: true,
+                                currentWindow: true
+                            }
+                        }
+                        chrome.tabs.query(filter, tabs => {
+                            if (chrome.runtime.lastError) {
+                                console.log(chrome.runtime.lastError);
+                            } //fuck you, firefox
+                            for(var i = 0; i < tabs.length; i++) {
+                                chrome.tabs.sendMessage(tabs[i].id, {
+                                    what: "toggleInlineIcons"
+                                });
+                            }
+                        });
+                    };
+                    wrapper(a);
+                } else if (a['action'] == 'refresh_inline_icons') {
+                    function wrapper(menuData) {
+                        let filter = {};
+                        if(!menuData.hasOwnProperty('everywhere') || !menuData.everywhere) {
+                            filter = {
+                                active: true,
+                                currentWindow: true
+                            }
+                        }
+                        chrome.tabs.query(filter, tabs => {
+                            if (chrome.runtime.lastError) {
+                                console.log(chrome.runtime.lastError);
+                            } //fuck you, firefox
+                            for(var i = 0; i < tabs.length; i++) {
+                                chrome.tabs.sendMessage(tabs[i].id, {
+                                    what: "refreshInlineIcons"
                                 });
                             }
                         });

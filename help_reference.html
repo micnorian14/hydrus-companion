@@ -50,6 +50,9 @@
                 some contexts can be mutually incompatible or can apply at the same time (e.g. an image that is also a link) and the one that appears first in <b>contexts</b> will be used. In case of using the "any" value, a default ordering
                 is used (links > embedded media > other contexts > selection). Generally you should avoid using the "any" value and should manually specify the contexts you want and their order.
             </p>
+            <p>
+                Items may have the <b>inline_title</b> and <b>show_icon</b> properties. The <b>inline_title</b> is an alternative <b>title</b> that is used on embedded icons and links within a web page for triggering the action. This should typically be short (in the case of inline icons, 1-3 characters, emoji and other Unicode symbols can be used). The <b>show_icon</b> property can have the value of "all", "link" or "non_link" (default: "all"). If this is set to "link", then when the action is used as an inline icon, it will only appear on embedded media that links to somewhere (e.g. thumbnails, linking to the full image or post page). The "non_link" value achieves the opposite effect, it will make the icon appear only on media that has no associated link element. The default "all" value will make the icon appear on all eligible media elements. Both of these properties are only relevant for actions appearing inside a page (i.e. using one of the inline_* contexts).
+            </p>
             <p>Menu items that appear in right-click context menus can be nested to create multi-level menus. This is accomplished by setting the <b>parent_id</b> property to the ID
             of the menu item that your new item should appear under. In the menu configuration, higher (outer) level items must be defined first. This means that you can only set <b>parent_id</b> to
         the ID of an item that was already defined in the menu configuration at the time when <b>parent_id</b> appears.</p>
@@ -160,12 +163,22 @@
                 </tr>
                 <tr>
                     <td>toggle_inline_link_lookup</td>
-                    <td>Temporarily disable inline link lookup.</td>
+                    <td>Temporarily hide/show inline link lookup.</td>
                     <td>N/A</td>
                 </tr>
                 <tr>
                     <td>refresh_inline_link_lookup</td>
                     <td>Clear and re-do inline link lookup.</td>
+                    <td>N/A</td>
+                </tr>
+                <tr>
+                    <td>toggle_inline_icons</td>
+                    <td>Temporarily hide/show inline icons.</td>
+                    <td>N/A</td>
+                </tr>
+                <tr>
+                    <td>refresh_inline_icons</td>
+                    <td>Clear and re-do inline icons.</td>
                     <td>N/A</td>
                 </tr>
                 <tr>
@@ -304,6 +317,11 @@
                     <td>Adds inline download links on specific supported sites, for downloading multiple files at once. Needs to be enabled before it has any effect. If an item with this context has the <b>inline_title</b> property, it will be used instead of the full title.
                     <td>No</td>
                 </tr>
+                <tr>
+                    <td>inline_icon</td>
+                    <td>Adds inline icons on embedded media/links within the page. If an item with this context has the <b>inline_title</b> property, it will be used instead of the full title.
+                    <td>No</td>
+                </tr>
             </table>
             <p style="font-size:x-small;">* Technically all actions can have shortcuts (to be used with the trigger_shortcut action), but this doesn't always make sense when triggering actions from a keyboard shortcut, since some actions need additional data (like a link to send to Hydrus) which is missing if you execute them through a shortcut. This column applies when triggering shortcuts by using the keyboard.</p>
             <p>
@@ -387,8 +405,8 @@
             <h3>The close_known_tabs action</h3>
             <p>Valid contexts for this action are hidden and popup. It may have shortcuts.</p>
             <p>This action may have the <b>all_windows</b> boolean property. If this is set to true, this action will apply to all browser windows instead of just the current one (defaults to false).</p>
-            <h3>The toggle_inline_link_lookup and refresh_inline_link_lookup actions</h3>
-            <p>Valid contexts for these actions are hidden, popup and page. They may have shortcuts. They may have the <b>everywhere</b> property with values true or false (default to false) to toggle or refresh inline link lookup in all tabs instead of just in the active one.</p>
+            <h3>The toggle_inline_link_lookup, refresh_inline_link_lookup, toggle_inline_icons and refresh_inline_icons actions</h3>
+            <p>Valid contexts for these actions are hidden, popup and page. They may have shortcuts. They may have the <b>everywhere</b> property with values true or false (default to false) to toggle or refresh inline link lookup / inline icons in all tabs instead of just in the active one.</p>
             <h3>The restore_rightclick action</h3>
             <p>Valid contexts for this action are hidden, popup and page. It may have shortcuts.</p>
             <h3>The get_all_cookies and get_current_cookies actions</h3>

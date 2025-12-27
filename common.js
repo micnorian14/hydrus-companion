@@ -108,6 +108,45 @@ const DEFAULT_SUB_DEFAULT_CHECK_INTERVAL = 48;
 const DEFAULT_SUB_DEFAULT_ADDITIONAL_TAGS = '';
 const DEFAULT_SUB_DEFAULT_ABORT_AFTER = 25;
 const DEFAULT_DO_NOT_SYNC = false;
+const DEFAULT_INLINE_ICONS = true;
+const DEFAULT_LIMITED_INLINE_ICONS = false;
+const DEFAULT_INLINE_ICONS_PAGE_WHITELIST = '';
+const DEFAULT_INLINE_ICONS_PAGE_BLACKLIST = 'discord.com';
+const DEFAULT_INLINE_ICONS_WHITELIST = '';
+const DEFAULT_INLINE_ICONS_BLACKLIST = '';
+const DEFAULT_INLINE_ICONS_STYLESHEET = `.hydrus-action-icon {
+    width: 20px;
+    height: 20px;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-family: Arial, sans-serif;
+    cursor: pointer;
+    border-radius: 50%;
+}
+.hydrus-action-icon:hover {
+    background-color: rgba(255, 0, 0, 0.7);
+    color: yellow;
+}
+.hydrus-icon-container {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 1000;
+}
+.hydrus-icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+`;
+const DEFAULT_INLINE_ICONS_MIN_WIDTH = 36;
+const DEFAULT_INLINE_ICONS_MIN_HEIGHT = 36;
 const DEFAULT_MENU_CONFIG = JSON.stringify(
     [{
         "id": "send_current_tab",
@@ -137,8 +176,9 @@ const DEFAULT_MENU_CONFIG = JSON.stringify(
     {
         "id": "send_to_hydrus_generic",
         "title": "Send to Hydrus",
+        "inline_title": "Ψ",
         "action": "send_to_hydrus",
-        "contexts": ["image", "video", "audio", "link"]
+        "contexts": ["image", "video", "audio", "link", "inline_icon"]
     },
     {
         "id": "send_to_hydrus_selection",
@@ -155,9 +195,9 @@ const DEFAULT_MENU_CONFIG = JSON.stringify(
     {
         "id": "send_to_hydrus_hoverlink",
         "title": "Send to Hydrus (hovered link)",
-                                         "action": "send_to_hydrus",
-                                         "contexts": ["hoverlink"],
-                                         "shortcuts": [2]
+        "action": "send_to_hydrus",
+        "contexts": ["hoverlink"],
+        "shortcuts": [2]
     },
     {
         "id": "saucenao_iqdb",
@@ -267,17 +307,17 @@ const DEFAULT_MY_TAGS = [
 const SEND_TAB_CONTEXTS = ["tab", "hidden", "page", "popup"];
 const COPY_LINKS_CONTEXTS = ["selection", "hidden"];
 const OPEN_LINKS_CONTEXTS = ["selection", "hidden", "popup", "inline_link_multiple"];
-const SEND_TO_HYDRUS_CONTEXTS = ['link', 'image', 'video', 'audio', 'hoverlink', 'hoverimage', 'inline_link', 'inline_link_multiple', 'page', 'selection'];
-const REGULAR_DOWNLOAD_CONTEXTS = ['link', 'image', 'video', 'audio', 'hoverlink', 'hoverimage', 'inline_link', 'inline_link_multiple'];
-const SIMPLE_LOOKUP_CONTEXTS = ["selection", "hidden", "popup", "tab", "link", "image", "video", "audio", "hoverlink", "hoverimage", "inline_link", "inline_link_multiple", "selection"];
-const IQDB_SAUCENAO_CONTEXTS = ["selection", "hidden", "popup", "tab", "link", "image", "hoverlink", "hoverimage", "inline_link", "inline_link_multiple","selection"];
+const SEND_TO_HYDRUS_CONTEXTS = ['link', 'image', 'video', 'audio', 'hoverlink', 'hoverimage', 'inline_link', 'inline_link_multiple', 'page', 'selection', 'inline_icon'];
+const REGULAR_DOWNLOAD_CONTEXTS = ['link', 'image', 'video', 'audio', 'hoverlink', 'hoverimage', 'inline_link', 'inline_link_multiple', 'inline_icon'];
+const SIMPLE_LOOKUP_CONTEXTS = ["selection", "hidden", "popup", "tab", "link", "image", "video", "audio", "hoverlink", "hoverimage", "inline_link", "inline_link_multiple", "selection", 'inline_icon'];
+const IQDB_SAUCENAO_CONTEXTS = ["selection", "hidden", "popup", "tab", "link", "image", "hoverlink", "hoverimage", "inline_link", "inline_link_multiple","selection",'inline_icon'];
 const SWITCH_CLIENT_CONTEXTS = ["popup", "hidden"];
 const SET_USER_AGENT_CONTEXTS = ["popup", "hidden"];
 const CLOSE_KNOWN_TABS_CONTEXTS = ["popup", "hidden"];
 const TOGGLE_INLINE_CONTEXTS = ["popup", "hidden", "page"];
 const COOKIES_CONTEXTS = ["hidden","popup"];
 const ADD_SUBSCRIPTION_CONTEXTS = ["hidden", "page", "popup"];
-const ALL_CONTEXTS = ["link","image","video","audio","hoverlink","hoverimage","inline_link","inline_link_multiple","page","tab","hidden","popup","selection"];
+const ALL_CONTEXTS = ["link","image","video","audio","hoverlink","hoverimage","inline_link","inline_link_multiple","page","tab","hidden","popup","selection",'inline_icon'];
 const CONTEXTMENU_CONTEXTS = ["link","image","video","audio","page","tab","selection"];
 const SEND_URLS_FROM_CURRENT_PAGE_CONTEXTS = ["popup", "hidden"];
 
@@ -301,6 +341,8 @@ const action_to_contexts = {
     'close_known_tabs': CLOSE_KNOWN_TABS_CONTEXTS,
     'toggle_inline_link_lookup': TOGGLE_INLINE_CONTEXTS,
     'refresh_inline_link_lookup': TOGGLE_INLINE_CONTEXTS,
+    'toggle_inline_icons': TOGGLE_INLINE_CONTEXTS,
+    'refresh_inline_icons': TOGGLE_INLINE_CONTEXTS,
     'switch_lookup_api': SWITCH_CLIENT_CONTEXTS,
     'restore_rightclick': TOGGLE_INLINE_CONTEXTS,
     'get_all_cookies': COOKIES_CONTEXTS,
