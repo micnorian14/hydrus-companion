@@ -29,13 +29,25 @@
             </table>
             <h3>3.1</h3>
             <ul>
-                <li>New themes, contributed by a user: Ark Royal Oath, Blue Archive</li>
+                <li>New themes, contributed by a user: Ark Royal Oath, Blue Archive, Ungatari</li>
                 <li>Fixed downloading cookies.txt that broke in the 3.0 Manifest v3 porting</li>
                 <li>Added the <b>switch_lookup_api</b> action to quickly toggle the lookup API setting</li>
                 <li>Implemented the "template" value for target_page to dynamically generate target page names (currently only from the domain)</li>
                 <li>Implemented the <b>regular_download</b> action to start regular (browser) downloads</li>
                 <li>The automatic cookie sender now sends all cookies in a single API call instead of individual calls for each domain (required to work with newer hydownloader versions)</li>
-                <li>Clarified "lookup API"/"primary API" terminology</li>
+                <li>Clarified "lookup API"/"primary API" terminology usage (now it is called "primary API" everywhere)</li>
+                <li>Fixed inline link lookup when there are no URL replacements configured</li>
+                <li>Various updates/fixes for Firefox, contributed by users (Firefox remains officially UNSUPPORTED)</li>
+                <li>Removed Vivaldi from list of recommended browsers</li>
+                <li>Fixed shortcut limit so now all 32 shortcut slots can actually be utilized</li>
+                <li>Fix: the API test result text fields (at the bottom of the options page) are now properly cleared when re-doing the test</li>
+                <li>Added a "Looking up subscription info..." placeholder text to the extension popup while lookup is in progress</li>
+                <li>Added "yandexeu" (yandex.eu) reverse lookup option, contributed by user VelionCode</li>
+                <li>Added tag shorthands feature when asking for tags when sending stuff to Hydrus (contributed by user VelionCode)</li>
+                <li>Implemented button grouping option (multiple buttons in a row) on the extension popup (contributed by user VelionCode)</li>
+                <li>The default theme is now "Night" with compact buttons enabled for new installs</li>
+                <li>Optimization: inline lookup results are now cached within a page, significantly reducing the number of Hydrus API requests made by the inline lookup in some cases</li>
+                <li>Implemented first version of an "inline icon" system that can put icons to trigger various actions on thumbnails and other embedded media directly within a page. The options page has been extended with various related settings. See the "Inline icons" section of the basic help for more information</li>
             </ul>
             <h3>3.0</h3>
             <p><b>IMPORTANT: Hydrus Companion has been ported to Manifest v3. You will need to completely reinstall the extension. Your shortcuts and settings will be reset (but you can save & re-import the settings). Before updating, export your settings to JSON with the button at the bottom of the options page. Then remove the extension, download the new version and install it again. Re-import your settings JSON and re-add your shortcuts.</b></p>
