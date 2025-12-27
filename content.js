@@ -1218,7 +1218,7 @@ ready(function() {
             iconStyle.innerHTML = items.InlineIconsStylesheet.trim();
             document.head.appendChild(iconStyle);
 
-            if (inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineLookupPageBlacklist, items.InlineLookupPageWhitelist)) {
+            if (items.InlineLinkLookup && inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineLookupPageBlacklist, items.InlineLookupPageWhitelist)) {
                 if (!items.LimitedInlineLinkLookup || items.PrimaryAPI == "hydownloader") {
                     startInlineLookup();
                 } else {
@@ -1242,7 +1242,7 @@ ready(function() {
                     if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') process_lookup_queue();
                 }, 100);
             }
-            if (inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineIconsPageBlacklist, items.InlineIconsPageWhitelist)) {
+            if (items.InlineIcons && inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineIconsPageBlacklist, items.InlineIconsPageWhitelist)) {
                 if (!items.LimitedInlineIcons || items.PrimaryAPI == "hydownloader") {
                     startInlineIcons();
                 } else {
