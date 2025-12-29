@@ -624,9 +624,9 @@ function highlight_url(url) {
 function removeAllActionIcons() {
     const elements = document.querySelectorAll(`.hydrus-icon-wrapper`);
     elements.forEach(el => {
-    const firstChild = el.firstElementChild;
-    if (!firstChild) return;
-    el.replaceWith(firstChild);
+        const firstChild = el.firstElementChild;
+        if (!firstChild) return;
+        el.replaceWith(firstChild);
     });
     const attrName = "data-hydrus-icons";
     document.querySelectorAll(`[${attrName}]`).forEach(el => { el.removeAttribute(attrName); });
