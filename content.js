@@ -107,6 +107,7 @@ let noLinks_kohlchan = false;
 let noLinks_8chan = false;
 let noLinks_shamikooo = false;
 let inlineIconData = [];
+let anchorCounter = 0;
 
 const INLINE_LOOKUP_CACHE_TTL_MINUTES = 5;
 const inlineLookupCache = Object.create(null);
@@ -655,17 +656,25 @@ function addActionIcons(href, element, non_link_media) {
     if(rect.width == 0 && rect.height == 0) return false; // image not yet loaded, process later!
     if(rect.width < iconMinWidth || rect.height < iconMinHeight) return true;
 
-    const wrapper = document.createElement("div");
-    wrapper.classList.add("hydrus-icon-wrapper");
-    wrapper.dataset.hydrusIcons = 'DONE';
-    wrapper.dataset.hydrus = 'DONE';
+    //Wrapper-based solution: put a wrapper around the element, add the icon container to the wrapper and use position absolute within the wrapper
+    //The problem with this is that inserting the wrapper can fuck up styling (e.g. on rule34.xxx)
+    //const wrapper = document.createElement("div");
+    //wrapper.classList.add("hydrus-icon-wrapper");
+    //wrapper.dataset.hydrusIcons = 'DONE';
+    //wrapper.dataset.hydrus = 'DONE';
 
     // Insert the wrapper before the element in the DOM
-    element.parentNode.insertBefore(wrapper, element);
-    wrapper.appendChild(element);  // Move element inside wrapper
+    //element.parentNode.insertBefore(wrapper, element);
+    //wrapper.appendChild(element);  // Move element inside wrapper
+
+    // CSS anchor solution, no need to insert a wrapper element
+    let anchorName = element.style.getPropertyValue("anchor-name");
+    if(anchorName === '') anchorName = `--hydrus-icon-anchor-${anchorCounter++}`;
+    element.style.setProperty("anchor-name", anchorName);
 
     const iconContainer = document.createElement("div");
     iconContainer.classList.add("hydrus-icon-container");
+    iconContainer.style.setProperty('position-anchor', anchorName);
 
     for(const data of inlineIconData) {
         if(non_link_media && data.where == 'link' || !non_link_media && data.where == 'non_link') continue;
@@ -682,7 +691,8 @@ function addActionIcons(href, element, non_link_media) {
         iconContainer.appendChild(icon);
     }
 
-    wrapper.appendChild(iconContainer);
+    element.after(iconContainer);
+    //wrapper.appendChild(iconContainer);
 
     return true;
 }

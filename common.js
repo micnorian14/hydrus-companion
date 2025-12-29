@@ -133,16 +133,12 @@ const DEFAULT_INLINE_ICONS_STYLESHEET = `.hydrus-action-icon {
 }
 .hydrus-icon-container {
     position: absolute;
-    top: 0;
-    right: 0;
+    right: anchor(right);
+    top: anchor(top);
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 5px;
     z-index: 1000;
-}
-.hydrus-icon-wrapper {
-    position: relative;
-    display: inline-block;
 }
 `;
 const DEFAULT_INLINE_ICONS_MIN_WIDTH = 36;
