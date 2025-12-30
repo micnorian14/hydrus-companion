@@ -210,10 +210,18 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         });
         return true;
     } else if (request.what == "toggleInlineLookup") {
-        inlineLookupTempDisabled = !inlineLookupTempDisabled;
+        if(request.hasOwnProperty('state')) {
+            inlineLookupTempDisabled = !request.state;
+        } else {
+            inlineLookupTempDisabled = !inlineLookupTempDisabled;
+        }
         tempToggleInlineLookup();
     } else if (request.what == "toggleInlineIcons") {
-        inlineIconsTempDisabled = !inlineIconsTempDisabled;
+        if(request.hasOwnProperty('state')) {
+            inlineIconsTempDisabled = !request.state;
+        } else {
+            inlineIconsTempDisabled = !inlineIconsTempDisabled;
+        }
         tempToggleInlineIcons();
     } else if (request.what == "refreshInlineLookup") {
         document.querySelectorAll("[data-hydrus-orig-style]").forEach(elem => {
@@ -1186,7 +1194,9 @@ ready(function() {
         DisableInlineLinks_kohlchan: DEFAULT_DISABLE_INLINE_LINKS_KOHLCHAN,
         DisableInlineLinks_shamikooo: DEFAULT_DISABLE_INLINE_LINKS_SHAMIKOOO,
         ApiCredAutofill: DEFAULT_API_CRED_AUTOFILL,
-        PrimaryAPI: DEFAULT_PRIMARY_API
+        PrimaryAPI: DEFAULT_PRIMARY_API,
+        InlineLookupPersistentToggle: true,
+        InlineIconsPersistentToggle: true
     }, function(items) {
         networkTimeout = items.NetworkTimeout;
         if (items.InlineLinkLookup || items.InlineIcons) {
@@ -1227,6 +1237,9 @@ ready(function() {
             const iconStyle = document.createElement('style');
             iconStyle.innerHTML = items.InlineIconsStylesheet.trim();
             document.head.appendChild(iconStyle);
+
+            inlineLookupTempDisabled = !items.InlineLookupPersistentToggle;
+            inlineIconsTempDisabled = !items.InlineIconsPersistentToggle;
 
             if (items.InlineLinkLookup && inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineLookupPageBlacklist, items.InlineLookupPageWhitelist)) {
                 if (!items.LimitedInlineLinkLookup || items.PrimaryAPI == "hydownloader") {

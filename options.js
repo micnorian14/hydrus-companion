@@ -595,6 +595,16 @@ function validate_menu_config(raw_text) {
                     menu_error('The value of the everywhere property is invalid in ' + id);
                     return false;
                 }
+                if(item.action == 'toggle_inline_link_lookup' || item.action == 'toggle_inline_icons') {
+                    if(item.hasOwnProperty('state') && typeof item.state != 'boolean') {
+                        menu_error('The value of the state property is invalid in ' + id);
+                        return false;
+                    }
+                    if(item.hasOwnProperty('persistent') && typeof item.state != 'boolean') {
+                        menu_error('The value of the persistent property is invalid in ' + id);
+                        return false;
+                    }
+                }
             } else if (item.action == 'get_all_cookies' || item.action == 'get_current_cookies') {
                 if (item.hasOwnProperty('display_only') && typeof item.display_only != 'boolean') {
                     menu_error('The value of the display_only property is invalid in ' + id);

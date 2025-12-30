@@ -2687,22 +2687,38 @@ function execute_user_action(action_id, action_data) {
                     wrapper(a);
                 } else if (a['action'] == 'toggle_inline_link_lookup') {
                     function wrapper(menuData) {
-                        let filter = {};
-                        if(!menuData.hasOwnProperty('everywhere') || !menuData.everywhere) {
-                            filter = {
-                                active: true,
-                                currentWindow: true
+                        hc_storage_get({
+                            InlineLookupPersistentToggle: true
+                        }, function(items) {
+                            let filter = {};
+                            if(!menuData.hasOwnProperty('everywhere') || !menuData.everywhere) {
+                                filter = {
+                                    active: true,
+                                    currentWindow: true
+                                }
                             }
-                        }
-                        chrome.tabs.query(filter, tabs => {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError);
-                            } //fuck you, firefox
-                            for(var i = 0; i < tabs.length; i++) {
-                                chrome.tabs.sendMessage(tabs[i].id, {
-                                    what: "toggleInlineLookup"
+                            let msg = { what: "toggleInlineLookup" };
+                            if(menuData.hasOwnProperty("state")) msg['state'] = menuData['state'];
+                            if(menuData.hasOwnProperty("persistent")) {
+                                if(menuData.hasOwnProperty("state")) {
+                                    items.InlineLookupPersistentToggle = menuData.state;
+                                } else {
+                                    items.InlineLookupPersistentToggle = !items.InlineLookupPersistentToggle;
+                                }
+                                msg['state'] = items.InlineLookupPersistentToggle;
+                            }
+                            hc_storage_set({
+                                InlineLookupPersistentToggle: items.InlineLookupPersistentToggle
+                            }, function() {
+                                chrome.tabs.query(filter, tabs => {
+                                    if (chrome.runtime.lastError) {
+                                        console.log(chrome.runtime.lastError);
+                                    } //fuck you, firefox
+                                    for(var i = 0; i < tabs.length; i++) {
+                                        chrome.tabs.sendMessage(tabs[i].id, msg);
+                                    }
                                 });
-                            }
+                            });
                         });
                     };
                     wrapper(a);
@@ -2729,22 +2745,38 @@ function execute_user_action(action_id, action_data) {
                     wrapper(a);
                 } else if (a['action'] == 'toggle_inline_icons') {
                     function wrapper(menuData) {
-                        let filter = {};
-                        if(!menuData.hasOwnProperty('everywhere') || !menuData.everywhere) {
-                            filter = {
-                                active: true,
-                                currentWindow: true
+                        hc_storage_get({
+                            InlineIconsPersistentToggle: true
+                        }, function(items) {
+                            let filter = {};
+                            if(!menuData.hasOwnProperty('everywhere') || !menuData.everywhere) {
+                                filter = {
+                                    active: true,
+                                    currentWindow: true
+                                }
                             }
-                        }
-                        chrome.tabs.query(filter, tabs => {
-                            if (chrome.runtime.lastError) {
-                                console.log(chrome.runtime.lastError);
-                            } //fuck you, firefox
-                            for(var i = 0; i < tabs.length; i++) {
-                                chrome.tabs.sendMessage(tabs[i].id, {
-                                    what: "toggleInlineIcons"
+                            let msg = { what: "toggleInlineIcons" };
+                            if(menuData.hasOwnProperty("state")) msg['state'] = menuData['state'];
+                            if(menuData.hasOwnProperty("persistent")) {
+                                if(menuData.hasOwnProperty("state")) {
+                                    items.InlineIconsPersistentToggle = menuData.state;
+                                } else {
+                                    items.InlineIconsPersistentToggle = !items.InlineIconsPersistentToggle;
+                                }
+                                msg['state'] = items.InlineIconsPersistentToggle;
+                            }
+                            hc_storage_set({
+                                InlineIconsPersistentToggle: items.InlineIconsPersistentToggle
+                            }, function() {
+                                chrome.tabs.query(filter, tabs => {
+                                    if (chrome.runtime.lastError) {
+                                        console.log(chrome.runtime.lastError);
+                                    } //fuck you, firefox
+                                    for(var i = 0; i < tabs.length; i++) {
+                                        chrome.tabs.sendMessage(tabs[i].id, msg);
+                                    }
                                 });
-                            }
+                            });
                         });
                     };
                     wrapper(a);

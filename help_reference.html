@@ -407,6 +407,7 @@
             <p>This action may have the <b>all_windows</b> boolean property. If this is set to true, this action will apply to all browser windows instead of just the current one (defaults to false).</p>
             <h3>The toggle_inline_link_lookup, refresh_inline_link_lookup, toggle_inline_icons and refresh_inline_icons actions</h3>
             <p>Valid contexts for these actions are hidden, popup and page. They may have shortcuts. They may have the <b>everywhere</b> property with values true or false (default to false) to toggle or refresh inline link lookup / inline icons in all tabs instead of just in the active one.</p>
+            <p>The toggle_* actions may have the <b>state</b> property (values: true or false) to set enabled/disabled state instead of toggling it. They may also have the <b>persistent</b> property (values: true or false), to save the state after executing the action so new tabs/sessions will start with inline lookup/icons enabled or disabled depending on the saved state.</p>
             <h3>The restore_rightclick action</h3>
             <p>Valid contexts for this action are hidden, popup and page. It may have shortcuts.</p>
             <h3>The get_all_cookies and get_current_cookies actions</h3>
