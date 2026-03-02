@@ -852,8 +852,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         return true;
     } else if(request.what == "addSubscription") {
         let subsData = JSON.parse(request.subsData);
-        withCurrentClientCredentials(function(items) {
-          hc_storage_get({
+        hc_storage_get({
             SubAskForStartPaused: DEFAULT_SUB_ASK_FOR_START_PAUSED,
             SubAskForCheckInterval: DEFAULT_SUB_ASK_FOR_CHECK_INTERVAL,
             SubAskForAdditionalTags: DEFAULT_SUB_ASK_FOR_ADDITIONAL_TAGS,
@@ -862,27 +861,26 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             SubDefaultCheckInterval: DEFAULT_SUB_DEFAULT_CHECK_INTERVAL,
             SubDefaultAdditionalTags: DEFAULT_SUB_DEFAULT_ADDITIONAL_TAGS,
             SubDefaultAbortAfter: DEFAULT_SUB_DEFAULT_ABORT_AFTER
-          }, function(cfg) {
-             let skipPromptFn = defVal => ((a, b, c) => c(defVal));
-             let skipPromptFn2 = defVal => ((a, b) => b(defVal));
-             let ivalFn = cfg.SubAskForCheckInterval ? customPrompt : skipPromptFn(cfg.SubDefaultCheckInterval);
-             let additionalTagsFn = cfg.SubAskForAdditionalTags ? customPrompt : skipPromptFn(cfg.SubDefaultAdditionalTags);
-             let abortAfterFn = cfg.SubAskForAbortAfter ? customPrompt : skipPromptFn(cfg.SubDefaultAbortAfter);
-             let startPausedFn = cfg.SubAskForStartPaused ? customConfirm : skipPromptFn2(cfg.SubDefaultStartPaused);
-             ivalFn('Check interval in hours:', cfg.SubDefaultCheckInterval, function(interval_result) {
-                let interval = Number(interval_result) * 3600;
-                if(interval !== interval || interval < 0.1) return; //nan
-                additionalTagsFn('Additional tags:', cfg.SubDefaultAdditionalTags, function(additional_tags_result) {
-                  abortAfterFn('Stop after this many already seen files:', cfg.SubDefaultAbortAfter, function(abort_after_result) {
-                    let abort_after = Number(abort_after_result);
-                    if(abort_after !== abort_after || abort_after < 1) return;
-                    startPausedFn('Start paused?', function(start_paused_result) {
-                      add_subscription(subsData["sub_downloader"], subsData["sub_keywords"], {}, interval, start_paused_result, additional_tags_result, abort_after)
-                    });
-                  });
+        }, function(cfg) {
+         let skipPromptFn = defVal => ((a, b, c) => c(defVal));
+         let skipPromptFn2 = defVal => ((a, b) => b(defVal));
+         let ivalFn = cfg.SubAskForCheckInterval ? customPrompt : skipPromptFn(cfg.SubDefaultCheckInterval);
+         let additionalTagsFn = cfg.SubAskForAdditionalTags ? customPrompt : skipPromptFn(cfg.SubDefaultAdditionalTags);
+         let abortAfterFn = cfg.SubAskForAbortAfter ? customPrompt : skipPromptFn(cfg.SubDefaultAbortAfter);
+         let startPausedFn = cfg.SubAskForStartPaused ? customConfirm : skipPromptFn2(cfg.SubDefaultStartPaused);
+         ivalFn('Check interval in hours:', cfg.SubDefaultCheckInterval, function(interval_result) {
+            let interval = Number(interval_result) * 3600;
+            if(interval !== interval || interval < 0.1) return; //nan
+            additionalTagsFn('Additional tags:', cfg.SubDefaultAdditionalTags, function(additional_tags_result) {
+              abortAfterFn('Stop after this many already seen files:', cfg.SubDefaultAbortAfter, function(abort_after_result) {
+                let abort_after = Number(abort_after_result);
+                if(abort_after !== abort_after || abort_after < 1) return;
+                startPausedFn('Start paused?', function(start_paused_result) {
+                  add_subscription(subsData["sub_downloader"], subsData["sub_keywords"], {}, interval, start_paused_result, additional_tags_result, abort_after)
                 });
-             });
-          });
+              });
+            });
+         });
         });
         sendResponse({});
         return true;
