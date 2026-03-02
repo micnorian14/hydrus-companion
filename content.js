@@ -819,6 +819,18 @@ function do_inline_link_lookups() {
             }
         }
     });
+    document.querySelectorAll('video').forEach(elem => {
+        if (elem.dataset.hydrus != 'DONE') {
+            if (elem.src) {
+                queue_for_lookup(elem.src, elem);
+            }
+            for (const source of elem.querySelectorAll('source')) {
+                if (!source.src) continue;
+                queue_for_lookup(source.src, elem);
+            }
+            elem.dataset.hydrus = 'DONE';
+        }
+    });
     process_lookup_queue();
     if (chrome.runtime.lastError) {
         console.log(chrome.runtime.lastError);
