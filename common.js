@@ -621,85 +621,81 @@ function fileStatusLookupWithMultipleUrls(api, urls, apiurl, apikey, timeout, ca
     });
 }
 
-function urlInfoLookup(url, apiurl, apikey, timeout, no_replacements, callback_succ, callback_always) {
+function urlInfoLookup(api, url, apiurl, apikey, timeout, no_replacements, callback_succ, callback_always) {
   if(no_replacements) {
-    urlInfoLookupWithMultipleUrls([url], apiurl, apikey, timeout, callback_succ, callback_always);
+    urlInfoLookupWithMultipleUrls(api, [url], apiurl, apikey, timeout, callback_succ, callback_always);
   } else {
     hc_storage_get({
       InlineLookupURLReplacements: DEFAULT_INLINE_LOOKUP_URL_REPLACEMENTS
     }, function(items) {
       let allUrls = getUrlsWithReplacements(url, processUrlReplacements(items.InlineLookupURLReplacements));
-      urlInfoLookupWithMultipleUrls(allUrls, apiurl, apikey, timeout, callback_succ, callback_always);
+      urlInfoLookupWithMultipleUrls(api, allUrls, apiurl, apikey, timeout, callback_succ, callback_always);
     });
   }
 }
 
-function urlInfoLookupWithMultipleUrls(urls, apiurl, apikey, timeout, callback_succ, callback_always) {
-    hc_storage_get({
-        PrimaryAPI: DEFAULT_PRIMARY_API
-    }, function(items) {
-        if(items.PrimaryAPI == "hydrus") {
-            var url_xhr = new FetchXMLHttpRequest();
-            url_xhr.open("GET", apiurl + '/add_urls/get_url_info' + format_params({
-                url: urls[0]
-            }), true);
-            url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
+function urlInfoLookupWithMultipleUrls(api, urls, apiurl, apikey, timeout, callback_succ, callback_always) {
+    if(api === "hydrus") {
+        var url_xhr = new FetchXMLHttpRequest();
+        url_xhr.open("GET", apiurl + '/add_urls/get_url_info' + format_params({
+            url: urls[0]
+        }), true);
+        url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
 
-            url_xhr.onload = (e) => {
-                    if (chrome.runtime.lastError) {
-                        console.log(chrome.runtime.lastError.message);
-                    }
-                    if (url_xhr.status == 200) {
-                        var response = JSON.parse(url_xhr.responseText);
-                        if(response.url_type === 5 && urls.length > 1) {
-                          urlInfoLookupWithMultipleUrls(urls.slice(1), apiurl, apikey, timeout, callback_succ, callback_always);
-                        } else {
-                          callback_succ(response);
-                          callback_always(url_xhr.status);
-                        }
+        url_xhr.onload = (e) => {
+                if (chrome.runtime.lastError) {
+                    console.log(chrome.runtime.lastError.message);
+                }
+                if (url_xhr.status == 200) {
+                    var response = JSON.parse(url_xhr.responseText);
+                    if(response.url_type === 5 && urls.length > 1) {
+                      urlInfoLookupWithMultipleUrls(api, urls.slice(1), apiurl, apikey, timeout, callback_succ, callback_always);
                     } else {
-                      if(urls.length > 1) {
-                        urlInfoLookupWithMultipleUrls(urls.slice(1), apiurl, apikey, timeout, callback_succ, callback_always);
-                      } else {
-                        callback_always(url_xhr.status);
-                      }
+                      callback_succ(response);
+                      callback_always(url_xhr.status);
                     }
-            }
-            url_xhr.onerror = (e) => {
-                callback_always(url_xhr.status);
-            }
-            url_xhr.timeout = timeout;
-            url_xhr.ontimeout = (e) => {
-                callback_always(url_xhr.status);
-            }
-            url_xhr.send();
-        } else if(items.PrimaryAPI == "hydownloader")
-        {
-            var url_xhr = new FetchXMLHttpRequest();
-            url_xhr.open("POST", apiurl + '/url_info', true);
-            url_xhr.setRequestHeader("HyDownloader-Access-Key", apikey);
-            url_xhr.setRequestHeader("Content-Type", "application/json");
-
-            url_xhr.onload = (e) => {
-                    if (chrome.runtime.lastError) {
-                        console.log(chrome.runtime.lastError.message);
-                    }
-                    if (url_xhr.status == 200) {
-                        var response = mergeHydownloaderFileStatusResults(JSON.parse(url_xhr.responseText));
-                        callback_succ(response);
-                    }
+                } else {
+                  if(urls.length > 1) {
+                    urlInfoLookupWithMultipleUrls(api, urls.slice(1), apiurl, apikey, timeout, callback_succ, callback_always);
+                  } else {
                     callback_always(url_xhr.status);
-            }
-            url_xhr.onerror = (e) => {
-                callback_always(url_xhr.status);
-            }
-            url_xhr.timeout = timeout;
-            url_xhr.ontimeout = (e) => {
-                callback_always(url_xhr.status);
-            }
-            url_xhr.send(JSON.stringify({'urls': urls}));
+                  }
+                }
         }
-    });
+        url_xhr.onerror = (e) => {
+            callback_always(url_xhr.status);
+        }
+        url_xhr.timeout = timeout;
+        url_xhr.ontimeout = (e) => {
+            callback_always(url_xhr.status);
+        }
+        url_xhr.send();
+    } else if(api === "hydownloader")
+    {
+        var url_xhr = new FetchXMLHttpRequest();
+        url_xhr.open("POST", apiurl + '/url_info', true);
+        url_xhr.setRequestHeader("HyDownloader-Access-Key", apikey);
+        url_xhr.setRequestHeader("Content-Type", "application/json");
+
+        url_xhr.onload = (e) => {
+                if (chrome.runtime.lastError) {
+                    console.log(chrome.runtime.lastError.message);
+                }
+                if (url_xhr.status == 200) {
+                    var response = mergeHydownloaderFileStatusResults(JSON.parse(url_xhr.responseText));
+                    callback_succ(response);
+                }
+                callback_always(url_xhr.status);
+        }
+        url_xhr.onerror = (e) => {
+            callback_always(url_xhr.status);
+        }
+        url_xhr.timeout = timeout;
+        url_xhr.ontimeout = (e) => {
+            callback_always(url_xhr.status);
+        }
+        url_xhr.send(JSON.stringify({'urls': urls}));
+    }
 }
 
 function extractDatabaseStatus(api, response)

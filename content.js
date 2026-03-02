@@ -1249,6 +1249,7 @@ ready(function() {
                         withCurrentClientCredentials(function(items) {
                             chrome.runtime.sendMessage({
                                     what: "urlInfoLookup",
+                                    api: items.PrimaryAPI,
                                     url: window.location.href,
                                     apiurl: items.PrimaryURL,
                                     apikey: items.PrimaryKey,
@@ -1273,6 +1274,7 @@ ready(function() {
                         withCurrentClientCredentials(function(items) {
                             chrome.runtime.sendMessage({
                                     what: "urlInfoLookup",
+                                    api: items.PrimaryAPI,
                                     url: window.location.href,
                                     apiurl: items.PrimaryURL,
                                     apikey: items.PrimaryKey,
