@@ -1192,8 +1192,8 @@ function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_url_tit
 
 function download_url_internal(credentials, url_to_dl, tag_page_data, action, prefix, tab_url_title, highlight_src_on_page) {
         let api = "hydrus";
-        let targetAppName = api === "hydrus" ? "Hydrus" : "hydownloader";
         if(action.hasOwnProperty("api") && action.api === "hydownloader") api = "hydownloader";
+        let targetAppName = api === "hydrus" ? "Hydrus" : "hydownloader";
         hc_storage_get({
             GalleryWarning: DEFAULT_GALLERY_WARNING
         }, function(opts) {
