@@ -841,10 +841,10 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                 }
             }
             xhr.onerror = (e) => {
-                notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (HTTP status: ${xhr.status})`, '');
+                notify_error({}, 'fail_del_sub', 'Failed to delete subscription', `Error: failed to delte subscription (HTTP status: ${xhr.status})`, '');
             }
             xhr.ontimeout = (e) => {
-                notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (network timeout)`, '');
+                notify_error({}, 'fail_del_sub', 'Failed to delete subscription', `Error: failed to delete subscription (network timeout)`, '');
             }
             xhr.send(JSON.stringify({'ids': ids}));
         });
