@@ -542,6 +542,11 @@ function process_lookup_queue() {
     }
 }
 
+function isFragmentOnlyAnchor(anchor) {
+    const rawHref = anchor.getAttribute('href');
+    return rawHref !== null && rawHref.trim().startsWith('#');
+}
+
 function highlight_if_match(element_url, element, target_url) {
     if(target_url == element_url) {
         if(customCSSHighlight.length > 0) {
@@ -766,7 +771,7 @@ function do_inline_link_lookups() {
     if(!pixiv) {
         document.querySelectorAll("img").forEach(elem => {
             if (elem.dataset.hydrus != 'DONE') {
-                if (elem.parentNode.tagName != "A") {
+                if (e.tagName == "A" && !isFragmentOnlyAnchor(e)) {
                     queue_for_lookup(elem.src, elem);
                     elem.dataset.hydrus = 'DONE';
                 }
@@ -788,6 +793,10 @@ function do_inline_link_lookups() {
         if (elem.dataset.hydrus != 'DONE') {
             var children_found = false;
             var href = elem.href;
+            if (isFragmentOnlyAnchor(elem)) {
+                elem.dataset.hydrus = 'DONE';
+                return;
+            }
             [...elem.children].forEach(e => {
                 if (e.dataset.hydrus != 'DONE') {
                     if (e.tagName == "IMG") {
