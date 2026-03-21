@@ -771,7 +771,7 @@ function do_inline_link_lookups() {
     if(!pixiv) {
         document.querySelectorAll("img").forEach(elem => {
             if (elem.dataset.hydrus != 'DONE') {
-                if (e.tagName == "A" && !isFragmentOnlyAnchor(e)) {
+                if (elem.tagName == "A" && !isFragmentOnlyAnchor(elem)) {
                     queue_for_lookup(elem.src, elem);
                     elem.dataset.hydrus = 'DONE';
                 }
