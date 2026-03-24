@@ -782,7 +782,7 @@ function do_inline_link_lookups() {
       document.querySelectorAll("section").forEach(elem => {
         if (elem.dataset.hydrus != 'DONE') {
           [...elem.children].forEach(e => {
-            if (e.tagName == "A") {
+            if (e.tagName == "A" && !isFragmentOnlyAnchor(e)) {
               queue_for_lookup(e.href, elem);
             }
           });
