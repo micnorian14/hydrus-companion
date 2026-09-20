@@ -600,7 +600,7 @@ function validate_menu_config(raw_text) {
                         menu_error('The value of the state property is invalid in ' + id);
                         return false;
                     }
-                    if(item.hasOwnProperty('persistent') && typeof item.state != 'boolean') {
+                    if(item.hasOwnProperty('persistent') && typeof item.persistent != 'boolean') {
                         menu_error('The value of the persistent property is invalid in ' + id);
                         return false;
                     }
