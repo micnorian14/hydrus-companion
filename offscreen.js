@@ -129,26 +129,22 @@ function copyLinksUrlFilter(url, body, extprefix, image_mode, runtimeid) {
     return urls;
 }
 
-function handleOffscreenRequest(request) {
-    if (request.what == "copyToClipboard") {
-        copyToClipboard(request.text);
-        return {};
-    } else if(request.what == "parseIQDB")
-    {
-        return {urls: iqdbUrlFilter(request.responseText, request.extprefix, request.IQDBSimilarity)};
-    } else if(request.what == "parseSauceNao")
-    {
-        return {urls: saucenaoUrlFilter(request.responseText, request.SauceNaoSimilarity, request.extprefix)};
-    } else if(request.what == "parseLinks")
-    {
-        return {urls: copyLinksUrlFilter(request.url, request.body, request.extprefix, request.image_mode, request.runtimeid)};
-    }
-}
-
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
         console.log(chrome.runtime.lastError.message);
     }
-    sendResponse(handleOffscreenRequest(request));
+    if (request.what == "copyToClipboard") {
+        copyToClipboard(request.text);
+        sendResponse({});
+    } else if(request.what == "parseIQDB")
+    {
+        sendResponse({urls: iqdbUrlFilter(request.responseText, request.extprefix, request.IQDBSimilarity)});
+    } else if(request.what == "parseSauceNao")
+    {
+        sendResponse({urls: saucenaoUrlFilter(request.responseText, request.SauceNaoSimilarity, request.extprefix)});
+    } else if(request.what == "parseLinks")
+    {
+        sendResponse({urls: copyLinksUrlFilter(request.url, request.body, request.extprefix, request.image_mode, request.runtimeid)});
+    }
     return false;
 });
