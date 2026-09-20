@@ -252,7 +252,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
     }), true);
     url_xhr.onload = (e) => {
         withOffscreenDocument(() => {
-            chrome.runtime.sendMessage({
+            sendOffscreenMessage({
                 'what': 'parseIQDB',
                 'responseText': url_xhr.responseText,
                 'extprefix': extension_prefix,
@@ -338,7 +338,7 @@ function saucenao_lookup(u, action, items, tags_page_data, prefix, disable_send_
     let appName = action.hasOwnProperty("api") && action.api === "hydownloader" ? "hydownloader": "Hydrus";
     url_xhr.onload = (e) => {
         withOffscreenDocument(() => {
-            chrome.runtime.sendMessage({
+            sendOffscreenMessage({
               what: "parseSauceNao",
               responseText: url_xhr.responseText,
               SauceNaoSimilarity: items.SauceNaoSimilarity,
@@ -1379,7 +1379,7 @@ function get_selection_links_internal(image_mode, callback, filter) {
             if (!url.endsWith("/")) url = url + "/";
 
             withOffscreenDocument(()=>{
-                chrome.runtime.sendMessage({
+                sendOffscreenMessage({
                     what: "parseLinks",
                     extprefix: extension_prefix,
                     subject: response.subject,
@@ -1434,6 +1434,12 @@ function open_links_action(a) {
 }
 
 function withOffscreenDocument(callback) {
+  if (typeof chrome.offscreen === 'undefined') {
+    // Firefox: offscreen API not available, background scripts have DOM access
+    // and offscreen.js is loaded directly as a background script
+    callback();
+    return;
+  }
   const path = 'offscreen.html';
   const offscreenUrl = chrome.runtime.getURL(path);
   chrome.runtime.getContexts({
@@ -1454,9 +1460,19 @@ function withOffscreenDocument(callback) {
   });
 }
 
+// On Firefox, runtime.sendMessage doesn't deliver to the same page,
+// so we call handleOffscreenRequest directly (from offscreen.js, same context).
+function sendOffscreenMessage(message, callback) {
+  if (typeof chrome.offscreen === 'undefined') {
+    if (callback) callback(handleOffscreenRequest(message));
+  } else {
+    chrome.runtime.sendMessage(message, callback);
+  }
+}
+
 function copyToClipboard(str) {
     withOffscreenDocument(() => {
-        chrome.runtime.sendMessage({
+        sendOffscreenMessage({
             'what': 'copyToClipboard',
             'text': str
         });
