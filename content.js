@@ -647,12 +647,12 @@ function removeAllActionIcons() {
 
 // return false if element is not yet ready for processing
 function addActionIcons(href, element, non_link_media) {
-    if(href === null || href === undefined || href === '') return true;
+    if(href === null || href === undefined || href === '' || href.startsWith('blob:')) return true;
 
     if(iconWhitelist.length > 0) {
         let matched = false;
         for(let i = 0; i < iconWhitelist.length; i++) {
-            if(iconWhitelist[i].test(url)) {
+            if(iconWhitelist[i].test(href)) {
                 matched = true;
                 break;
             }
@@ -660,7 +660,7 @@ function addActionIcons(href, element, non_link_media) {
         if(!matched) return true;
     }
     for(let i = 0; i < iconBlacklist.length; i++) {
-        if(iconBlacklist[i].test(url)) {
+        if(iconBlacklist[i].test(href)) {
             return true;
         }
     }
