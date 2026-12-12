@@ -72,7 +72,7 @@ Various status messages may appear on the toolbar icon:
 
 GPLv3+.
 
-## Potential fix for Chrome and Chrome-based browsers bitching about running the extension in unpacked/developer mode
+## Potential fix for Chrome and Chrome-based browsers complaining about running the extension in unpacked/developer mode
 
 The following instructions to get rid of the annoying message about developer mode were contributed by a user on Discord (thanks):
 
