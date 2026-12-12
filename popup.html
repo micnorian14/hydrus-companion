@@ -22,12 +22,6 @@
             scrollbar-gutter: stable;
         }
 
-        @-moz-document url-prefix() {
-            body.has-scroll {
-                padding-right: 18px;
-            }
-        }
-
         #buttons {
             text-align: center;
         }
@@ -51,16 +45,8 @@
             font-size: 14px;
         }
 
-        @supports not (-moz-appearance:none) {
-            button {
-                font-size: 1.5em;
-            }
-        }
-
-        @supports (-moz-appearance:none) {
-            button {
-                font-size: 1.2em;
-            }
+        button {
+            font-size: 1.5em;
         }
 
         button {

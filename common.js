@@ -49,7 +49,6 @@ const DEFAULT_EXTENSION_BADGE_COLOR = "#242424";
 const DEFAULT_TAG_INPUT_SEPARATOR = ",";
 const DEFAULT_NETWORK_TIMEOUT = 0;
 const DEFAULT_LOOKUP_NETWORK_TIMEOUT = 0;
-const DEFAULT_CONTAINER_TAB_SUPPORT = false;
 const DEFAULT_ALWAYS_ADD_TAGS = "";
 const DEFAULT_INLINE_LOOKUP_LIMIT = 50;
 const DEFAULT_GALLERY_WARNING = true;
@@ -354,7 +353,7 @@ const action_to_contexts = {
     'regular_download': REGULAR_DOWNLOAD_CONTEXTS,
 };
 
-const extension_prefix = chrome.runtime.getURL("/").startsWith("moz") ? "moz-extension://" : "chrome-extension://";
+const extension_prefix = "chrome-extension://"; // Chromium-only (Firefox support was dropped in this fork)
 
 function processUrlReplacements(replacements)
 {
@@ -859,9 +858,6 @@ function recreate_menus() {
                 if (isMenuDisabled(menuConfig[i]) || isMenuHidden(menuConfig[i])) continue;
                 const is_separator = menuConfig[i]['action'] == 'separator';
                 var intersection = arr_intersection(["page", "image", "link", "video", "audio", "selection"], menuConfig[i]['contexts']);
-                if (menuConfig[i]['contexts'].includes('tab') && chrome.runtime.getURL("/").startsWith("moz")) { //Tab context is not supported on chrome
-                    intersection.push("tab");
-                }
                 let menuData = {
                     "contexts": intersection,
                     "id": menuConfig[i]['id']

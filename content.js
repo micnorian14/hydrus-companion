@@ -164,7 +164,7 @@ const pixivWorkDiscoveryQueueRootNodeObserverCallback = (mutationsList, observer
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
         console.log(chrome.runtime.lastError);
-    } //fuck you, firefox
+    }
     if (request.what == "getSelection") {
         var selection = getSelectionHTML();
         sendResponse({
@@ -232,7 +232,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     } else if (request.what == "refreshInlineIcons") {
         removeAllActionIcons();
         do_inline_icons();
-    } else if (request.what == "getTagPageData") { //The proper place of this code would be in the background script but retarded mozilla devs won't support calling prompt/confirm from there
+    } else if (request.what == "getTagPageData") { //prompt/confirm are not available in the background service worker, so this runs in the content script
         var a = request.action;
         var res = {};
         var service_names_to_tags = {};

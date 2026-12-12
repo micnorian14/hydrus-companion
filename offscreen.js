@@ -96,7 +96,6 @@ function copyLinksUrlFilter(url, body, extprefix, image_mode, runtimeid) {
     let container = document.createElement('div');
     container.innerHTML = body;
 
-    let uuid_regex = new RegExp("^moz-extension://[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}/");
     let urls = [];
     if (image_mode) {
         let tmp_urls = [];
@@ -114,14 +113,12 @@ function copyLinksUrlFilter(url, body, extprefix, image_mode, runtimeid) {
         });
         for (var i = 0; i < tmp_urls.length; i++) {
             var final_url = tmp_urls[i].replace(extprefix + runtimeid + "/", url);
-            if (extprefix.startsWith("moz")) final_url = final_url.replace(uuid_regex, url);
             if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
                 urls.push(final_url);
         }
     } else {
         container.querySelectorAll("a").forEach(function(e) {
             var final_url = e.href.replace(extprefix + runtimeid + "/", url);
-            if (extprefix.startsWith("moz")) final_url = final_url.replace(uuid_regex, url);
             if (final_url.length > 0 && final_url.indexOf(extprefix) == -1 && final_url.indexOf("_generated_background_page.html") == -1)
                 urls.push(final_url);
         });

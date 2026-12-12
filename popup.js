@@ -232,11 +232,7 @@ function updateCurrTabInfo(tabs) {
 }
 
 function closeWindow() {
-    if(extension_prefix.startsWith("moz")) { //we are on m*zilla shitfox
-        setTimeout(window.close, 250);
-    } else {
-        window.close();
-    }
+    window.close();
 }
 
 for (const action of document.querySelectorAll('.close-window-action')) {
@@ -281,18 +277,6 @@ hc_storage_get({
     SmolPopup: DEFAULT_SMOL_POPUP
 }, function(items) {
     if (items.SmolPopup) {
-        document.head.appendChild(elementFromStr("<style>body { width: 250px; } button { height: 40px; } @supports not ( -moz-appearance:none) { button { font-size: 1.0em; } } @supports ( -moz-appearance:none) { button { font-size: 0.8em; } }</style>"));
+        document.head.appendChild(elementFromStr("<style>body { width: 250px; } button { height: 40px; font-size: 1.0em; }</style>"));
     }
 });
-
-// fix for firefox only. because in firefox when the content too long and scrollbar appear, it is appear on top of the popup content. which will make a few content hidden behind.
-function checkScrollbar() {
-    const bodyElement = document.body;
-    bodyElement.classList.toggle('has-scroll', bodyElement.scrollHeight > bodyElement.clientHeight);
-}
-
-// Only add event listeners if browser is Firefox
-if (typeof browser !== "undefined") {
-    window.addEventListener('load', checkScrollbar);
-    window.addEventListener('resize', checkScrollbar);
-}

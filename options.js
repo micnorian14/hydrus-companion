@@ -26,11 +26,7 @@ function arr1_subset_of_arr2(arr1, arr2) {
 }
 
 function getFreeItemSpace(callback) {
-    if (extension_prefix.startsWith("moz")) {
-        browser.storage.sync.get(function(items) {
-            callback(JSON.stringify(items).length);
-        });
-    } else chrome.storage.sync.getBytesInUse(null, bytesInUse => callback(bytesInUse));
+    chrome.storage.sync.getBytesInUse(null, bytesInUse => callback(bytesInUse));
 }
 
 function isStringArray(obj) {
@@ -47,8 +43,7 @@ function setMultiItemConfig(objectToStore, callback, configName = 'MenuConfig') 
     storageObj = {},
     maxValueBytes, index, segment, counter;
 
-    var maxBytesPerItem = 8192 - 16;
-    if (!extension_prefix.startsWith("moz")) maxBytesPerItem = chrome.storage.sync.QUOTA_BYTES_PER_ITEM - 16;
+    var maxBytesPerItem = chrome.storage.sync.QUOTA_BYTES_PER_ITEM - 16;
 
     while (objectToStore.length > 0) {
         index = configName + i++;
@@ -94,9 +89,7 @@ function menu_error(msg) {
         last_menu_error = "";
     } else {
         last_menu_error += msg + "<br>";
-        if (!extension_prefix.startsWith("moz")) { // only works on chrome
-            alert(msg);
-        }
+        alert(msg);
     }
 }
 
@@ -784,7 +777,6 @@ function save_options() {
                 HyDClientIDs: document.getElementById('HyDClientIDs').value,
                 RandomTheme: document.getElementById('RandomTheme').value,
                 NetworkTimeout: document.getElementById('NetworkTimeout').value,
-                ContainerTabSupport: document.getElementById('ContainerTabSupport').checked,
                 DisableThemeRandomization: document.getElementById('DisableThemeRandomization').checked,
                 LookupNetworkTimeout: document.getElementById('LookupNetworkTimeout').value,
                 SaveValuesInSequentialTagger: document.getElementById('SaveValuesInSequentialTagger').checked,
@@ -922,7 +914,6 @@ let opts = {
             HyDClientIDs: DEFAULT_HYDOWNLOADER_CLIENT_IDS,
             RandomTheme: DEFAULT_RANDOM_THEME,
             NetworkTimeout: DEFAULT_NETWORK_TIMEOUT,
-            ContainerTabSupport: DEFAULT_CONTAINER_TAB_SUPPORT,
             DisableThemeRandomization: DEFAULT_DISABLE_THEME_RANDOMIZATION,
             LookupNetworkTimeout: DEFAULT_LOOKUP_NETWORK_TIMEOUT,
             SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER,
@@ -1057,7 +1048,6 @@ function restore_options(items) {
             document.getElementById('HyDClientIDs').value = items.HyDClientIDs;
             document.getElementById('RandomTheme').value = items.RandomTheme;
             document.getElementById('NetworkTimeout').value = items.NetworkTimeout;
-            document.getElementById('ContainerTabSupport').checked = items.ContainerTabSupport;
             document.getElementById('DisableThemeRandomization').checked = items.DisableThemeRandomization;
             document.getElementById('LookupNetworkTimeout').value = items.LookupNetworkTimeout;
             document.getElementById('SaveValuesInSequentialTagger').checked = items.SaveValuesInSequentialTagger;
@@ -1172,9 +1162,6 @@ function export_options() {
             type: 'text/json'
         }));
         var conflictAction = 'prompt';
-        if (extension_prefix.startsWith('moz')) {
-            conflictAction = 'uniquify';
-        }
         chrome.downloads.download({
             url: obj,
             filename: 'hydrus-companion-settings.json',

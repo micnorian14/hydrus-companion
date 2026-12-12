@@ -15,7 +15,14 @@ Browser extension for Hydrus
 * Look up images on various reverse image search sites
 * Supports using multiple Hydrus clients and switching between them
 
-## Installation on Chrome and derivatives (tested on Chrome, Chromium, Vivaldi and Brave)
+## Supported browsers
+
+This fork targets Chromium-based browsers (Manifest V3, Chromium 116 or newer), with **Vivaldi** as the primary
+test target. Chrome, Chromium, Brave, Edge and ungoogled-chromium should work the same way.
+
+Firefox is **not supported** by this fork: the Firefox manifest, build script and Firefox-specific code paths have been removed.
+
+## Installation on Vivaldi / Chromium-based browsers
 
 1. Clone or download this repo
 2. Open the [Extensions page](chrome://extensions/) in your browser, enable developer mode
@@ -28,24 +35,6 @@ To update, just do git pull (or redownload the repo), then go to your browser's 
 If you use Chrome, it will probably nag you about using an unpacked extension not from the Chrome Store. The extension is not on the store because the only
 way to get on the store involves having a Google account and sharing your personal data (payment details) with Google, which I refuse to do.
 I recommend that you use Brave, ungoogled-chromium or another Chrome-based browser which is less of a locked down spyware than Chrome itself.
-
-## Installation on Firefox (making an xpi from git source)
-
-> :warning: Firefox version of extension is not officially supported or tested! And can break after any update to the repo! :warning:
-
-❗ Currently **downloading** cookies doesn't work, but sending cookies via API to Hydrus or Hydownloader works.
-
-For this method to work, you will need a Firefox version 131+ that support use of unsigned extensions:
-- Firefox Developer Edition [here](https://www.mozilla.org/en-US/firefox/all/desktop-developer/)
-- Firefox Nightly [here](https://www.mozilla.org/en-US/firefox/all/desktop-nightly/)
-
-After getting an appropriate version, follow the next steps:
-1. Clone this repo
-2. Delete `manifest.json` (it's for Chrome), then rename `firefox-manifest.json` to `manifest.json`
-3. Zip the contents of the hydrus-companion directory (but not the directory itself!) **excluding hidden .git folder** and change the extension of the zip file to xpi
-4. Open `about:config` in Firefox and set `xpinstall.signatures.required` to `false`
-5. Go to the extensions page and use the 'load extension from file' option to load the xpi
-6. Do the basic setup procedure to connect the extension to Hydrus (see below)
 
 ## Basic setup - connecting the extension to Hydrus
 
@@ -64,7 +53,6 @@ See the documentation included with the extension for details.
 
 Shortcuts are not configured in Hydrus Companion's options page, but in the browser-wide extension shortcut page.
 On Chrome based browsers, open the Extensions page and use the top left menu button (next to the "Extensions" text) to switch to the shortcuts page.
-On Firefox, use the gear menu on the Extensions page and select the 'Manage Extension Shortcuts' item.
 
 ## Page status info
 

@@ -705,7 +705,7 @@ chrome.commands.onCommand.addListener(function(cmd) {
             }, function(tabs) {
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
-                } //fuck you, firefox
+                }
                 var menuConfig = JSON.parse(MenuConfigRaw);
                 for (var i = 0; i < menuConfig.length; i++) {
                     if (!isMenuDisabled(menuConfig[i]) && menuConfig[i].hasOwnProperty('shortcuts')) {
@@ -734,7 +734,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         }, function(tabs) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
-            } //fuck you, firefox
+            }
             execute_user_action(request.id, {
                 source: 'popupButton',
                 'middleClick': request.middleClick,
@@ -749,7 +749,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         }, function(tabs) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
-            } //fuck you, firefox
+            }
             execute_user_action(request.id, {
                 source: 'inline_link',
                 linkUrl: request.url,
@@ -765,7 +765,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         }, function(tabs) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
-            } //fuck you, firefox
+            }
             execute_user_action(request.id, {
                 source: 'inline_link_multiple',
                 urls: request.urls,
@@ -1366,7 +1366,7 @@ function get_selection_links_internal(image_mode, callback, filter) {
     }, function(tabs) {
         if (chrome.runtime.lastError) {
             console.log(chrome.runtime.lastError);
-        } //fuck you, firefox
+        }
         chrome.tabs.sendMessage(tabs[0].id, {
             what: "getSelection"
         }, function(response) {
@@ -1571,14 +1571,14 @@ function get_tag_page_data_as_needed(a, callback) {
         if (!opts.AllowInlineTags) a.inline_tags = [];
         if (chrome.runtime.lastError) {
             console.log(chrome.runtime.lastError);
-        } //fuck you, firefox
+        }
         chrome.tabs.query({
             active: true,
             currentWindow: true
         }, function(tabs) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError);
-            } //fuck you, firefox
+            }
             chrome.tabs.sendMessage(tabs[0].id, {
                 what: "getTagPageData",
                 TagInputSeparator: opts.TagInputSeparator,
@@ -1756,7 +1756,7 @@ function get_urls_from_current_page(action, source_data, callback) {
 
         if (chrome.runtime.lastError) {
             console.log(chrome.runtime.lastError);
-        } //fuck you, firefox
+        }
 
         chrome.tabs.sendMessage(tabs[0].id, {
             what: "urlsFromPageSource",
@@ -1851,7 +1851,7 @@ function get_urls_from_data(action, source_data, callback) {
 
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
-                } //fuck you, firefox
+                }
 
                 if (tabs[0].hasOwnProperty("url")) tab_url_and_title.tabUrl = tabs[0].url;
                 if (tabs[0].hasOwnProperty("title")) tab_url_and_title.tabTitle = tabs[0].title;
@@ -1880,7 +1880,7 @@ function get_urls_from_data(action, source_data, callback) {
 
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError);
-                } //fuck you, firefox
+                }
 
                 if (tabs[0].hasOwnProperty("url")) tab_url_and_title.tabUrl = tabs[0].url;
                 if (tabs[0].hasOwnProperty("title")) tab_url_and_title.tabTitle = tabs[0].title;
@@ -2036,7 +2036,7 @@ function highlight_url_on_page(url) {
     }, function(tabs) {
         if (chrome.runtime.lastError) {
             console.log(chrome.runtime.lastError);
-        } //fuck you, firefox
+        }
         chrome.tabs.sendMessage(tabs[0].id, {
             what: "highlightURL",
             url: url
@@ -2266,8 +2266,7 @@ function download_or_send_cookies(mode, menuData, action_data, urls_or_domains, 
         AutoCookiesKeepSessionCookies: DEFAULT_AUTOCOOKIES_KEEP_SESSION_COOKIES,
         CookieBlacklist: DEFAULT_COOKIE_BLACKLIST,
         CookieWhitelist: DEFAULT_COOKIE_WHITELIST,
-        AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY,
-        ContainerTabSupport: DEFAULT_CONTAINER_TAB_SUPPORT
+        AutoCookiesNotify: DEFAULT_AUTOCOOKIES_NOTIFY
     }, function(items) {
     chrome.tabs.query({
         active: true,
@@ -2415,9 +2414,6 @@ function download_or_send_cookies(mode, menuData, action_data, urls_or_domains, 
                 const data = btoa(allcookies);
                 const url = `data:text/plain;base64,${data}`;
                 var conflictAction = 'prompt';
-                if (extension_prefix.startsWith('moz')) {
-                    conflictAction = 'uniquify';
-                }
                 chrome.downloads.download({
                     url: url,
                     filename: 'cookies.txt',
@@ -2430,26 +2426,7 @@ function download_or_send_cookies(mode, menuData, action_data, urls_or_domains, 
                 });
             }
         };
-        if(extension_prefix.startsWith("moz")) {
-            for(let i = 0; i < filters.length; ++i) {
-                filters[i].firstPartyDomain = null;
-            }
-        }
-        if(!extension_prefix.startsWith("moz") || !items.ContainerTabSupport)
-        {
-            getCookiesWithFilters(filters, cookies_callback);
-        } else
-        {
-            chrome.tabs.query({
-                active: true,
-                currentWindow: true
-            }, (tabs) => {
-                for(let i = 0; i < filters.length; ++i) {
-                    filters[i].storeId = tabs[0].cookieStoreId;
-                }
-                getCookiesWithFilters(filters, cookies_callback);
-            });
-        }
+        getCookiesWithFilters(filters, cookies_callback);
     });
     });
 }
@@ -2711,7 +2688,7 @@ function execute_user_action(action_id, action_data) {
                                 chrome.tabs.query(filter, tabs => {
                                     if (chrome.runtime.lastError) {
                                         console.log(chrome.runtime.lastError);
-                                    } //fuck you, firefox
+                                    }
                                     for(var i = 0; i < tabs.length; i++) {
                                         chrome.tabs.sendMessage(tabs[i].id, msg);
                                     }
@@ -2732,7 +2709,7 @@ function execute_user_action(action_id, action_data) {
                         chrome.tabs.query(filter, tabs => {
                             if (chrome.runtime.lastError) {
                                 console.log(chrome.runtime.lastError);
-                            } //fuck you, firefox
+                            }
                             for(var i = 0; i < tabs.length; i++) {
                                 chrome.tabs.sendMessage(tabs[i].id, {
                                     what: "refreshInlineLookup"
@@ -2769,7 +2746,7 @@ function execute_user_action(action_id, action_data) {
                                 chrome.tabs.query(filter, tabs => {
                                     if (chrome.runtime.lastError) {
                                         console.log(chrome.runtime.lastError);
-                                    } //fuck you, firefox
+                                    }
                                     for(var i = 0; i < tabs.length; i++) {
                                         chrome.tabs.sendMessage(tabs[i].id, msg);
                                     }
@@ -2790,7 +2767,7 @@ function execute_user_action(action_id, action_data) {
                         chrome.tabs.query(filter, tabs => {
                             if (chrome.runtime.lastError) {
                                 console.log(chrome.runtime.lastError);
-                            } //fuck you, firefox
+                            }
                             for(var i = 0; i < tabs.length; i++) {
                                 chrome.tabs.sendMessage(tabs[i].id, {
                                     what: "refreshInlineIcons"
@@ -2808,7 +2785,7 @@ function execute_user_action(action_id, action_data) {
                         chrome.tabs.query(filter, tabs => {
                             if (chrome.runtime.lastError) {
                                 console.log(chrome.runtime.lastError);
-                            } //fuck you, firefox
+                            }
                             chrome.tabs.sendMessage(tabs[0].id, {
                                 what: "restoreRightClick"
                             });
