@@ -148,7 +148,7 @@ describe('/manage_pages/get_pages (default page picker)', () => {
         assert.deepEqual(plain(h('hcFlattenHydrusPages')(DOC_PAGES)), pages);
     });
 
-    test('keeps only pages add_url can target, and de-duplicates names', () => {
+    test('keeps only pages add_url can target (url downloader, watcher; not gallery downloader), and de-duplicates names', () => {
         const pages = h('hcFlattenHydrusPages')({
             name: 'top', page_type: 10, is_media_page: false, pages: [
                 { name: 'gallery', page_type: 1, is_media_page: true },
@@ -160,7 +160,7 @@ describe('/manage_pages/get_pages (default page picker)', () => {
             ]
         });
         const targetable = h('hcFilterTargetableHydrusPages')(pages);
-        assert.deepEqual(plain(targetable).map(p => p.name + ':' + p.pageType), ['gallery:1', 'gallery:7']);
+        assert.deepEqual(plain(targetable).map(p => p.name + ':' + p.pageType), ['gallery:7']);
         assert.deepEqual(plain(h('hcUniqueHydrusPageNames')(targetable)), ['gallery']);
     });
 
