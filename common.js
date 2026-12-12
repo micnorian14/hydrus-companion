@@ -1035,7 +1035,7 @@ function isMenuHidden(menuItem) {
     return false;
 }
 
-//To work around 8192 byte quote per storage item (fuck you google)
+//To work around the 8192 byte quota per storage item
 function getMultiItemConfig(callback, configName = 'MenuConfig') {
     hc_storage_get({
         [`${configName}0`]: '*INVALID*',

@@ -912,7 +912,7 @@ function addActionIcons(href, element, non_link_media) {
     if(rect.width < iconMinWidth || rect.height < iconMinHeight) return true;
 
     //Wrapper-based solution: put a wrapper around the element, add the icon container to the wrapper and use position absolute within the wrapper
-    //The problem with this is that inserting the wrapper can fuck up styling (e.g. on rule34.xxx)
+    //The problem with this is that inserting the wrapper can break styling (e.g. on rule34.xxx)
     //const wrapper = document.createElement("div");
     //wrapper.classList.add("hydrus-icon-wrapper");
     //wrapper.dataset.hydrusIcons = 'DONE';
@@ -1671,7 +1671,7 @@ function urls_from_page_source(regex) {
   const urlRegex = /((([A-Za-z]{3,9}:(?:\/\/)?)(?:[\-;:&=\+\$,\w]+@)?[A-Za-z0-9\.\-]+|(?:www\.|[\-;:&=\+\$,\w]+@)[A-Za-z0-9\.\-]+)((?:\/[\+~%\/\.\w\-_]*)?\??(?:[\-\+=&;%@\.\w_]*)#?(?:[\.\!\/\\\w]*))?)/g;
   let htmlStr = new XMLSerializer().serializeToString(document);
   //fixup html string
-  //fucking retard 4chan inserts <wbr> tags into the middle of the text
+  //4chan inserts <wbr> tags into the middle of the text
   htmlStr = htmlStr.replaceAll(/<wbr\s*\/?\s*>/g, "");
   htmlStr = htmlStr.replaceAll(/litter\s+catbox/g,"litter.catbox")
   htmlStr = htmlStr.replaceAll(/files\s+catbox/g,"files.catbox")
