@@ -282,3 +282,9 @@ hc_storage_get({
         document.body.classList.add('smol-popup');
     }
 });
+
+// Suppress the native context menu inside the popup to work around a Vivaldi 8.3
+// browser-shell crash (chromeWebViewInternal.showContextMenu bad IPC) on right-click.
+document.addEventListener('contextmenu', function(ev) {
+    ev.preventDefault();
+});
