@@ -1,5 +1,10 @@
-# Hydrus Companion
-Browser extension for Hydrus
+# Hydrus Companion (Vivaldi / Chromium fork)
+
+Browser extension for [Hydrus Network](https://github.com/hydrusnetwork/hydrus).
+
+This is a maintained fork of [prkc/hydrus-companion](https://gitgud.io/prkc/hydrus-companion), modernized for current
+Chromium-based browsers (Manifest V3). It aims to be a drop-in upgrade: the features, menu configuration, options and
+themes work the way long-time users expect, with improved performance, reliability and security.
 
 ## Main features
 
@@ -12,7 +17,7 @@ Browser extension for Hydrus
 * Send all links from selection to Hydrus
 * 100% user-defined, highly customizable menu and shortcut system
 * Highlight links/images already in Hydrus
-* Look up images on various reverse image search sites
+* Look up images on various reverse image search sites (IQDB, SauceNao, TinEye, Google Lens, Yandex and more)
 * Supports using multiple Hydrus clients and switching between them
 
 ## Supported browsers
@@ -20,29 +25,49 @@ Browser extension for Hydrus
 This fork targets Chromium-based browsers (Manifest V3, Chromium 116 or newer), with **Vivaldi** as the primary
 test target. Chrome, Chromium, Brave, Edge and ungoogled-chromium should work the same way.
 
-Firefox is **not supported** by this fork: the Firefox manifest, build script and Firefox-specific code paths have been removed.
+Firefox is **not supported** by this fork.
 
-## Installation on Vivaldi / Chromium-based browsers
+## Installation (Vivaldi / Chromium-based browsers)
 
-1. Clone or download this repo
-2. Open the [Extensions page](chrome://extensions/) in your browser, enable developer mode
-3. Click on the button for loading unpacked extensions (top left), select the hydrus-companion directory to install it
-4. Do the basic setup procedure to connect the extension to Hydrus (see below)
-5. (Optional) If you get annoying messages about using unpacked/dev mode extension, see the end of this document for a potential fix.
+Hydrus Companion is not distributed through the Chrome Web Store. It is installed as an unpacked extension directly from this GitHub repository.
 
-To update, just do git pull (or redownload the repo), then go to your browser's Extensions page and reload the extension. You will need to reload any tabs opened before the update to get the extension working correctly on those pages.
+1. Clone this repo, or download it as a ZIP from GitHub and extract it
+2. Open your browser's Extensions page: `vivaldi://extensions` in Vivaldi, `chrome://extensions` in Chrome and most other Chromium-based browsers
+3. Turn on **Developer mode**
+4. Click **Load unpacked** and select the `hydrus-companion` folder (the one that contains `manifest.json`)
+5. Connect the extension to Hydrus (see "Basic setup" below)
 
-If you use Chrome, it will probably nag you about using an unpacked extension not from the Chrome Store. The extension is not on the store because the only
-way to get on the store involves having a Google account and sharing your personal data (payment details) with Google, which I refuse to do.
-I recommend that you use Brave, ungoogled-chromium or another Chrome-based browser which is less of a locked down spyware than Chrome itself.
+Some browsers show a reminder about extensions running in developer mode. This is expected for unpacked extensions and does not affect how Hydrus Companion works.
+
+### Updating
+
+Run `git pull` (or download the repo again), then click the reload button on the extension's card on the Extensions page.
+Reload any tabs that were open before the update so the extension works correctly on those pages.
+
+### Switching from the original Hydrus Companion
+
+1. In the original extension's options page, click **Export as JSON** and save the file
+2. Remove (or disable) the original extension on the Extensions page
+3. Install this fork as described above
+4. In this fork's options page, click **Import from JSON** and select the saved file
+
+Your menu configuration, Hydrus clients, tag service mappings and other settings carry over unchanged.
 
 ## Basic setup - connecting the extension to Hydrus
 
 1. Enable the client API in Hydrus under services > manage services > client api: the 'run the client api?' needs to be ticked
 2. Navigate to your client API under services > review services
-2. Click add > manually on the client API
-3. Tick all the boxes (or at least the 'add urls for processing' permission for basic functionality)
-4. Copy the API access key into Hydrus Companion's options page and save it
+3. Click add > manually on the client API
+4. Tick all the boxes (or at least the 'add urls for processing' permission for basic functionality)
+5. Copy the API access key into Hydrus Companion's options page and save it
+
+### Tag service mappings
+
+Hydrus Companion refers to tag services by name in its configuration, and maps each name to the service key Hydrus uses.
+In the options page you can either:
+
+* click **Fetch services from Hydrus** to list the tag services of the current Hydrus client and add them to the mappings with one click, or
+* enter the service names and keys manually, as before.
 
 ## Note on menu configuration
 
@@ -52,7 +77,7 @@ See the documentation included with the extension for details.
 ## Shortcuts
 
 Shortcuts are not configured in Hydrus Companion's options page, but in the browser-wide extension shortcut page.
-On Chrome based browsers, open the Extensions page and use the top left menu button (next to the "Extensions" text) to switch to the shortcuts page.
+In Vivaldi open `vivaldi://extensions/shortcuts`; in Chrome and most other Chromium-based browsers open `chrome://extensions/shortcuts`.
 
 ## Page status info
 
@@ -68,44 +93,12 @@ Various status messages may appear on the toolbar icon:
 * X with red background: there are one or more deleted files in your Hydrus with this URL ("you deleted this")
 * Checkmark and X with yellow background: there are both deleted and non-deleted files with this URL in your Hydrus (can happen with e.g. pixiv posts with multiple images, where you keep some but also delete some images from the same post)
 
+## Credits
+
+Hydrus Companion was created by [prkc](https://gitgud.io/prkc/hydrus-companion). This repository is a modified version of
+that project; see the git history for the changes made in this fork.
+
 ## License
 
-GPLv3+.
-
-## Potential fix for Chrome and Chrome-based browsers complaining about running the extension in unpacked/developer mode
-
-The following instructions to get rid of the annoying message about developer mode were contributed by a user on Discord (thanks):
-
-```
-chrome for windows:
-1. add the extension to chrome (with developer mode on)
-2. copy the extension id. write this down
-3. close chrome
-4. open regedit (run: regedit)
-    navigate to: Computer\HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\ExtensionInstallWhitelist
-        if any parts of this paths dont exist, create them:
-        right-click -> new -> key (be aware the key names are case sensitive)
-    once in the ExtensionInstallWhitelist directory (key) right click and add -> new -> string value
-    give it the name 1 (one)
-    give it the value <your extension id from step 2. above>
-5. start chrome. you may have to tinker with enabling the extension from chrome://extensions as it may be forcefully disabled from before the regedit fix.
-   just enable it, then disable developer mode. restart chrome again.
-   you may see a developer-warning only once and never again. this one warning is likely a chromium bug.
-
-brave for windows:
-1. add the extension to brave (with developer mode on)
-2. copy the extension id. write this down
-3. close brave
-4. open regedit (run: regedit)
-    navigate to: Computer\HKEY_LOCAL_MACHINE\SOFTWARE\Policies\BraveSoftware\Brave\ExtensionInstallWhitelist
-        if any parts of this paths dont exist, create them:
-        right-click -> new -> key (be aware the key names are case sensitive)
-    once in the ExtensionInstallWhitelist directory (key) right click and add -> new -> string value
-    give the string the name "1" (one, as in the number)
-    give the string the value <your extension id from step 2 above>
-5. start brave. you may have to tinker with enabling the extension from chrome://extensions as it may be forcefully disabled from before the regedit fix.
-   just enable it again, then disable developer mode. restart brave again.
-   you may see a developer-warning only once and never again. this one warning is likely a chromium bug.
-```
-
-Please let me know whether these instructions help solve the issue or not.
+GPLv3+ (GNU General Public License, version 3 or any later version). See `LICENSE.txt` for the full text.
+This fork is distributed under the same license as the original project.
