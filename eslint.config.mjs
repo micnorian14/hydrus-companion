@@ -62,6 +62,7 @@ export default [
         // Classic scripts: content script and extension pages. They share the
         // globals from common.js (loaded first) and each other via <script> tags.
         files: ['*.js'],
+        ignores: ['background.js'],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: 'script',
@@ -69,14 +70,13 @@ export default [
                 ...globals.browser,
                 ...globals.webextensions,
                 ...commonGlobals,
-                importScripts: 'readonly', // background.js (classic service worker)
             },
         },
         rules: { ...bugRules, 'no-redeclare': ['error', { builtinGlobals: false }] },
     },
     {
         // MV3 service worker: native ES modules ("type": "module").
-        files: ['bg/**/*.js'],
+        files: ['background.js', 'bg/**/*.js'],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: 'module',
