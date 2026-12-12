@@ -164,6 +164,11 @@ G:::::G        G::::GO:::::O     O:::::OO:::::O     O:::::OG:::::G        G::::G
             <textarea id="ServiceKeyMappings" rows="8" cols="80"></textarea>
             <div style="font-size:x-small; font-weight:bold;">Hydrus Companion uses names to identify tag services everywhere in its configuration. In Hydrus, each tag service has a unique service key (which you can find in the review services window). When Hydrus Companion communicates with Hydrus, it must use these unique service keys. This text field tells Hydrus Companion which Hydrus service key it should use for the tag service names that appear in its configuration. If you use any non-default tag services, you should add their names and keys here. Each line of this text field should contain a service name, followed by a colon, followed by the Hydrus service key in hex format, which you can copy from the review services window.</div>
             <br>
+            <button type="button" id="FetchHydrusServices">Fetch services from Hydrus</button>
+            <span id="FetchHydrusServicesStatus" style="font-size:x-small; font-weight:bold;"></span>
+            <div style="font-size:x-small; font-weight:bold;">Optional helper: lists the services of the Hydrus client set above (API URL + access key, current client if you use several) so you can add tag services to the mappings above with one click or copy any service key, instead of looking up the hex keys in Hydrus by hand. Existing mappings are never changed. Remember to save settings afterwards.</div>
+            <div id="HydrusServicesList" style="display:none; margin-top:4px;"></div>
+            <br>
             <label><input type="checkbox" id="DoNotSyncServiceKeyMappings">Do not sync service name mappings</label>
             <div style="font-size:x-small; font-weight:bold;">Only applies if you sync your extension settings across multiple browser installations.
             </div>

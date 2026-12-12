@@ -1311,8 +1311,204 @@ function test_access() {
     });
 }
 
+// ---------------------------------------------------------------------------
+// "Fetch services from Hydrus" helper (GET /get_services)
+// ---------------------------------------------------------------------------
+
+// Hydrus service types that can be used in the tag service name/key mappings.
+const HYDRUS_TAG_SERVICE_TYPES = [5, 0]; // LOCAL_TAG, TAG_REPOSITORY
+
+// Credentials from the (possibly unsaved) form fields, resolved for the current client
+// the same way withCurrentClientCredentials() does for saved settings.
+function getFormClientCredentials() {
+    const splitField = id => document.getElementById(id).value.split(',').map(s => s.trim());
+    const api_urls = splitField('APIURL');
+    const api_keys = splitField('APIKey');
+    const client_ids = splitField('ClientIDs');
+    const curr_client = document.getElementById('CurrentClient').value.trim();
+    let idx = client_ids.indexOf(curr_client);
+    if (curr_client === '' || idx < 0) idx = 0;
+    let apiurl = api_urls[idx] || '';
+    while (apiurl.slice(-1) === '/') apiurl = apiurl.slice(0, -1);
+    return { apiurl: apiurl, apikey: api_keys[idx] || '' };
+}
+
+// Normalize a /get_services response into [{key, name, type, type_pretty}].
+// Modern Hydrus returns a 'services' object keyed by service key; older versions only
+// return per-category lists ('local_tags', 'tag_repositories', ...) with 'service_key'.
+function normalizeHydrusServices(resp) {
+    const result = [];
+    const seen = new Set();
+    const add = (key, s) => {
+        if (!key || seen.has(key) || !s || typeof s.name !== 'string') return;
+        seen.add(key);
+        result.push({ key: key, name: s.name, type: s.type, type_pretty: s.type_pretty || ('type ' + s.type) });
+    };
+    if (resp && resp.services && typeof resp.services === 'object' && !Array.isArray(resp.services)) {
+        for (const key of Object.keys(resp.services)) add(key, resp.services[key]);
+    }
+    if (result.length === 0 && resp && typeof resp === 'object') {
+        for (const value of Object.values(resp)) {
+            if (!Array.isArray(value)) continue;
+            for (const s of value) if (s && s.service_key) add(s.service_key, s);
+        }
+    }
+    return result;
+}
+
+function parseMappingsTextarea() {
+    const mapping = {};
+    for (let line of document.getElementById('ServiceKeyMappings').value.split('\n')) {
+        line = line.trim();
+        if (line.length === 0 || line.indexOf(':') === -1) continue;
+        const parts = line.split(':');
+        const key = parts.pop().trim();
+        mapping[parts.join(':').trim()] = key;
+    }
+    return mapping;
+}
+
+// Append "name: key" to the mappings textarea unless the name is already mapped.
+function addServiceMapping(service) {
+    const existing = parseMappingsTextarea();
+    if (existing.hasOwnProperty(service.name)) {
+        return existing[service.name] === service.key ? 'present' : 'conflict';
+    }
+    const textarea = document.getElementById('ServiceKeyMappings');
+    const value = textarea.value.replace(/\s+$/, '');
+    textarea.value = (value.length > 0 ? value + '\n' : '') + service.name + ': ' + service.key;
+    return 'added';
+}
+
+function describeMappingResult(service, result) {
+    if (result === 'added') return 'Added mapping for "' + service.name + '". Save settings to keep it.';
+    if (result === 'present') return '"' + service.name + '" is already mapped to this key.';
+    return '"' + service.name + '" is already mapped to a different key; left unchanged (edit it by hand if needed).';
+}
+
+function copyServiceKey(key, input, status) {
+    const done = () => { status.textContent = 'Service key copied to clipboard.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(key).then(done, () => {
+            input.select();
+            status.textContent = 'Could not access the clipboard; the key is selected, press Ctrl+C to copy it.';
+        });
+    } else {
+        input.select();
+        status.textContent = 'The key is selected, press Ctrl+C to copy it.';
+    }
+}
+
+function renderHydrusServices(services, status) {
+    const container = document.getElementById('HydrusServicesList');
+    container.replaceChildren();
+    container.style.display = 'block';
+
+    const tagServices = services.filter(s => HYDRUS_TAG_SERVICE_TYPES.includes(s.type));
+    const otherServices = services.filter(s => !HYDRUS_TAG_SERVICE_TYPES.includes(s.type));
+
+    if (tagServices.length > 0) {
+        const addAll = document.createElement('button');
+        addAll.type = 'button';
+        addAll.textContent = 'Add all tag services to mappings';
+        addAll.addEventListener('click', () => {
+            let added = 0;
+            const conflicts = [];
+            for (const s of tagServices) {
+                const r = addServiceMapping(s);
+                if (r === 'added') added++;
+                if (r === 'conflict') conflicts.push(s.name);
+            }
+            status.textContent = 'Added ' + added + ' mapping(s).' +
+                (conflicts.length ? ' Left unchanged (already mapped to a different key): ' + conflicts.join(', ') + '.' : '') +
+                (added ? ' Save settings to keep them.' : '');
+        });
+        container.appendChild(addAll);
+    }
+
+    const table = document.createElement('table');
+    table.style.width = '100%';
+    table.style.fontSize = 'small';
+    const header = table.insertRow();
+    for (const h of ['Name', 'Type', 'Service key', '']) {
+        const th = document.createElement('th');
+        th.textContent = h;
+        th.style.textAlign = 'left';
+        header.appendChild(th);
+    }
+    for (const s of tagServices.concat(otherServices)) {
+        const row = table.insertRow();
+        row.insertCell().textContent = s.name;
+        row.insertCell().textContent = s.type_pretty;
+        const keyInput = document.createElement('input');
+        keyInput.type = 'text';
+        keyInput.readOnly = true;
+        keyInput.value = s.key;
+        keyInput.style.width = '100%';
+        keyInput.style.fontFamily = 'monospace';
+        keyInput.addEventListener('focus', () => keyInput.select());
+        row.insertCell().appendChild(keyInput);
+        const actions = row.insertCell();
+        actions.style.whiteSpace = 'nowrap';
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = 'Copy key';
+        copyBtn.addEventListener('click', () => copyServiceKey(s.key, keyInput, status));
+        actions.appendChild(copyBtn);
+        if (HYDRUS_TAG_SERVICE_TYPES.includes(s.type)) {
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.textContent = 'Add to mappings';
+            addBtn.addEventListener('click', () => {
+                status.textContent = describeMappingResult(s, addServiceMapping(s));
+            });
+            actions.appendChild(addBtn);
+        }
+    }
+    container.appendChild(table);
+}
+
+async function fetchHydrusServices() {
+    const status = document.getElementById('FetchHydrusServicesStatus');
+    const button = document.getElementById('FetchHydrusServices');
+    const creds = getFormClientCredentials();
+    if (!creds.apiurl || !creds.apikey) {
+        status.textContent = 'Set the API URL and API access key above first.';
+        return;
+    }
+    button.disabled = true;
+    status.textContent = 'Querying Hydrus...';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+        const response = await fetch(creds.apiurl + '/get_services', {
+            headers: { 'Hydrus-Client-API-Access-Key': creds.apikey },
+            signal: controller.signal
+        });
+        if (!response.ok) {
+            status.textContent = 'Hydrus returned HTTP ' + response.status + '. Check the API URL/key and that the key has a permission that allows reading services (e.g. add tags or search files).';
+            return;
+        }
+        const services = normalizeHydrusServices(await response.json());
+        if (services.length === 0) {
+            status.textContent = 'Hydrus did not return any services.';
+            return;
+        }
+        renderHydrusServices(services, status);
+        status.textContent = 'Found ' + services.length + ' service(s).';
+    } catch (error) {
+        status.textContent = error.name === 'AbortError'
+            ? 'Timed out while querying Hydrus.'
+            : 'Could not reach Hydrus: ' + error.message;
+    } finally {
+        clearTimeout(timer);
+        button.disabled = false;
+    }
+}
+
 updateFreeSpaceText();
 document.addEventListener('DOMContentLoaded', restore_options_from_config);
+document.getElementById('FetchHydrusServices').addEventListener('click', fetchHydrusServices);
 document.getElementById('save').addEventListener('click', save_options);
 document.getElementById('test').addEventListener('click', test_access);
 document.getElementById('import').addEventListener('click', open_file_input);

@@ -101,30 +101,41 @@ function updateHashProgress() {
     }
 }
 
-function hasTagServiceWithNameAndCurrentStorageTags(tags_obj, tag_service) {
-  for(const service of Object.keys(tags_obj)) {
-    if(tags_obj[service].name === tag_service) {
-      if(tags_obj[service].storage_tags.hasOwnProperty("0")) return true;
-    }
+function parseServiceKeyMappingsForUtilities(mappings) {
+  if(typeof mappings !== 'string') return mappings || {};
+  let mapping = {};
+  for(let line of mappings.split('\n')) {
+    line = line.trim();
+    if(line.length === 0 || line.indexOf(":") === -1) continue;
+    let split_line = line.split(":");
+    let key = split_line.pop().trim();
+    mapping[split_line.join(":").trim()] = key;
   }
-  return false;
+  return mapping;
+}
+
+// Find the file_metadata 'tags' entry for a tag service name. Hydrus keys this object by
+// service key; the per-entry 'name' field is deprecated, so resolve the name through the
+// user's tag service name/key mappings first and only fall back to 'name' for older setups.
+function findTagServiceEntry(tags_obj, tag_service, serviceKeyMappings) {
+  if(!tags_obj) return null;
+  const key = parseServiceKeyMappingsForUtilities(serviceKeyMappings)[tag_service];
+  if(key && tags_obj.hasOwnProperty(key)) return tags_obj[key];
+  for(const service of Object.keys(tags_obj)) {
+    if(tags_obj[service] && tags_obj[service].name === tag_service) return tags_obj[service];
+  }
+  return null;
+}
+
+function hasTagServiceWithNameAndCurrentStorageTags(tags_obj, tag_service, serviceKeyMappings) {
+  const entry = findTagServiceEntry(tags_obj, tag_service, serviceKeyMappings);
+  return !!(entry && entry.storage_tags && entry.storage_tags.hasOwnProperty("0"));
 }
 
 function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, remove_num, remove_nonnum, apiurl, apikey, timeout, new_tag, serviceKeyMappings) {
-    if (file_metadata.hasOwnProperty("tags") && hasTagServiceWithNameAndCurrentStorageTags(file_metadata.tags, tag_service))
+    if (file_metadata && file_metadata.hasOwnProperty("tags") && hasTagServiceWithNameAndCurrentStorageTags(file_metadata.tags, tag_service, serviceKeyMappings))
     {
-        let tags = [];
-        if(file_metadata.hasOwnProperty("tags"))
-        {
-          for(const service_key of Object.keys(file_metadata.tags))
-          {
-            if(file_metadata.tags[service_key].name === tag_service)
-            {
-              tags = file_metadata.tags[service_key].storage_tags["0"];
-              break;
-            }
-          }
-        }
+        let tags = findTagServiceEntry(file_metadata.tags, tag_service, serviceKeyMappings).storage_tags["0"];
         for (var i = 0; i < tags.length; ++i) {
             if (tags[i] != new_tag) {
                 let unnamespaced_numeric = namespace == "" && RegExp("^[0-9]+$").test(tags[i]);
