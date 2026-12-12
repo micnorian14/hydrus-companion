@@ -22,6 +22,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import {
     DEFAULT_ALLOW_INLINE_TAGS,
     DEFAULT_ALWAYS_ADD_TAGS,
+    DEFAULT_AUTO_MATCH_PAGE_BY_DOMAIN,
     DEFAULT_DEFAULT_PAGE,
     DEFAULT_GALLERY_WARNING,
     DEFAULT_MY_TAGS,
@@ -37,6 +38,7 @@ import { customAlert, customConfirm, notify_error, notify_succ } from './notify.
 import { try_sub_template } from './util.js';
 import { keyForService, mapNamesToServiceKeys } from './hydrus-api.js';
 import { download_or_send_cookies } from './cookies.js';
+import { resolveDestinationPageName } from './page-routing.js';
 
 export function resolve_redirect_and_download_url(url_to_dl, tag_page_data, action, timeout, prefix = '') {
     var req = new FetchXMLHttpRequest();
@@ -130,6 +132,28 @@ export function download_url(url_to_dl, tag_page_data, action, prefix = '', tab_
 }
 
 export function download_url_internal(credentials, url_to_dl, tag_page_data, action, prefix, tab_url_title, highlight_src_on_page) {
+    let api = "hydrus";
+    if(action.hasOwnProperty("api") && action.api === "hydownloader") api = "hydownloader";
+    const update_only = api === "hydrus" && action.hasOwnProperty('update_existing_files_with_tags') && action.update_existing_files_with_tags == 'only';
+    hc_storage_get({
+        AutoMatchPageByDomain: DEFAULT_AUTO_MATCH_PAGE_BY_DOMAIN
+    }, function(opts) {
+        // %DOMAIN% expansion and optional auto-matching of open Hydrus pages by domain.
+        // Never fails the download: on any problem it falls back to the default page.
+        resolveDestinationPageName(url_to_dl, action, tag_page_data, credentials, {
+            api: api,
+            autoMatch: !!opts.AutoMatchPageByDomain && !update_only
+        }).then(destination_page_name => {
+            // tag_page_data is shared by every URL of a multi-URL send: copy it.
+            const resolved_tag_page_data = Object.assign({}, tag_page_data);
+            delete resolved_tag_page_data.destination_page_name;
+            if (destination_page_name !== null) resolved_tag_page_data.destination_page_name = destination_page_name;
+            send_url_internal(credentials, url_to_dl, resolved_tag_page_data, action, prefix, tab_url_title, highlight_src_on_page);
+        });
+    });
+}
+
+export function send_url_internal(credentials, url_to_dl, tag_page_data, action, prefix, tab_url_title, highlight_src_on_page) {
         let api = "hydrus";
         if(action.hasOwnProperty("api") && action.api === "hydownloader") api = "hydownloader";
         let targetAppName = api === "hydrus" ? "Hydrus" : "hydownloader";

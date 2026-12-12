@@ -824,6 +824,7 @@ function save_options() {
                 AlwaysAddTags: document.getElementById('AlwaysAddTags').value,
                 InlineLookupLimit: document.getElementById('InlineLookupLimit').value,
                 DefaultPage: document.getElementById('DefaultPage').value,
+                AutoMatchPageByDomain: document.getElementById('AutoMatchPageByDomain').checked,
                 InlineLinkOpacity: document.getElementById('InlineLinkOpacity').value,
                 AllowOpacity: document.getElementById('AllowOpacity').checked,
                 SentURLFeedback: document.getElementById('SentURLFeedback').checked,
@@ -972,6 +973,7 @@ let opts = {
             TagInputSeparator: DEFAULT_TAG_INPUT_SEPARATOR,
             AlwaysAddTags: DEFAULT_ALWAYS_ADD_TAGS,
             DefaultPage: DEFAULT_DEFAULT_PAGE,
+            AutoMatchPageByDomain: DEFAULT_AUTO_MATCH_PAGE_BY_DOMAIN,
             InlineLookupLimit: DEFAULT_INLINE_LOOKUP_LIMIT,
             InlineLinkOpacity: DEFAULT_INLINE_LINK_OPACITY,
             AllowOpacity: DEFAULT_ALLOW_OPACITY,
@@ -1116,6 +1118,7 @@ function restore_options(items) {
             document.getElementById('TagInputSeparator').value = items.TagInputSeparator;
             document.getElementById('AlwaysAddTags').value = items.AlwaysAddTags;
             document.getElementById('DefaultPage').value = items.DefaultPage;
+            document.getElementById('AutoMatchPageByDomain').checked = items.AutoMatchPageByDomain;
             document.getElementById('InlineLookupLimit').value = items.InlineLookupLimit;
             document.getElementById('InlineLinkOpacity').value = items.InlineLinkOpacity;
             document.getElementById('AllowOpacity').checked = items.AllowOpacity;
@@ -1630,11 +1633,11 @@ async function fetchHydrusPages() {
         }
         if (result.targetable.length === 0) {
             document.getElementById('HydrusPagesList').style.display = 'none';
-            status.textContent = 'No downloader pages are open in Hydrus (' + result.pages.length + ' other page(s)). Type a name instead; Hydrus creates the page when content is first sent to it.';
+            status.textContent = 'No url downloader or watcher pages are open in Hydrus (' + result.pages.length + ' other page(s); gallery downloader pages cannot receive URLs). Type a name instead; Hydrus creates the page when content is first sent to it.';
             return;
         }
         renderHydrusPages(result.targetable, status);
-        status.textContent = 'Found ' + result.targetable.length + ' downloader page(s).';
+        status.textContent = 'Found ' + result.targetable.length + ' url downloader / watcher page(s).';
     } catch (error) {
         status.textContent = 'Error while reading pages from Hydrus: ' + (error && error.message ? error.message : error);
     } finally {

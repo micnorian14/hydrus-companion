@@ -33,7 +33,8 @@
                 <li>Dark color mode by default for the popup, options, utilities and help pages, with an optional Light mode (Options &gt; Appearance &gt; Color mode). Pages are marked as natively dark, so extensions like Dark Reader no longer half-invert them. The Default and Night themes follow the color mode; artwork themes are unchanged.</li>
                 <li>Popup buttons now grow with their text, so two-line labels are no longer cut off (also in the small popup).</li>
                 <li><b>Request new API key</b> button in the options (uses Hydrus' "add from api request" dialog).</li>
-                <li><b>Fetch open pages</b> button next to the default Hydrus page name, to pick one of the downloader pages open in Hydrus.</li>
+                <li><b>Fetch open pages</b> button next to the default Hydrus page name, to pick one of the url downloader or watcher pages open in Hydrus (gallery downloader pages can't receive URLs through the Hydrus API, so they are not listed).</li>
+                <li>Domain based page routing: <code>%DOMAIN%</code> in the default page name or in target_page_name is replaced by the site of the URL being sent (e.g. <code>artsite.test</code>), and the optional <b>Auto-match open Hydrus pages by domain</b> setting sends URLs to an open url downloader or watcher page named after the site (e.g. "example" for sub.examplegallery.org), falling back to the default page.</li>
                 <li>The sequential image tagger can add extra tags to every file, with tag suggestions from Hydrus as you type.</li>
             </ul>
             <h3>3.2</h3>

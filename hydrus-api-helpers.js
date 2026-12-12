@@ -58,9 +58,13 @@ const HC_HYDRUS_PAGE_TYPES = Object.freeze({
     10: 'page of pages'
 });
 const HC_HYDRUS_PAGE_OF_PAGES = 10;
-// Pages that /add_urls/add_url can send to by destination_page_name: Hydrus picks a
-// url downloader, watcher or gallery downloader page depending on the URL.
-const HC_HYDRUS_TARGETABLE_PAGE_TYPES = Object.freeze([7, 9, 1]);
+const HC_HYDRUS_PAGE_URL_DOWNLOADER = 7;
+const HC_HYDRUS_PAGE_WATCHER = 9;
+// Pages that /add_urls/add_url can send to by destination_page_name. Hydrus only
+// routes URLs into url downloader ("url import") pages, or watcher pages for
+// watchable thread URLs (ClientGUI.py, _ImportURL). It cannot add a query to a
+// gallery downloader page (page type 1), so those are not offered.
+const HC_HYDRUS_TARGETABLE_PAGE_TYPES = Object.freeze([HC_HYDRUS_PAGE_URL_DOWNLOADER, HC_HYDRUS_PAGE_WATCHER]);
 
 function hcTrimApiUrl(apiurl) {
     let url = String(apiurl || '').trim();
@@ -261,3 +265,138 @@ function hcTagServiceKeyForName(serviceKeyMappings, name) {
     }
     return '';
 }
+
+// --- Domain based page routing ---------------------------------------------------
+//
+// %DOMAIN% in the default page name or in a menu action's target_page_name is
+// replaced by the hostname of the URL being sent (lowercased, leading "www."
+// removed), and the optional "auto-match open pages by domain" setting picks an
+// open url downloader / watcher page whose name matches the site. These are pure
+// helpers; the service worker (bg/page-routing.js) does the get_pages call.
+
+const HC_DOMAIN_PLACEHOLDER = '%DOMAIN%';
+// Page names that are too generic to auto-match a site by substring.
+const HC_GENERIC_PAGE_NAMES = Object.freeze([
+    'www', 'com', 'net', 'org', 'http', 'https', 'url', 'urls', 'import', 'imports',
+    'url import', 'url imports', 'downloader', 'watcher', 'gallery', 'files', 'new page'
+]);
+// Second-level labels used under country code TLDs (example.co.uk, example.com.au, ...).
+const HC_COMMON_SECOND_LEVEL_LABELS = Object.freeze(['co', 'com', 'net', 'org', 'ne', 'or', 'ac', 'go', 'gov', 'edu']);
+
+// Hostname of a URL, lowercased, without a leading "www." or a trailing dot.
+// '' for anything without a hostname (invalid URLs, data:, blob:, file: ...).
+function hcHostnameForUrl(url) {
+    let host = '';
+    try {
+        host = new URL(String(url || '').trim()).hostname;
+    } catch (e) {
+        return '';
+    }
+    host = String(host || '').toLowerCase().replace(/\.+$/, '');
+    if (host.startsWith('www.') && host.length > 4) host = host.slice(4);
+    return host;
+}
+
+// Registrable ("base") domain of a hostname, approximated without a public suffix
+// list: the last two labels, or three for example.co.uk style names.
+// -> { domain: 'examplegallery.org', label: 'examplegallery' } (empty strings if none)
+function hcBaseDomainForHost(host) {
+    const h = String(host || '').toLowerCase();
+    if (!h || /^[\d.]+$/.test(h) || h.indexOf(':') !== -1) return { domain: h, label: h };
+    const labels = h.split('.').filter(Boolean);
+    if (labels.length < 2) return { domain: h, label: h };
+    let take = 2;
+    const tld = labels[labels.length - 1];
+    const sld = labels[labels.length - 2];
+    if (labels.length >= 3 && tld.length === 2 && HC_COMMON_SECOND_LEVEL_LABELS.includes(sld)) take = 3;
+    const domainLabels = labels.slice(-take);
+    return { domain: domainLabels.join('.'), label: domainLabels[0] };
+}
+
+function hcHasDomainPlaceholder(name) {
+    return typeof name === 'string' && /%domain%/i.test(name);
+}
+
+// Replace %DOMAIN% (any case) with the URL's hostname. Names without the
+// placeholder are returned unchanged. Returns '' when the name has the
+// placeholder but the URL has no hostname, so the caller can leave the page
+// name out and let Hydrus use its default page.
+function hcExpandDomainPlaceholder(name, url) {
+    if (typeof name !== 'string') return '';
+    if (!hcHasDomainPlaceholder(name)) return name;
+    const host = hcHostnameForUrl(url);
+    if (!host) return '';
+    return name.replace(/%domain%/gi, host).trim();
+}
+
+function hcNormalizePageName(name) {
+    return String(name || '').trim().toLowerCase();
+}
+
+// Best open url downloader / watcher page for a URL, by page name:
+//   1. the full hostname ("sub.examplegallery.org", "artsite.test")
+//   2. the base domain or its name ("examplegallery.org", "examplegallery", "artsite")
+//   3. a page name (3+ characters) contained in the hostname ("example",
+//      "sub.example", "tags"), longest name first
+// Within a step url downloader pages win over watchers, then longer names, then
+// tree order. Very short or generic names ("a", "url import") never match by
+// substring. pages: entries from hcFlattenHydrusPages(). -> page or null.
+function hcFindMatchingPageForUrl(url, pages) {
+    const host = hcHostnameForUrl(url);
+    if (!host || !Array.isArray(pages)) return null;
+    const base = hcBaseDomainForHost(host);
+    const candidates = [];
+    pages.forEach((page, index) => {
+        if (!page || typeof page.name !== 'string') return;
+        if (!HC_HYDRUS_TARGETABLE_PAGE_TYPES.includes(page.pageType)) return;
+        const name = hcNormalizePageName(page.name);
+        if (!name) return;
+        let tier = 0;
+        if (name === host) tier = 1;
+        else if (name === base.domain || name === base.label) tier = 2;
+        else if (name.length >= 3 && !HC_GENERIC_PAGE_NAMES.includes(name) && host.indexOf(name) !== -1) tier = 3;
+        if (tier) candidates.push({ page, tier, name, index });
+    });
+    if (candidates.length === 0) return null;
+    candidates.sort((a, b) =>
+        (a.tier - b.tier) ||
+        ((a.page.pageType === HC_HYDRUS_PAGE_URL_DOWNLOADER ? 0 : 1) - (b.page.pageType === HC_HYDRUS_PAGE_URL_DOWNLOADER ? 0 : 1)) ||
+        (b.name.length - a.name.length) ||
+        (a.index - b.index));
+    return candidates[0].page;
+}
+
+// Decide the destination_page_name for one URL. -> page name, or null to leave
+// destination_page_name out (Hydrus then uses its default "url import" page).
+//   configuredName: the page name from the action (target_page) or the default page setting
+//   explicit:       true when the menu action chose its own page (target_page set);
+//                   auto-matching never overrides that
+//   autoMatch:      the "auto-match open pages by domain" setting
+//   pages:          open Hydrus pages (hcFlattenHydrusPages), or null if unknown
+function hcChooseDestinationPage({ url, configuredName, explicit = false, autoMatch = false, pages = null } = {}) {
+    if (!explicit && autoMatch && Array.isArray(pages)) {
+        const match = hcFindMatchingPageForUrl(url, pages);
+        if (match) return match.name;
+    }
+    if (typeof configuredName !== 'string' || configuredName === '') return null;
+    const expanded = hcExpandDomainPlaceholder(configuredName, url);
+    return expanded === '' ? null : expanded;
+}
+
+// Lets the service worker (an ES module) import this classic script, see
+// bg/page-routing.js. Pages load it with a <script> tag and use the names directly.
+globalThis.HydrusCompanionApiHelpers = Object.freeze({
+    HC_HYDRUS_PAGE_TYPES,
+    HC_HYDRUS_TARGETABLE_PAGE_TYPES,
+    HC_DOMAIN_PLACEHOLDER,
+    hcTrimApiUrl,
+    hcFlattenHydrusPages,
+    hcFilterTargetableHydrusPages,
+    hcFetchHydrusPages,
+    hcHostnameForUrl,
+    hcBaseDomainForHost,
+    hcHasDomainPlaceholder,
+    hcExpandDomainPlaceholder,
+    hcFindMatchingPageForUrl,
+    hcChooseDestinationPage
+});
