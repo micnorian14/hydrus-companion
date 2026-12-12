@@ -152,6 +152,36 @@ a:hover {
     color: var(--hc-text-muted);
 }
 
+/* Collapsible troubleshooting tip (options page) */
+.hc-tip {
+    margin: 6px 0 8px;
+    padding: 4px 10px;
+    background-color: var(--hc-surface-2);
+    color: var(--hc-text);
+    border: 1px solid var(--hc-border);
+    border-radius: 4px;
+    font-size: small;
+}
+
+.hc-tip > summary {
+    cursor: pointer;
+    color: var(--hc-text-muted);
+    font-weight: bold;
+}
+
+.hc-tip > summary:hover {
+    color: var(--hc-text);
+}
+
+.hc-tip[open] > summary {
+    margin-bottom: 4px;
+}
+
+.hc-tip p,
+.hc-tip ul {
+    margin: 4px 0;
+}
+
 .hc-helper-list {
     margin-top: 4px;
 }

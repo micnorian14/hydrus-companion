@@ -36,6 +36,8 @@
                 <li><b>Fetch open pages</b> button next to the default Hydrus page name, to pick one of the url downloader or watcher pages open in Hydrus (gallery downloader pages can't receive URLs through the Hydrus API, so they are not listed).</li>
                 <li>Domain based page routing: <code>%DOMAIN%</code> in the default page name or in target_page_name is replaced by the site of the URL being sent (e.g. <code>artsite.test</code>), and the optional <b>Auto-match open Hydrus pages by domain</b> setting sends URLs to an open url downloader or watcher page named after the site (e.g. "example" for sub.examplegallery.org), falling back to the default page.</li>
                 <li>The sequential image tagger can add extra tags to every file, with tag suggestions from Hydrus as you type.</li>
+                <li>Cloudflare 403 troubleshooting aids: manually sending cookies that include <code>cf_clearance</code> now adds a short User-Agent tip to the notification (option <b>Warn when sent cookies include Cloudflare cf_clearance</b>, on by default), the options page has a collapsible "Getting 403 errors after sending cookies?" guide, and the reference documents the fixes.</li>
+                <li>The set_user_agent action accepts <code>domain = "current_base"</code> to apply to the base domain of the current tab (sub.example.com becomes example.com). Both "current" and "current_base" now show an error instead of failing when the active tab is not an http(s) page. New installs get a popup button that resets the Hydrus user agent for the current site to default.</li>
             </ul>
             <h3>3.2</h3>
             <ul>

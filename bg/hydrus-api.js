@@ -30,6 +30,7 @@ import {
     withCurrentClientCredentials,
 } from './common.js';
 import { notify_error, notify_succ } from './notify.js';
+import { hcBaseDomainForHost } from './page-routing.js';
 
 export function setCurrentClient(curr_id, callback) {
     chrome.storage.local.get({
@@ -228,6 +229,32 @@ export function add_subscription(downloader, keywords, dataFromConfig, interval,
   });
 }
 
+// Domain a set_user_agent action applies to, from its "domain" property and the
+// URL of the active tab:
+//   missing, null or "all"  -> null (the global fallback user agent)
+//   "current"               -> hostname of the tab, e.g. sub.example.com
+//   "current_base"          -> base domain of the tab, e.g. example.com (IP addresses
+//                              and single-label hosts such as localhost stay as they are)
+//   any other string        -> that string, unchanged
+// -> undefined when it cannot be resolved (no http(s) tab URL for "current" /
+// "current_base", or a non-string / empty domain), so a failed lookup can never
+// silently turn into a global change.
+export function resolveUserAgentDomain(domainOption, tabUrl) {
+    if (domainOption === undefined || domainOption === null || domainOption === 'all') return null;
+    if (typeof domainOption !== 'string' || domainOption.trim() === '') return undefined;
+    if (domainOption !== 'current' && domainOption !== 'current_base') return domainOption;
+    let url;
+    try {
+        url = new URL(String(tabUrl));
+    } catch (e) {
+        return undefined;
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return undefined;
+    const host = url.hostname.toLowerCase().replace(/\.+$/, '');
+    if (host === '') return undefined;
+    return domainOption === 'current' ? host : hcBaseDomainForHost(host).domain;
+}
+
 export function set_user_agent(action) {
     chrome.tabs.query({
       active: true,
@@ -237,15 +264,11 @@ export function set_user_agent(action) {
         let user_agent = navigator.userAgent;
         if(action.hasOwnProperty('user_agent')) user_agent = action.user_agent;
         const hydrusDefault = "Mozilla/5.0 (compatible; Hydrus Client)";
-        let domain = null;
-        if(action.hasOwnProperty('domain')) {
-          if(action.domain === 'all') {
-            //default, null
-          } else if(action.domain === 'current') {
-            domain = (new URL(tabs[0].url)).hostname;
-          } else {
-            domain = action.domain;
-          }
+        const domain = resolveUserAgentDomain(action.domain, tabs && tabs[0] ? tabs[0].url : undefined);
+        if(domain === undefined) {
+            const needsTab = action.domain === 'current' || action.domain === 'current_base';
+            notify_error({}, 'ua_fail', 'Failed to set user agent', needsTab ? `Error: the domain "${action.domain}" needs an active tab with an http(s) page, but the current tab has none.` : 'Error: the domain property of this action is invalid.', '');
+            return;
         }
         if(user_agent.length === 0) user_agent = hydrusDefault;
         let ua_xhr = new FetchXMLHttpRequest();

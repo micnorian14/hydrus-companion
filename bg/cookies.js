@@ -29,6 +29,7 @@ import {
     DEFAULT_COOKIE_BLACKLIST,
     DEFAULT_COOKIE_WHITELIST,
     DEFAULT_PRIMARY_API,
+    DEFAULT_WARN_CLOUDFLARE_COOKIES,
     FetchXMLHttpRequest,
     apiErrorDetails,
     extension_prefix,
@@ -37,6 +38,30 @@ import {
     withCurrentClientCredentials,
 } from './common.js';
 import { notify_error, notify_succ } from './notify.js';
+
+// True when a cookie list contains Cloudflare's clearance cookie. Accepts the
+// [name, value, domain, path, expiration] arrays that send_cookies() receives as
+// well as chrome.cookies style { name } objects; the name match ignores case.
+export function hasCloudflareClearanceCookie(cookies) {
+    if (!Array.isArray(cookies)) return false;
+    return cookies.some(cookie => {
+        let name;
+        if (Array.isArray(cookie)) name = cookie[0];
+        else if (cookie && typeof cookie === 'object') name = cookie.name;
+        return typeof name === 'string' && name.trim().toLowerCase() === 'cf_clearance';
+    });
+}
+
+export const CLOUDFLARE_COOKIE_TIP = "Note: Cloudflare cf_clearance cookies can still return 403 if Hydrus's User-Agent/TLS conflicts with the site \u2014 see Options or Help for the per-domain User-Agent fix.";
+
+// Text of the "cookies sent" notification. The Cloudflare tip is only added for
+// Hydrus (hydownloader does not use Hydrus's User-Agent headers), when enabled
+// in the options and when the sent cookies include cf_clearance.
+export function cookieSendSuccessMessage(api, targetAppName, cookies, warnCloudflare) {
+    const message = `Cookies were successfully sent to ${targetAppName}.`;
+    if (api === 'hydrus' && warnCloudflare && hasCloudflareClearanceCookie(cookies)) return message + ' ' + CLOUDFLARE_COOKIE_TIP;
+    return message;
+}
 
 export function send_cookies(action, cookies, callback) {
     withCurrentClientCredentials(function(items) {
@@ -58,7 +83,16 @@ export function send_cookies(action, cookies, callback) {
         ck_xhr.onload = (e) => {
                 if (ck_xhr.status == 200) {
                     if(callback === undefined) {
-                        notify_succ(action, 'cookiesend_succ', `Cookies sent to ${targetAppName}`, `Cookies were successfully sent to ${targetAppName}.`, '');
+                        // Manual sends only (the automatic and preemptive senders pass a callback and never show the tip).
+                        if(api === "hydrus" && hasCloudflareClearanceCookie(cookies)) {
+                            hc_storage_get({
+                                WarnCloudflareCookies: DEFAULT_WARN_CLOUDFLARE_COOKIES
+                            }, function(warn_items) {
+                                notify_succ(action, 'cookiesend_succ', `Cookies sent to ${targetAppName}`, cookieSendSuccessMessage(api, targetAppName, cookies, warn_items.WarnCloudflareCookies), '');
+                            });
+                        } else {
+                            notify_succ(action, 'cookiesend_succ', `Cookies sent to ${targetAppName}`, cookieSendSuccessMessage(api, targetAppName, cookies, false), '');
+                        }
                     } else {
                         callback(true);
                     }

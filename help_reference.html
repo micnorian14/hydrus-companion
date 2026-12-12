@@ -402,7 +402,17 @@
             <h3>The switch_lookup_api action</h3>
             <p>Valid contexts for this action are hidden and popup. It may have shortcuts.</p>
             <h3>The set_user_agent action</h3>
-            <p>Valid contexts for this action are hidden and popup. It may have the <b>domain</b> string-valued property which determines where the new user agent will apply. If this is set to "all", then the action will set the global default/fallback user agent. If this is set to "current", then it will apply to the domain of the currently active tab. If set to anything else, it will use that value as the domain. This action may have the <b>user_agent</b> string-valued property which will be set as the Hydrus user agent when the action is activated. Set this to an empty string to make Hydrus reset its user agent to the default value. If this property is not present, the current browser user agent will be sent. It may have shortcuts.</p>
+            <p>Valid contexts for this action are hidden and popup. It may have the <b>domain</b> string-valued property which determines where the new user agent will apply. If this is set to "all", then the action will set the global default/fallback user agent. If this is set to "current", then it will apply to the full hostname of the currently active tab (e.g. sub.example.com). If this is set to "current_base", then it will apply to the base domain of the currently active tab: subdomains are stripped (sub.example.com becomes example.com, and a.b.example.co.uk becomes example.co.uk), while IP addresses and single-label hosts such as localhost are used as they are. If the active tab is not an http(s) page, "current" and "current_base" show an error notification instead of changing anything. If set to anything else, it will use that value as the domain. This action may have the <b>user_agent</b> string-valued property which will be set as the Hydrus user agent when the action is activated. Set this to an empty string to make Hydrus reset its user agent to the default value. If this property is not present, the current browser user agent will be sent. It may have shortcuts.</p>
+            <p>Example: reset the user agent Hydrus uses for the base domain of the current site to Hydrus' default:</p>
+            <pre>
+[reset_user_agent_current_site]
+title = "Reset Hydrus user agent for this site to default"
+action = "set_user_agent"
+contexts = ["popup"]
+domain = "current_base"
+user_agent = ""
+            </pre>
+            <p>This is also the fix for some Cloudflare 403 errors, see <b>Troubleshooting Cloudflare 403 errors</b> under the send_current_cookies action below.</p>
             <h3>The close_known_tabs action</h3>
             <p>Valid contexts for this action are hidden and popup. It may have shortcuts.</p>
             <p>This action may have the <b>all_windows</b> boolean property. If this is set to true, this action will apply to all browser windows instead of just the current one (defaults to false).</p>
@@ -419,6 +429,11 @@
             <h3>The send_current_cookies and send_all_cookies actions</h3>
             <p>Same contexts and properties can be used as with the get_current_cookies action, except the <b>display_only</b> property does not apply here. This action can also use the <b>notify</b>
             property as described above.</p>
+            <p><b>Troubleshooting Cloudflare 403 errors:</b> sending cookies does not change Hydrus's User-Agent or Python TLS fingerprint. If Hydrus still gets <code>403</code> errors from a Cloudflare-protected site after you have sent its cookies (including <code>cf_clearance</code>), the browser User-Agent combined with Python's TLS handshake is the likely cause. When the cookies you send include <code>cf_clearance</code>, a short tip is added to the notification; it can be turned off with the "Warn when sent cookies include Cloudflare cf_clearance" option.</p>
+            <ul>
+                <li><b>Fix 1 (per-domain default User-Agent):</b> some Cloudflare-protected sites allow Hydrus's default User-Agent (<code>Mozilla/5.0 (compatible; Hydrus Client)</code>) through while blocking browser User-Agents. Set it for that domain in Hydrus under <b>Network &rarr; Data &rarr; Manage HTTP headers</b>, or use a <b>set_user_agent</b> action with <b>domain</b> set to "current_base" (or "current") and <b>user_agent</b> set to an empty string.</li>
+                <li><b>Fix 2 (browser User-Agent + curl_cffi):</b> for sites that require a browser User-Agent together with <code>cf_clearance</code>, make Hydrus use the same User-Agent as your browser and check the <code>curl_cffi</code> setting in Hydrus under <b>File &rarr; Options &rarr; Connection</b>.</li>
+            </ul>
             <h3>The send_autocookies action</h3>
             <p>Valid contexts for this action are popup and hidden.</p>
             <h3>The add_subscription action</h3>

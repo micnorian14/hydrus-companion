@@ -376,6 +376,17 @@
             <label><input type="checkbox" id="AutoCookiesShutupAfterFailure">Shut up about failure to automatically send cookies after the first notification</label>
             <div style="font-size:x-small; font-weight:bold;">Do not spam 'failed to automatically send cookies' notifications after the first error. Useful if you don't have Hydrus running most of the time.
             </div>
+            <label><input type="checkbox" id="WarnCloudflareCookies">Warn when sent cookies include Cloudflare <code>cf_clearance</code> (User-Agent / 403 tip)</label>
+            <div style="font-size:x-small; font-weight:bold;">Adds a short tip to the notification when you manually send cookies to Hydrus (send_current_cookies / send_all_cookies). It is never shown for the automatic cookie sender.
+            </div>
+            <details class="hc-tip">
+                <summary>Getting 403 errors after sending cookies? (Cloudflare / User-Agent tip)</summary>
+                <p>Sending cookies does not change Hydrus's <code>User-Agent</code> or its Python TLS fingerprint. When Hydrus sends a browser <code>User-Agent</code> over Python's TLS handshake, Cloudflare-protected sites often return <code>403</code> even with a fresh <code>cf_clearance</code> cookie.</p>
+                <ul>
+                    <li><b>Fix 1 (per-domain default User-Agent):</b> some Cloudflare-protected sites allow Hydrus's default <code>User-Agent</code> (<code>Mozilla/5.0 (compatible; Hydrus Client)</code>) through while blocking browser User-Agents. Set it for that domain in Hydrus under <b>Network &rarr; Data &rarr; Manage HTTP headers</b>, or use a <code>set_user_agent</code> menu action with <code>domain = "current_base"</code> (or <code>"current"</code>) and <code>user_agent = ""</code>.</li>
+                    <li><b>Fix 2 (browser User-Agent + curl_cffi):</b> for sites that require a browser <code>User-Agent</code> together with <code>cf_clearance</code>, make Hydrus send the same User-Agent as your browser and check Hydrus's <code>curl_cffi</code> setting under <b>File &rarr; Options &rarr; Connection</b>.</li>
+                </ul>
+            </details>
             <br>
             <div>Cookie blacklist:</div>
             <textarea id="CookieBlacklist" rows="10" cols="80"></textarea>

@@ -77,6 +77,7 @@ const DEFAULT_INLINE_LOOKUP_CSS_HIGHLIGHT = '';
 const DEFAULT_INLINE_LOOKUP_CSS_ANCHOR = '';
 const DEFAULT_INLINE_LOOKUP_CSS_SUBSCRIBED = '';
 const DEFAULT_AUTOCOOKIES_SHUTUP = false;
+const DEFAULT_WARN_CLOUDFLARE_COOKIES = true;
 const DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER = true;
 const DEFAULT_SNOW = false;
 const DEFAULT_SAKURA = false;
@@ -290,6 +291,14 @@ const DEFAULT_MENU_CONFIG = JSON.stringify(
         "title": "Send cookies from this site to Hydrus",
         "action": "send_current_cookies",
         "contexts": ["popup"]
+    },
+    {
+        "id": "reset_user_agent_current_site",
+        "title": "Reset Hydrus user agent for this site to default",
+        "action": "set_user_agent",
+        "contexts": ["popup"],
+        "domain": "current_base",
+        "user_agent": ""
     }
     ], null, 2);
 const TAG_SHORTHAND_SEPARATOR = '---';
@@ -1144,6 +1153,7 @@ globalThis.HydrusCompanionCommon = Object.freeze({
     DEFAULT_INLINE_LOOKUP_CSS_ANCHOR,
     DEFAULT_INLINE_LOOKUP_CSS_SUBSCRIBED,
     DEFAULT_AUTOCOOKIES_SHUTUP,
+    DEFAULT_WARN_CLOUDFLARE_COOKIES,
     DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_TAGGER,
     DEFAULT_SNOW,
     DEFAULT_SAKURA,

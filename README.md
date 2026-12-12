@@ -20,9 +20,13 @@ themes carry over unchanged, alongside new quality-of-life features and under-th
 * **Live Hydrus tag autocomplete** — Tag prompts offer live autocomplete suggestions from your Hydrus client
   (`/add_tags/search_tags`) when the "search for files / tags" API permission is enabled, and fall back cleanly when it
   is not.
+* **Cloudflare 403 troubleshooting aids** — Manually sending cookies that include `cf_clearance` adds a short
+  User-Agent tip to the notification (can be turned off in Options), the Options page has a collapsible "Getting 403
+  errors after sending cookies?" guide, and the `set_user_agent` menu action accepts `domain = "current_base"` to
+  target the current site's base domain (for example `sub.example.com` becomes `example.com`).
 * **Modernized Manifest V3 internals** — Modular ES-module service worker (`bg/`), real request timeouts with surfaced
   Hydrus error details, `MutationObserver` + open Shadow DOM support for inline link/image badges (replacing polling),
-  HTTPS reverse image search links including Google Lens, and a 127-test unit suite (`npm test`) with ESLint 10.
+  HTTPS reverse image search links including Google Lens, and a 158-test unit suite (`npm test`) with ESLint 10.
 
 ## Core features
 
@@ -141,7 +145,7 @@ The extension has no build step: the repository folder is loaded unpacked direct
 ```bash
 npm install      # dev tools only (ESLint, jsdom)
 npm run lint     # ESLint 10: undefined variables, duplicate keys, unreachable code, bad imports, ...
-npm test         # 127 unit tests (Node's built-in test runner, no network access)
+npm test         # 158 unit tests (Node's built-in test runner, no network access)
 ```
 
 The service worker is a native ES module (`background.js` plus the modules in `bg/`). `common.js` is shared with the
