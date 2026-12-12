@@ -1433,24 +1433,36 @@ function open_links_action(a) {
     });
 }
 
-function withOffscreenDocument(callback) {
-  const path = 'offscreen.html';
-  const offscreenUrl = chrome.runtime.getURL(path);
-  chrome.runtime.getContexts({
+const OFFSCREEN_DOCUMENT_PATH = 'offscreen.html';
+let offscreen_document_creation = null; // shared in-flight createDocument() promise
+
+// Make sure exactly one offscreen document exists. Concurrent callers share the same
+// in-flight creation instead of racing (which made createDocument() throw
+// "Only a single offscreen document may be created").
+async function ensureOffscreenDocument() {
+  const offscreenUrl = chrome.runtime.getURL(OFFSCREEN_DOCUMENT_PATH);
+  const existingContexts = await chrome.runtime.getContexts({
     contextTypes: ['OFFSCREEN_DOCUMENT'],
     documentUrls: [offscreenUrl]
-  }, existingContexts => {
-      if (existingContexts.length > 0) {
-        callback();
-        return;
-      }
-      chrome.offscreen.createDocument({
-          url: path,
-          reasons: ['CLIPBOARD'],
-          justification: 'manifest v3 is retarded garbage, fuck you google',
-      }, () => {
-          callback();
-      });
+  });
+  if (existingContexts.length > 0) return;
+
+  if (!offscreen_document_creation) {
+    offscreen_document_creation = chrome.offscreen.createDocument({
+      url: OFFSCREEN_DOCUMENT_PATH,
+      reasons: ['CLIPBOARD', 'DOM_PARSER'],
+      justification: 'Copy text to the clipboard and parse HTML (lookup results, selected links), which a service worker cannot do.'
+    }).finally(() => {
+      offscreen_document_creation = null;
+    });
+  }
+  await offscreen_document_creation;
+}
+
+function withOffscreenDocument(callback) {
+  ensureOffscreenDocument().then(callback, error => {
+    console.log('Could not create offscreen document:', error);
+    callback(); // the document may still exist (e.g. created by a concurrent call)
   });
 }
 
@@ -1909,29 +1921,68 @@ function get_urls_from_data(action, source_data, callback) {
     }
 }
 
-function start_philomena_search(tabid, url) {
-    chrome.tabs.onUpdated.addListener(function(tabUpdatedId, changeInfo, tabUpdated) {
-        if (tabUpdatedId == tabid && changeInfo.status && changeInfo.status == 'complete') {
-            chrome.tabs.sendMessage(tabid, {
-                what: "doPhilomenaSearch",
-                url: url
-            });
-            chrome.tabs.onUpdated.removeListener(arguments.callee);
-        }
+// Pending Twibooru (Philomena) / kheina reverse searches: once the opened tab finishes
+// loading, the content script is asked to fill in and submit the search form.
+// Pending lookups are kept in memory for speed and mirrored to chrome.storage.session so
+// they survive the MV3 service worker being suspended while the tab loads.
+const PENDING_TAB_SEARCH_PREFIX = 'pendingTabSearch_';
+const pending_tab_searches = {};
+
+function queue_tab_search(tabid, what, url) {
+    if (tabid === undefined || tabid === null) return;
+    const entry = { what: what, url: url };
+    pending_tab_searches[tabid] = entry;
+    chrome.storage.session.set({ [PENDING_TAB_SEARCH_PREFIX + tabid]: entry }).catch(function(error) {
+        console.log(error);
     });
 }
 
-function start_kheina_search(tabid, url) {
-    chrome.tabs.onUpdated.addListener(function(tabUpdatedId, changeInfo, tabUpdated) {
-        if (tabUpdatedId == tabid && changeInfo.status && changeInfo.status == 'complete') {
-            chrome.tabs.sendMessage(tabid, {
-                what: "doKheinaSearch",
-                url: url
+function take_pending_tab_search(tabid) {
+    const key = PENDING_TAB_SEARCH_PREFIX + tabid;
+    const in_memory = pending_tab_searches[tabid];
+    delete pending_tab_searches[tabid];
+    return chrome.storage.session.get(key).then(function(stored) {
+        if (stored[key]) {
+            chrome.storage.session.remove(key).catch(function(error) {
+                console.log(error);
             });
-            chrome.tabs.onUpdated.removeListener(arguments.callee);
         }
+        return in_memory || stored[key];
+    }).catch(function(error) {
+        console.log(error);
+        return in_memory;
     });
 }
+
+function start_philomena_search(tabid, url) {
+    queue_tab_search(tabid, "doPhilomenaSearch", url);
+}
+
+function start_kheina_search(tabid, url) {
+    queue_tab_search(tabid, "doKheinaSearch", url);
+}
+
+// Registered synchronously at top level so it is active whenever the service worker wakes up.
+chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
+    if (changeInfo.status !== 'complete') return;
+    take_pending_tab_search(tabId).then(function(entry) {
+        if (!entry) return;
+        chrome.tabs.sendMessage(tabId, {
+            what: entry.what,
+            url: entry.url
+        }, function() {
+            if (chrome.runtime.lastError) {
+                console.log(chrome.runtime.lastError.message);
+            }
+        });
+    });
+});
+
+// Drop pending lookups for tabs closed before they finished loading.
+chrome.tabs.onRemoved.addListener(function(tabId) {
+    delete pending_tab_searches[tabId];
+    chrome.storage.session.remove(PENDING_TAB_SEARCH_PREFIX + tabId).catch(function() {});
+});
 
 var lookup_site_to_url_map = {
     iqdb: "http://iqdb.org/?url=%TARGET_URL%",
