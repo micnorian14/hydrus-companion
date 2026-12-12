@@ -277,6 +277,8 @@ hc_storage_get({
     SmolPopup: DEFAULT_SMOL_POPUP
 }, function(items) {
     if (items.SmolPopup) {
-        document.head.appendChild(elementFromStr("<style>body { width: 250px; } button { height: 40px; font-size: 1.0em; }</style>"));
+        // Sizes live in popup.css (body.smol-popup); buttons keep height: auto so
+        // two-line labels are not cut off.
+        document.body.classList.add('smol-popup');
     }
 });

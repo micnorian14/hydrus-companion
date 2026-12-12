@@ -8,11 +8,13 @@ import globals from 'globals';
 // Everything common.js declares at top level is a shared global for the
 // classic scripts that load it first (content script, popup/options/etc.).
 // Parse the names straight from the file so this list never goes stale.
-const commonSource = fs.readFileSync(new URL('./common.js', import.meta.url), 'utf8');
-const commonGlobals = Object.fromEntries(
-    [...commonSource.matchAll(/^(?:async\s+)?(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/gm)]
+// The same goes for the small shared page scripts loaded before the page scripts.
+const sharedScripts = ['common.js', 'ui-color-mode.js', 'hydrus-api-helpers.js', 'tag-autocomplete.js'];
+const commonGlobals = Object.fromEntries(sharedScripts.flatMap(file =>
+    [...fs.readFileSync(new URL('./' + file, import.meta.url), 'utf8')
+        .matchAll(/^(?:async\s+)?(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/gm)]
         .map(m => [m[1], 'readonly'])
-);
+));
 
 const bugRules = {
     'constructor-super': 'error',

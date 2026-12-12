@@ -26,7 +26,8 @@ const DEFAULT_CLIENT_IDS = '';
 const DEFAULT_CURRENT_CLIENT = '';
 const DEFAULT_HYDOWNLOADER_CURRENT_CLIENT = '';
 const DEFAULT_HYDOWNLOADER_CLIENT_IDS = '';
-const DEFAULT_COLOR_SCHEME = 'night';
+const DEFAULT_COLOR_SCHEME = 'night'; // theme ID (see theming.js); 'night' and 'default' follow the color mode
+const DEFAULT_UI_COLOR_MODE = 'dark'; // 'dark' (default) or 'light', see ui-color-mode.js
 const DEFAULT_AUTOCOOKIES = false;
 const DEFAULT_AUTOCOOKIES_DAYS = 7;
 const DEFAULT_RANDOM_THEME = '';
@@ -1092,6 +1093,7 @@ globalThis.HydrusCompanionCommon = Object.freeze({
     DEFAULT_HYDOWNLOADER_CURRENT_CLIENT,
     DEFAULT_HYDOWNLOADER_CLIENT_IDS,
     DEFAULT_COLOR_SCHEME,
+    DEFAULT_UI_COLOR_MODE,
     DEFAULT_AUTOCOOKIES,
     DEFAULT_AUTOCOOKIES_DAYS,
     DEFAULT_RANDOM_THEME,

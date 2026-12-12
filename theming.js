@@ -147,6 +147,7 @@ async function loadLive2dModel(path, width, height, scale, horizontalOffset, ver
 ready(function() {
 hc_storage_get({
     ColorScheme: DEFAULT_COLOR_SCHEME,
+    UIColorMode: DEFAULT_UI_COLOR_MODE,
     Snow: DEFAULT_SNOW,
     Sakura: DEFAULT_SAKURA,
     Live2DInteraction: DEFAULT_LIVE2D_INTERACTION,
@@ -218,24 +219,14 @@ hc_storage_get({
         elem.remove()
     });
 
-    if(theme == 'night') {
-        document.querySelectorAll("body, textarea, select, input").forEach( e =>
-            {
-                e.style.backgroundColor = "#343434";
-                e.style.color = "#c9c5bd";
-            }
-        );
-        document.querySelectorAll("a").forEach( e =>
-                {
-                    e.style.color = "#c9c5bd";
-                }
-        );
-        document.querySelectorAll("#main").forEach( e =>
-                {
-                    e.style.backgroundColor = "#2b2b2b";
-                    e.style.color = "#c9c5bd";
-                }
-        );
+    // Light or dark base palette (ui-color-mode.js / ui-theme.css). 'default' and
+    // 'night' follow the Color mode option; artwork themes keep the light base they
+    // were designed on.
+    document.documentElement.setAttribute('data-hc-theme', theme);
+    hcApplyUiColorMode(hcEffectiveUiColorMode(items.UIColorMode, theme), document, hcLocalStorage());
+
+    if(theme == 'default' || theme == 'night') {
+        // The base palette from ui-theme.css is the whole look of these themes.
     } else if(theme == 'l337 h4x0r') {
         document.querySelectorAll("body, #main").forEach( e =>
             {

@@ -1,0 +1,217 @@
+/*
+ * Hydrus Companion shared palette and base styles (popup, options, utilities, help).
+ *
+ * Dark is the default and is set right here on :root, so pages never flash white
+ * while scripts load. ui-color-mode.js switches to the light palette by setting
+ * data-color-scheme="light" on <html> when Light is chosen in the options.
+ *
+ * Selectors are kept at the lowest specificity on purpose (plain elements or
+ * :where()), so the artwork themes in themes/ (loaded later) always win.
+ * Variable names use an --hc- prefix to stay clear of the themes' own variables.
+ */
+
+:root {
+    color-scheme: dark;
+    --hc-page-bg: #181a1e;
+    --hc-surface: #23262b;
+    --hc-surface-2: #2c3036;
+    --hc-input-bg: #1d2024;
+    --hc-border: #3b4048;
+    --hc-text: #e4e6ea;
+    --hc-text-muted: #a9b0ba;
+    --hc-link: #8ab4f8;
+    --hc-link-hover: #b3cefb;
+    --hc-accent: #6ea8fe;
+    --hc-focus: #6ea8fe;
+    --hc-code-bg: #15171a;
+    --hc-code-text: #e8e2c8;
+    --hc-btn-bg: #3a3f47;
+    --hc-btn-text: #f1f3f5;
+    --hc-btn-border: #4a5059;
+    --hc-btn-hover-bg: #4a515b;
+    --hc-btn-hover-text: #ffffff;
+    --hc-popup-bg: #1f2125;
+    --hc-popup-btn-bg: #34383f;
+    --hc-popup-btn-text: #f1f3f5;
+    --hc-popup-btn-hover-bg: #e4e6ea;
+    --hc-popup-btn-hover-text: #23262b;
+    --hc-popup-btn-line: #8ab4f8;
+    --hc-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    --hc-ac-active: #34506f;
+}
+
+:root[data-color-scheme="light"] {
+    color-scheme: light;
+    --hc-page-bg: #d9dce1;
+    --hc-surface: #ffffff;
+    --hc-surface-2: #f2f4f7;
+    --hc-input-bg: #ffffff;
+    --hc-border: #c5cad2;
+    --hc-text: #24282e;
+    --hc-text-muted: #59616c;
+    --hc-link: #1b55c0;
+    --hc-link-hover: #0f3d91;
+    --hc-accent: #2563d8;
+    --hc-focus: #2563d8;
+    --hc-code-bg: #f1f3f6;
+    --hc-code-text: #24282e;
+    --hc-btn-bg: #eef0f3;
+    --hc-btn-text: #24282e;
+    --hc-btn-border: #b9bfc8;
+    --hc-btn-hover-bg: #dde1e7;
+    --hc-btn-hover-text: #111418;
+    --hc-popup-bg: #f6f6f6;
+    --hc-popup-btn-bg: #434343;
+    --hc-popup-btn-text: #ffffff;
+    --hc-popup-btn-hover-bg: #ffffff;
+    --hc-popup-btn-hover-text: #434343;
+    --hc-popup-btn-line: #434343;
+    --hc-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    --hc-ac-active: #dbe7fb;
+}
+
+body {
+    color: var(--hc-text);
+}
+
+a {
+    color: var(--hc-link);
+}
+
+a:hover {
+    color: var(--hc-link-hover);
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select) {
+    background-color: var(--hc-input-bg);
+    color: var(--hc-text);
+    border: 1px solid var(--hc-border);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font: inherit;
+    font-size: 0.95em;
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+:where(textarea) {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    font-size: 0.9em;
+    line-height: 1.4;
+}
+
+:where(input, textarea, select, button):focus-visible {
+    outline: 2px solid var(--hc-focus);
+    outline-offset: 1px;
+}
+
+:where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+    accent-color: var(--hc-accent);
+}
+
+:where(pre, code) {
+    background-color: var(--hc-code-bg);
+    color: var(--hc-code-text);
+    border: 1px solid var(--hc-border);
+    border-radius: 4px;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    font-size: 0.9em;
+}
+
+:where(code) {
+    padding: 0 4px;
+}
+
+:where(pre) {
+    padding: 8px 10px;
+    overflow-x: auto;
+    line-height: 1.4;
+}
+
+:where(pre code) {
+    border: none;
+    padding: 0;
+    background: none;
+}
+
+:where(hr) {
+    border: none;
+    border-top: 1px solid var(--hc-border);
+}
+
+/* Small status / hint text next to helper buttons */
+.hc-status {
+    font-size: x-small;
+    font-weight: bold;
+    color: var(--hc-text-muted);
+}
+
+.hc-note {
+    font-size: x-small;
+    font-weight: bold;
+    color: var(--hc-text-muted);
+}
+
+.hc-helper-list {
+    margin-top: 4px;
+}
+
+.hc-helper-list table {
+    width: 100%;
+    font-size: small;
+}
+
+/* Tag autocomplete (tag-autocomplete.js) */
+.hc-ac-wrapper {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+}
+
+.hc-ac-list {
+    position: absolute;
+    z-index: 100000;
+    left: 0;
+    top: 100%;
+    min-width: 100%;
+    max-width: 480px;
+    max-height: 260px;
+    overflow-y: auto;
+    margin: 2px 0 0;
+    padding: 2px 0;
+    list-style: none;
+    background-color: var(--hc-surface);
+    color: var(--hc-text);
+    border: 1px solid var(--hc-border);
+    border-radius: 4px;
+    box-shadow: var(--hc-shadow);
+    box-sizing: border-box;
+    text-align: left;
+}
+
+.hc-ac-list[hidden] {
+    display: none;
+}
+
+.hc-ac-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.hc-ac-list li.hc-ac-active {
+    background-color: var(--hc-ac-active);
+}
+
+.hc-ac-tag {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hc-ac-count {
+    color: var(--hc-text-muted);
+    font-variant-numeric: tabular-nums;
+}

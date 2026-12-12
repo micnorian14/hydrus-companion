@@ -7,115 +7,11 @@
 -->
 <head>
     <meta charset="utf-8">
+    <meta name="color-scheme" content="dark">
+    <script src="ui-color-mode.js"></script>
     <link rel="stylesheet" type="text/css" href="global.css" />
-    <style>
-        body {
-            width: 300px;
-            padding: 0px;
-            margin: 1px;
-            background-color: #F6F6F6;
-            overflow-x: hidden;
-            overflow-y: auto;
-            box-sizing: content-box;
-            max-height: 600px;
-            padding-right: 0;
-            scrollbar-gutter: stable;
-        }
-
-        #buttons {
-            text-align: center;
-        }
-
-        #title,
-        #clientTitle,
-        #hydClientTitle,
-        #currTabTitle {
-            text-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 16px;
-            z-index: 10000;
-        }
-
-        #currTabTitle,
-        #hydClientTitle,
-        #clientTitle {
-            font-size: 14px;
-        }
-
-        button {
-            font-size: 1.5em;
-        }
-
-        button {
-            width: 100%;
-            background: #434343;
-            color: #fff;
-            border: none;
-            position: relative;
-            height: max(0px, calc(60px - 1em));
-            padding: 0.5em 2em;
-            cursor: pointer;
-            outline: none;
-            overflow-wrap: normal;
-        }
-
-        button:hover {
-            background: #fff;
-            color: #434343;
-            transition: 800ms ease all;
-        }
-
-        button:before,
-        button:after {
-            content: '';
-            position: absolute;
-            top: 0;
-            right: 0;
-            height: 2px;
-            width: 0;
-            background: #434343;
-            transition: 400ms ease all;
-        }
-
-        button:after {
-            right: inherit;
-            top: inherit;
-            left: 0;
-            bottom: 0;
-        }
-
-        button:hover:before,
-        button:hover:after {
-            width: 100%;
-            transition: 800ms ease all;
-        }
-
-        button {
-            margin-bottom: 1px;
-        }
-
-        #tabinfo,
-        #currentClient,
-        #hydCurrentClient {
-            text-align: center;
-            margin-bottom: 6px;
-            z-index: 10000;
-        }
-        #middleclicktext {
-            font-size: x-small;
-            text-align: center;
-        }
-
-        #hydl_subscription_buttons {
-            white-space: nowrap;
-        }
-        #L2dCanvas {
-            display:none;
-        }
-    </style>
+    <link rel="stylesheet" type="text/css" href="ui-theme.css" />
+    <link rel="stylesheet" type="text/css" href="popup.css" />
 </head>
 
 <body class="popup">
@@ -141,11 +37,11 @@
     </div>
     <div id="buttons">
     </div>
-    <table style="width:100%;font-weight:bold;font-size:x-small;">
+    <table id="footer-links">
         <tr>
-            <td align="center" width=33%><a target="_new" class="close-window-action" href="utilities.html" style="color:black;">Utilities</a></td>
-            <td align="center" width=34%><a target="_new" class="close-window-action" href="options.html" style="color:black;">Options</a></td>
-            <td align="center" width=33%><a target="_new" class="close-window-action" href="help_basic.html" style="color:black;">Help</a></td>
+            <td align="center" width=33%><a target="_new" class="close-window-action" href="utilities.html">Utilities</a></td>
+            <td align="center" width=34%><a target="_new" class="close-window-action" href="options.html">Options</a></td>
+            <td align="center" width=33%><a target="_new" class="close-window-action" href="help_basic.html">Help</a></td>
         </tr>
     </table>
 

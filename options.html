@@ -4,7 +4,10 @@
 <head>
     <title>Hydrus Companion Options</title>
     <meta charset="utf-8">
+    <meta name="color-scheme" content="dark">
+    <script src="ui-color-mode.js"></script>
     <link rel="stylesheet" type="text/css" href="global.css" />
+    <link rel="stylesheet" type="text/css" href="ui-theme.css" />
     <link rel="stylesheet" type="text/css" href="options_and_help_page.css" />
 </head>
 
@@ -37,6 +40,10 @@
             <br>
             <label>API URL (with port): <input type="text" id="APIURL" style="width:100%"></label>
             <br>
+            <br>
+            <button type="button" id="RequestHydrusApiKey">Request new API key</button>
+            <span id="RequestHydrusApiKeyStatus" class="hc-status" role="status"></span>
+            <div class="hc-note">Optional helper that asks Hydrus for a new key with everything Hydrus Companion needs (import and edit URLs, import files, edit file tags, search and fetch files, manage pages, manage cookies and headers). First open <i>services &rarr; review services &rarr; client api &rarr; add &rarr; from api request</i> in Hydrus and leave that dialog open (Hydrus only accepts the request while it is open), make sure the API URL above is correct, then click the button. The new key is put into the API access key field (for the current client if you use several); approve the request in the Hydrus dialog, then save settings here.</div>
             <br>
             <label>Client IDs: <input type="text" id="ClientIDs" style="width:100%"> <a href="help_advanced.html#multipleclients">[Help]</a></label>
             <br>
@@ -273,6 +280,13 @@
             <br>
             <br>
             <div class="smalltitle"><b>Appearance</b></div><br>
+            <label>Color mode:
+            <select id="UIColorMode">
+                <option value="dark">Dark (default)</option>
+                <option value="light">Light</option>
+            </select></label>
+            <div class="hc-note">Applies to the popup and all Hydrus Companion pages with the Default and Night themes (artwork themes keep their own look). Dark pages are marked as natively dark, so extensions like Dark Reader leave them alone.</div>
+            <br>
             <label>Theme:
             <select id="ColorScheme">
                 <option value="abercrombielive2d">Abercrombie Live2D (ID: abercrombielive2d)</option>
@@ -286,7 +300,7 @@
                 <option value="cheshirelive2d">Cheshire Live2D (ID: cheshirelive2d)</option>
                 <option value="crow">Crow (ID: crow)</option>
                 <option value="enterprise">Enterprise (ID: enterprise)</option>
-                <option value="default">Default (ID: default)</option>
+                <option value="default">Default, follows the color mode (ID: default)</option>
                 <option value="facebook">Facebook (ID: facebook)</option>
                 <option value="gacchi">Gacchi (ID: gacchi)</option>
                 <option value="geocities">GeoCities (ID: geocities)</option>
@@ -306,7 +320,7 @@
                 <option value="lindomptable">L'Indomptable (ID: lindomptable)</option>
                 <option value="unicornlive2d">Unicorn Live2D (ID: unicornlive2d)</option>
                 <option value="mouse">Mouse (ID: mouse)</option>
-                <option value="night">Night (ID: night)</option>
+                <option value="night">Night, same as Default (ID: night)</option>
                 <option value="northcarolinalive2d">North Carolina Live2D (ID: northcarolinalive2d)</option>
                 <option value="poi">Poi (ID: poi)</option>
                 <option value="pout">Pout (ID: pout)</option>
@@ -415,7 +429,12 @@
             <br>
             <div style="font-size:x-small; font-weight:bold;">Format: tag service - tag pairs, separated by the tag input separator (set above). Example: my tags,tag,my tags,another tag,custom tag service,tag
             </div><br>
-            <label>Default Hydrus page name to send content to: <input type="text" id="DefaultPage"></label>
+            <label>Default Hydrus page name to send content to: <input type="text" id="DefaultPage" list="HydrusPageNames"></label>
+            <datalist id="HydrusPageNames"></datalist>
+            <button type="button" id="FetchHydrusPages">Fetch open pages</button>
+            <span id="FetchHydrusPagesStatus" class="hc-status" role="status"></span>
+            <div class="hc-note">Optional helper: lists the downloader pages (url downloader, watcher and gallery downloader pages) open in Hydrus right now, so you can pick one instead of typing its name. Needs the "manage pages" permission. Page names also work for target_page_name in the menu configuration. If no page with the name is open, Hydrus creates one. Remember to save settings afterwards.</div>
+            <div id="HydrusPagesList" class="hc-helper-list" style="display:none;"></div>
             <br><br>
             <button id="save">Save settings</button>
             <button id="test">Test API access</button>
@@ -435,6 +454,7 @@
         <div id="right">
         </div>
     </div>
+    <script src="hydrus-api-helpers.js"></script>
     <script src="options.js"></script>
 </body>
 

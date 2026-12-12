@@ -132,12 +132,12 @@ function hasTagServiceWithNameAndCurrentStorageTags(tags_obj, tag_service, servi
   return !!(entry && entry.storage_tags && entry.storage_tags.hasOwnProperty("0"));
 }
 
-function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, remove_num, remove_nonnum, apiurl, apikey, timeout, new_tag, serviceKeyMappings) {
+function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, is_remote_service, namespace, remove_num, remove_nonnum, apiurl, apikey, timeout, new_tag, serviceKeyMappings, keep_tags = []) {
     if (file_metadata && file_metadata.hasOwnProperty("tags") && hasTagServiceWithNameAndCurrentStorageTags(file_metadata.tags, tag_service, serviceKeyMappings))
     {
         let tags = findTagServiceEntry(file_metadata.tags, tag_service, serviceKeyMappings).storage_tags["0"];
         for (var i = 0; i < tags.length; ++i) {
-            if (tags[i] != new_tag) {
+            if (tags[i] != new_tag && !keep_tags.includes(tags[i])) {
                 let unnamespaced_numeric = namespace == "" && RegExp("^[0-9]+$").test(tags[i]);
                 let namespaced_numeric = namespace != "" && RegExp("^" + escapeRegExp(namespace) + ":[0-9]+$").test(tags[i]);
                 let namespaced_nonnumeric = namespace != "" && !namespaced_numeric && RegExp("^" + escapeRegExp(namespace) + ":.*$").test(tags[i]);
@@ -163,6 +163,16 @@ function remove_tags_from_file_service_if_needed(file_metadata, hash, tag_servic
     }
 }
 
+// "series:example, Chapter:1" -> ["series:example", "chapter:1"] (Hydrus stores tags lowercase).
+function parseSeqTaggerExtraTags(text) {
+    const tags = [];
+    for (const part of String(text || '').split(',')) {
+        const tag = part.trim().toLowerCase();
+        if (tag && !tags.includes(tag)) tags.push(tag);
+    }
+    return tags;
+}
+
 //Loosely based on a Python script by Koto, thanks!
 function do_seq_tagging() {
     hashProgressAll = 0;
@@ -175,13 +185,16 @@ function do_seq_tagging() {
         var start = document.getElementById("HashStart").value;
         var hashes = document.getElementById("Hashes").value.replace(/^sha256:/gm,"").split("\n");
         var namespace = document.getElementById("HashNamespace").value.trim();
+        // Optional extra tags added to every file; never removed by the replace options.
+        var extra_tags = parseSeqTaggerExtraTags(document.getElementById("HashExtraTags").value);
         hc_storage_set({
             SeqTReplaceExisting: replace_existing,
             SeqTReplaceExistingNonNumeric: replace_existing_non_numeric,
             SeqTLocalTagServices: document.getElementById("HashLocalTagservices").value,
             SeqTRemoteTagServices: document.getElementById("HashRemoteTagservices").value,
             SeqTStart: start,
-            SeqTNamespace: namespace
+            SeqTNamespace: namespace,
+            SeqTExtraTags: document.getElementById("HashExtraTags").value
         });
         for (var i = 0; i < hashes.length; ++i) {
             var hash = hashes[i].trim();
@@ -203,12 +216,12 @@ function do_seq_tagging() {
                             for (var j = 0; j < local_tag_services.length; ++j) {
                                 var tag_service = local_tag_services[j].trim();
                                 if (tag_service == "") continue;
-                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag, items.ServiceKeyMappings);
+                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag, items.ServiceKeyMappings, extra_tags);
                             }
                             for (j = 0; j < remote_tag_services.length; ++j) {
                                 tag_service = remote_tag_services[j].trim();
                                 if (tag_service == "") continue;
-                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag, items.ServiceKeyMappings);
+                                remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag, items.ServiceKeyMappings, extra_tags);
                             }
                         });
                 }
@@ -217,38 +230,42 @@ function do_seq_tagging() {
             for (var j = 0; j < local_tag_services.length; ++j) {
                 var tag_service = local_tag_services[j].trim();
                 if (tag_service == "") continue;
-                hashOperationStarted();
-                chrome.runtime.sendMessage({
-                    what: "addTagToService",
-                    tag: new_tag,
-                    remote_service: false,
-                    hash: hash,
-                    apiurl: items.APIURL,
-                    apikey: items.APIKey,
-                    tag_service: tag_service,
-                    timeout: items.NetworkTimeout,
-                    serviceKeyMappings: items.ServiceKeyMappings
-                }, function(res) {
-                    hashOperationDone();
-                });
+                for (const tag_to_add of [new_tag].concat(extra_tags)) {
+                    hashOperationStarted();
+                    chrome.runtime.sendMessage({
+                        what: "addTagToService",
+                        tag: tag_to_add,
+                        remote_service: false,
+                        hash: hash,
+                        apiurl: items.APIURL,
+                        apikey: items.APIKey,
+                        tag_service: tag_service,
+                        timeout: items.NetworkTimeout,
+                        serviceKeyMappings: items.ServiceKeyMappings
+                    }, function(res) {
+                        hashOperationDone();
+                    });
+                }
             }
             for (j = 0; j < remote_tag_services.length; ++j) {
                 tag_service = remote_tag_services[j].trim();
                 if (tag_service == "") continue;
-                hashOperationStarted();
-                chrome.runtime.sendMessage({
-                    what: "addTagToService",
-                    tag: new_tag,
-                    remote_service: true,
-                    hash: hash,
-                    apiurl: items.APIURL,
-                    apikey: items.APIKey,
-                    tag_service: tag_service,
-                    timeout: items.NetworkTimeout,
-                    serviceKeyMappings: items.ServiceKeyMappings
-                }, function(res) {
-                    hashOperationDone();
-                });
+                for (const tag_to_add of [new_tag].concat(extra_tags)) {
+                    hashOperationStarted();
+                    chrome.runtime.sendMessage({
+                        what: "addTagToService",
+                        tag: tag_to_add,
+                        remote_service: true,
+                        hash: hash,
+                        apiurl: items.APIURL,
+                        apikey: items.APIKey,
+                        tag_service: tag_service,
+                        timeout: items.NetworkTimeout,
+                        serviceKeyMappings: items.ServiceKeyMappings
+                    }, function(res) {
+                        hashOperationDone();
+                    });
+                }
 
             }
             start++;
@@ -291,7 +308,8 @@ hc_storage_get({SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_
             SeqTLocalTagServices: "my tags",
             SeqTRemoteTagServices: "",
             SeqTStart: 1,
-            SeqTNamespace: "page"
+            SeqTNamespace: "page",
+            SeqTExtraTags: ""
         }, (taggerSettings) => {
             document.getElementById("HashReplaceExisting").checked = taggerSettings.SeqTReplaceExisting;
             document.getElementById("HashReplaceExistingNonNumeric").checked = taggerSettings.SeqTReplaceExistingNonNumeric;
@@ -299,6 +317,39 @@ hc_storage_get({SaveValuesInSequentialTagger: DEFAULT_SAVE_VALUES_IN_SEQUENTIAL_
             document.getElementById("HashRemoteTagservices").value = taggerSettings.SeqTRemoteTagServices;
             document.getElementById("HashStart").value = taggerSettings.SeqTStart;
             document.getElementById("HashNamespace").value = taggerSettings.SeqTNamespace;
+            document.getElementById("HashExtraTags").value = taggerSettings.SeqTExtraTags;
         });
     }
+});
+
+// Tag autocomplete for the extra tags field (/add_tags/search_tags). Optional: if
+// Hydrus is unreachable or the key lacks the permission, no suggestions are shown.
+let seqTagAutocompleteDisabled = false;
+let seqTagCredentialsPromise = null;
+
+function seqTagCredentials() {
+    if (!seqTagCredentialsPromise) {
+        seqTagCredentialsPromise = new Promise(resolve => withCurrentClientCredentials(resolve));
+    }
+    return seqTagCredentialsPromise;
+}
+
+async function fetchSeqTagSuggestions(query) {
+    if (seqTagAutocompleteDisabled) return [];
+    const items = await seqTagCredentials();
+    const firstLocalService = document.getElementById('HashLocalTagservices').value.split(',')[0];
+    const result = await hcSearchHydrusTags(items.APIURL, items.APIKey, query, {
+        tagServiceKey: hcTagServiceKeyForName(items.ServiceKeyMappings, firstLocalService),
+        limit: 15
+    });
+    if (!result.ok) {
+        if (result.permissionDenied) seqTagAutocompleteDisabled = true;
+        return [];
+    }
+    return result.tags;
+}
+
+hcAttachTagAutocomplete(document.getElementById('HashExtraTags'), {
+    fetchTags: fetchSeqTagSuggestions,
+    delay: 220
 });

@@ -809,6 +809,7 @@ function save_options() {
                 ApiCredAutofill: document.getElementById('ApiCredAutofill').checked,
                 ExtensionBadgeColor: document.getElementById('ExtensionBadgeColor').value,
                 ColorScheme: document.getElementById("ColorScheme").value,
+                UIColorMode: hcNormalizeUiColorMode(document.getElementById('UIColorMode').value),
                 CookieBlacklist: document.getElementById('CookieBlacklist').value,
                 CookieWhitelist: document.getElementById('CookieWhitelist').value,
                 AutoCookies: document.getElementById('AutoCookies').checked,
@@ -878,6 +879,11 @@ function save_options() {
                                 recreate_menus();
                             }
                         });
+                        // Show the saved color mode right away on this page.
+                        hcApplyUiColorMode(hcEffectiveUiColorMode(
+                            document.getElementById('UIColorMode').value,
+                            document.documentElement.getAttribute('data-hc-theme') || document.getElementById('ColorScheme').value
+                        ), document, hcLocalStorage());
                         status.textContent = 'Settings saved successfully!';
                         setTimeout(function() {
                             status.textContent = '';
@@ -952,6 +958,7 @@ let opts = {
             ApiCredAutofill: DEFAULT_API_CRED_AUTOFILL,
             ExtensionBadgeColor: DEFAULT_EXTENSION_BADGE_COLOR,
             ColorScheme: DEFAULT_COLOR_SCHEME,
+            UIColorMode: DEFAULT_UI_COLOR_MODE,
             CookieBlacklist: DEFAULT_COOKIE_BLACKLIST,
             CookieWhitelist: DEFAULT_COOKIE_WHITELIST,
             AutoCookies: DEFAULT_AUTOCOOKIES,
@@ -1094,6 +1101,7 @@ function restore_options(items) {
             document.getElementById('DoNotSyncCurrentClient').checked = items.DoNotSyncCurrentClient;
             document.getElementById('ExtensionBadgeColor').value = items.ExtensionBadgeColor;
             document.getElementById('ColorScheme').value = items.ColorScheme;
+            document.getElementById('UIColorMode').value = hcNormalizeUiColorMode(items.UIColorMode);
             document.getElementById('AutoCookies').checked = items.AutoCookies;
             document.getElementById('AutoCookiesDays').value = items.AutoCookiesDays;
             document.getElementById('AutoCookiesDomains').value = items.AutoCookiesDomains;
@@ -1334,7 +1342,7 @@ function getFormClientCredentials() {
     if (curr_client === '' || idx < 0) idx = 0;
     let apiurl = api_urls[idx] || '';
     while (apiurl.slice(-1) === '/') apiurl = apiurl.slice(0, -1);
-    return { apiurl: apiurl, apikey: api_keys[idx] || '' };
+    return { apiurl: apiurl, apikey: api_keys[idx] || '', idx: idx, clientId: client_ids[idx] || '' };
 }
 
 // Normalize a /get_services response into [{key, name, type, type_pretty}].
@@ -1518,8 +1526,126 @@ async function fetchHydrusServices() {
     }
 }
 
+// ---------------------------------------------------------------------------
+// "Request new API key" (/request_new_permissions), see hydrus-api-helpers.js
+// ---------------------------------------------------------------------------
+
+async function requestHydrusApiKey() {
+    const status = document.getElementById('RequestHydrusApiKeyStatus');
+    const button = document.getElementById('RequestHydrusApiKey');
+    const creds = getFormClientCredentials();
+    if (!creds.apiurl) {
+        status.textContent = 'Set the API URL above first.';
+        return;
+    }
+    button.disabled = true;
+    status.textContent = 'Asking Hydrus for a new key (the "from api request" dialog must be open in Hydrus)...';
+    try {
+        const result = await hcRequestNewHydrusApiKey(creds.apiurl);
+        if (!result.ok) {
+            status.textContent = result.message;
+            return;
+        }
+        const keyField = document.getElementById('APIKey');
+        keyField.value = hcReplaceListEntry(keyField.value, creds.idx, result.accessKey);
+        status.textContent = 'Got a new key from Hydrus and put it in the API access key field' +
+            (creds.clientId ? ' (client "' + creds.clientId + '")' : '') +
+            '. Now approve the request in the Hydrus dialog (check the permissions and apply), then click Save settings below.';
+    } catch (error) {
+        status.textContent = 'Error while requesting a new API key: ' + (error && error.message ? error.message : error);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// "Fetch open pages" (/manage_pages/get_pages) for the default target page
+// ---------------------------------------------------------------------------
+
+function setDefaultPageName(name, status) {
+    document.getElementById('DefaultPage').value = name;
+    status.textContent = 'Default page set to "' + name + '". Save settings to keep it.';
+}
+
+function copyPageName(name, status) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(name).then(
+            () => { status.textContent = 'Copied "' + name + '" to the clipboard.'; },
+            () => { status.textContent = 'Could not access the clipboard.'; });
+    } else {
+        status.textContent = 'Could not access the clipboard.';
+    }
+}
+
+function renderHydrusPages(pages, status) {
+    const container = document.getElementById('HydrusPagesList');
+    const datalist = document.getElementById('HydrusPageNames');
+    container.replaceChildren();
+    datalist.replaceChildren();
+    for (const name of hcUniqueHydrusPageNames(pages)) {
+        const option = document.createElement('option');
+        option.value = name;
+        datalist.appendChild(option);
+    }
+    container.style.display = 'block';
+    const table = document.createElement('table');
+    const header = table.insertRow();
+    for (const h of ['Page name', 'Type', 'Location', '']) {
+        const th = document.createElement('th');
+        th.textContent = h;
+        th.style.textAlign = 'left';
+        header.appendChild(th);
+    }
+    for (const page of pages) {
+        const row = table.insertRow();
+        row.insertCell().textContent = page.name + (page.selected ? ' (in view)' : '');
+        row.insertCell().textContent = page.typeLabel;
+        row.insertCell().textContent = page.path.length ? page.path.join(' › ') : 'top level';
+        const actions = row.insertCell();
+        actions.style.whiteSpace = 'nowrap';
+        const useBtn = document.createElement('button');
+        useBtn.type = 'button';
+        useBtn.textContent = 'Set as default';
+        useBtn.addEventListener('click', () => setDefaultPageName(page.name, status));
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = 'Copy name';
+        copyBtn.addEventListener('click', () => copyPageName(page.name, status));
+        actions.append(useBtn, copyBtn);
+    }
+    container.appendChild(table);
+}
+
+async function fetchHydrusPages() {
+    const status = document.getElementById('FetchHydrusPagesStatus');
+    const button = document.getElementById('FetchHydrusPages');
+    const creds = getFormClientCredentials();
+    button.disabled = true;
+    status.textContent = 'Querying Hydrus...';
+    try {
+        const result = await hcFetchHydrusPages(creds.apiurl, creds.apikey);
+        if (!result.ok) {
+            status.textContent = result.message;
+            return;
+        }
+        if (result.targetable.length === 0) {
+            document.getElementById('HydrusPagesList').style.display = 'none';
+            status.textContent = 'No downloader pages are open in Hydrus (' + result.pages.length + ' other page(s)). Type a name instead; Hydrus creates the page when content is first sent to it.';
+            return;
+        }
+        renderHydrusPages(result.targetable, status);
+        status.textContent = 'Found ' + result.targetable.length + ' downloader page(s).';
+    } catch (error) {
+        status.textContent = 'Error while reading pages from Hydrus: ' + (error && error.message ? error.message : error);
+    } finally {
+        button.disabled = false;
+    }
+}
+
 updateFreeSpaceText();
 document.addEventListener('DOMContentLoaded', restore_options_from_config);
+document.getElementById('RequestHydrusApiKey').addEventListener('click', requestHydrusApiKey);
+document.getElementById('FetchHydrusPages').addEventListener('click', fetchHydrusPages);
 document.getElementById('FetchHydrusServices').addEventListener('click', fetchHydrusServices);
 document.getElementById('save').addEventListener('click', save_options);
 document.getElementById('test').addEventListener('click', test_access);
