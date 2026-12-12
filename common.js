@@ -850,10 +850,30 @@ function get_random_id(disable) {
     return Math.random().toString(36);
 }
 
+let _recreateMenusInFlight = false;
+let _recreateMenusPending = false;
+
 function recreate_menus() {
-    chrome.contextMenus.removeAll(function() {
-        getMultiItemConfig(function(MenuConfigRaw) {
-            var menuConfig = JSON.parse(MenuConfigRaw);
+    if (_recreateMenusInFlight) {
+        _recreateMenusPending = true;
+        return;
+    }
+    _recreateMenusInFlight = true;
+    _recreateMenusPending = false;
+    getMultiItemConfig(function(MenuConfigRaw) {
+        let menuConfig = [];
+        try {
+            menuConfig = JSON.parse(MenuConfigRaw);
+        } catch (err) {
+            console.error("Failed to parse menu config:", err);
+            _recreateMenusInFlight = false;
+            if (_recreateMenusPending) recreate_menus();
+            return;
+        }
+        chrome.contextMenus.removeAll(function() {
+            if (chrome.runtime.lastError) {
+                console.warn("contextMenus.removeAll error:", chrome.runtime.lastError.message);
+            }
             for (var i = 0; i < menuConfig.length; i++) {
                 if (isMenuDisabled(menuConfig[i]) || isMenuHidden(menuConfig[i])) continue;
                 const is_separator = menuConfig[i]['action'] == 'separator';
@@ -862,19 +882,27 @@ function recreate_menus() {
                     "contexts": intersection,
                     "id": menuConfig[i]['id']
                 };
-                if(is_separator) {
+                if (is_separator) {
                     menuData["type"] = "separator";
                 } else {
                     menuData["title"] = menuConfig[i]['title'];
                 }
-                if(menuConfig[i].hasOwnProperty("parent_id")) {
+                if (menuConfig[i].hasOwnProperty("parent_id")) {
                     menuData["parentId"] = menuConfig[i]['parent_id'];
                 }
                 if (intersection.length > 0) {
-                    chrome.contextMenus.create(menuData);
+                    chrome.contextMenus.create(menuData, function() {
+                        if (chrome.runtime.lastError) {
+                            console.warn("contextMenus.create error:", chrome.runtime.lastError.message);
+                        }
+                    });
                 }
             }
-        })
+            _recreateMenusInFlight = false;
+            if (_recreateMenusPending) {
+                recreate_menus();
+            }
+        });
     });
 }
 

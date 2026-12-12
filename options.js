@@ -873,7 +873,11 @@ function save_options() {
                 }, function() {
                     let final_callback = function() {
                         menu_error("");
-                        recreate_menus();
+                        chrome.runtime.sendMessage({ what: "recreateMenus" }, function() {
+                            if (chrome.runtime.lastError) {
+                                recreate_menus();
+                            }
+                        });
                         status.textContent = 'Settings saved successfully!';
                         setTimeout(function() {
                             status.textContent = '';

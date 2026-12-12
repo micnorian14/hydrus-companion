@@ -727,6 +727,10 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (chrome.runtime.lastError) {
         console.log(chrome.runtime.lastError.message);
     }
+    if (request.what == "recreateMenus") {
+        recreate_menus();
+        return;
+    }
     if (request.what == "popupButtonClicked") {
         chrome.tabs.query({
             active: true,
@@ -937,7 +941,11 @@ function add_subscription(downloader, keywords, dataFromConfig, interval, pause,
   });
 }
 
-chrome.contextMenus.removeAll(function() {
+chrome.runtime.onInstalled.addListener(function() {
+    recreate_menus();
+});
+
+chrome.runtime.onStartup.addListener(function() {
     recreate_menus();
 });
 
