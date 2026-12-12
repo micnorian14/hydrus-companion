@@ -93,6 +93,21 @@ Various status messages may appear on the toolbar icon:
 * X with red background: there are one or more deleted files in your Hydrus with this URL ("you deleted this")
 * Checkmark and X with yellow background: there are both deleted and non-deleted files with this URL in your Hydrus (can happen with e.g. pixiv posts with multiple images, where you keep some but also delete some images from the same post)
 
+## Development
+
+The extension has no build step: the repository folder is what you load unpacked, and end users never need
+Node.js or `npm install`. The tooling below is only for contributors.
+
+```
+npm install      # dev tools only (ESLint, jsdom)
+npm run lint     # ESLint: undefined variables, duplicate keys, unreachable code, bad imports, ...
+npm test         # unit tests (Node's built-in test runner, no network access)
+```
+
+The service worker is a native ES module (`background.js` plus the files in `bg/`). `common.js` is shared with
+the extension pages and the content script, so it stays a classic script and reaches the service worker
+through `bg/common.js`.
+
 ## Credits
 
 Hydrus Companion was created by [prkc](https://gitgud.io/prkc/hydrus-companion). This repository is a modified version of
