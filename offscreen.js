@@ -43,7 +43,7 @@ function iqdbUrlFilter(responseText, extprefix, IQDBSimilarity) {
     container.innerHTML = responseText;
     let similarity_regex = new RegExp("[^0-9]([0-9][0-9]?[0-9]?\.?[0-9]?[0-9]?)% similarity");
     let urls = [];
-    container_best = [...containsSelector(container, "table", 'Best match')].filter(function(e) {
+    let container_best = [...containsSelector(container, "table", 'Best match')].filter(function(e) {
         var match = similarity_regex.exec(e.textContent);
         if (match.length == 2 && Number(match[1]) >= Number(IQDBSimilarity)) return true;
         return false;
@@ -55,7 +55,7 @@ function iqdbUrlFilter(responseText, extprefix, IQDBSimilarity) {
             urls.push(final_url);
         });
     }
-    container_additional = [...containsSelector(container, "table", 'Additional match')].filter(function(e) {
+    let container_additional = [...containsSelector(container, "table", 'Additional match')].filter(function(e) {
         var match = similarity_regex.exec(e.textContent);
         if (match.length == 2 && Number(match[1]) >= Number(IQDBSimilarity)) return true;
         return false;
@@ -66,7 +66,7 @@ function iqdbUrlFilter(responseText, extprefix, IQDBSimilarity) {
             urls.push(final_url);
         });
     });
-    container_possible = [...containsSelector(container, "table", 'Possible match')].filter(function(e) {
+    let container_possible = [...containsSelector(container, "table", 'Possible match')].filter(function(e) {
         var match = similarity_regex.exec(e.textContent);
         if (match.length == 2 && Number(match[1]) >= Number(IQDBSimilarity)) return true;
         return false;

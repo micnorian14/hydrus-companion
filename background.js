@@ -117,7 +117,7 @@ function parseServiceKeyMappings(mappings) {
   if(typeof mappings !== 'string') return mappings;
   let split_lines = mappings.split('\n');
   let mapping = {};
-  for(line of split_lines) {
+  for(let line of split_lines) {
     line = line.trim();
     if(line.length === 0) continue;
     if(line.indexOf(":") === -1) continue;
@@ -132,8 +132,8 @@ function parseServiceKeyMappings(mappings) {
 
 function mapNamesToServiceKeys(obj, mappings) {
   mappings = parseServiceKeyMappings(mappings);
-  newObj = {};
-  for(sname in obj) {
+  const newObj = {};
+  for(const sname in obj) {
     newObj[keyForService(sname, mappings)] = obj[sname];
   }
   return newObj;
@@ -287,7 +287,7 @@ function iqdb_lookup(u, lookup3d, action, items, tags_page_data, prefix, disable
                     continue_callback(false);
                 } else {
                     if (items.IQDBSendOriginalAlways && !disable_send_original) urls.push(u);
-                    for (var i = 0; i < urls.length; i++) {
+                    for (i = 0; i < urls.length; i++) {
                         if ((urls[i].indexOf("gelbooru") !== -1 && urls[i].indexOf("md5") !== -1) || (urls[i].indexOf("danbooru") !== -1 && urls[i].indexOf("show") !== -1)) //gelbooru hack: resolve redirect so Hydrus recognizes the URL
                         {
                             resolve_redirect_and_download_url(urls[i], tags_page_data, action, items.LookupNetworkTimeout, prefix);
@@ -1035,10 +1035,10 @@ function try_sub_template(pattern, tab_url_title) {
     }
 
     if (pattern[1] != '') {
-        var match = RegExp(pattern[1]).exec(tab_url_title.tabUrl);
+        match = RegExp(pattern[1]).exec(tab_url_title.tabUrl);
         if (match != null) {
             const nums = get_template_occurrences("tabUrl", result);
-            for (var i = 0; i < nums.length; i++) {
+            for (i = 0; i < nums.length; i++) {
                 if(nums[i] >= match.length) {
                     fail = true;
                     continue;
@@ -1051,10 +1051,10 @@ function try_sub_template(pattern, tab_url_title) {
     }
 
     if (pattern[2] != '') {
-        var match = RegExp(pattern[2]).exec(tab_url_title.tabTitle);
+        match = RegExp(pattern[2]).exec(tab_url_title.tabTitle);
         if (match != null) {
             const nums = get_template_occurrences("tabTitle", result);
-            for (var i = 0; i < nums.length; i++) {
+            for (i = 0; i < nums.length; i++) {
                 if(nums[i] >= match.length) {
                     fail = true;
                     continue;
@@ -1554,7 +1554,6 @@ function download_tabs_action(a, tabs, action_data) {
         }
         var delay = 0;
         if (a.hasOwnProperty('delay')) delay = Number(a['delay']) * 1000;
-        if (delay > 0 && urls.length > 1) increaseQueueJobCount(urls.length - 1);
         for (var j = 0; j < urls.length; j++) {
             if (delay > 0 && j > 0) {
                 function outer(k, url, tag_page_data, a, title) {
@@ -1668,14 +1667,14 @@ function get_tabs(tab_set, action, action_data, callback)
                     }
                 }
             } else {
-                for (var i = 0; i < tabs.length; i++) {
+                for (i = 0; i < tabs.length; i++) {
                     if (tabs[i].active) {
                         activeIndex = tabs[i].index;
                         break;
                     }
                 }
             }
-            for (var i = 0; i < tabs.length; i++) {
+            for (i = 0; i < tabs.length; i++) {
                 if (tabs[i].index < activeIndex) {
                     filtered_tabs.push(tabs[i]);
                 }
@@ -1697,14 +1696,14 @@ function get_tabs(tab_set, action, action_data, callback)
                     }
                 }
             } else {
-                for (var i = 0; i < tabs.length; i++) {
+                for (i = 0; i < tabs.length; i++) {
                     if (tabs[i].active) {
                         activeIndex = tabs[i].index;
                         break;
                     }
                 }
             }
-            for (var i = 0; i < tabs.length; i++) {
+            for (i = 0; i < tabs.length; i++) {
                 if (tabs[i].index > activeIndex) {
                     filtered_tabs.push(tabs[i]);
                 }
@@ -1930,7 +1929,7 @@ function get_urls_from_data(action, source_data, callback) {
     }
 
     if (!noCallbackAtEnd) {
-        var urls_titles = repeat_item(tab_url_and_title, res.length);
+        urls_titles = repeat_item(tab_url_and_title, res.length);
         callback(res, urls_titles, highlight_src_on_page);
     }
 }
@@ -2040,9 +2039,9 @@ function simple_lookup_single_url(url_template, url, target) {
     if(url_template == "twibooru") {
         var final_url = "https://twibooru.org/search/reverse";
     } else if (url_template == "kheina") {
-        var final_url = "https://kheina.com";
+        final_url = "https://kheina.com";
     } else {
-        var final_url = replaceAll(url_template, '%TARGET_URL%', encodeURIComponent(url));
+        final_url = replaceAll(url_template, '%TARGET_URL%', encodeURIComponent(url));
     }
 
     chrome.tabs.query({
@@ -2121,7 +2120,7 @@ function highlight_url_on_page(url) {
 }
 
 function send_to_hydrus_action(action, urls, tab_urls_and_titles, highlight_src_on_page) {
-    var highlight_src_on_page = highlight_src_on_page || false;
+    highlight_src_on_page = highlight_src_on_page || false;
     let appName = action.hasOwnProperty("api") && action.api === "hydownloader" ? "hydownloader": "Hydrus";
     if (urls.length == 0) {
         notify_error(action, 'no_urls_to_send', 'No URLs to send', `There were no URLs found to send to ${appName}!`);
@@ -2171,6 +2170,7 @@ function regular_download_action(action, urls, tab_urls_and_titles) {
 }
 
 function download_url_regular(url_to_dl, action, tab_url_title = {}) {
+    const targetAppName = "the browser's downloads";
     if(action.hasOwnProperty('rewrite_url')) {
         tab_url_title.url = url_to_dl;
         if (!tab_url_title.hasOwnProperty("tabUrl")) tab_url_title.tabUrl = '';
@@ -2401,7 +2401,7 @@ function download_or_send_cookies(mode, menuData, action_data, urls_or_domains, 
         let whitelist = items.CookieWhitelist.split("\n");
         let whitelist_final = {};
         if(!(menuData.hasOwnProperty('ignore_cookie_whitelist') && menuData.ignore_cookie_whitelist)) {
-            for(var i = 0; i < whitelist.length; i++) {
+            for(i = 0; i < whitelist.length; i++) {
                 let whitelist_entry = whitelist[i].trim().split(' ');
                 if(whitelist_entry.length > 0) {
                     let domain = whitelist_entry[0].trim();
@@ -2409,7 +2409,7 @@ function download_or_send_cookies(mode, menuData, action_data, urls_or_domains, 
                         if(!whitelist_final.hasOwnProperty(domain)) {
                             whitelist_final[domain] = [];
                         }
-                        for(var j = 1; j < whitelist_entry.length; j++) {
+                        for(j = 1; j < whitelist_entry.length; j++) {
                             let cookie_name = whitelist_entry[j].trim();
                             if(cookie_name.length > 0) {
                                 whitelist_final[domain].push(cookie_name);
@@ -2442,7 +2442,7 @@ function download_or_send_cookies(mode, menuData, action_data, urls_or_domains, 
                 for(var domain in whitelist_final) {
                     if(domain == "." || cookie.domain == domain || cookie.domain.endsWith("."+domain)) {
                         whitelist_ok = false;
-                        for(var k = 0; k < whitelist_final[domain].length; k++) {
+                        for(k = 0; k < whitelist_final[domain].length; k++) {
                             if(whitelist_final[domain][k] == cookie.name) {
                                 whitelist_ok = true;
                                 break;
@@ -2456,7 +2456,7 @@ function download_or_send_cookies(mode, menuData, action_data, urls_or_domains, 
                 text += (!cookie.hostOnly).toString().toUpperCase() + "\t";
                 text += cookie.path + "\t";
                 text += cookie.secure.toString().toUpperCase() + "\t";
-                expiration_date = cookie.expirationDate ? Math.round(cookie.expirationDate) : "0";
+                let expiration_date = cookie.expirationDate ? Math.round(cookie.expirationDate) : "0";
                 if ((mode != 'autocookies' && !menuData.hasOwnProperty('keep_session_cookies') || menuData['keep_session_cookies'] == true) || (mode == 'autocookies' && items.AutoCookiesKeepSessionCookies)) {
                     if (expiration_date == "0" || expiration_date == "-1" || expiration_date == "") {
                         //set expiration of session cookies one year in the future

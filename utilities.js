@@ -205,8 +205,8 @@ function do_seq_tagging() {
                                 if (tag_service == "") continue;
                                 remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, false, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag, items.ServiceKeyMappings);
                             }
-                            for (var j = 0; j < remote_tag_services.length; ++j) {
-                                var tag_service = remote_tag_services[j].trim();
+                            for (j = 0; j < remote_tag_services.length; ++j) {
+                                tag_service = remote_tag_services[j].trim();
                                 if (tag_service == "") continue;
                                 remove_tags_from_file_service_if_needed(file_metadata, hash, tag_service, true, namespace, replace_existing, replace_existing_non_numeric, items.APIURL, items.APIKey, items.NetworkTimeout, new_tag, items.ServiceKeyMappings);
                             }
@@ -232,8 +232,8 @@ function do_seq_tagging() {
                     hashOperationDone();
                 });
             }
-            for (var j = 0; j < remote_tag_services.length; ++j) {
-                var tag_service = remote_tag_services[j].trim();
+            for (j = 0; j < remote_tag_services.length; ++j) {
+                tag_service = remote_tag_services[j].trim();
                 if (tag_service == "") continue;
                 hashOperationStarted();
                 chrome.runtime.sendMessage({

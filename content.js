@@ -30,7 +30,7 @@ function getSelectionHTML() {
             if (userSelection.getRangeAt)
                 var range = userSelection.getRangeAt(0);
             else {
-                var range = document.createRange();
+                range = document.createRange();
                 range.setStart(userSelection.anchorNode, userSelection.anchorOffset);
                 range.setEnd(userSelection.focusNode, userSelection.focusOffset);
             }
@@ -525,7 +525,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         }
         var always_add_tags = request.AlwaysAddTags.split(request.TagInputSeparator);
         if (always_add_tags.length > 0 && always_add_tags.length % 2 == 0) {
-            for (var i = 0; i < always_add_tags.length; i++) {
+            for (i = 0; i < always_add_tags.length; i++) {
                 if (!service_names_to_tags.hasOwnProperty(always_add_tags[i])) service_names_to_tags[always_add_tags[i]] = [];
                 service_names_to_tags[always_add_tags[i]].push(always_add_tags[i + 1]);
                 i++;
@@ -534,7 +534,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         if (a.hasOwnProperty('inline_tags')) {
             for (var tservice in service_names_to_tags) {
                 if (service_names_to_tags.hasOwnProperty(tservice) && Array.isArray(service_names_to_tags[tservice])) {
-                    for (var j = 0; j < a['inline_tags'].length; j++) service_names_to_tags[tservice].push(a['inline_tags'][j]);
+                    for (j = 0; j < a['inline_tags'].length; j++) service_names_to_tags[tservice].push(a['inline_tags'][j]);
                 }
             }
         }
@@ -545,7 +545,7 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             } else if (a.target_page == "ask") {
                 var default_prompt_val = '';
                 if (a.hasOwnProperty('target_page_name')) default_prompt_val = a.target_page_name;
-                var res_ = window.prompt('Destination page:', default_prompt_val);
+                res_ = window.prompt('Destination page:', default_prompt_val);
                 if (res_ !== null && res_ !== undefined) {
                     res.destination_page_name = res_;
                 } else {
@@ -1682,9 +1682,9 @@ function urls_from_page_source(regex) {
   document.querySelectorAll("img").forEach(function(e) {htmlUrls.push(e.src); });
   document.querySelectorAll("a").forEach(function(e) {htmlUrls.push(e.href); });
   let urls = [];
-  for(urlIterable of [htmlUrls, htmlStr.matchAll(urlRegex)])
+  for(const urlIterable of [htmlUrls, htmlStr.matchAll(urlRegex)])
   {
-    for(url of urlIterable) {
+    for(const url of urlIterable) {
       let fullUrl = url;
       if(typeof url !== 'string') fullUrl = url[0];
       if(userRegex.test(fullUrl)) {

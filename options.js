@@ -95,7 +95,7 @@ function menu_error(msg) {
 
 function validate_menu_config(raw_text) {
     var validate_shortcuts = function(id, item, propname = 'shortcuts') {
-        ok = true;
+        let ok = true;
         if (item.hasOwnProperty(propname)) {
             if (Array.isArray(item[propname])) {
                 for (var i = 0; i < item[propname].length; i++) {

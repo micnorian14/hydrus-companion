@@ -712,7 +712,7 @@ function fileStatusLookupWithMultipleUrls(api, urls, apiurl, apikey, timeout, ca
             url_xhr.send();
         } else if(api == "hydownloader")
         {
-            var url_xhr = new FetchXMLHttpRequest();
+            url_xhr = new FetchXMLHttpRequest();
             url_xhr.open("POST", apiurl + '/url_info', true);
             url_xhr.setRequestHeader("HyDownloader-Access-Key", apikey);
             url_xhr.setRequestHeader("Content-Type", "application/json");
@@ -790,7 +790,7 @@ function urlInfoLookupWithMultipleUrls(api, urls, apiurl, apikey, timeout, callb
         url_xhr.send();
     } else if(api === "hydownloader")
     {
-        var url_xhr = new FetchXMLHttpRequest();
+        url_xhr = new FetchXMLHttpRequest();
         url_xhr.open("POST", apiurl + '/url_info', true);
         url_xhr.setRequestHeader("HyDownloader-Access-Key", apikey);
         url_xhr.setRequestHeader("Content-Type", "application/json");
@@ -892,7 +892,7 @@ function withCurrentClientCredentials(callback, action = {}) {
             var hyd_api_urls = items.HyDownloaderURL.split(',');
             var hyd_api_keys = items.HyDownloaderAccessKey.split(',');
             var hyd_client_ids = items.HyDClientIDs.split(',');
-            for (var i = 0; i < hyd_api_urls.length; i++) {
+            for (i = 0; i < hyd_api_urls.length; i++) {
                 hyd_api_urls[i] = hyd_api_urls[i].trim();
                 while (hyd_api_urls[i].slice(-1) === "/") hyd_api_urls[i] = hyd_api_urls[i].slice(0, -1);
                 hyd_api_keys[i] = hyd_api_keys[i].trim();
@@ -908,13 +908,13 @@ function withCurrentClientCredentials(callback, action = {}) {
             res.HyDownloaderURL = hyd_api_urls[0];
             res.HyDownloaderAccessKey = hyd_api_keys[0];
             res.NetworkTimeout = items.NetworkTimeout;
-            for (var i = 0; i < client_ids.length; i++) {
+            for (i = 0; i < client_ids.length; i++) {
                 if (client_ids[i] == curr_client) {
                     res.APIURL = api_urls[i];
                     res.APIKey = api_keys[i];
                 }
             }
-            for (var i = 0; i < hyd_client_ids.length; i++) {
+            for (i = 0; i < hyd_client_ids.length; i++) {
                 if (hyd_client_ids[i] == hyd_curr_client) {
                     res.HyDownloaderURL = hyd_api_urls[i];
                     res.HyDownloaderAccessKey = hyd_api_keys[i];

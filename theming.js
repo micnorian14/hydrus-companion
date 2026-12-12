@@ -1,3 +1,4 @@
+/* global PIXI, Sakura, snowStorm */ // provided by the lazily loaded vendor scripts
 /*
 Hydrus Companion
 Copyright (C) 2019  prkc
@@ -54,7 +55,7 @@ async function ensureLive2dLibraries() {
 function isHit(model, id, posX, posY) {
   let ids = model.internalModel.coreModel._model.drawables.ids;
   let idx = 0;
-  for(i of ids) {
+  for(const i of ids) {
     if(i == id) {
       break;
     }
@@ -90,8 +91,8 @@ async function loadLive2dModel(path, width, height, scale, horizontalOffset, ver
   let specialTouchMotions = [];
   let headTouchMotions = [];
   let otherTouchMotions = [];
-  for(motionGroupName of Object.keys(jsonData['FileReferences']['Motions'])) {
-    for(motionObj of jsonData['FileReferences']['Motions'][motionGroupName])
+  for(const motionGroupName of Object.keys(jsonData['FileReferences']['Motions'])) {
+    for(const motionObj of jsonData['FileReferences']['Motions'][motionGroupName])
     {
       if((motionObj.hasOwnProperty("File") && motionObj["File"].toLowerCase().indexOf("idle") != -1) || motionGroupName.toLowerCase().indexOf("idle") != -1) {
         idleMotions.push(motionObj);

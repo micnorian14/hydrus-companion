@@ -139,7 +139,7 @@ function generate_buttons() {
         }
         // Process any remaining group
         processGroup();
-        for (var i = 0; i < menuConfig.length; i++) {
+        for (i = 0; i < menuConfig.length; i++) {
             if (isMenuDisabled(menuConfig[i]) || isMenuHidden(menuConfig[i])) continue;
             if (getActualContexts(menuConfig[i]).includes('popup')) {
                 function outer(j) {
