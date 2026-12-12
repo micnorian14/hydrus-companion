@@ -1241,11 +1241,11 @@ function test_access() {
                               hydrusver.textContent = 'Hydrus version: ' + resp["hydrus_version"];
                           }
                       } else {
-                          apiver.textContent = `Something went wrong while querying Hydrus API version (HTTP status code: ${api_ver_xhr.status}), check your API URL and that Hydrus is running!`;
+                          apiver.textContent = `Something went wrong while querying Hydrus API version (HTTP status code: ${api_ver_xhr.status}), check your API URL and that Hydrus is running!${apiErrorDetails(api_ver_xhr)}`;
                       }
               };
               api_ver_xhr.onerror = (e) => {
-                  apiver.textContent = 'A network error occurred while querying Hydrus API version.'
+                  apiver.textContent = 'A network error occurred while querying Hydrus API version.' + apiErrorDetails(api_ver_xhr);
               }
               api_ver_xhr.timeout = items.NetworkTimeout;
               api_ver_xhr.ontimeout = (e) => {
@@ -1265,11 +1265,11 @@ function test_access() {
                       if (api_key_xhr.status == 200) {
                           apistatus.textContent = JSON.parse(api_key_xhr.responseText)['human_description'];
                       } else {
-                          apistatus.textContent = `Something went wrong while querying Hydrus API permissions (HTTP status code: ${api_key_xhr.status}), check your settings and that Hydrus is running!`;
+                          apistatus.textContent = `Something went wrong while querying Hydrus API permissions (HTTP status code: ${api_key_xhr.status}), check your settings and that Hydrus is running!${apiErrorDetails(api_key_xhr)}`;
                       }
               };
               api_key_xhr.onerror = (e) => {
-                  apistatus.textContent = `A network error occurred while querying Hydrus API permissions. (HTTP status: ${api_key_xhr.status} ${api_key_xhr.statusText})`
+                  apistatus.textContent = `A network error occurred while querying Hydrus API permissions.${apiErrorDetails(api_key_xhr)}`
               }
               api_key_xhr.timeout = items.NetworkTimeout;
               api_key_xhr.ontimeout = (e) => {
@@ -1295,11 +1295,11 @@ function test_access() {
                     if (hyd_ver_xhr.status == 200) {
                         hydapiver.textContent = 'hydownloader API version: ' + JSON.parse(hyd_ver_xhr.responseText)["version"];
                     } else {
-                        hydapiver.textContent = `Something went wrong while querying hydownloader API version (HTTP status code: ${hyd_ver_xhr.status}), check your hydownloader URL and that the hydownloader daemon is running!`;
+                        hydapiver.textContent = `Something went wrong while querying hydownloader API version (HTTP status code: ${hyd_ver_xhr.status}), check your hydownloader URL and that the hydownloader daemon is running!${apiErrorDetails(hyd_ver_xhr)}`;
                     }
                 };
                 hyd_ver_xhr.onerror = (e) => {
-                    hydapiver.textContent = `A network error occurred while querying hydownloader API version. (HTTP status: ${hyd_ver_xhr.status} ${hyd_ver_xhr.statusText})`
+                    hydapiver.textContent = `A network error occurred while querying hydownloader API version.${apiErrorDetails(hyd_ver_xhr)}`
                 }
                 hyd_ver_xhr.timeout = items.NetworkTimeout;
                 hyd_ver_xhr.ontimeout = (e) => {
@@ -1482,18 +1482,29 @@ async function fetchHydrusServices() {
     }
     button.disabled = true;
     status.textContent = 'Querying Hydrus...';
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
     try {
-        const response = await fetch(creds.apiurl + '/get_services', {
+        const response = await hcRequest({
+            url: creds.apiurl + '/get_services',
             headers: { 'Hydrus-Client-API-Access-Key': creds.apikey },
-            signal: controller.signal
+            timeout: 15000
         });
-        if (!response.ok) {
-            status.textContent = 'Hydrus returned HTTP ' + response.status + '. Check the API URL/key and that the key has a permission that allows reading services (e.g. add tags or search files).';
+        if (response.timedOut) {
+            status.textContent = 'Timed out while querying Hydrus.';
             return;
         }
-        const services = normalizeHydrusServices(await response.json());
+        if (response.networkError) {
+            status.textContent = 'Could not reach Hydrus (' + response.errorMessage + '). Check the API URL and that Hydrus is running.';
+            return;
+        }
+        if (!response.ok) {
+            status.textContent = 'Hydrus returned HTTP ' + response.status + (response.errorMessage ? ' (' + response.errorMessage + ')' : '') + '. Check the API URL/key and that the key has a permission that allows reading services (e.g. add tags or search files).';
+            return;
+        }
+        if (!response.json) {
+            status.textContent = 'Hydrus returned a response that is not valid JSON.';
+            return;
+        }
+        const services = normalizeHydrusServices(response.json);
         if (services.length === 0) {
             status.textContent = 'Hydrus did not return any services.';
             return;
@@ -1501,11 +1512,8 @@ async function fetchHydrusServices() {
         renderHydrusServices(services, status);
         status.textContent = 'Found ' + services.length + ' service(s).';
     } catch (error) {
-        status.textContent = error.name === 'AbortError'
-            ? 'Timed out while querying Hydrus.'
-            : 'Could not reach Hydrus: ' + error.message;
+        status.textContent = 'Error while reading services from Hydrus: ' + (error && error.message ? error.message : error);
     } finally {
-        clearTimeout(timer);
         button.disabled = false;
     }
 }

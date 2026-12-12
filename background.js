@@ -161,14 +161,14 @@ function fileMetadataLookup(hash, apiurl, apikey, timeout, callback_succ, callba
                 var response = JSON.parse(url_xhr.responseText)["metadata"][0];
                 if (response) callback_succ(response);
             }
-            callback_always(url_xhr.status);
+            callback_always(url_xhr.status, url_xhr.errorMessage);
     }
     url_xhr.onerror = (e) => {
-        callback_always(url_xhr.status);
+        callback_always(url_xhr.status, url_xhr.errorMessage);
     }
     url_xhr.timeout = timeout;
     url_xhr.ontimeout = (e) => {
-        callback_always(url_xhr.status);
+        callback_always(url_xhr.status, url_xhr.errorMessage);
     }
     url_xhr.send();
 }
@@ -178,10 +178,10 @@ function addTagToService(hash, tag, tag_service, is_remote_service, apiurl, apik
     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
     url_xhr.setRequestHeader("Content-Type", "application/json");
-    url_xhr.onload = (e) => callback(url_xhr.status);
-    url_xhr.onerror = (e) => callback(url_xhr.status);
+    url_xhr.onload = (e) => callback(url_xhr.status, url_xhr.errorMessage);
+    url_xhr.onerror = (e) => callback(url_xhr.status, url_xhr.errorMessage);
     url_xhr.timeout = timeout;
-    url_xhr.ontimeout = (e) => callback(url_xhr.status);
+    url_xhr.ontimeout = (e) => callback(url_xhr.status, url_xhr.errorMessage);
     var req_data = {
         hash: hash,
         service_keys_to_tags: {}
@@ -195,10 +195,10 @@ function removeTagFromService(hash, tag, tag_service, is_remote_service, apiurl,
     url_xhr.open("POST", apiurl + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", apikey);
     url_xhr.setRequestHeader("Content-Type", "application/json");
-    url_xhr.onload = (e) => callback(url_xhr.status);
-    url_xhr.onerror = (e) => callback(url_xhr.status);
+    url_xhr.onload = (e) => callback(url_xhr.status, url_xhr.errorMessage);
+    url_xhr.onerror = (e) => callback(url_xhr.status, url_xhr.errorMessage);
     url_xhr.timeout = timeout;
-    url_xhr.ontimeout = (e) => callback(url_xhr.status);
+    url_xhr.ontimeout = (e) => callback(url_xhr.status, url_xhr.errorMessage);
     var req_data = {};
     if (is_remote_service) {
         req_data = {
@@ -840,14 +840,16 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError.message);
                 }
-                chrome.runtime.sendMessage({'what': 'updateTabInfo'});
+                chrome.runtime.sendMessage({'what': 'updateTabInfo'}, () => void chrome.runtime.lastError);
                 if(xhr.status == 200)
                 {
                     notify_succ({}, 'delsubs_succ', 'Subscriptions deleted', 'Subscriptions deleted!', '');
+                } else {
+                    notify_error({}, 'fail_del_sub', 'Failed to delete subscription', `Error: failed to delete subscription (HTTP status: ${xhr.status}).${apiErrorDetails(xhr)}`, '');
                 }
             }
             xhr.onerror = (e) => {
-                notify_error({}, 'fail_del_sub', 'Failed to delete subscription', `Error: failed to delte subscription (HTTP status: ${xhr.status})`, '');
+                notify_error({}, 'fail_del_sub', 'Failed to delete subscription', `Error: failed to delete subscription (network error).${apiErrorDetails(xhr)}`, '');
             }
             xhr.ontimeout = (e) => {
                 notify_error({}, 'fail_del_sub', 'Failed to delete subscription', `Error: failed to delete subscription (network timeout)`, '');
@@ -927,14 +929,16 @@ function add_subscription(downloader, keywords, dataFromConfig, interval, pause,
         if (chrome.runtime.lastError) {
             console.log(chrome.runtime.lastError.message);
         }
-        chrome.runtime.sendMessage({'what': 'updateTabInfo'});
+        chrome.runtime.sendMessage({'what': 'updateTabInfo'}, () => void chrome.runtime.lastError);
         if(xhr.status == 200)
         {
             notify_succ({}, 'addsub_succ', 'Subscription added', `Subscription with downloader ${downloader} and keyword ${keywords} added!`, '');
+        } else {
+            notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (HTTP status: ${xhr.status}).${apiErrorDetails(xhr)}`, '');
         }
     }
     xhr.onerror = (e) => {
-        notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (HTTP status: ${xhr.status})`, '');
+        notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (network error).${apiErrorDetails(xhr)}`, '');
     }
     xhr.ontimeout = (e) => {
         notify_error({}, 'fail_add_sub', 'Failed to add subscription', `Error: failed to add subscription (network timeout)`, '');
@@ -1091,7 +1095,7 @@ function send_cookies(action, cookies, callback) {
                     }
                 } else {
                     if(callback === undefined) {
-                        notify_error(action, 'cookiesend_fail', `Failed to send cookies to ${targetAppName}`, `Failed to send cookies to ${targetAppName} (status: ${ck_xhr.status}). Is ${targetAppName} running and is the API set up correctly?`, '');
+                        notify_error(action, 'cookiesend_fail', `Failed to send cookies to ${targetAppName}`, `Failed to send cookies to ${targetAppName} (status: ${ck_xhr.status}). Is ${targetAppName} running and is the API set up correctly?${apiErrorDetails(ck_xhr)}`, '');
                     } else {
                         callback(false);
                     }
@@ -1126,13 +1130,13 @@ function associate_url_with_hashes(credentials, url, hashes, action) {
     url_xhr.setRequestHeader("Content-Type", "application/json");
     url_xhr.onload = (e) => {
                 if (url_xhr.status == 500) {
-                    notify_error(action, 'urlassocerror', 'Error while associating URL', 'Internal server error (500), URL was: ' + url, '');
+                    notify_error(action, 'urlassocerror', 'Error while associating URL', 'Internal server error (500), URL was: ' + url + apiErrorDetails(url_xhr), '');
                 } else if (url_xhr.status == 401) {
-                    notify_error(action, 'urlassocerror', 'Error while associating URL', 'Missing or insufficient access (401), URL was: ' + url, '');
+                    notify_error(action, 'urlassocerror', 'Error while associating URL', 'Missing or insufficient access (401), URL was: ' + url + apiErrorDetails(url_xhr), '');
                 } else if (url_xhr.status == 403) {
-                    notify_error(action, 'urlassocerror', 'Error while associating URL', 'Missing or insufficient access (403), URL was: ' + url, '');
+                    notify_error(action, 'urlassocerror', 'Error while associating URL', 'Missing or insufficient access (403), URL was: ' + url + apiErrorDetails(url_xhr), '');
                 } else if (url_xhr.status != 200) {
-                    notify_error(action, 'urlassocerror', 'Error while associating URL', `Unknown error (status: ${url_xhr.status}), URL was: ${url}`, '');
+                    notify_error(action, 'urlassocerror', 'Error while associating URL', `Unknown error (status: ${url_xhr.status}), URL was: ${url}${apiErrorDetails(url_xhr)}`, '');
                 } else if (url_xhr.status == 200) {
                     notify_succ(action, 'urlassoc', 'URL associated to hashes', `Associated URL ${url} to ${hashes.length} hash`+(hashes.length != 1 ? 'es' : ''), '');
                 }
@@ -1230,13 +1234,13 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
         url_xhr.setRequestHeader("Content-Type", "application/json");
         url_xhr.onload = (e) => {
                 if (url_xhr.status == 500) {
-                    notify_error(action, 'urlerror', 'Error while adding URL', 'Internal server error (500), URL was: ' + url_to_dl, prefix);
+                    notify_error(action, 'urlerror', 'Error while adding URL', 'Internal server error (500), URL was: ' + url_to_dl + apiErrorDetails(url_xhr), prefix);
                 } else if (url_xhr.status == 401) {
-                    notify_error(action, 'urlerror', 'Error while adding URL', 'Missing or insufficient access (401), URL was: ' + url_to_dl, prefix);
+                    notify_error(action, 'urlerror', 'Error while adding URL', 'Missing or insufficient access (401), URL was: ' + url_to_dl + apiErrorDetails(url_xhr), prefix);
                 } else if (url_xhr.status == 403) {
-                    notify_error(action, 'urlerror', 'Error while adding URL', 'Missing or insufficient access (403), URL was: ' + url_to_dl, prefix);
+                    notify_error(action, 'urlerror', 'Error while adding URL', 'Missing or insufficient access (403), URL was: ' + url_to_dl + apiErrorDetails(url_xhr), prefix);
                 } else if (url_xhr.status != 200) {
-                    notify_error(action, 'urlerror', 'Error while adding URL', `Unknown error (status: ${url_xhr.status}), URL was: ${url_to_dl}`, prefix);
+                    notify_error(action, 'urlerror', 'Error while adding URL', `Unknown error (status: ${url_xhr.status}), URL was: ${url_to_dl}${apiErrorDetails(url_xhr)}`, prefix);
                 } else if (url_xhr.status == 200) {
                     if(highlight_src_on_page) {
                         highlight_url_on_page(url_to_dl);
@@ -1328,21 +1332,21 @@ function download_url_internal(credentials, url_to_dl, tag_page_data, action, pr
                                 for(var i = 0; i < url_file_statuses.length; i++) {
                                     if(url_file_statuses[i].status == 2) {
                                         if(req_data.hasOwnProperty('service_keys_to_additional_tags')) {
-                                            add_tags_to_hash(action, credentials, req_data.service_keys_to_additional_tags, url_file_statuses[i].hash, prefix);
+                                            add_tags_to_hash(action, credentials, req_data.service_keys_to_additional_tags, url_file_statuses[i].hash, prefix, url_to_dl);
                                         }
                                     }
                                 }
                             },
-                            status => {
+                            (status, errorMessage) => {
                                 if(status != 200) {
-                                    notify_error(action, 'urlerror_existing', 'Error while adding URL', `Error while looking up existing files for URL: ${url_to_dl}. HTTP status code: ${status}.`, prefix);
+                                    notify_error(action, 'urlerror_existing', 'Error while adding URL', `Error while looking up existing files for URL: ${url_to_dl}. HTTP status code: ${status}.${errorMessage ? ' Details: ' + errorMessage : ''}`, prefix);
                                 }
                             }
             );
         }
 }
 
-function add_tags_to_hash(action, credentials, service_keys_to_additional_tags, hash, prefix = '') {
+function add_tags_to_hash(action, credentials, service_keys_to_additional_tags, hash, prefix = '', url_to_dl = '') {
     var url_xhr = new FetchXMLHttpRequest();
     url_xhr.open("POST", credentials.APIURL + '/add_tags/add_tags', true);
     url_xhr.setRequestHeader("Hydrus-Client-API-Access-Key", credentials.APIKey);
@@ -1355,7 +1359,7 @@ function add_tags_to_hash(action, credentials, service_keys_to_additional_tags, 
 
     url_xhr.onload = (e) => {
         if (url_xhr.status != 200) {
-            notify_error(action, 'add_tags_to_hash', 'Error while adding tags to an existing file', `Error while adding tags to a file already in the Hydrus DB (with URL: ${url_to_dl}). HTTP status code: ${status}.`, prefix);
+            notify_error(action, 'add_tags_to_hash', 'Error while adding tags to an existing file', `Error while adding tags to a file already in the Hydrus DB (with URL: ${url_to_dl}). HTTP status code: ${url_xhr.status}.${apiErrorDetails(url_xhr)}`, prefix);
         }
     }
     url_xhr.onerror = (e) => {
@@ -1745,11 +1749,11 @@ function set_user_agent(action) {
                 const domain_readable = domain === null ? 'all sites (fallback)' : domain;
                 notify_succ({}, 'ua_succ', 'User agent updated', 'Hydrus user agent for ' + domain_readable + ' set to: '+user_agent, '');
             } else {
-                notify_error({}, 'ua_fail', 'Failed to set user agent', `Error: HTTP status code: ${ua_xhr.status}`, '');
+                notify_error({}, 'ua_fail', 'Failed to set user agent', `Error: HTTP status code: ${ua_xhr.status}.${apiErrorDetails(ua_xhr)}`, '');
             }
         }
         ua_xhr.onerror = (e) => {
-            notify_error({}, 'ua_fail', 'Failed to set user agent', `Error: HTTP status code: ${ua_xhr.status}`, '');
+            notify_error({}, 'ua_fail', 'Failed to set user agent', `Error: network error.${apiErrorDetails(ua_xhr)}`, '');
         }
         ua_xhr.ontimeout = (e) => {
             notify_error({}, 'ua_fail', 'Failed to set user agent', 'Error: network timeout', '');
