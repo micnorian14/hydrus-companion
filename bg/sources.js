@@ -44,6 +44,7 @@ export function get_selection_links_internal(image_mode, callback, filter) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
+            if (!response) return; // no content script on this page
             var url = response.url;
             var pathname = new URL(url).pathname;
             url = url.substring(0, url.lastIndexOf(pathname));
@@ -226,6 +227,10 @@ export function get_urls_from_current_page(action, source_data, callback) {
             what: "urlsFromPageSource",
             regex: action.hasOwnProperty("regex") ? action.regex : ".*"
         }, function(response) {
+          if (chrome.runtime.lastError) {
+              console.log(chrome.runtime.lastError.message);
+          }
+          if (!response) return; // no content script on this page
           callback(response.urls, tab_url_and_title);
         });
     });

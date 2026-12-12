@@ -55,6 +55,7 @@ export function customPrompt(text, defaultText, callback) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
+            if (!response) return; // no content script on this page
             callback(response.result);
         })
     });
@@ -72,6 +73,7 @@ export function customConfirm(text, callback) {
             if (chrome.runtime.lastError) {
                 console.log(chrome.runtime.lastError.message);
             }
+            if (!response) return; // no content script on this page
             callback(response.result);
         })
     });

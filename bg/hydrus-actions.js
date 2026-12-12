@@ -409,6 +409,7 @@ export function get_tag_page_data_as_needed(a, callback) {
                 if (chrome.runtime.lastError) {
                     console.log(chrome.runtime.lastError.message);
                 }
+                if (!response) return; // no content script on this page (e.g. vivaldi:// pages)
                 callback(response.res);
             });
         });
