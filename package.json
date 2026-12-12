@@ -13,8 +13,8 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "eslint": "^9.39.5",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
     "espree": "^10.4.0",
     "globals": "^17.15.0",
     "jsdom": "^31.2.0"
