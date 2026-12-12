@@ -16,6 +16,41 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+// Theme assets are lazy-loaded on demand so that users who do not use themes
+// never pay for (or expose) the ~800 KB Live2D/Pixi runtime, snow or sakura code.
+const HC_LIVE2D_SCRIPTS = [
+  'live2dcubismcore.min.js', // Live2D Cubism core runtime
+  'pixi.min.js',             // Pixi.js renderer
+  'unsafe-eval.min.js',      // @pixi/unsafe-eval: keeps Pixi working under the MV3 CSP (no eval)
+  'cubism4.min.js'           // pixi-live2d-display (Cubism 4), needs the three above
+];
+const hc_loaded_scripts = {};
+
+// Load an extension-local script once; resolves when it has executed.
+function loadScriptOnce(src) {
+  if (!hc_loaded_scripts[src]) {
+    hc_loaded_scripts[src] = new Promise(function(resolve, reject) {
+      const el = document.createElement('script');
+      el.src = src;
+      el.async = false;
+      el.onload = function() { resolve(); };
+      el.onerror = function() {
+        delete hc_loaded_scripts[src];
+        reject(new Error('Failed to load ' + src));
+      };
+      (document.head || document.documentElement).appendChild(el);
+    });
+  }
+  return hc_loaded_scripts[src];
+}
+
+// Load the Live2D stack strictly in order (each file depends on the previous ones).
+async function ensureLive2dLibraries() {
+  for (const src of HC_LIVE2D_SCRIPTS) {
+    await loadScriptOnce(src);
+  }
+}
+
 function isHit(model, id, posX, posY) {
   let ids = model.internalModel.coreModel._model.drawables.ids;
   let idx = 0;
@@ -36,7 +71,17 @@ function isHit(model, id, posX, posY) {
   return ((x <= posX) && (posX <= x + width) && (y <= posY) && (posY <= y + height));
 }
 
-async function loadLive2d(path, width, height, scale, horizontalOffset, verticalOffset, autoInteract)
+function loadLive2d(path, width, height, scale, horizontalOffset, verticalOffset, autoInteract) {
+  return ensureLive2dLibraries()
+    .then(function() {
+      return loadLive2dModel(path, width, height, scale, horizontalOffset, verticalOffset, autoInteract);
+    })
+    .catch(function(error) {
+      console.log('Live2D theme failed to initialize:', error);
+    });
+}
+
+async function loadLive2dModel(path, width, height, scale, horizontalOffset, verticalOffset, autoInteract)
 {
   const response = await fetch(path);
   const jsonData = await response.json();
@@ -478,14 +523,22 @@ hc_storage_get({
     }
 
     if(items.Snow) {
-        snowStorm.flakesMaxActive = 128;  // show more snow on screen at once
-        snowStorm.useTwinkleEffect = true; // let the snow flicker in and out of view
-        snowStorm.start();
+        loadScriptOnce('snowstorm.js').then(function() {
+            snowStorm.flakesMaxActive = 128;  // show more snow on screen at once
+            snowStorm.useTwinkleEffect = true; // let the snow flicker in and out of view
+            snowStorm.start();
+        }).catch(function(error) {
+            console.log(error);
+        });
     }
 
     if(items.Sakura) {
         document.head.appendChild(elementFromStr("<link rel='stylesheet' href='sakura.css' type='text/css' media='screen' />"))
-        var sakura = new Sakura('body');
+        loadScriptOnce('sakura.js').then(function() {
+            window.hcSakura = new Sakura('body');
+        }).catch(function(error) {
+            console.log(error);
+        });
     }
 });
 });
