@@ -1999,11 +1999,12 @@ chrome.tabs.onRemoved.addListener(function(tabId) {
 });
 
 var lookup_site_to_url_map = {
-    iqdb: "http://iqdb.org/?url=%TARGET_URL%",
-    iqdb3d: "http://3d.iqdb.org/?url=%TARGET_URL%",
-    saucenao: "http://saucenao.com/search.php?db=999&url=%TARGET_URL%",
-    tineye: "http://tineye.com/search/?url=%TARGET_URL%",
-    google: "http://www.google.com/searchbyimage?image_url=%TARGET_URL%",
+    iqdb: "https://iqdb.org/?url=%TARGET_URL%",
+    iqdb3d: "https://3d.iqdb.org/?url=%TARGET_URL%",
+    saucenao: "https://saucenao.com/search.php?db=999&url=%TARGET_URL%",
+    tineye: "https://tineye.com/search/?url=%TARGET_URL%",
+    // Google retired searchbyimage in favor of Google Lens; the "google" site name now opens Lens
+    google: "https://lens.google.com/uploadbyurl?url=%TARGET_URL%",
     yandex: "https://yandex.com/images/search?source=collections&&url=%TARGET_URL%&rpt=imageview",
     yandexeu: "https://yandex.eu/images/search?source=collections&&url=%TARGET_URL%&rpt=imageview",
     tracedotmoe: "https://trace.moe/?url=%TARGET_URL%",
@@ -2012,6 +2013,16 @@ var lookup_site_to_url_map = {
     fuzzysearch: "https://fuzzysearch.net/#url=%TARGET_URL%",
     furbooru: "https://furbooru.org/search/reverse?url=%TARGET_URL%",
     ponybooru: "https://ponybooru.org/search/reverse?url=%TARGET_URL%"
+}
+
+// Upgrade outdated reverse image search URL templates from older (custom) menu configs:
+// plain-HTTP IQDB/SauceNAO/TinEye/Google links become HTTPS, and the retired Google
+// "searchbyimage" endpoint becomes Google Lens.
+function modernize_lookup_url_template(url_template) {
+    if (typeof url_template !== 'string') return url_template;
+    const legacyGoogle = /^https?:\/\/(?:www\.)?google\.[a-z.]+\/searchbyimage\?(?:.*&)?image_url=%TARGET_URL%(?:&.*)?$/i;
+    if (legacyGoogle.test(url_template)) return lookup_site_to_url_map.google;
+    return url_template.replace(/^http:\/\/((?:[a-z0-9-]+\.)*(?:iqdb\.org|saucenao\.com|tineye\.com|google\.[a-z.]+))(?=[\/?#:]|$)/i, 'https://$1');
 }
 
 function simple_lookup_single_url_with_delay(url_template, url, target, delay)
@@ -2087,7 +2098,7 @@ function simple_lookup_action(action, urls) {
                 simple_lookup_single_url_with_delay(lookup_site_to_url_map[action.sites[i]], urls[k], target, k*delay);
             } else {
                 for (var j = 0; j < action['urls'].length; j++) {
-                    simple_lookup_single_url_with_delay(action['urls'][j], urls[k], target, k*delay);
+                    simple_lookup_single_url_with_delay(modernize_lookup_url_template(action['urls'][j]), urls[k], target, k*delay);
                 }
             }
         }
