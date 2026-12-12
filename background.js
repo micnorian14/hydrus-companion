@@ -785,17 +785,19 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             chrome.runtime.sendMessage({
                 'what': 'updateClient',
                 'clientID': items.CurrentClient
+            }, function() {
+                void chrome.runtime.lastError;
             });
         });
-        return true;
     } else if (request.what == "needInstanceUpdate") {
         withCurrentClientCredentials(function(items) {
             chrome.runtime.sendMessage({
                 'what': 'updateInstance',
                 'clientID': items.HyDCurrentClient
+            }, function() {
+                void chrome.runtime.lastError;
             });
         });
-        return true;
     } else if (request.what == "fileStatusLookup") {
         fileStatusLookup(request.api, request.url, request.apiurl, request.apikey, request.timeout, request.no_replacements, function(response) {
             sendResponse(response);
