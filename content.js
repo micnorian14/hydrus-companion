@@ -131,6 +131,233 @@ function checkInlineLookupCache(key) {
   return entry.value;
 }
 
+// ---------------------------------------------------------------------------
+// Observer-based page scanning (replaces the old 1250 ms / 100 ms polling loops)
+//
+// Inline lookups and inline icons used to re-scan the whole page every 1250 ms
+// forever. Instead, a single MutationObserver watches the document (and every
+// open shadow root) and triggers a debounced scan only when new elements show
+// up or link/image URLs change. Idle pages cost nothing; busy pages are never
+// scanned more often than the old polling interval.
+// ---------------------------------------------------------------------------
+const HC_SCAN_DEBOUNCE_MS = 250;
+const HC_SCAN_MAX_WAIT_MS = 1250;
+const HC_DEFERRED_RETRY_MIN_MS = 1250;
+const HC_DEFERRED_RETRY_MAX_MS = 10000;
+const HC_QUEUE_RETRY_MS = 100;
+const HC_OBSERVER_OPTIONS = {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['href', 'src', 'srcset', 'data-raw']
+};
+
+const hcScanTasks = new Set();
+const hcShadowRoots = [];
+const hcShadowRootSet = new WeakSet();
+let hcObserver = null;
+let hcScanTimer = 0;
+let hcFirstPendingAt = 0;
+let hcIconsDeferred = false;
+let hcDeferredTimer = 0;
+let hcDeferredDelay = HC_DEFERRED_RETRY_MIN_MS;
+let hcQueueRetryTimer = 0;
+let hcIconStylesheetText = '';
+
+// False once the extension has been reloaded/updated and this content script is orphaned.
+function hcExtensionContextAlive() {
+    try {
+        return !!(chrome.runtime && chrome.runtime.id);
+    } catch (e) {
+        return false;
+    }
+}
+
+// Nodes the extension itself inserts; their insertion must not trigger another scan.
+function hcIsOwnNode(node) {
+    return node.nodeType === Node.ELEMENT_NODE && (
+        node.classList.contains('hydrus-icon-container') ||
+        node.classList.contains('hydrus-icon-wrapper') ||
+        node.hasAttribute('data-hydrus-own'));
+}
+
+function hcPruneShadowRoots() {
+    for (let i = hcShadowRoots.length - 1; i >= 0; i--) {
+        const host = hcShadowRoots[i].host;
+        if (!host || !host.isConnected) {
+            hcShadowRootSet.delete(hcShadowRoots[i]);
+            hcShadowRoots.splice(i, 1);
+        }
+    }
+}
+
+function hcAddShadowRoot(root) {
+    if (hcShadowRootSet.has(root)) return;
+    hcShadowRootSet.add(root);
+    hcShadowRoots.push(root);
+    if (hcObserver) hcObserver.observe(root, HC_OBSERVER_OPTIONS);
+    hcDiscoverShadowRoots(root);
+}
+
+// Find open shadow roots (closed ones are not reachable from extensions) below a node.
+function hcDiscoverShadowRoots(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    if (root.nodeType === Node.ELEMENT_NODE && root.shadowRoot) hcAddShadowRoot(root.shadowRoot);
+    for (const el of root.querySelectorAll('*')) {
+        if (el.shadowRoot) hcAddShadowRoot(el.shadowRoot);
+    }
+}
+
+// querySelectorAll over the document plus all known open shadow roots.
+function hcQueryAllDeep(selector) {
+    const results = Array.from(document.querySelectorAll(selector));
+    hcPruneShadowRoots();
+    for (const root of hcShadowRoots) {
+        for (const el of root.querySelectorAll(selector)) results.push(el);
+    }
+    return results;
+}
+
+// Inline icon CSS lives in document.head, which does not reach into shadow trees.
+function hcEnsureIconStyle(root) {
+    if (!hcIconStylesheetText || !root || root === document) return;
+    for (const child of root.children) {
+        if (child.tagName === 'STYLE' && child.getAttribute('data-hydrus-own') === 'icon-style') return;
+    }
+    const style = document.createElement('style');
+    style.setAttribute('data-hydrus-own', 'icon-style');
+    style.textContent = hcIconStylesheetText;
+    root.appendChild(style);
+}
+
+function hcOnMutations(mutations) {
+    if (!hcExtensionContextAlive()) {
+        hcStopWatching();
+        return;
+    }
+    let relevant = false;
+    for (const mutation of mutations) {
+        if (mutation.type === 'attributes') {
+            if (!hcIsOwnNode(mutation.target)) relevant = true;
+        } else {
+            for (const node of mutation.addedNodes) {
+                if (node.nodeType === Node.ELEMENT_NODE && !hcIsOwnNode(node)) {
+                    relevant = true;
+                    break;
+                }
+            }
+        }
+        if (relevant) break;
+    }
+    if (relevant) hcScheduleScan();
+}
+
+// Debounced, but guaranteed to run at least every HC_SCAN_MAX_WAIT_MS while the page keeps changing.
+function hcScheduleScan(delay = HC_SCAN_DEBOUNCE_MS) {
+    if (!hcObserver) return;
+    const now = Date.now();
+    if (!hcFirstPendingAt) hcFirstPendingAt = now;
+    clearTimeout(hcScanTimer);
+    const wait = Math.max(0, Math.min(delay, hcFirstPendingAt + HC_SCAN_MAX_WAIT_MS - now));
+    hcScanTimer = setTimeout(hcRunScan, wait);
+}
+
+function hcRunScan() {
+    hcScanTimer = 0;
+    hcFirstPendingAt = 0;
+    if (!hcExtensionContextAlive()) {
+        hcStopWatching();
+        return;
+    }
+    // Shadow roots can be attached after their host was inserted (e.g. custom element upgrades).
+    hcPruneShadowRoots();
+    hcDiscoverShadowRoots(document);
+    for (const root of hcShadowRoots.slice()) hcDiscoverShadowRoots(root);
+    for (const task of hcScanTasks) {
+        try {
+            task();
+        } catch (error) {
+            console.warn('Hydrus Companion: inline scan failed', error);
+        }
+    }
+}
+
+function hcStartWatching() {
+    if (hcObserver) return;
+    hcObserver = new MutationObserver(hcOnMutations);
+    hcObserver.observe(document, HC_OBSERVER_OPTIONS);
+    hcDiscoverShadowRoots(document);
+    // SPA navigations that swap content without many DOM insertions
+    window.addEventListener('popstate', hcOnNavigation);
+    window.addEventListener('hashchange', hcOnNavigation);
+    // Images/videos that had no size yet when first scanned (inline icons need a size)
+    document.addEventListener('load', hcOnMediaLoaded, true);
+    document.addEventListener('loadedmetadata', hcOnMediaLoaded, true);
+}
+
+function hcStopWatching() {
+    if (hcObserver) hcObserver.disconnect();
+    hcObserver = null;
+    clearTimeout(hcScanTimer);
+    clearTimeout(hcDeferredTimer);
+    clearTimeout(hcQueueRetryTimer);
+    hcScanTimer = hcDeferredTimer = hcQueueRetryTimer = 0;
+    hcShadowRoots.length = 0;
+    window.removeEventListener('popstate', hcOnNavigation);
+    window.removeEventListener('hashchange', hcOnNavigation);
+    document.removeEventListener('load', hcOnMediaLoaded, true);
+    document.removeEventListener('loadedmetadata', hcOnMediaLoaded, true);
+}
+
+function hcOnNavigation() {
+    hcScheduleScan();
+}
+
+function hcOnMediaLoaded(event) {
+    if (!hcIconsDeferred) return;
+    const target = event.target;
+    if (target && (target.tagName === 'IMG' || target.tagName === 'VIDEO')) hcScheduleScan();
+}
+
+// Register a scan function: run it now, and again whenever the page changes.
+function hcRegisterScanTask(task) {
+    hcScanTasks.add(task);
+    hcStartWatching();
+    task();
+}
+
+// Re-run all scan tasks soon (used after toggles/refreshes clear the DONE markers).
+function hcRequestRescan() {
+    hcScheduleScan(0);
+}
+
+// Called at the end of each inline icon pass. Elements that had no size yet are retried
+// with a backoff, so a permanently hidden image does not keep the page busy.
+function hcAfterIconScan() {
+    if (!hcIconsDeferred) {
+        hcDeferredDelay = HC_DEFERRED_RETRY_MIN_MS;
+        return;
+    }
+    if (hcDeferredTimer || !hcObserver) return;
+    hcDeferredTimer = setTimeout(() => {
+        hcDeferredTimer = 0;
+        if (!hcExtensionContextAlive()) {
+            hcStopWatching();
+            return;
+        }
+        do_inline_icons();
+    }, hcDeferredDelay);
+    hcDeferredDelay = Math.min(hcDeferredDelay * 2, HC_DEFERRED_RETRY_MAX_MS);
+}
+
+function hcScheduleQueueRetry() {
+    if (hcQueueRetryTimer) return;
+    hcQueueRetryTimer = setTimeout(() => {
+        hcQueueRetryTimer = 0;
+        if (hcExtensionContextAlive()) process_lookup_queue();
+    }, HC_QUEUE_RETRY_MS);
+}
+
 const pixivWorkDiscoveryQueueWorkNodeObserverCallback = (mutationsList, observer) => {
     for (const mutation of mutationsList) {
         if (mutation.type === 'childList') {
@@ -224,11 +451,12 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
         }
         tempToggleInlineIcons();
     } else if (request.what == "refreshInlineLookup") {
-        document.querySelectorAll("[data-hydrus-orig-style]").forEach(elem => {
+        hcQueryAllDeep("[data-hydrus-orig-style]").forEach(elem => {
             elem.style.cssText = elem.dataset.hydrusOrigStyle
         });
-        document.querySelectorAll("[data-hydrus]").forEach(elem => elem.removeAttribute("data-hydrus"));
-        document.querySelectorAll("[data-hydrus-inline-lookup-style]").forEach(elem => elem.removeAttribute("data-hydrus-inline-lookup-style"));
+        hcQueryAllDeep("[data-hydrus]").forEach(elem => elem.removeAttribute("data-hydrus"));
+        hcQueryAllDeep("[data-hydrus-inline-lookup-style]").forEach(elem => elem.removeAttribute("data-hydrus-inline-lookup-style"));
+        hcRequestRescan();
     } else if (request.what == "refreshInlineIcons") {
         removeAllActionIcons();
         do_inline_icons();
@@ -384,14 +612,15 @@ function appendToStyle(element, css, transient = false) {
 function tempToggleInlineLookup()
 {
     if(inlineLookupTempDisabled) {
-        document.querySelectorAll("[data-hydrus-orig-style]").forEach(elem => {
+        hcQueryAllDeep("[data-hydrus-orig-style]").forEach(elem => {
             elem.style.cssText = elem.dataset.hydrusOrigStyle;
         });
     }
     else {
-        document.querySelectorAll("[data-hydrus-inline-lookup-style]").forEach(elem => {
+        hcQueryAllDeep("[data-hydrus-inline-lookup-style]").forEach(elem => {
             elem.style.cssText = elem.style.cssText+';'+elem.dataset.hydrusInlineLookupStyle;
         });
+        hcRequestRescan();
     }
 }
 
@@ -511,6 +740,7 @@ function hydrus_url_lookup(api, apiurl, apikey, url, element, norepl = false) {
                 no_replacements: true
             },
             function(response) {
+                if (chrome.runtime.lastError || response === undefined) return; // extension reloaded or worker unavailable
                 let dbStatus = extractDatabaseStatus(api, response);
                 addToInlineLookupCache(url, dbStatus);
                 applyInlineLookupResult(dbStatus, element);
@@ -535,7 +765,10 @@ function process_lookup_queue() {
                 currReqs++;
                 hydrus_url_lookup(items.PrimaryAPI, items.PrimaryURL, items.PrimaryKey, currItem[0], currItem[1]);
             }
+            if (lookupQueue.length > 0) hcScheduleQueueRetry();
         });
+    } else if (lookupQueue.length > 0) {
+        hcScheduleQueueRetry();
     }
     if (chrome.runtime.lastError) {
         console.log(chrome.runtime.lastError);
@@ -588,7 +821,7 @@ function highlight_url(url) {
     const deviantart = window.location.href.indexOf('deviantart.com') != -1;
     const cien = window.location.href.indexOf('ci-en.dlsite') != -1;
     if(!pixiv) {
-        document.querySelectorAll("img").forEach(elem => {
+        hcQueryAllDeep("img").forEach(elem => {
                 if (elem.parentNode.tagName != "A") {
                     if(cien && elem.hasAttribute('data-raw')) {
                         highlight_if_match(elem.getAttribute("data-raw"), elem, url);
@@ -599,7 +832,7 @@ function highlight_url(url) {
         });
     }
     if(deviantart) {
-      document.querySelectorAll("section").forEach(elem => {
+      hcQueryAllDeep("section").forEach(elem => {
         [...elem.children].forEach(e => {
           if (e.tagName == "A") {
             highlight_if_match(e.href, elem, url);
@@ -607,7 +840,7 @@ function highlight_url(url) {
         });
       });
     }
-    document.querySelectorAll("a").forEach(elem => {
+    hcQueryAllDeep("a").forEach(elem => {
             var children_found = false;
             var href = elem.href;
             [...elem.children].forEach(child => {
@@ -640,14 +873,15 @@ function highlight_url(url) {
 }
 
 function removeAllActionIcons() {
-    const elements = document.querySelectorAll(`.hydrus-icon-wrapper`);
+    const elements = hcQueryAllDeep(`.hydrus-icon-wrapper`);
     elements.forEach(el => {
         const firstChild = el.firstElementChild;
         if (!firstChild) return;
         el.replaceWith(firstChild);
     });
     const attrName = "data-hydrus-icons";
-    document.querySelectorAll(`[${attrName}]`).forEach(el => { el.removeAttribute(attrName); });
+    hcQueryAllDeep(`[${attrName}]`).forEach(el => { el.removeAttribute(attrName); });
+    hcQueryAllDeep('.hydrus-icon-container').forEach(el => el.remove());
 }
 
 // return false if element is not yet ready for processing
@@ -671,7 +905,10 @@ function addActionIcons(href, element, non_link_media) {
     }
 
     let rect = element.getBoundingClientRect();
-    if(rect.width == 0 && rect.height == 0) return false; // image not yet loaded, process later!
+    if(rect.width == 0 && rect.height == 0) {
+        hcIconsDeferred = true;
+        return false; // image not yet loaded, process later!
+    }
     if(rect.width < iconMinWidth || rect.height < iconMinHeight) return true;
 
     //Wrapper-based solution: put a wrapper around the element, add the icon container to the wrapper and use position absolute within the wrapper
@@ -710,6 +947,8 @@ function addActionIcons(href, element, non_link_media) {
     }
 
     element.after(iconContainer);
+    const elementRoot = element.getRootNode();
+    if (elementRoot !== document && elementRoot instanceof ShadowRoot) hcEnsureIconStyle(elementRoot);
     //wrapper.appendChild(iconContainer);
 
     return true;
@@ -717,9 +956,10 @@ function addActionIcons(href, element, non_link_media) {
 
 function do_inline_icons() {
     if(inlineIconsTempDisabled) return;
+    hcIconsDeferred = false;
     const pixiv = window.location.href.indexOf('pixiv.net') != -1;
     const cien = window.location.href.indexOf('ci-en.dlsite') != -1;
-    document.querySelectorAll("a").forEach(elem => {
+    hcQueryAllDeep("a").forEach(elem => {
       if (elem.dataset.hydrusIcons != 'DONE') {
             var children_found = false;
             var href = elem.href;
@@ -753,7 +993,7 @@ function do_inline_icons() {
     });
     if(!pixiv)
     {
-        document.querySelectorAll("img").forEach(elem => {
+        hcQueryAllDeep("img").forEach(elem => {
             if (elem.dataset.hydrusIcons != 'DONE') {
                 if (elem.parentNode.tagName != "A") {
                     if(cien && elem.hasAttribute('data-raw')) {
@@ -765,7 +1005,7 @@ function do_inline_icons() {
                 }
             }
         });
-        document.querySelectorAll("video").forEach(elem => {
+        hcQueryAllDeep("video").forEach(elem => {
             if (elem.dataset.hydrusIcons != 'DONE') {
                 if (elem.parentNode.tagName != "A") {
                     if(addActionIcons(elem.src, elem, true)) elem.dataset.hydrusIcons = 'DONE';
@@ -773,6 +1013,7 @@ function do_inline_icons() {
             }
         });
     }
+    hcAfterIconScan();
 }
 
 function do_inline_link_lookups() {
@@ -781,7 +1022,7 @@ function do_inline_link_lookups() {
     const deviantart = window.location.href.indexOf('deviantart.com') != -1;
     const cien = window.location.href.indexOf('ci-en.dlsite') != -1;
     if(!pixiv) {
-        document.querySelectorAll("img").forEach(elem => {
+        hcQueryAllDeep("img").forEach(elem => {
             if (elem.dataset.hydrus != 'DONE') {
                 if (elem.parentNode.tagName != "A") {
                     if(cien && elem.hasAttribute('data-raw')) {
@@ -795,7 +1036,7 @@ function do_inline_link_lookups() {
         });
     }
     if(deviantart) {
-      document.querySelectorAll("section").forEach(elem => {
+      hcQueryAllDeep("section").forEach(elem => {
         if (elem.dataset.hydrus != 'DONE') {
           [...elem.children].forEach(e => {
             if (e.tagName == "A" && !isFragmentOnlyAnchor(e)) {
@@ -805,7 +1046,7 @@ function do_inline_link_lookups() {
         }
       });
     }
-    document.querySelectorAll("a").forEach(elem => {
+    hcQueryAllDeep("a").forEach(elem => {
         if (elem.dataset.hydrus != 'DONE') {
             var children_found = false;
             var href = elem.href;
@@ -844,7 +1085,7 @@ function do_inline_link_lookups() {
             }
         }
     });
-    document.querySelectorAll('video').forEach(elem => {
+    hcQueryAllDeep('video').forEach(elem => {
         if (elem.dataset.hydrus != 'DONE') {
             if (elem.src) {
                 queue_for_lookup(elem.src, elem);
@@ -1055,10 +1296,7 @@ function set_up_inline_links_multiple(id, title) {
 }
 
 function startInlineLookup() {
-    do_inline_link_lookups();
-    setInterval(function() {
-        if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') do_inline_link_lookups();
-    }, 1250);
+    hcRegisterScanTask(do_inline_link_lookups);
 }
 
 function startInlineIcons() {
@@ -1080,10 +1318,7 @@ function startInlineIcons() {
             }
         }
 
-        do_inline_icons();
-        setInterval(function() {
-            if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') do_inline_icons();
-        }, 1250);
+        hcRegisterScanTask(do_inline_icons);
     });
 }
 
@@ -1273,6 +1508,7 @@ ready(function() {
 
             const iconStyle = document.createElement('style');
             iconStyle.innerHTML = items.InlineIconsStylesheet.trim();
+            hcIconStylesheetText = iconStyle.innerHTML;
             document.head.appendChild(iconStyle);
 
             inlineLookupTempDisabled = !items.InlineLookupPersistentToggle;
@@ -1299,9 +1535,6 @@ ready(function() {
                         });
                     }
                 }
-                setInterval(function() {
-                    if (typeof chrome.app == 'undefined' || typeof chrome.app.isInstalled !== 'undefined') process_lookup_queue();
-                }, 100);
             }
             if (items.InlineIcons && inline_lookup_blacklist_whitelist_check(window.location.href, items.InlineIconsPageBlacklist, items.InlineIconsPageWhitelist)) {
                 if (!items.LimitedInlineIcons || items.PrimaryAPI == "hydownloader") {
