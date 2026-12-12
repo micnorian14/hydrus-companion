@@ -111,6 +111,16 @@ You can route sent URLs into per-site Hydrus pages automatically in two ways:
 You can also click **Fetch open pages** next to Default Page in Options to pick from your currently open Hydrus URL
 Import and Watcher pages.
 
+### Cloudflare 403s after sending cookies
+
+Sending browser cookies does not change Hydrus's `User-Agent` or Python TLS fingerprint, so Cloudflare-protected
+sites can still return `403` even with a fresh `cf_clearance` cookie. When that happens, try either:
+
+* **Per-domain default User-Agent:** Set `User-Agent` to `Mozilla/5.0 (compatible; Hydrus Client)` for that domain
+  in Hydrus under **Network > Data > Manage HTTP headers**, or use a `set_user_agent` menu action with
+  `domain = "current_base"` and `user_agent = ""` (included in the default popup menu on new installs).
+* **Browser User-Agent + `curl_cffi`:** For sites that require a browser `User-Agent` alongside `cf_clearance`,
+  match your browser's User-Agent and check Hydrus's `curl_cffi` option under **File > Options > Connection**.
 ## Note on menu configuration
 
 The default menu configuration mainly serves as an example and is meant to be customized. See the built-in help pages
