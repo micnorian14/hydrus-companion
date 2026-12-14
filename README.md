@@ -2,9 +2,9 @@
 
 Browser extension for [Hydrus Network](https://github.com/hydrusnetwork/hydrus).
 
-This is a maintained fork of [prkc/hydrus-companion](https://gitgud.io/prkc/hydrus-companion), modernized for current
-Chromium-based browsers (Manifest V3). It aims to be a drop-in upgrade: existing menu configurations, options, and
-themes carry over unchanged, alongside new quality-of-life features and under-the-hood reliability improvements.
+This is a personal fork of [prkc/hydrus-companion](https://gitgud.io/prkc/hydrus-companion), tuned for Vivaldi and
+other Chromium-based browsers, with some experimental features and internal changes. Existing menu configurations,
+options, and themes carry over unchanged.
 
 ## What's new in this fork
 
@@ -24,7 +24,7 @@ themes carry over unchanged, alongside new quality-of-life features and under-th
   User-Agent tip to the notification (can be turned off in Options), the Options page has a collapsible "Getting 403
   errors after sending cookies?" guide, and the `set_user_agent` menu action accepts `domain = "current_base"` to
   target the current site's base domain (for example `sub.example.com` becomes `example.com`).
-* **Modernized Manifest V3 internals** — Modular ES-module service worker (`bg/`), real request timeouts with surfaced
+* **Internal changes** — Modular ES-module service worker (`bg/`), real request timeouts with surfaced
   Hydrus error details, `MutationObserver` + open Shadow DOM support for inline link/image badges (replacing polling),
   HTTPS reverse image search links including Google Lens, and a 158-test unit suite (`npm test`) with ESLint 10.
 
@@ -164,8 +164,8 @@ extension pages and the content script, so it stays a classic script and reaches
 
 ## Credits
 
-Hydrus Companion was created by [prkc](https://gitgud.io/prkc/hydrus-companion). This repository is a modified version
-of that project; see the git history for the changes made in this fork.
+Hydrus Companion was created and is maintained by [prkc](https://gitgud.io/prkc/hydrus-companion). This fork builds
+on that work; see the git history for the changes made here.
 
 ## License
 
